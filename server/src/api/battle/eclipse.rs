@@ -52,7 +52,7 @@ fn position(s: &AppState, wave: i64) -> Result<Value> {
     Err(rule("DungeonNotFound"))
 }
 
-async fn start_wave(db: &mut PgConnection, s: &AppState, a: i64) -> Result<i64> {
+async fn start_wave(db: &mut DbConn, s: &AppState, a: i64) -> Result<i64> {
     let record = n(&get(db, a, "eclipse_record", 0).await?, "BestWave");
     Ok(n(
         row(s, "EclipseStart", &[("RecordWave", record)])?,
@@ -62,7 +62,7 @@ async fn start_wave(db: &mut PgConnection, s: &AppState, a: i64) -> Result<i64> 
 }
 
 pub(super) async fn info(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     decks: Vec<Value>,
@@ -88,7 +88,7 @@ pub(super) async fn info(
 /// expires. It fights from its own snapshot, so other heroes stay free, and an
 /// expired run (claimed from the Eclipse screen) reserves none: a run cut off
 /// by a server restart otherwise blocked every battle with no end.
-pub(super) async fn ensure_available(db: &mut PgConnection, a: i64, party: &[i64]) -> Result<()> {
+pub(super) async fn ensure_available(db: &mut DbConn, a: i64, party: &[i64]) -> Result<()> {
     let run = get(db, a, "eclipse", 0).await?;
     if run["IsPlayEclipse"] != true || n(&run, "Expires") < now() {
         return Ok(());
@@ -103,7 +103,7 @@ pub(super) async fn ensure_available(db: &mut PgConnection, a: i64, party: &[i64
 }
 
 pub(super) async fn begin(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -238,7 +238,7 @@ fn dungeon_info(run: &Value) -> Value {
 }
 
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -360,7 +360,7 @@ pub(super) async fn execute(
 }
 
 pub(super) async fn end_campaign(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -401,7 +401,7 @@ pub(super) async fn end_campaign(
     Ok(out)
 }
 
-async fn settle(db: &mut PgConnection, s: &AppState, a: i64, run: &mut Value) -> Result<Value> {
+async fn settle(db: &mut DbConn, s: &AppState, a: i64, run: &mut Value) -> Result<Value> {
     claim(db, a, "eclipse", n(run, "MatchIndex"), "run").await?;
     let mut records = run["Records"].as_array().cloned().unwrap_or_default();
     if run["TeamActive"] == true {

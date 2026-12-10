@@ -10,17 +10,17 @@ use crate::{
     state::AppState,
 };
 use serde_json::{json, Value};
-use sqlx::{PgConnection};
+use crate::database::DbConn;
 use crate::db::RowExt;
 use std::collections::BTreeSet;
 
 /// Called inside the same transaction that permanently removes equipment.
-pub(crate) async fn forget_equipment(db: &mut PgConnection, account: i64, slot: i64) -> Result<()> {
+pub(crate) async fn forget_equipment(db: &mut DbConn, account: i64, slot: i64) -> Result<()> {
     forget_equipments(db, account, &BTreeSet::from([slot])).await
 }
 /// `forget_equipment` for many pieces at once: storage rows and presets are
 /// read, rewritten and saved once per batch instead of once per piece.
-pub(crate) async fn forget_equipments(db: &mut PgConnection, account: i64, slots: &BTreeSet<i64>) -> Result<()> {
+pub(crate) async fn forget_equipments(db: &mut DbConn, account: i64, slots: &BTreeSet<i64>) -> Result<()> {
     if slots.is_empty() { return Ok(()); }
     let rows = crate::db::query("SELECT idx,data FROM extension_state WHERE account_id=$1 AND kind='equip_storage'")
         .bind(account).fetch_all(&mut *db).await?;
@@ -58,12 +58,12 @@ pub(crate) async fn forget_equipments(db: &mut PgConnection, account: i64, slots
                 .bind(json!(presets).to_string()).bind(account).bind(row.get::<String,_>("storage_key")).execute(&mut *db).await?;
         }
     }
-    crate::db::query("DELETE FROM equipment_pending WHERE account_id=$1 AND slot_index IN (SELECT sprk_json_ints($2))")
+    crate::db::query("DELETE FROM equipment_pending WHERE account_id=$1 AND slot_index IN (SELECT value FROM json_each($2))")
         .bind(account).bind(json!(slots).to_string()).execute(&mut *db).await?;
     Ok(())
 }
 
-pub(crate) async fn list(db: &mut PgConnection, account: i64) -> Result<Vec<Value>> {
+pub(crate) async fn list(db: &mut DbConn, account: i64) -> Result<Vec<Value>> {
     let rows = crate::db::query("SELECT * FROM hero_presets WHERE account_id=$1 ORDER BY storage_key")
         .bind(account)
         .fetch_all(db)
@@ -71,7 +71,7 @@ pub(crate) async fn list(db: &mut PgConnection, account: i64) -> Result<Vec<Valu
     rows.iter().map(|r|Ok(json!({"StorageKey":r.get::<String,_>("storage_key"),"Name":r.get::<String,_>("name"),"HeroPresetInfos":serde_json::from_str::<Value>(&r.get::<String,_>("data")).map_err(|e|ServerError::Internal(e.to_string()))?}))).collect()
 }
 pub(crate) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -182,8 +182,8 @@ pub(crate) async fn execute(
                 let named: Vec<i64> = presets.iter()
                     .flat_map(|p| p["EquipItemSlotIndex"].as_array().into_iter().flatten().filter_map(Value::as_i64))
                     .filter(|slot| *slot > 0).collect();
-                let mut gear: std::collections::HashMap<i64, sqlx::postgres::PgRow> =
-                    crate::db::query("SELECT * FROM equip_items WHERE account_id=$1 AND inventory_type=0 AND slot_index IN (SELECT sprk_json_ints($2))")
+                let mut gear: std::collections::HashMap<i64, crate::database::DbRow> =
+                    crate::db::query("SELECT * FROM equip_items WHERE account_id=$1 AND inventory_type=0 AND slot_index IN (SELECT value FROM json_each($2))")
                         .bind(account).bind(json!(named).to_string()).fetch_all(&mut *db).await?
                         .into_iter().map(|r| (r.get::<i64, _>("slot_index"), r)).collect();
                 for p in &mut presets {

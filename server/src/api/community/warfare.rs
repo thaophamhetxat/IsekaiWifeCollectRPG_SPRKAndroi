@@ -1,8 +1,8 @@
 use super::*;
 use crate::models::item::ItemGrant;
 // Local seasons contain one guild-war session. Reward eligibility is frozen at pairing.
-pub(super) async fn settle(db: &mut PgConnection, s: &AppState, a: i64) -> Result<()> {
-    let rows=crate::db::query("SELECT owner,idx,data FROM community_state c WHERE kind='guild_arena' AND idx<$1 AND COALESCE(sprk_json_int(data,'$.Peer'),0)>0 AND EXISTS(SELECT 1 FROM sprk_json_each(c.data,'$.Members') WHERE sprk_json_int(element)=$2) AND NOT EXISTS(SELECT 1 FROM community_claims x WHERE x.account=$3 AND x.kind='guild_arena_season_reward' AND x.period=CAST(c.idx AS TEXT)) ORDER BY idx LIMIT 100").bind(arena::season(s).0).bind(a).bind(a).fetch_all(&mut *db).await?;
+pub(super) async fn settle(db: &mut DbConn, s: &AppState, a: i64) -> Result<()> {
+    let rows=crate::db::query("SELECT owner,idx,data FROM community_state c WHERE kind='guild_arena' AND idx<$1 AND COALESCE(json_extract(data,'$.Peer'),0)>0 AND EXISTS(SELECT 1 FROM json_each(c.data,'$.Members') WHERE value=$2) AND NOT EXISTS(SELECT 1 FROM community_claims x WHERE x.account=$3 AND x.kind='guild_arena_season_reward' AND x.period=CAST(c.idx AS TEXT)) ORDER BY idx LIMIT 100").bind(arena::season(s).0).bind(a).bind(a).fetch_all(&mut *db).await?;
     for entry in rows {
         let period = entry.get::<i64, _>("idx");
         let g = entry.get::<i64, _>("owner");
@@ -55,21 +55,21 @@ fn valid_session(s: &AppState, r: &Request, key: &str) -> Result<()> {
     }
     Ok(())
 }
-async fn guild_info(db: &mut PgConnection, s: &AppState, g: i64) -> Result<Value> {
+async fn guild_info(db: &mut DbConn, s: &AppState, g: i64) -> Result<Value> {
     let mut v = guild::state(db, s, g).await?;
     v["GuildId"] = json!(g);
     v["ServerGroup"] = json!("local");
     v["MemberCount"] = v["CurMember"].clone();
     Ok(v)
 }
-async fn member_info(db: &mut PgConnection, s: &AppState, a: i64) -> Result<Value> {
+async fn member_info(db: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
     let mut v = guild::member(db, s, a).await?;
     v["ServerGroup"] = json!("local");
     v["CountryCode"] = json!("US");
     Ok(v)
 }
 async fn registration(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     g: i64,
     kind: &str,
@@ -94,7 +94,7 @@ async fn registration(
     put(db, g, kind, index, &v).await?;
     Ok(v)
 }
-async fn pair(db: &mut PgConnection, s: &AppState, g: i64) -> Result<i64> {
+async fn pair(db: &mut DbConn, s: &AppState, g: i64) -> Result<i64> {
     if session(s)["State"] != "Battle" {
         return Err(rule("GuildArenaNotBattleState"));
     }
@@ -115,7 +115,7 @@ async fn pair(db: &mut PgConnection, s: &AppState, g: i64) -> Result<i64> {
     if own_decks == 0 {
         return Err(rule("GuildArenaDeckHeroNotFound"));
     }
-    let candidates:Vec<i64>=crate::db::query_scalar("SELECT c.owner FROM community_state c JOIN guilds g ON g.guild_id=c.owner WHERE c.kind='guild_arena' AND c.idx=$1 AND c.owner!=$2 AND sprk_json_int(c.data,'$.Applied')=1 AND COALESCE(sprk_json_int(c.data,'$.Peer'),0)=0 AND EXISTS(SELECT 1 FROM guild_arena_decks d WHERE d.guild_id=c.owner AND d.season=c.idx) ORDER BY c.owner").bind(index).bind(g).fetch_all(&mut *db).await?;
+    let candidates:Vec<i64>=crate::db::query_scalar("SELECT c.owner FROM community_state c JOIN guilds g ON g.guild_id=c.owner WHERE c.kind='guild_arena' AND c.idx=$1 AND c.owner!=$2 AND json_extract(c.data,'$.Applied')=1 AND COALESCE(json_extract(c.data,'$.Peer'),0)=0 AND EXISTS(SELECT 1 FROM guild_arena_decks d WHERE d.guild_id=c.owner AND d.season=c.idx) ORDER BY c.owner").bind(index).bind(g).fetch_all(&mut *db).await?;
     // This request holds its own guild's lock. Never wait for another guild's
     // (it may be pairing with us): skip busy candidates, and re-check the
     // candidate under its lock, since another guild may have paired with it.
@@ -141,7 +141,7 @@ async fn pair(db: &mut PgConnection, s: &AppState, g: i64) -> Result<i64> {
     put(db, peer, "guild_arena", index, &p).await?;
     Ok(peer)
 }
-async fn decks(db: &mut PgConnection, a: i64, season: i64) -> Result<Vec<Value>> {
+async fn decks(db: &mut DbConn, a: i64, season: i64) -> Result<Vec<Value>> {
     let rows: Vec<String> = crate::db::query_scalar(
         "SELECT data FROM guild_arena_decks WHERE account=$1 AND season=$2 ORDER BY deck",
     )
@@ -151,7 +151,7 @@ async fn decks(db: &mut PgConnection, a: i64, season: i64) -> Result<Vec<Value>>
     .await?;
     rows.iter().map(|s| parse(s)).collect()
 }
-async fn member_decks(db: &mut PgConnection, s: &AppState, g: i64) -> Result<Vec<Value>> {
+async fn member_decks(db: &mut DbConn, s: &AppState, g: i64) -> Result<Vec<Value>> {
     let ids: Vec<i64> = crate::db::query_scalar(
         "SELECT account_id FROM guild_members WHERE guild_id=$1 ORDER BY account_id",
     )
@@ -172,8 +172,8 @@ async fn member_decks(db: &mut PgConnection, s: &AppState, g: i64) -> Result<Vec
     }
     Ok(out)
 }
-async fn scores(db: &mut PgConnection, s: &AppState, g: i64, kind: &str) -> Result<Vec<Value>> {
-    let rows=crate::db::query("SELECT m.account_id AS account,COALESCE(SUM(b.score)::bigint,0) AS score,COUNT(b.account) AS battles FROM guild_members m LEFT JOIN guild_battle_scores b ON b.guild_id=m.guild_id AND b.account=m.account_id AND b.kind=$1 AND b.season=$2 WHERE m.guild_id=$3 GROUP BY m.account_id ORDER BY score DESC,m.account_id").bind(kind).bind(arena::season(s).0).bind(g).fetch_all(&mut *db).await?;
+async fn scores(db: &mut DbConn, s: &AppState, g: i64, kind: &str) -> Result<Vec<Value>> {
+    let rows=crate::db::query("SELECT m.account_id AS account,COALESCE(SUM(b.score),0) AS score,COUNT(b.account) AS battles FROM guild_members m LEFT JOIN guild_battle_scores b ON b.guild_id=m.guild_id AND b.account=m.account_id AND b.kind=$1 AND b.season=$2 WHERE m.guild_id=$3 GROUP BY m.account_id ORDER BY score DESC,m.account_id").bind(kind).bind(arena::season(s).0).bind(g).fetch_all(&mut *db).await?;
     let mut out = vec![];
     for (i, r) in rows.iter().enumerate() {
         let a = r.get::<i64, _>("account");
@@ -184,7 +184,7 @@ async fn scores(db: &mut PgConnection, s: &AppState, g: i64, kind: &str) -> Resu
             json!({"GuildId":g,"ServerGroup":"local","Score":value,"SessionScore":value,"TotalBattleCount":r.get::<i64,_>("battles"),"ScoreRank":i+1,"WinCount":value,"MatchWinCount":value,"DefenceWinCount":0,"LoseCount":0,"SessionNumber":1}),
         );
         if kind == "arena" {
-            let totals=crate::db::query("SELECT COUNT(*) AS battles,COALESCE(SUM(win)::bigint,0) AS wins FROM guild_arena_records WHERE guild_id=$1 AND account=$2 AND season=$3").bind(g).bind(a).bind(arena::season(s).0).fetch_one(&mut *db).await?;
+            let totals=crate::db::query("SELECT COUNT(*) AS battles,COALESCE(SUM(win),0) AS wins FROM guild_arena_records WHERE guild_id=$1 AND account=$2 AND season=$3").bind(g).bind(a).bind(arena::season(s).0).fetch_one(&mut *db).await?;
             let battles = totals.get::<i64, _>("battles");
             let wins = totals.get::<i64, _>("wins");
             u["TotalBattleCount"] = json!(battles);
@@ -197,7 +197,7 @@ async fn scores(db: &mut PgConnection, s: &AppState, g: i64, kind: &str) -> Resu
     Ok(out)
 }
 async fn rankers(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     kind: &str,
     period: i64,
@@ -205,7 +205,7 @@ async fn rankers(
     if kind == "suppress" {
         return Ok(vec![]);
     }
-    let rows=crate::db::query("SELECT g.guild_id,COALESCE(SUM(b.score)::bigint,0) AS score FROM guilds g LEFT JOIN guild_battle_scores b ON b.guild_id=g.guild_id AND b.kind=$1 AND b.season=$2 GROUP BY g.guild_id ORDER BY score DESC,g.guild_id LIMIT 10000").bind(kind).bind(period).fetch_all(&mut *db).await?;
+    let rows=crate::db::query("SELECT g.guild_id,COALESCE(SUM(b.score),0) AS score FROM guilds g LEFT JOIN guild_battle_scores b ON b.guild_id=g.guild_id AND b.kind=$1 AND b.season=$2 GROUP BY g.guild_id ORDER BY score DESC,g.guild_id LIMIT 10000").bind(kind).bind(period).fetch_all(&mut *db).await?;
     let mut out = vec![];
     for (i, r) in rows.iter().enumerate() {
         let g = r.get::<i64, _>("guild_id");
@@ -247,7 +247,7 @@ async fn rankers(
     Ok(out)
 }
 pub(super) async fn raid_list(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     g: i64,
 ) -> Result<Vec<Value>> {
@@ -290,7 +290,7 @@ fn raid_max_hp(s:&AppState,c:i64,d:i64)->Result<i64> {
         .map(|v|n(v,"MaxHp")).filter(|v|*v>0).ok_or_else(||rule("DungeonNotFound"))
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -365,7 +365,7 @@ pub(super) async fn execute(
             "get_guild_raid_guild_ranking" => {
                 let chapter = int(r, "ChapterIndex")?;
                 let difficulty = int(r, "Difficulty")?;
-                let rows=crate::db::query("SELECT c.owner,c.data FROM community_state c JOIN guilds g ON g.guild_id=c.owner WHERE c.kind='guild_raid' AND c.idx=$1 AND sprk_json_int(c.data,'$.Season')=$2 AND sprk_json_int(c.data,'$.IsOngoing')=0 ORDER BY sprk_json_int(c.data,'$.ClearTime'),c.owner LIMIT 100").bind(chapter).bind(index).fetch_all(&mut *db).await?;
+                let rows=crate::db::query("SELECT c.owner,c.data FROM community_state c JOIN guilds g ON g.guild_id=c.owner WHERE c.kind='guild_raid' AND c.idx=$1 AND json_extract(c.data,'$.Season')=$2 AND json_extract(c.data,'$.IsOngoing')=0 ORDER BY json_extract(c.data,'$.ClearTime'),c.owner LIMIT 100").bind(chapter).bind(index).fetch_all(&mut *db).await?;
                 let mut ranks = vec![];
                 for row in rows {
                     let guild = row.get::<i64, _>("owner");
@@ -388,7 +388,7 @@ pub(super) async fn execute(
                 }
             }
             "get_guild_raid_all_booty_items" => {
-                let rows:Vec<String>=crate::db::query_scalar("SELECT data FROM community_state WHERE owner=$1 AND kind='guild_booty' AND sprk_json_int(data,'$.Expires')>$2").bind(g).bind(now()).fetch_all(db).await?;
+                let rows:Vec<String>=crate::db::query_scalar("SELECT data FROM community_state WHERE owner=$1 AND kind='guild_booty' AND json_extract(data,'$.Expires')>$2").bind(g).bind(now()).fetch_all(db).await?;
                 let items = rows
                     .iter()
                     .map(|v| parse::<Value>(v))
@@ -689,7 +689,7 @@ pub(super) async fn execute(
     Ok(out)
 }
 async fn guild_match(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     g: i64,
@@ -859,7 +859,7 @@ async fn guild_match(
     Ok(out)
 }
 pub(crate) async fn raid_validate(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -880,7 +880,7 @@ pub(crate) async fn raid_validate(
     Ok(())
 }
 pub(crate) async fn raid_enter(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -933,7 +933,7 @@ fn raid_damage(r: &Request, start_hp: i64) -> Result<i64> {
     remaining.map(|hp| start_hp - hp).ok_or_else(|| rule("InvalidValue"))
 }
 pub(crate) async fn raid_finish(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,

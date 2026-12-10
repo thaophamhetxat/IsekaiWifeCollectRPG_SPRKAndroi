@@ -12,7 +12,7 @@ fn blank(index: i64) -> Value {
     v
 }
 pub(super) async fn initialize(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
 ) -> Result<()> {
@@ -32,12 +32,12 @@ pub(super) async fn initialize(
     }
     Ok(())
 }
-pub(super) async fn reconcile(db: &mut PgConnection, account: i64, v: &mut Value) -> Result<BTreeSet<i64>> {
+pub(super) async fn reconcile(db: &mut DbConn, account: i64, v: &mut Value) -> Result<BTreeSet<i64>> {
     let mut missing = BTreeSet::new();
     let referenced: Vec<i64> = (1..=10).map(|part| n(v, &format!("EquipItemSlotIndex{part}"))).filter(|slot| *slot > 0).collect();
     // One round trip for all ten parts instead of one per part.
     let owned: BTreeSet<i64> = if referenced.is_empty() { BTreeSet::new() } else {
-        crate::db::query_scalar::<i64>("SELECT slot_index FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT sprk_json_ints($2))")
+        crate::db::query_scalar::<i64>("SELECT slot_index FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT value FROM json_each($2))")
             .bind(account).bind(json!(referenced).to_string()).fetch_all(&mut *db).await?.into_iter().collect()
     };
     for part in 1..=10 {
@@ -56,7 +56,7 @@ pub(super) async fn reconcile(db: &mut PgConnection, account: i64, v: &mut Value
     }
     Ok(missing)
 }
-pub(super) async fn preset(db: &mut PgConnection, account: i64, v: &Value) -> Result<Value> {
+pub(super) async fn preset(db: &mut DbConn, account: i64, v: &Value) -> Result<Value> {
     let mut v = v.clone();
     reconcile(db, account, &mut v).await?;
     let mut slots = vec![];
@@ -76,7 +76,7 @@ pub(super) async fn preset(db: &mut PgConnection, account: i64, v: &Value) -> Re
     )
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,

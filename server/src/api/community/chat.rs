@@ -291,7 +291,7 @@ async fn announce_guild_raid(state: &AppState, account: i64, content: &Value) ->
     let raid = super::warfare::raid_list(&mut db, state, guild_id).await?.into_iter()
         .find(|r| integer(&r["ChapterIndex"]) == Some(chapter) && integer(&r["IsOngoing"]) == Some(1))
         .ok_or_else(|| ServerError::InvalidRequest("No active guild raid".into()))?;
-    let nick: String = crate::db::query_scalar("SELECT sprk_display_nick(account_id,nick) FROM accounts WHERE account_id=$1")
+    let nick: String = crate::db::query_scalar("SELECT (CASE WHEN nick IS NULL OR nick = '' THEN nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = accounts.account_id), '') || nick END) FROM accounts WHERE account_id=$1")
         .bind(account).fetch_one(&mut *db).await?;
     drop(db);
     let message = notification(account, "Guild", &[], "GuildRaidOpen", json!({"Nick":nick,"OpenedGuildRaidInfo":raid}));
@@ -302,7 +302,7 @@ async fn announce_guild_raid(state: &AppState, account: i64, content: &Value) ->
     Ok(())
 }
 
-async fn send_chat(
+pub(crate) async fn send_chat(
     state: &AppState,
     account: i64,
     channel: i32,
@@ -310,6 +310,9 @@ async fn send_chat(
     protocol: &str,
     mut content: Value,
 ) -> Result<Value> {
+    if state.offline_mode {
+        return Err(ServerError::InvalidRequest("Chat disabled in offline mode".into()));
+    }
     let group = match protocol {
         "WorldChat" => "World",
         "ChannelChat" => "Channel",
@@ -341,7 +344,7 @@ async fn send_chat(
     }
     // Name-tag markers are server-owned: a pasted one must not fake a badge.
     let clean = crate::api::account::name_tag::strip_markers(text.to_string());
-    let user = crate::db::query("SELECT sprk_display_nick(a.account_id,a.nick) AS nick, u.avatar_hero_index, u.team_level FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id = $1 AND a.is_banned = 0")
+    let user = crate::db::query("SELECT (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick, u.avatar_hero_index, u.team_level FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id = $1 AND a.is_banned = 0")
         .bind(account).fetch_one(&state.db).await?;
     let guild_id = if group == "Guild" {
         guild(state, account).await?
@@ -352,7 +355,7 @@ async fn send_chat(
         return Err(ServerError::InvalidRequest("No guild".into()));
     }
     let target_name: Option<String> = if group == "None" {
-        crate::db::query_scalar("SELECT sprk_display_nick(account_id,nick) FROM accounts WHERE account_id = $1 AND is_banned = 0")
+        crate::db::query_scalar("SELECT (CASE WHEN nick IS NULL OR nick = '' THEN nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = accounts.account_id), '') || nick END) FROM accounts WHERE account_id = $1 AND is_banned = 0")
             .bind(target)
             .fetch_optional(&state.db)
             .await?
@@ -412,14 +415,14 @@ async fn send_chat(
         verified.push(json!({"MaxEquipLevel":0,"EquipItemInfo":eq}));
     }
     if callout.is_none() {content["LinkedItem"] = json!(verified);}
-    let recent: i64 = crate::db::query_scalar("SELECT COUNT(*) FROM chat_messages WHERE sender_id = $1 AND created_at > sprk_datetime('now', '-2 seconds')")
+    let recent: i64 = crate::db::query_scalar("SELECT COUNT(*) FROM chat_messages WHERE sender_id = $1 AND created_at > datetime('now', '-2 seconds')")
         .bind(account).fetch_one(&mut *tx).await?;
     if recent >= 3 {
         return Err(ServerError::InvalidRequest("Chat rate limit".into()));
     }
     crate::db::query("INSERT INTO chat_messages (sender_id, group_type, channel, guild_id, receiver_id, protocol, content) VALUES ($1, $2, $3, $4, $5, $6, $7)")
         .bind(account).bind(group).bind(channel).bind(guild_id).bind(party.as_ref().map(|(room,_)|*room).unwrap_or(if group == "None" { target } else { 0 })).bind(protocol).bind(content.to_string()).execute(&mut *tx).await?;
-    crate::db::query("DELETE FROM chat_messages WHERE message_id IN (SELECT message_id FROM chat_messages ORDER BY message_id DESC OFFSET 10000)").execute(&mut *tx).await?;
+    crate::db::query("DELETE FROM chat_messages WHERE message_id IN (SELECT message_id FROM chat_messages ORDER BY message_id DESC LIMIT -1 OFFSET 10000)").execute(&mut *tx).await?;
     tx.commit().await?;
     let targets = [target];
     let message = notification(

@@ -152,7 +152,7 @@ async fn arcdim_ruby_recharge_limits_reset_weekly_and_preserve_the_countdown() {
 async fn stamina_prices_regeneration_limits_and_rollback() {
     let (s, u) = setup().await;
     crate::db::query(
-        "UPDATE user_info SET stamina=0,stamina_recharge_time=sprk_epoch('now')-65,gem=5000",
+        "UPDATE user_info SET stamina=0,stamina_recharge_time=CAST(strftime('%s','now') AS INTEGER)-65,gem=5000",
     )
     .execute(&s.db)
     .await
@@ -483,7 +483,7 @@ async fn honor_ranking_wire_indices_start_at_zero_in_every_category() {
     }
 
     // Keep the 100-entry cap while retaining a player's true rank outside it.
-    crate::db::query("INSERT INTO accounts(login_id,nick) SELECT 'honor-limit-'||g,'Ranker '||g FROM generate_series(1,104) g")
+    crate::db::query("WITH RECURSIVE seq(g) AS (SELECT 1 UNION ALL SELECT g+1 FROM seq WHERE g<104) INSERT INTO accounts(login_id,nick) SELECT 'honor-limit-'||g,'Ranker '||g FROM seq")
         .execute(&s.db).await.unwrap();
     crate::db::query("INSERT INTO user_info(account_id) SELECT account_id FROM accounts WHERE login_id LIKE 'honor-limit-%'")
         .execute(&s.db).await.unwrap();

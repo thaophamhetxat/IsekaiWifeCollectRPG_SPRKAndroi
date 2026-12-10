@@ -36,7 +36,7 @@ pub(super) fn reward_box<'a>(s: &'a AppState, d: &Value, diff: i64) -> Option<&'
     ])
 }
 pub(super) async fn ensure_available(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     a: i64,
     party: &[i64],
     except: Option<i64>,
@@ -114,7 +114,7 @@ fn advance(info: &mut Value, stamp: i64) {
         "Battle"
     });
 }
-async fn simulation_result(db: &mut PgConnection, a: i64, r: &Request) -> Result<Value> {
+async fn simulation_result(db: &mut DbConn, a: i64, r: &Request) -> Result<Value> {
     let slot = int(r, "SlotIndex")?;
     let mut info = get(db, a, "dispatch", slot).await?;
     if n(&info, "SimulationVersion") != 1
@@ -177,7 +177,7 @@ async fn simulation_result(db: &mut PgConnection, a: i64, r: &Request) -> Result
     put(db, a, "dispatch", slot, &info).await?;
     Ok(json!({"DispatchInfo":info}))
 }
-pub(super) async fn snapshot(db: &mut PgConnection, a: i64) -> Result<Vec<Value>> {
+pub(super) async fn snapshot(db: &mut DbConn, a: i64) -> Result<Vec<Value>> {
     let mut runs = list(db, a, "dispatch").await?;
     // Native clients reserve every hero present in this snapshot, regardless of
     // state. Keep terminal records in storage for duplicate-request protection.
@@ -205,7 +205,7 @@ pub(super) async fn snapshot(db: &mut PgConnection, a: i64) -> Result<Vec<Value>
     Ok(runs)
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -454,7 +454,7 @@ pub(super) async fn execute(
     out["DispatchBattleInfo"] = info;
     Ok(out)
 }
-pub(super) async fn free_slot(db: &mut PgConnection, s: &AppState, a: i64) -> Result<i64> {
+pub(super) async fn free_slot(db: &mut DbConn, s: &AppState, a: i64) -> Result<i64> {
     let existing = list(db, a, "dispatch").await?;
     // DispatchMaxSlots <= 0 means unlimited: heroes are the only real limit,
     // since ensure_available already rejects any hero on another dispatch.
@@ -472,7 +472,7 @@ pub(super) async fn free_slot(db: &mut PgConnection, s: &AppState, a: i64) -> Re
         .ok_or_else(|| rule("AlreadyOnBattleHero"))
 }
 pub(super) async fn sweep(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -564,7 +564,7 @@ pub(super) async fn sweep(
 // The native tower window submits the next floor, including when the popup
 // displays repeats of the historical best. After a reset it advances to that
 // best floor before repeating. A skip must never establish a new best clear.
-async fn sweep_stages(db:&mut PgConnection,s:&AppState,a:i64,r:&Request,count:i64,diff:i64)->Result<Vec<Request>> {
+async fn sweep_stages(db:&mut DbConn,s:&AppState,a:i64,r:&Request,count:i64,diff:i64)->Result<Vec<Request>> {
     let dungeon=campaign::dungeon(s,r)?;
     let Some(floor)=dungeons::floor(s,r) else {
         let progress=campaign::progress(db,s,a,n(dungeon,"ChapterIndex"),n(dungeon,"DungeonIndex")).await?;
@@ -632,12 +632,12 @@ pub(super) fn skill_rules(raw: &str, party: &[i64]) -> serde_json::Map<String, V
 /// once, in its own `dispatch_snapshot` row of the job's slot: the job row is
 /// rewritten on every prepared repeat and revealed round. The row names its
 /// job, so a reused slot never sends another job's snapshot.
-pub(super) async fn save_snapshot(db: &mut PgConnection, a: i64, slot: i64, job: &Value, snapshot: &Value) -> Result<()> {
+pub(super) async fn save_snapshot(db: &mut DbConn, a: i64, slot: i64, job: &Value, snapshot: &Value) -> Result<()> {
     put(db, a, "dispatch_snapshot", slot, &json!({"SimulationJobId":job["SimulationJobId"],"Snapshot":snapshot})).await
 }
 /// The job's stored snapshot: inline in rows saved before it had its own row,
 /// else its `dispatch_snapshot` row when that belongs to this job.
-pub(super) async fn load_snapshot(db: &mut PgConnection, a: i64, slot: i64, job: &Value) -> Result<Option<Value>> {
+pub(super) async fn load_snapshot(db: &mut DbConn, a: i64, slot: i64, job: &Value) -> Result<Option<Value>> {
     if !job["SimulationSnapshot"].is_null() {
         return Ok(Some(job["SimulationSnapshot"].clone()));
     }
@@ -646,7 +646,7 @@ pub(super) async fn load_snapshot(db: &mut PgConnection, a: i64, slot: i64, job:
 }
 /// A settled job keeps its row (duplicate-request protection) without the
 /// snapshot, which only the worker needed.
-async fn drop_snapshot(db: &mut PgConnection, a: i64, slot: i64, info: &mut Value) -> Result<()> {
+async fn drop_snapshot(db: &mut DbConn, a: i64, slot: i64, info: &mut Value) -> Result<()> {
     if let Some(info) = info.as_object_mut() {
         info.remove("SimulationSnapshot");
     }
@@ -655,9 +655,9 @@ async fn drop_snapshot(db: &mut PgConnection, a: i64, slot: i64, info: &mut Valu
     Ok(())
 }
 
-pub(super) async fn simulation_snapshot(db: &mut PgConnection, s: &AppState, a: i64, info: &Value) -> Result<Value> {
+pub(super) async fn simulation_snapshot(db: &mut DbConn, s: &AppState, a: i64, info: &Value) -> Result<Value> {
     let mut account = crate::api::community::conquest::combat_buffs(db, s, a).await?;
-    let user = crate::db::query("SELECT sprk_display_nick(a.account_id,a.nick) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1")
+    let user = crate::db::query("SELECT (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1")
         .bind(a).fetch_one(&mut *db).await?;
     account["UserInfo"] = json!({"AccountId":a,"Nick":user.get::<String,_>("nick"),"TeamLevel":user.get::<i64,_>("team_level"),"AvatarHeroIndex":user.get::<i64,_>("avatar_hero_index")});
     let heroes: Vec<i64> = read_json(info["HeroIndices"].as_str().unwrap_or("[]"))?;

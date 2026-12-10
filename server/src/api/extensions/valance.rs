@@ -84,7 +84,7 @@ pub(crate) fn select_unique(
     Ok(())
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -257,7 +257,7 @@ pub(super) async fn execute(
     Ok(out)
 }
 async fn craft(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -357,7 +357,7 @@ async fn craft(
 
 // ValanceCraftWindow multiplies owned-hero discounts independently for base,
 // selected-option and sub-material costs, then rounds to 2 decimals and up.
-async fn discounted_material(db: &mut PgConnection, state: &AppState, account: i64, count: i64, kind: i64) -> Result<i64> {
+async fn discounted_material(db: &mut DbConn, state: &AppState, account: i64, count: i64, kind: i64) -> Result<i64> {
     let owned = crate::db::query("SELECT hero_index,star,transcend FROM heroes WHERE account_id=$1 ORDER BY hero_index")
         .bind(account).fetch_all(&mut *db).await?;
     let mut ratio = 1.0_f32;
@@ -558,7 +558,7 @@ pub(super) fn enchant_chance(state: &AppState, pool: &[i64], counts: &[(i64, i64
 /// try rolls every target.
 #[allow(clippy::too_many_arguments)]
 async fn enchant_until(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,

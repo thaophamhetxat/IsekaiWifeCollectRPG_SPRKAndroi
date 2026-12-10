@@ -59,7 +59,7 @@ pub async fn list(State(state): State<AppState>, body: Bytes) -> Result<Json<Val
     req.account(&state)?;
     let ids = req.ids_with_limit("AccountIds", MAX_LIST)?;
     let rows: Vec<(i64, String)> = if ids.is_empty() { Vec::new() } else {
-        crate::db::query_as("SELECT account_id,updated_at FROM profile_images WHERE account_id IN (SELECT jsonb_array_elements_text($1::jsonb)::bigint)")
+        crate::db::query_as("SELECT account_id,updated_at FROM profile_images WHERE account_id IN (SELECT CAST(value AS INTEGER) FROM json_each($1))")
             .bind(serde_json::to_string(&ids).unwrap_or_default()).fetch_all(&state.db).await?
     };
     let versions: serde_json::Map<String, Value> = rows.into_iter().map(|(id, at)| (id.to_string(), Value::String(at))).collect();
@@ -76,7 +76,7 @@ pub async fn set(State(state): State<AppState>, body: Bytes) -> Result<Json<Valu
         Ok(png) if validate(&png) => png,
         _ => return Ok(Json(json!({"BaseResult":"Success","SprkProfileImage":1,"Result":"InvalidImage"}))),
     };
-    let version: String = crate::db::query_scalar("INSERT INTO profile_images(account_id,image) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET image=EXCLUDED.image,updated_at=sprk_now() RETURNING updated_at")
+    let version: String = crate::db::query_scalar("INSERT INTO profile_images(account_id,image) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET image=EXCLUDED.image,updated_at=datetime('now') RETURNING updated_at")
         .bind(account).bind(&png).fetch_one(&state.db).await?;
     Ok(Json(json!({"BaseResult":"Success","SprkProfileImage":1,"Result":"Success","Version":version})))
 }

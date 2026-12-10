@@ -5,18 +5,18 @@ use std::collections::BTreeMap;
 
 
 pub(crate) async fn best(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     kind: &str,
     value: i64,
 ) -> Result<()> {
-    crate::db::query("INSERT INTO play_record_values(account_id,kind,idx,value) VALUES($1,$2,0,$3) ON CONFLICT(account_id,kind,idx) DO UPDATE SET value=GREATEST(play_record_values.value,excluded.value)")
+    crate::db::query("INSERT INTO play_record_values(account_id,kind,idx,value) VALUES($1,$2,0,$3) ON CONFLICT(account_id,kind,idx) DO UPDATE SET value=MAX(play_record_values.value,excluded.value)")
         .bind(account).bind(kind).bind(value).execute(db).await?;
     Ok(())
 }
 
 /// Only an actual liberation counts; moving an existing weapon between slots does not.
-pub(crate) async fn liberated(db: &mut PgConnection, account: i64) -> Result<()> {
+pub(crate) async fn liberated(db: &mut DbConn, account: i64) -> Result<()> {
     crate::db::query("INSERT INTO play_record_values(account_id,kind,idx,value) VALUES($1,'soul_count',0,1) ON CONFLICT(account_id,kind,idx) DO UPDATE SET value=play_record_values.value+1")
         .bind(account).execute(db).await?;
     Ok(())

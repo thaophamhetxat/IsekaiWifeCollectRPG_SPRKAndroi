@@ -494,7 +494,7 @@ async fn world_boss_hp_scores_settle_once_without_consuming_tickets() {
         "Success"
     );
     let score: i64 = crate::db::query_scalar(
-        "SELECT SUM(score)::bigint FROM battle_scores WHERE account=$1 AND family='world_boss'",
+        "SELECT SUM(score) FROM battle_scores WHERE account=$1 AND family='world_boss'",
     )
     .bind(account(&u))
     .fetch_one(&s.db)
@@ -3158,13 +3158,13 @@ async fn arcdim_login_recovers_earned_party_and_solo_stages_without_rewards() {
     for (dungeon,index,expected) in [(3001,401,2),(3101,402,2),(4002,401,3),(4102,402,3),(3003,401,3),(3001,401,3)] {
         crate::db::query("INSERT INTO campaign_progress(account_id,chapter_id,dungeon_id,clear_count,best_star,is_unlocked) VALUES($1,10,$2,1,3,1) ON CONFLICT(account_id,chapter_id,dungeon_id) DO UPDATE SET clear_count=campaign_progress.clear_count+1,best_star=3")
             .bind(a).bind(dungeon).execute(&s.db).await.unwrap();
-        let before:i64=crate::db::query_scalar("SELECT SUM(clear_count)::bigint FROM campaign_progress WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap();
+        let before:i64=crate::db::query_scalar("SELECT SUM(clear_count) FROM campaign_progress WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap();
         let first=login(&s,a).await.unwrap();
         let info=first["RaidInfos"].as_array().unwrap().iter().find(|info|n(info,"RaidIndex")==index).unwrap();
         assert_eq!(info["RaidLevel"],expected,"Dungeon {dungeon}");
         assert_eq!(info["CreatedTime"],"2026-10-01 00:00:00");assert_eq!(info["BattleScore"],123);
         assert_eq!(login(&s,a).await.unwrap()["RaidInfos"],first["RaidInfos"]);
-        assert_eq!(crate::db::query_scalar::<i64>("SELECT SUM(clear_count)::bigint FROM campaign_progress WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap(),before);
+        assert_eq!(crate::db::query_scalar::<i64>("SELECT SUM(clear_count) FROM campaign_progress WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap(),before);
     }
     assert_eq!(balance(&s,"gold").await,gold);assert_eq!(balance(&s,"stamina").await,stamina);
 }
@@ -3646,10 +3646,10 @@ async fn world_boss_unlimited_attempts_keep_daily_best_and_reward_first_attempt_
         assert_ne!(call(&s,&u,"campaign/end_campaign",&args).await["Result"],"Success");
     }
     assert_eq!(call(&s,&u,"campaign/begin_campaign",&begin).await["Result"],"Success");
-    let boxes:i64=crate::db::query_scalar("SELECT COALESCE(SUM(count)::bigint,0) FROM items WHERE account_id=$1 AND item_index BETWEEN 91362 AND 91365")
+    let boxes:i64=crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index BETWEEN 91362 AND 91365")
         .bind(a).fetch_one(&s.db).await.unwrap();
     assert_eq!(boxes,2);
-    let progress:i64=crate::db::query_scalar("SELECT SUM(value)::bigint FROM progression_metrics WHERE account_id=$1 AND kind='CompleteWorldBoss'").bind(a).fetch_one(&s.db).await.unwrap();
+    let progress:i64=crate::db::query_scalar("SELECT SUM(value) FROM progression_metrics WHERE account_id=$1 AND kind='CompleteWorldBoss'").bind(a).fetch_one(&s.db).await.unwrap();
     assert_eq!(progress,4,"Lower and tied runs still complete missions; retries must not count twice");
     // Moving yesterday's settled ledger/claim out of today's UTC period restores
     // exactly one reward and a fresh daily best while retaining the weekly best.
@@ -3729,7 +3729,7 @@ async fn world_boss_global_reopens_old_hp_death_and_accepts_multiple_players_and
     old["Status"]=json!("Ended");
     old["TotalDamage"]=json!(1_000_000_000_000_i64);
     put(&mut s.db.acquire().await.unwrap(),0,"world_boss",campaign::key(id,season),&old).await.unwrap();
-    crate::db::query("INSERT INTO battle_scores(family,boss,season,account,day,score) VALUES('world_boss',$1,$2,$3,sprk_date('now'),1000000000000)")
+    crate::db::query("INSERT INTO battle_scores(family,boss,season,account,day,score) VALUES('world_boss',$1,$2,$3,date('now'),1000000000000)")
         .bind(id).bind(season).bind(account(&u)).execute(&s.db).await.unwrap();
     crate::db::query("INSERT INTO progression_claims(account_id,family,idx,step,period) VALUES($1,'achievement',20,1,'all')")
         .bind(account(&u)).execute(&s.db).await.unwrap();
@@ -3797,14 +3797,14 @@ async fn world_boss_high_damage_party_settles_and_progresses_once() {
     assert!(n(&result["WorldBossInfo"],"MonsterHp0")>0);
     assert_eq!(result["WorldBossInfo"]["Status"],"ActiveDeal");
     assert_eq!(result["WorldBossKilledByMe"],false);
-    let progress: i64=crate::db::query_scalar("SELECT SUM(value)::bigint FROM progression_metrics WHERE account_id=$1 AND kind='CompleteWorldBoss'")
+    let progress: i64=crate::db::query_scalar("SELECT SUM(value) FROM progression_metrics WHERE account_id=$1 AND kind='CompleteWorldBoss'")
         .bind(a).fetch_one(&s.db).await.unwrap();
     assert_eq!(progress,1);
     assert_ne!(call(&s,&u,"campaign/end_campaign",&args).await["Result"],"Success");
-    let score:i64=crate::db::query_scalar("SELECT SUM(score)::bigint FROM battle_scores WHERE account=$1 AND family='world_boss'")
+    let score:i64=crate::db::query_scalar("SELECT SUM(score) FROM battle_scores WHERE account=$1 AND family='world_boss'")
         .bind(a).fetch_one(&s.db).await.unwrap();
     assert_eq!(score,credited);
-    let progress:i64=crate::db::query_scalar("SELECT SUM(value)::bigint FROM progression_metrics WHERE account_id=$1 AND kind='CompleteWorldBoss'")
+    let progress:i64=crate::db::query_scalar("SELECT SUM(value) FROM progression_metrics WHERE account_id=$1 AND kind='CompleteWorldBoss'")
         .bind(a).fetch_one(&s.db).await.unwrap();
     assert_eq!(progress,1);
 }
@@ -4150,7 +4150,7 @@ async fn central_neighborhood_all_purchased_dungeons_accept_their_four_native_mo
         assert_eq!(progress["MaxStar"], 33);
     }
     assert_eq!(call(&s,&u,"campaign/begin_campaign","ChapterIndex=40006&DungeonIndex=1&DungeonDifficulty=4&HeroIndices=[1]").await["Result"],"InvalidDiff");
-    crate::db::query("UPDATE item_boosters SET end_time=sprk_datetime('now','-1 second') WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
+    crate::db::query("UPDATE item_boosters SET end_time=datetime('now','-1 second') WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
     assert_eq!(call(&s,&u,"campaign/begin_campaign",blocked).await["Result"],"NotOpenedDungeon");
 }
 

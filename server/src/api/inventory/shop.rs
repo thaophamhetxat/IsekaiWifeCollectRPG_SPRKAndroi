@@ -13,7 +13,7 @@ use crate::{
 use axum::{body::Bytes, extract::State, Json};
 use chrono::{Datelike, TimeZone, Utc};
 use serde_json::{json, Value};
-use sqlx::{PgConnection};
+use crate::database::DbConn;
 use crate::db::RowExt;
 
 macro_rules! endpoints {($($name:ident),*)=>{$(pub async fn $name(State(state):State<AppState>,body:Bytes)->Result<Json<Value>> {handle(state,body,stringify!($name)).await})*};}
@@ -86,7 +86,7 @@ async fn handle(state: AppState, body: Bytes, action: &str) -> Result<Json<Value
     }
 }
 async fn purchased(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     shop: i32,
     index: i64,
@@ -111,7 +111,7 @@ fn purchasable(state: &AppState, shop: &Value, row: &Value) -> bool {
             .is_some_and(|r| matches!(r.kind.as_str(), "Item" | "Equip"))
 }
 async fn stock(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     shop: &Value,
@@ -195,7 +195,7 @@ async fn stock(
     Ok((rows, info))
 }
 async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,

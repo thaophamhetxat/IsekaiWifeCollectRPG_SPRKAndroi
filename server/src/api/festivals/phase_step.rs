@@ -14,7 +14,7 @@ use crate::api::system::request::Request;
 use crate::api::tutorial::Rewards;
 use crate::{error::Result, state::AppState};
 use serde_json::{json, Value};
-use sqlx::PgConnection;
+use crate::database::DbConn;
 
 const KIND: &str = "phase_step";
 /// Kills one battle may report. The archived dungeon's top Daily level needs
@@ -36,7 +36,7 @@ fn subkey(chapter: i64, dungeon: i64) -> i64 {
 }
 
 /// Stored progress, reset for a new festival run and the Daily level for a new day.
-async fn load(db: &mut PgConnection, account: i64, chapter: i64, dungeon: i64, season: i64, now: i64) -> Result<Value> {
+async fn load(db: &mut DbConn, account: i64, chapter: i64, dungeon: i64, season: i64, now: i64) -> Result<Value> {
     let mut v = get(db, account, KIND, subkey(chapter, dungeon)).await?;
     if !v.is_object() || n(&v, "Season") != season {
         v = json!({"Season":season,"Day":0,"DailyStep":0,"TotalCount":0,"TotalStep":0});
@@ -50,7 +50,7 @@ async fn load(db: &mut PgConnection, account: i64, chapter: i64, dungeon: i64, s
 
 /// Run that scopes the progress: the open run, else the stored one, so the
 /// window still shows the last run's count while the festival is closed.
-async fn season(db: &mut PgConnection, account: i64, chapter: i64, dungeon: i64, cal: &Calendar<'_>) -> Result<(i64, bool)> {
+async fn season(db: &mut DbConn, account: i64, chapter: i64, dungeon: i64, cal: &Calendar<'_>) -> Result<(i64, bool)> {
     if let Some(open) = cal.chapter_season(chapter) {
         return Ok((open, true));
     }
@@ -73,7 +73,7 @@ pub(crate) fn kills(s: &AppState, r: &Request) -> i64 {
 /// EndCampaign of a phase-step dungeon: count the kills, pay the Daily levels
 /// reached for the first time today, and add them to the battle's results.
 pub(crate) async fn finish(
-    db: &mut PgConnection, s: &AppState, account: i64, chapter: i64, dungeon: i64, kills: i64, out: &mut Value,
+    db: &mut DbConn, s: &AppState, account: i64, chapter: i64, dungeon: i64, kills: i64, out: &mut Value,
 ) -> Result<()> {
     if !exists(s, chapter, dungeon) { return Ok(()); }
     let cal = Calendar::load(db, s).await?;
@@ -107,7 +107,7 @@ pub(crate) async fn finish(
 }
 
 /// phase_step/get_phase_step_info and phase_step/recv_reward_phase_step.
-pub(crate) async fn execute(db: &mut PgConnection, s: &AppState, account: i64, r: &Request, action: &str) -> Result<Value> {
+pub(crate) async fn execute(db: &mut DbConn, s: &AppState, account: i64, r: &Request, action: &str) -> Result<Value> {
     let (chapter, dungeon) = (r.number("ChapterIndex", 0)?, r.number("DungeonIndex", 0)?);
     if chapter <= 0 || dungeon <= 0 { return Err(rule("RequiredValueEmpty")); }
     if !exists(s, chapter, dungeon) { return Err(rule("PhaseStepDataNotFound")); }

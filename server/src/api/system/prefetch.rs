@@ -8,7 +8,7 @@
 //! only for kinds that are written solely through the helpers' `put` (no raw
 //! SQL), so the prefetched rows cannot go stale.
 use crate::error::{Result, ServerError};
-use sqlx::PgConnection;
+use crate::database::DbConn;
 use std::{cell::RefCell, collections::{BTreeMap, HashMap}};
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -29,11 +29,11 @@ tokio::task_local! {
 
 impl Rows {
     /// Add every row of `kinds` owned by `owner` in `table`.
-    pub(crate) async fn load(mut self, db: &mut PgConnection, table: Table, owner: i64, kinds: &[&str]) -> Result<Self> {
+    pub(crate) async fn load(mut self, db: &mut DbConn, table: Table, owner: i64, kinds: &[&str]) -> Result<Self> {
         let sql = match table {
-            Table::Battle => "SELECT kind,idx,data FROM battle_state WHERE account=$1 AND kind = ANY(ARRAY(SELECT jsonb_array_elements_text($2::jsonb)))",
-            Table::Extension => "SELECT kind,idx,data FROM extension_state WHERE account_id=$1 AND kind = ANY(ARRAY(SELECT jsonb_array_elements_text($2::jsonb)))",
-            Table::Community => "SELECT kind,idx,data FROM community_state WHERE owner=$1 AND kind = ANY(ARRAY(SELECT jsonb_array_elements_text($2::jsonb)))",
+            Table::Battle => "SELECT kind,idx,data FROM battle_state WHERE account=$1 AND kind IN (SELECT value FROM json_each($2))",
+            Table::Extension => "SELECT kind,idx,data FROM extension_state WHERE account_id=$1 AND kind IN (SELECT value FROM json_each($2))",
+            Table::Community => "SELECT kind,idx,data FROM community_state WHERE owner=$1 AND kind IN (SELECT value FROM json_each($2))",
         };
         for kind in kinds { self.0.entry((table, owner, (*kind).to_owned())).or_default(); }
         let list = serde_json::to_string(kinds).map_err(|e| ServerError::Internal(e.to_string()))?;

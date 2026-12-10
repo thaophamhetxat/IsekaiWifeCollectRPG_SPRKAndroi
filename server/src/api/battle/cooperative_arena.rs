@@ -51,7 +51,7 @@ pub(super) async fn finish(s:&AppState,run:&mut Run,body:&Value,give_up:Option<i
     let mut db=crate::database::begin(&s.db).await?;
     crate::postgres::lock_account(&mut *db, run.master).await?;
     crate::postgres::lock_arena_queue(&mut *db).await?;
-    let valid:bool=crate::db::query_scalar("SELECT count(*)=2 FROM arena_runs WHERE status='battle' AND sprk_json_int(data,'$.OnlineMatchUid')=$1 AND sprk_json_int(data,'$.Season')=$2")
+    let valid:bool=crate::db::query_scalar("SELECT count(*)=2 FROM arena_runs WHERE status='battle' AND json_extract(data,'$.OnlineMatchUid')=$1 AND json_extract(data,'$.Season')=$2")
         .bind(uid).bind(crate::api::community::arena::season(s).0).fetch_one(&mut *db).await?;
     if !valid {
         drop(db);
@@ -111,8 +111,8 @@ fn forfeit_cutoff(run:&Run,winner:i64)->(i64,usize) {
         .unwrap_or((run.time_ms,run.logs.len()))
 }
 
-async fn save_history(db:&mut PgConnection,s:&AppState,run:&Run,winner:i64,body:&Value,forfeit:bool)->Result<()> {
-    let friendly:bool=crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM arena_runs WHERE sprk_json_int(data,'$.OnlineMatchUid')=$1 AND sprk_json_int(data,'$.DuelType')=1)")
+async fn save_history(db:&mut DbConn,s:&AppState,run:&Run,winner:i64,body:&Value,forfeit:bool)->Result<()> {
+    let friendly:bool=crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM arena_runs WHERE json_extract(data,'$.OnlineMatchUid')=$1 AND json_extract(data,'$.DuelType')=1)")
         .bind(number(&run.payload,"MatchUid")).fetch_one(&mut *db).await?;
     if let Some(accounts)=run.payload["Simulation"]["AccountInfos"].as_array().filter(|_|!friendly) {
         let logs=if forfeit {forfeit_logs(run,winner)} else {body["ReplayLogs"].as_str().unwrap_or("").to_owned()};
@@ -172,7 +172,7 @@ pub(crate) async fn http_cancelled(s:&AppState,a:i64)->Result<()> {
 }
 
 pub(super) async fn sync_finished(s:&AppState,run:&mut Run)->Result<bool> {
-    let rows:Vec<(i64,String)>=crate::db::query_as("SELECT account,data FROM arena_runs WHERE status='complete' AND sprk_json_int(data,'$.OnlineMatchUid')=$1")
+    let rows:Vec<(i64,String)>=crate::db::query_as("SELECT account,data FROM arena_runs WHERE status='complete' AND json_extract(data,'$.OnlineMatchUid')=$1")
         .bind(number(&run.payload,"MatchUid")).fetch_all(&s.db).await?;
     if rows.len()!=2 {return Ok(false);}
     let mut winner=0;let mut canceled=false;
@@ -401,21 +401,21 @@ pub(super) mod tests {
     #[tokio::test]
     async fn arena_completion_lookup_uses_match_index() {
         let (s,_,_worker)=fixture().await;
-        let plan=crate::database::explain(&s.db,"SELECT account,data FROM arena_runs WHERE status='complete' AND sprk_json_int(data,'$.OnlineMatchUid')=$1").await;
+        let plan=crate::database::explain(&s.db,"SELECT account,data FROM arena_runs WHERE status='complete' AND json_extract(data,'$.OnlineMatchUid')=$1").await;
         assert!(plan.contains("arena_online_match_status"),"{plan}");
         // Account-scoped lookups must not fall back to the account index, which
         // JSON-parses every one of that player's runs (Honor rows are ~1.5 MB).
         for sql in [
-            "SELECT EXISTS(SELECT 1 FROM arena_runs WHERE +account=$1 AND status IN ('battle','complete') AND sprk_json_int(data,'$.OnlineMatchUid')=$2)",
-            "SELECT kind FROM arena_runs WHERE +account=$1 AND (id=$2 OR sprk_json_int(data,'$.OnlineMatchUid')=$3) ORDER BY id DESC LIMIT 1",
-            "SELECT data FROM arena_runs WHERE id IN (SELECT id FROM arena_runs WHERE id=$1 UNION SELECT id FROM arena_runs WHERE sprk_json_int(data,'$.OnlineMatchUid')=$2) AND +account=$3 AND status='complete' ORDER BY id DESC LIMIT 1",
-            "SELECT data FROM arena_runs WHERE (id=$1 OR sprk_json_int(data,'$.OnlineMatchUid')=$2) AND +account=$3 AND status='battle'",
-            "UPDATE arena_runs SET data=sprk_json_set(data,'$.OnlineCharged',('true')::jsonb) WHERE +account=$1 AND status='battle' AND sprk_json_int(data,'$.OnlineMatchUid')=$2",
+            "SELECT EXISTS(SELECT 1 FROM arena_runs WHERE +account=$1 AND status IN ('battle','complete') AND json_extract(data,'$.OnlineMatchUid')=$2)",
+            "SELECT kind FROM arena_runs WHERE +account=$1 AND (id=$2 OR json_extract(data,'$.OnlineMatchUid')=$3) ORDER BY id DESC LIMIT 1",
+            "SELECT data FROM arena_runs WHERE id IN (SELECT id FROM arena_runs WHERE id=$1 UNION SELECT id FROM arena_runs WHERE json_extract(data,'$.OnlineMatchUid')=$2) AND +account=$3 AND status='complete' ORDER BY id DESC LIMIT 1",
+            "SELECT data FROM arena_runs WHERE (id=$1 OR json_extract(data,'$.OnlineMatchUid')=$2) AND +account=$3 AND status='battle'",
+            "UPDATE arena_runs SET data=json_set(data,'$.OnlineCharged',json('true')) WHERE +account=$1 AND status='battle' AND json_extract(data,'$.OnlineMatchUid')=$2",
         ] {
             let plan=crate::database::explain(&s.db,sql).await;
             assert!(plan.contains("arena_online_match_status"),"{sql}: {plan}");
             // The match uid is only read through its index, never by parsing each row.
-            assert!(!plan.lines().any(|line|line.contains("Filter:")&&line.contains("sprk_json")),"{sql}: {plan}");
+            assert!(!plan.lines().any(|line|line.contains("SCAN")&&!line.contains("arena_online_match_status")&&!line.contains("SCAN CONSTANT ROW")),"{sql}: {plan}");
         }
     }
 
@@ -592,7 +592,7 @@ pub(super) mod tests {
             assert_eq!(c.recv("PingRes").await["ClientTimeMs"],123);
         }
         assert!(worker.try_recv().is_err(),"Emotes must not command or stop the combat worker");
-        let rows:Vec<(String,i64,i64)>=crate::db::query_as("SELECT r.status,s.wins,s.losses FROM arena_runs r JOIN arena_scores s ON s.account=r.account AND s.kind=0 AND s.season=sprk_json_int(r.data,'$.Season') WHERE sprk_json_int(r.data,'$.OnlineMatchUid')=$1 ORDER BY r.id")
+        let rows:Vec<(String,i64,i64)>=crate::db::query_as("SELECT r.status,s.wins,s.losses FROM arena_runs r JOIN arena_scores s ON s.account=r.account AND s.kind=0 AND s.season=json_extract(r.data,'$.Season') WHERE json_extract(r.data,'$.OnlineMatchUid')=$1 ORDER BY r.id")
             .bind(uid).fetch_all(&s.db).await.unwrap();
         assert_eq!(rows,vec![("battle".into(),0,0),("battle".into(),0,0)]);
         for i in 0..2 {assert_eq!(sword(&s,&users[i]).await,before[i]);}
@@ -735,7 +735,7 @@ pub(super) mod tests {
         let winner=call(&s,&users[0],"match/get_match_result",&format!("MatchUid={uid}")).await;
         assert_eq!((winner["MatchResult"]["GiveUp"].clone(),winner["MatchResult"]["MatchUid"].clone()),(json!(false),json!(uid)));
         // Completed rows drop the shared copy of both registrations, keeping their own.
-        let stored:Vec<String>=crate::db::query_scalar("SELECT data FROM arena_runs WHERE status='complete' AND sprk_json_int(data,'$.OnlineMatchUid')=$1")
+        let stored:Vec<String>=crate::db::query_scalar("SELECT data FROM arena_runs WHERE status='complete' AND json_extract(data,'$.OnlineMatchUid')=$1")
             .bind(uid).fetch_all(&s.db).await.unwrap();
         assert_eq!(stored.len(),2);
         for raw in stored {

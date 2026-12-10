@@ -8,7 +8,7 @@ fn native_number(v:&Value,key:&str)->i64 {
 }
 
 pub(crate) async fn pair(
-    db: &mut PgConnection, s: &AppState, a: i64, id: i64, mine: &Value,
+    db: &mut DbConn, s: &AppState, a: i64, id: i64, mine: &Value,
 ) -> Result<Option<Value>> {
     let Some(worker) = cooperative::arena_worker(s).await else { return Ok(None); };
     let kind=n(mine,"Kind");
@@ -93,7 +93,7 @@ pub(crate) async fn pair(
     Ok(None)
 }
 
-async fn eligible(db:&mut PgConnection,a:i64,data:&Value)->Result<bool> {
+async fn eligible(db:&mut DbConn,a:i64,data:&Value)->Result<bool> {
     let heroes:Vec<i64>=data["Heroes"].as_array().into_iter().flatten().filter_map(Value::as_i64).collect();
     match owned(db,a,&heroes).await {
         Ok(())=>Ok(true),
@@ -102,22 +102,22 @@ async fn eligible(db:&mut PgConnection,a:i64,data:&Value)->Result<bool> {
     }
 }
 
-async fn cancel_waiter(db:&mut PgConnection,a:i64,id:i64,data:&Value)->Result<()> {
+async fn cancel_waiter(db:&mut DbConn,a:i64,id:i64,data:&Value)->Result<()> {
     if n(data,"DuelType")==1 {
         super::super::duel::cancel_waiting(db,a,n(data,"InvitedOpponent"),n(data,"GroupId")).await
     } else {
-        crate::db::query("UPDATE arena_runs SET status='canceled',data=sprk_json_set(data,'$.QueueCancelReason','HeroUnavailable') WHERE id=$1 AND account=$2 AND status='waiting'")
+        crate::db::query("UPDATE arena_runs SET status='canceled',data=json_set(data,'$.QueueCancelReason','HeroUnavailable') WHERE id=$1 AND account=$2 AND status='waiting'")
             .bind(id).bind(a).execute(db).await?;
         Ok(())
     }
 }
 
-async fn canceled_response(db:&mut PgConnection,s:&AppState,a:i64,kind:i64)->Result<Value> {
+async fn canceled_response(db:&mut DbConn,s:&AppState,a:i64,kind:i64)->Result<Value> {
     Ok(json!({"BaseResult":"Success","Result":"Canceled","SwordResult":match_tickets(db,s,a,kind,0).await?}))
 }
 
-pub(crate) async fn charge(db:&mut PgConnection,s:&AppState,uid:i64)->Result<()> {
-    let rows:Vec<(i64,String)>=crate::db::query_as("SELECT account,data FROM arena_runs WHERE status='battle' AND sprk_json_int(data,'$.OnlineMatchUid')=$1 ORDER BY id")
+pub(crate) async fn charge(db:&mut DbConn,s:&AppState,uid:i64)->Result<()> {
+    let rows:Vec<(i64,String)>=crate::db::query_as("SELECT account,data FROM arena_runs WHERE status='battle' AND json_extract(data,'$.OnlineMatchUid')=$1 ORDER BY id")
         .bind(uid).fetch_all(&mut *db).await?;
     if rows.len()!=2 {return Err(rule("MatchingAborted"));}
     for (a,raw) in rows {
@@ -125,15 +125,15 @@ pub(crate) async fn charge(db:&mut PgConnection,s:&AppState,uid:i64)->Result<()>
         if n(&data,"Season")!=season(s).0 {return Err(rule("MatchingAborted"));}
         if data["OnlineCharged"]!=true {
             if n(&data,"DuelType")!=1 {match_tickets(db,s,a,n(&data,"Kind"),-1).await?;}
-            crate::db::query("UPDATE arena_runs SET data=sprk_json_set(data,'$.OnlineCharged',('true')::jsonb) WHERE +account=$1 AND status='battle' AND sprk_json_int(data,'$.OnlineMatchUid')=$2")
+            crate::db::query("UPDATE arena_runs SET data=json_set(data,'$.OnlineCharged',json('true')) WHERE +account=$1 AND status='battle' AND json_extract(data,'$.OnlineMatchUid')=$2")
                 .bind(a).bind(uid).execute(&mut *db).await?;
         }
     }
     Ok(())
 }
 
-pub(crate) async fn finish(db:&mut PgConnection,s:&AppState,uid:i64,winner:i64,body:&Value,give_up:Option<i64>)->Result<()> {
-    let rows:Vec<(i64,String)>=crate::db::query_as("SELECT account,data FROM arena_runs WHERE status='battle' AND sprk_json_int(data,'$.OnlineMatchUid')=$1 ORDER BY id")
+pub(crate) async fn finish(db:&mut DbConn,s:&AppState,uid:i64,winner:i64,body:&Value,give_up:Option<i64>)->Result<()> {
+    let rows:Vec<(i64,String)>=crate::db::query_as("SELECT account,data FROM arena_runs WHERE status='battle' AND json_extract(data,'$.OnlineMatchUid')=$1 ORDER BY id")
         .bind(uid).fetch_all(&mut *db).await?;
     if rows.is_empty() {return Ok(());} // duplicate worker delivery
     if rows.len()!=2 || !rows.iter().any(|(a,_)|*a==winner) {return Err(rule("MatchingAborted"));}
@@ -157,8 +157,8 @@ pub(crate) async fn finish(db:&mut PgConnection,s:&AppState,uid:i64,winner:i64,b
     Ok(())
 }
 
-pub(crate) async fn cancel_account(db:&mut PgConnection,s:&AppState,a:i64)->Result<bool> {
-    let raw:Option<String>=crate::db::query_scalar("SELECT data FROM arena_runs WHERE account=$1 AND status='battle' AND sprk_json_int(data,'$.OnlineMatchUid') IS NOT NULL")
+pub(crate) async fn cancel_account(db:&mut DbConn,s:&AppState,a:i64)->Result<bool> {
+    let raw:Option<String>=crate::db::query_scalar("SELECT data FROM arena_runs WHERE account=$1 AND status='battle' AND json_extract(data,'$.OnlineMatchUid') IS NOT NULL")
         .bind(a).fetch_optional(&mut *db).await?;
     if let Some(raw)=raw {
         let data:Value=parse(&raw)?;let uid=n(&data,"OnlineMatchUid");
@@ -173,8 +173,8 @@ pub(crate) async fn cancel_account(db:&mut PgConnection,s:&AppState,a:i64)->Resu
     Ok(false)
 }
 
-pub(crate) async fn cancel(db:&mut PgConnection,s:&AppState,uid:i64)->Result<()> {
-    let rows:Vec<(i64,i64,String)>=crate::db::query_as("SELECT id,account,data FROM arena_runs WHERE status='battle' AND sprk_json_int(data,'$.OnlineMatchUid')=$1")
+pub(crate) async fn cancel(db:&mut DbConn,s:&AppState,uid:i64)->Result<()> {
+    let rows:Vec<(i64,i64,String)>=crate::db::query_as("SELECT id,account,data FROM arena_runs WHERE status='battle' AND json_extract(data,'$.OnlineMatchUid')=$1")
         .bind(uid).fetch_all(&mut *db).await?;
     for (id,a,raw) in rows {
         let mut data:Value=parse(&raw)?;
@@ -197,8 +197,8 @@ pub(crate) async fn cancel(db:&mut PgConnection,s:&AppState,uid:i64)->Result<()>
     Ok(())
 }
 
-pub(crate) async fn recover(db:&mut PgConnection,s:&AppState)->Result<()> {
-    let ids:Vec<i64>=crate::db::query_scalar("SELECT DISTINCT sprk_json_int(data,'$.OnlineMatchUid') FROM arena_runs WHERE status='battle' AND sprk_json_int(data,'$.OnlineMatchUid') IS NOT NULL")
+pub(crate) async fn recover(db:&mut DbConn,s:&AppState)->Result<()> {
+    let ids:Vec<i64>=crate::db::query_scalar("SELECT DISTINCT json_extract(data,'$.OnlineMatchUid') FROM arena_runs WHERE status='battle' AND json_extract(data,'$.OnlineMatchUid') IS NOT NULL")
         .fetch_all(&mut *db).await?;
     for uid in ids {cancel(db,s,uid).await?;}
     crate::db::query("UPDATE arena_runs SET status='canceled' WHERE status='waiting'").execute(&mut *db).await?;

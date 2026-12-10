@@ -93,7 +93,7 @@ pub struct PlayerSearch {
 
 pub async fn gm_players(State(state): State<AppState>, Form(req): Form<PlayerSearch>) -> Result<Json<serde_json::Value>> {
     let query = req.query.unwrap_or_default();
-    let rows = crate::db::query("SELECT a.account_id,a.nick,c.username,GREATEST(COALESCE(a.last_login,''),COALESCE(a.last_logout,'')) AS last_online FROM accounts a LEFT JOIN credentials c ON c.login_id=a.login_id WHERE a.account_id>$1 AND ($2='' OR CAST(a.account_id AS TEXT)=$3 OR strpos(lower(COALESCE(a.nick,'')),lower($4))>0 OR strpos(lower(COALESCE(c.username,'')),lower($5))>0) ORDER BY a.account_id LIMIT 100")
+    let rows = crate::db::query("SELECT a.account_id,a.nick,c.username,MAX(COALESCE(a.last_login,''),COALESCE(a.last_logout,'')) AS last_online FROM accounts a LEFT JOIN credentials c ON c.login_id=a.login_id WHERE a.account_id>$1 AND ($2='' OR CAST(a.account_id AS TEXT)=$3 OR instr(lower(COALESCE(a.nick,'')),lower($4))>0 OR instr(lower(COALESCE(c.username,'')),lower($5))>0) ORDER BY a.account_id LIMIT 100")
         .bind(req.after.unwrap_or(0)).bind(&query).bind(&query).bind(&query).bind(&query).fetch_all(&state.db).await?;
     let players: Vec<_> = rows.iter().map(|row| serde_json::json!({
         "AccountId":row.get::<i64,_>("account_id"),
@@ -377,7 +377,7 @@ pub async fn gm_unlock_all(
 
     // Set team level high enough to access all content
     crate::db::query(
-        "UPDATE user_info SET team_level = GREATEST(team_level, 90) WHERE account_id = $1"
+        "UPDATE user_info SET team_level = MAX(team_level, 90) WHERE account_id = $1"
     )
     .bind(account_id)
     .execute(&state.db)
@@ -495,7 +495,7 @@ pub async fn gm_reset_account(
 /// (`tutorial::grant_item_rolled`): story recruits get sequential IDs, so
 /// reusing the hero index as the ID collided with them. Callers hold the
 /// account lock so concurrent grants cannot pick the same ID.
-async fn grant_hero(db: &mut sqlx::PgConnection, account_id: i64, hero_index: i32, star: i32, transcend: i32, level: i32) -> Result<Option<i64>> {
+async fn grant_hero(db: &mut crate::database::DbConn, account_id: i64, hero_index: i32, star: i32, transcend: i32, level: i32) -> Result<Option<i64>> {
     Ok(crate::db::query_scalar("INSERT INTO heroes (account_id, hero_id, hero_index, star, transcend, level, skill_level_1, skill_level_2, skill_level_3, skill_level_4) SELECT $1, COALESCE(MAX(hero_id), 0) + 1, $2, $3, $4, $5, 1, 1, 1, 1 FROM heroes WHERE account_id = $1 HAVING NOT EXISTS (SELECT 1 FROM heroes WHERE account_id = $1 AND hero_index = $2) RETURNING unique_hero_id")
         .bind(account_id).bind(hero_index).bind(star).bind(transcend).bind(level)
         .fetch_optional(&mut *db).await?)
@@ -555,7 +555,7 @@ pub async fn gm_add_all_heroes(
     for &hero_index in ALL_HERO_INDICES {
         if grant_hero(&mut tx, account_id, hero_index, star, transcend, level).await?.is_some() {
             heroes_added += 1;
-        } else if crate::db::query("UPDATE heroes SET star=GREATEST(star,$3), transcend=GREATEST(transcend,$4), level=GREATEST(level,$5) WHERE account_id=$1 AND hero_index=$2 AND (star<$3 OR transcend<$4 OR level<$5)")
+        } else if crate::db::query("UPDATE heroes SET star=MAX(star,$3), transcend=MAX(transcend,$4), level=MAX(level,$5) WHERE account_id=$1 AND hero_index=$2 AND (star<$3 OR transcend<$4 OR level<$5)")
             .bind(account_id).bind(hero_index).bind(star).bind(transcend).bind(level)
             .execute(&mut *tx).await?.rows_affected() > 0
         {

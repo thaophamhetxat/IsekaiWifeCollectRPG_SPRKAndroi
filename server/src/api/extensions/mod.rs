@@ -12,7 +12,7 @@ use crate::{
 };
 use axum::{body::Bytes, extract::State, Json};
 use serde_json::{json, Value};
-use sqlx::{PgConnection};
+use crate::database::DbConn;
 use crate::db::RowExt;
 use std::collections::BTreeSet;
 pub(crate) mod buffs;
@@ -20,7 +20,7 @@ pub(crate) mod consumables;
 pub(crate) mod cosmetics;
 mod equipment;
 mod npc;
-pub(crate) async fn npc_friendly_snapshot(db: &mut PgConnection,state: &AppState,account:i64)->Result<Vec<Value>> {
+pub(crate) async fn npc_friendly_snapshot(db: &mut DbConn,state: &AppState,account:i64)->Result<Vec<Value>> {
     npc::snapshot(db,state,account).await
 }
 pub(crate) mod punishment;
@@ -201,7 +201,7 @@ pub(crate) fn equip_item(state: &AppState, item: i64) -> Option<&Value> {
     };
     index.get(&item).and_then(|i| state.tables.extensions.rows("EquipItem").get(*i))
 }
-pub(crate) async fn equip(db: &mut PgConnection, account: i64, slot: i64) -> Result<EquipItemInfo> {
+pub(crate) async fn equip(db: &mut DbConn, account: i64, slot: i64) -> Result<EquipItemInfo> {
     let r = crate::db::query(
         "SELECT * FROM equip_items WHERE account_id=$1 AND slot_index=$2 AND inventory_type=0",
     )
@@ -213,7 +213,7 @@ pub(crate) async fn equip(db: &mut PgConnection, account: i64, slot: i64) -> Res
     Ok(EquipItemInfo::from_row(&r))
 }
 pub(crate) async fn save_equip(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     eq: &EquipItemInfo,
 ) -> Result<()> {
@@ -244,10 +244,10 @@ pub(crate) async fn save_equip(
     .await?;
     Ok(())
 }
-pub(crate) async fn material(db: &mut PgConnection, account: i64, slot: i64) -> Result<EquipItemInfo> {
+pub(crate) async fn material(db: &mut DbConn, account: i64, slot: i64) -> Result<EquipItemInfo> {
     material_checked(db, account, slot, false).await
 }
-async fn material_checked(db: &mut PgConnection, account: i64, slot: i64, disposing: bool) -> Result<EquipItemInfo> {
+async fn material_checked(db: &mut DbConn, account: i64, slot: i64, disposing: bool) -> Result<EquipItemInfo> {
     let eq = equip(db, account, slot).await?;
     if eq.locked != 0 {
         return Err(rule("LockedEquip"));
@@ -277,16 +277,16 @@ async fn material_checked(db: &mut PgConnection, account: i64, slot: i64, dispos
     Ok(eq)
 }
 /// `remove_equip` for a batch: presets and storage are rewritten once.
-async fn remove_equips(db: &mut PgConnection, account: i64, slots: &BTreeSet<i64>) -> Result<()> {
+async fn remove_equips(db: &mut DbConn, account: i64, slots: &BTreeSet<i64>) -> Result<()> {
     crate::api::heroes::presets::forget_equipments(db, account, slots).await?;
-    crate::db::query("DELETE FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT sprk_json_ints($2))")
+    crate::db::query("DELETE FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT value FROM json_each($2))")
         .bind(account)
         .bind(json!(slots).to_string())
         .execute(&mut *db)
         .await?;
     Ok(())
 }
-async fn remove_equip(db: &mut PgConnection, account: i64, slot: i32) -> Result<()> {
+async fn remove_equip(db: &mut DbConn, account: i64, slot: i32) -> Result<()> {
     crate::api::heroes::presets::forget_equipment(db, account, slot as i64).await?;
     crate::db::query("DELETE FROM equip_items WHERE account_id=$1 AND slot_index=$2")
         .bind(account)
@@ -330,7 +330,7 @@ fn roll(chance: i64, scale: i64) -> bool {
     rand::rng().random_range(0..scale) < chance.clamp(0, scale)
 }
 
-pub(crate) async fn get(db: &mut PgConnection, account: i64, kind: &str, id: i64) -> Result<Value> {
+pub(crate) async fn get(db: &mut DbConn, account: i64, kind: &str, id: i64) -> Result<Value> {
     use crate::api::system::prefetch;
     let text: Option<String> = match prefetch::get(prefetch::Table::Extension, account, kind, id) {
         Some(row) => row,
@@ -348,7 +348,7 @@ pub(crate) async fn get(db: &mut PgConnection, account: i64, kind: &str, id: i64
         .map(|v| v.unwrap_or(Value::Null))
 }
 pub(crate) async fn put(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     kind: &str,
     id: i64,
@@ -360,7 +360,7 @@ pub(crate) async fn put(
     Ok(())
 }
 pub(crate) async fn list(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     kind: &str,
 ) -> Result<Vec<Value>> {
@@ -377,7 +377,7 @@ pub(crate) async fn list(
 }
 
 pub(crate) async fn misc(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
 ) -> Result<serde_json::Map<String, Value>> {
     let mut out = json!({"RenewOptionEquipItemSlotIndex":0,"RenewOptionResultIndex":0,"RenewOptionResultStep":0,"RenewOptionSlotIndex":0,"RenewEnchantOptionEquipItemSlotIndex":0,"RenewEnchantOptionResultIndex":0,"RenewEnchantOptionResultStep":0,"SoulStoneMileage":0,"RestoreSoulStoneIndices":""});

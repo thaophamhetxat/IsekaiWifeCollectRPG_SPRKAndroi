@@ -12,7 +12,7 @@ use crate::{
 };
 use axum::{body::Bytes, extract::State, Json};
 use serde_json::{json, Value};
-use sqlx::{PgConnection};
+use crate::database::DbConn;
 use crate::db::RowExt;
 
 #[path = "package_rewards.rs"]
@@ -47,13 +47,13 @@ pub(crate) fn data(state: &AppState, index: i32) -> Result<&Value> {
         .ok_or_else(|| rule("ItemDataNotFound"))
 }
 /// Read-only: whether `init` would write nothing for this account.
-pub(crate) async fn initialized(db: &mut PgConnection, state: &AppState, account: i64) -> Result<bool> {
+pub(crate) async fn initialized(db: &mut DbConn, state: &AppState, account: i64) -> Result<bool> {
     let slots = state.tables.inventory.constant("CraftSlotCountMin", 2);
     Ok(crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM inventory_settings WHERE account_id=$1) AND (SELECT COUNT(*) FROM craft_slots WHERE account_id=$2 AND slot_index BETWEEN 1 AND $3) = $4")
         .bind(account).bind(account).bind(slots).bind(slots)
         .fetch_one(db).await?)
 }
-pub(crate) async fn init(db: &mut PgConnection, state: &AppState, account: i64) -> Result<()> {
+pub(crate) async fn init(db: &mut DbConn, state: &AppState, account: i64) -> Result<()> {
     // Check persisted state instead of caching initialization before its caller's
     // transaction commits. This also repairs old accounts and missing slots.
     // Nothing removes these rows, so an initialized account needs no lock
@@ -77,7 +77,7 @@ pub(crate) async fn init(db: &mut PgConnection, state: &AppState, account: i64) 
     Ok(())
 }
 pub(crate) async fn consume(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     index: i32,
     count: i32,
@@ -96,7 +96,7 @@ pub(crate) async fn consume(
     )
 }
 pub(crate) async fn money(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     kind: &str,
     amount: i64,
@@ -146,7 +146,7 @@ const EQUIP_BAG_COUNT: &str = "SELECT COUNT(*) FROM equip_items WHERE account_id
     SELECT equip_item_slot_index_10 FROM heroes WHERE account_id=$1 AND equip_item_slot_index_10 IS NOT NULL)";
 
 pub(crate) async fn capacity(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     inventory: i32,
@@ -160,7 +160,7 @@ pub(crate) async fn capacity(
 
 /// Bag size minus unequipped items; negative when over capacity.
 pub(crate) async fn free_slots(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     inventory: i32,
@@ -172,7 +172,7 @@ pub(crate) async fn free_slots(
     };
     // The bag's extension and its unequipped pieces in one statement.
     let (extend, count): (i64, i64) = crate::db::query_as(sqlx::AssertSqlSafe(format!(
-        "SELECT COALESCE((SELECT {column} FROM inventory_settings WHERE account_id=$1),0)::bigint,({EQUIP_BAG_COUNT})"
+        "SELECT COALESCE((SELECT {column} FROM inventory_settings WHERE account_id=$1),0),({EQUIP_BAG_COUNT})"
     )))
     .bind(account)
     .bind(inventory)
@@ -204,7 +204,7 @@ pub(crate) async fn free_slots(
     Ok(base + extend * size - count)
 }
 pub(crate) async fn give(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     grant: ItemGrant,
@@ -215,7 +215,7 @@ pub(crate) async fn give(
 /// `give`; with `bag_checked`, the caller has already made sure the bag holds
 /// the equipment (`PackageRewards` counts it once per batch, not per piece).
 pub(super) async fn give_with(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     grant: ItemGrant,
@@ -368,7 +368,7 @@ const OVERFLOW_MAIL_EQUIPMENT: usize = 25;
 
 /// Persist overflowed equipment now (never only in memory), appending to the
 /// batch's open overflow mail while it has room.
-async fn mail_overflow(db: &mut PgConnection, account: i64, rewards: &mut Rewards, equipment: Vec<EquipItemInfo>) -> Result<()> {
+async fn mail_overflow(db: &mut DbConn, account: i64, rewards: &mut Rewards, equipment: Vec<EquipItemInfo>) -> Result<()> {
     for equip in equipment {
         match rewards.overflow_mail.as_mut() {
             Some((id, held)) if held.len() < OVERFLOW_MAIL_EQUIPMENT => {
@@ -389,7 +389,7 @@ async fn mail_overflow(db: &mut PgConnection, account: i64, rewards: &mut Reward
     Ok(())
 }
 pub(crate) async fn reward(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     index: i32,
@@ -401,7 +401,7 @@ pub(crate) async fn reward(
 /// Apply the additive loot percentage to this drop roll; currencies and first-clear
 /// rewards use their own paths. Equipment copies still roll their own options.
 pub(crate) async fn reward_with_loot_bonus(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     index: i32,
@@ -413,7 +413,7 @@ pub(crate) async fn reward_with_loot_bonus(
 }
 
 async fn reward_with_loot_bonus_batched(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     index: i32,
@@ -512,7 +512,7 @@ async fn reward_with_loot_bonus_batched(
     Ok(())
 }
 pub(crate) async fn reward_response(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     mut r: Rewards,
@@ -550,7 +550,7 @@ endpoint!(
     unset_chest
 );
 async fn complete_achievement_token(
-    db: &mut PgConnection, state: &AppState, account: i64, potion: &Value, amount: i64,
+    db: &mut DbConn, state: &AppState, account: i64, potion: &Value, amount: i64,
 ) -> Result<Value> {
     // The recovered Guild Conquest mail token awards one victory towards the
     // WinGuildSuppress achievement. The action comes from trusted item data,
@@ -620,7 +620,7 @@ async fn handle(state: AppState, body: Bytes, action: &str) -> Result<Json<Value
     }
 }
 async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -1177,7 +1177,7 @@ fn pairs(req: &Request, counts_key: &str) -> Result<Vec<(i32, i32)>> {
     Ok(combined.into_iter().collect())
 }
 async fn sell_or_break(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -1245,7 +1245,7 @@ async fn sell_or_break(
 /// the client shows as a generic network error.
 pub(crate) const EQUIP_BATCH_LIMIT: usize = 5000;
 async fn equipment_action(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -1324,7 +1324,7 @@ async fn equipment_action(
         // Every piece is validated first; presets and rows are then cleared
         // once for the whole sale instead of re-reading presets per piece.
         crate::api::heroes::presets::forget_equipments(db, account, &sold).await?;
-        crate::db::query("DELETE FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT sprk_json_ints($2))")
+        crate::db::query("DELETE FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT value FROM json_each($2))")
             .bind(account)
             .bind(json!(sold).to_string())
             .execute(&mut *db)
@@ -1343,7 +1343,7 @@ async fn equipment_action(
     Ok(out)
 }
 async fn expand(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -1437,7 +1437,7 @@ pub async fn get_inventory(State(state): State<AppState>, body: Bytes) -> Result
 }
 
 pub(crate) async fn activate_booster(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     index: i32,
@@ -1456,7 +1456,7 @@ pub(crate) async fn activate_booster(
 }
 
 async fn activate_booster_definition(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     count: i32,
@@ -1472,7 +1472,7 @@ async fn activate_booster_definition(
         .ok().filter(|id| *id > 0).ok_or_else(|| rule("BoosterDataNotFound"))?;
     normalize_booster_timers(db, state, account).await?;
     let now = state.server_time_str();
-    let row=crate::db::query("INSERT INTO item_boosters(account_id,item_index,start_time,end_time) VALUES ($1,$2,$3,sprk_datetime($4,$5)) ON CONFLICT(account_id,item_index) DO UPDATE SET start_time=CASE WHEN item_boosters.end_time>excluded.start_time THEN item_boosters.start_time ELSE excluded.start_time END,end_time=sprk_datetime(GREATEST(item_boosters.end_time,excluded.start_time),$6) RETURNING start_time,end_time")
+    let row=crate::db::query("INSERT INTO item_boosters(account_id,item_index,start_time,end_time) VALUES ($1,$2,$3,datetime($4,$5)) ON CONFLICT(account_id,item_index) DO UPDATE SET start_time=CASE WHEN item_boosters.end_time>excluded.start_time THEN item_boosters.start_time ELSE excluded.start_time END,end_time=datetime(MAX(item_boosters.end_time,excluded.start_time),$6) RETURNING start_time,end_time")
         .bind(account).bind(index).bind(&now).bind(&now).bind(format!("+{duration} seconds")).bind(format!("+{duration} seconds")).fetch_one(db).await?;
     Ok(
         json!({"ItemIndex":index,"StartTime":row.get::<String,_>("start_time"),"EndTime":row.get::<String,_>("end_time")}),
@@ -1501,12 +1501,12 @@ fn booster_aliases(state: &AppState) -> Vec<i32> {
 /// `normalize_booster_timers` followed by a read would return them: one read
 /// unless a legacy alias row is left to merge.
 pub(crate) async fn active_boosters(
-    db: &mut PgConnection, state: &AppState, account: i64, started_only: bool,
+    db: &mut DbConn, state: &AppState, account: i64, started_only: bool,
 ) -> Result<Vec<i32>> {
     let aliases = booster_aliases(state);
     let mut normalized = false;
     loop {
-        let rows: Vec<(i32, bool, bool)> = crate::db::query_as("SELECT item_index,end_time>sprk_datetime('now'),start_time<=sprk_datetime('now') FROM item_boosters WHERE account_id=$1")
+        let rows: Vec<(i32, bool, bool)> = crate::db::query_as("SELECT item_index,end_time>datetime('now'),start_time<=datetime('now') FROM item_boosters WHERE account_id=$1")
             .bind(account).fetch_all(&mut *db).await?;
         if !normalized && rows.iter().any(|(index, ..)| aliases.contains(index)) {
             normalize_booster_timers(db, state, account).await?;
@@ -1519,13 +1519,13 @@ pub(crate) async fn active_boosters(
 }
 
 pub(crate) async fn normalize_booster_timers(
-    db: &mut PgConnection, state: &AppState, account: i64,
+    db: &mut DbConn, state: &AppState, account: i64,
 ) -> Result<()> {
     let now = state.server_time_str();
     let aliases = booster_aliases(state);
     if aliases.is_empty() { return Ok(()); }
     // Almost every account has no legacy alias row left: find them in one read.
-    let present: Vec<i32> = crate::db::query_scalar("SELECT item_index FROM item_boosters WHERE account_id=$1 AND item_index IN (SELECT sprk_json_ints($2))")
+    let present: Vec<i32> = crate::db::query_scalar("SELECT item_index FROM item_boosters WHERE account_id=$1 AND item_index IN (SELECT value FROM json_each($2))")
         .bind(account).bind(serde_json::to_string(&aliases).map_err(|e| ServerError::Internal(e.to_string()))?)
         .fetch_all(&mut *db).await?;
     for (&index, data) in &state.tables.inventory.boosters {
@@ -1540,8 +1540,8 @@ pub(crate) async fn normalize_booster_timers(
             SELECT account_id,$1,start_time,end_time FROM item_boosters
             WHERE account_id=$2 AND item_index=$3 AND end_time>$4
             ON CONFLICT(account_id,item_index) DO UPDATE SET
-            start_time=CASE WHEN item_boosters.end_time>$5 THEN LEAST(item_boosters.start_time,excluded.start_time) ELSE excluded.start_time END,
-            end_time=sprk_datetime(GREATEST(item_boosters.end_time,$6), '+' || (sprk_epoch(excluded.end_time)-sprk_epoch($7)) || ' seconds')")
+            start_time=CASE WHEN item_boosters.end_time>$5 THEN MIN(item_boosters.start_time,excluded.start_time) ELSE excluded.start_time END,
+            end_time=datetime(MAX(item_boosters.end_time,$6), '+' || (CAST(strftime('%s',excluded.end_time) AS INTEGER)-CAST(strftime('%s',$7) AS INTEGER)) || ' seconds')")
             .bind(group).bind(account).bind(index).bind(&now)
             .bind(&now).bind(&now).bind(&now).execute(&mut *db).await?;
         crate::db::query("DELETE FROM item_boosters WHERE account_id=$1 AND item_index=$2")
@@ -1550,10 +1550,10 @@ pub(crate) async fn normalize_booster_timers(
     Ok(())
 }
 
-async fn booster_snapshot(db: &mut PgConnection, state: &AppState, account: i64) -> Result<Vec<Value>> {
+async fn booster_snapshot(db: &mut DbConn, state: &AppState, account: i64) -> Result<Vec<Value>> {
     normalize_booster_timers(db, state, account).await?;
     let rows =
-        crate::db::query("SELECT * FROM item_boosters WHERE account_id=$1 AND end_time>sprk_datetime('now') ORDER BY item_index")
+        crate::db::query("SELECT * FROM item_boosters WHERE account_id=$1 AND end_time>datetime('now') ORDER BY item_index")
             .bind(account)
             .fetch_all(db)
             .await?;
@@ -1677,13 +1677,13 @@ pub(crate) fn make_options(
         as i32;
     Ok(())
 }
-async fn save_options(db: &mut PgConnection, account: i64, item: &EquipItemInfo) -> Result<()> {
+async fn save_options(db: &mut DbConn, account: i64, item: &EquipItemInfo) -> Result<()> {
     crate::db::query("UPDATE equip_items SET option_index_1=$1,option_step_1=$2,option_index_2=$3,option_step_2=$4,option_index_3=$5,option_step_3=$6,option_index_4=$7,option_step_4=$8,rune_slot_count=$9 WHERE account_id=$10 AND slot_index=$11")
         .bind(item.option_index_1).bind(item.option_step_1).bind(item.option_index_2).bind(item.option_step_2).bind(item.option_index_3).bind(item.option_step_3).bind(item.option_index_4).bind(item.option_step_4).bind(item.rune_slot_count).bind(account).bind(item.slot_index).execute(db).await?;
     Ok(())
 }
 async fn dismantle_runes(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,

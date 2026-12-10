@@ -49,6 +49,22 @@ pub struct AppState {
     #[allow(dead_code)]
     pub server_start_time: chrono::DateTime<chrono::Utc>,
     pub tables: Arc<GameTables>,
+    /// Offline SQLite mode (`SPRK_OFFLINE_MODE`, default `true` in production):
+    /// disables online Chat broadcast, Friendly Duel, Co-op rooms / `/ws/battle`,
+    /// routes Arena straight to bot fallback, and slows mail notification polling.
+    pub offline_mode: bool,
+}
+
+/// Read `SPRK_OFFLINE_MODE` from the environment (defaults to `true` for the
+/// SQLite single-player server; set `SPRK_OFFLINE_MODE=0` for online mode).
+pub(crate) fn offline_mode_from_env() -> bool {
+    match std::env::var("SPRK_OFFLINE_MODE") {
+        Ok(raw) => !matches!(
+            raw.trim().to_ascii_lowercase().as_str(),
+            "0" | "false" | "no" | "off"
+        ),
+        Err(_) => true,
+    }
 }
 
 impl AppState {
@@ -67,7 +83,14 @@ impl AppState {
             last_stages: Arc::new(std::sync::Mutex::new(Default::default())),
             server_start_time: chrono::Utc::now(),
             tables: Arc::new(tables),
+            offline_mode: false,
         }
+    }
+
+    /// Enable or disable Offline mode (`SPRK_OFFLINE_MODE`).
+    pub(crate) fn with_offline_mode(mut self, offline_mode: bool) -> Self {
+        self.offline_mode = offline_mode;
+        self
     }
 
     /// Serve standalone reads from `reads` instead of queuing on the writer.

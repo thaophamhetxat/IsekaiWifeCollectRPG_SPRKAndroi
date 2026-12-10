@@ -182,7 +182,7 @@ async fn free_shop_packages_are_once_daily_and_restore_after_reset() {
         for expected in 1..=2 {
             if expected == 2 {
                 // Reset only this package's ledger to simulate the next UTC day.
-                crate::db::query("UPDATE extension_state SET data=sprk_json_set(data,'$.Period',-1) WHERE account_id=$1 AND kind='product' AND idx=$2")
+                crate::db::query("UPDATE extension_state SET data=json_set(data,'$.Period',-1) WHERE account_id=$1 AND kind='product' AND idx=$2")
                     .bind(a).bind(id).execute(&s.db).await.unwrap();
                 let refreshed = shop_snapshot(&s, a).await.unwrap();
                 assert_eq!(refreshed["PlayerProductPurchaseInfos"].as_array().unwrap().iter()
@@ -335,7 +335,7 @@ async fn recovered_shop_purchases_are_atomic_limited_and_restore_after_reset() {
     let snapshot = shop_snapshot(&s, a).await.unwrap();
     assert_eq!(snapshot["PlayerProductPurchaseInfos"].as_array().unwrap().iter()
         .find(|v| v["ProductIndex"] == 3093009).unwrap()["PurchasedCount"], 1);
-    crate::db::query("UPDATE extension_state SET data=sprk_json_set(data,'$.Period',-1) WHERE account_id=$1 AND kind='product' AND idx=3093009")
+    crate::db::query("UPDATE extension_state SET data=json_set(data,'$.Period',-1) WHERE account_id=$1 AND kind='product' AND idx=3093009")
         .bind(a).execute(&s.db).await.unwrap();
     let snapshot = shop_snapshot(&s, a).await.unwrap();
     assert_eq!(snapshot["PlayerProductPurchaseInfos"].as_array().unwrap().iter()
@@ -628,7 +628,7 @@ async fn incubation_checks_time_identity_and_replay() {
         .await["Result"],
         "Success"
     );
-    crate::db::query("UPDATE extension_state SET data=sprk_json_set(data,'$.CompletedTime','2000-01-01 00:00:00') WHERE kind='pet_slot'").execute(&s.db).await.unwrap();
+    crate::db::query("UPDATE extension_state SET data=json_set(data,'$.CompletedTime','2000-01-01 00:00:00') WHERE kind='pet_slot'").execute(&s.db).await.unwrap();
     let v = call(
         &s,
         &u,
@@ -638,7 +638,7 @@ async fn incubation_checks_time_identity_and_replay() {
     .await;
     ok(&v);
     assert_eq!(v["PetAddResultInfos"].as_array().unwrap().len(), 1);
-    assert_eq!(crate::db::query_scalar::<i64>("SELECT SUM(value)::bigint FROM progression_metrics WHERE account_id=$1 AND kind='UsePetIncubator'")
+    assert_eq!(crate::db::query_scalar::<i64>("SELECT SUM(value) FROM progression_metrics WHERE account_id=$1 AND kind='UsePetIncubator'")
         .bind(account(&u)).fetch_one(&s.db).await.unwrap(),1);
     assert_ne!(
         call(
@@ -758,6 +758,7 @@ async fn event_features_close_outside_their_festival() {
     for key in ["world-tree", "ophelia-summer", "ophelia-autumn", "ophelia-winter", "lakrak-forge"] {
         crate::api::festivals::set_override(&mut db, &s, key, "Closed", 2).await.unwrap();
     }
+    drop(db);
     for (path, args) in [("event_step/get_event_step_info", ""), ("event_step/put_event_step", ""),
         ("item/event_craft_item", "CraftIndex=1&CraftCount=1"),
         ("item/reward_event_roulette", "RouletteIndex=1&RouletteCount=1"),
@@ -1242,7 +1243,7 @@ async fn concurrent_purchase_limit_and_capacity_failure_do_not_spend() {
         1
     );
     let before = balance(&s, &u, "gold").await;
-    crate::db::query("WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM n WHERE x<300) INSERT INTO equip_items(account_id,item_index,created_time) SELECT $1,1001,sprk_datetime('now') FROM n").bind(account(&u)).execute(&s.db).await.unwrap();
+    crate::db::query("WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM n WHERE x<300) INSERT INTO equip_items(account_id,item_index,created_time) SELECT $1,1001,datetime('now') FROM n").bind(account(&u)).execute(&s.db).await.unwrap();
     assert_ne!(
         call(&s, &u, "shop/buy_payshop_product", "Index=920003").await["Result"],
         "Success"

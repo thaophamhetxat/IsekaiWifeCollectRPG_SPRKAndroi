@@ -301,7 +301,7 @@ pub async fn login(
 
     // Check if account exists
     let existing_account = crate::db::query(
-        "SELECT account_id, sprk_display_nick(account_id,nick) AS nick, session_key FROM accounts WHERE login_id = $1"
+        "SELECT account_id, (CASE WHEN nick IS NULL OR nick = '' THEN nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = accounts.account_id), '') || nick END) AS nick, session_key FROM accounts WHERE login_id = $1"
     )
     .bind(&login_id)
     .fetch_optional(&state.db)
@@ -375,7 +375,7 @@ pub async fn login(
 
     // Update session in database
     crate::db::query(
-        "UPDATE accounts SET session_key = $1, aes_key = $2, last_login = sprk_datetime('now') WHERE account_id = $3"
+        "UPDATE accounts SET session_key = $1, aes_key = $2, last_login = datetime('now') WHERE account_id = $3"
     )
     .bind(&session_key)
     .bind(&aes_key)

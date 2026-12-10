@@ -2,7 +2,7 @@ use super::*;
 use crate::api::heroes;
 use std::collections::BTreeSet;
 
-pub(crate) async fn arena_history(db:&mut PgConnection,s:&AppState,owner:i64,kind:i64,accounts:&[Value],participants:&[i64],win_left:bool,play_ms:i64,logs:&str)->Result<()> {
+pub(crate) async fn arena_history(db:&mut DbConn,s:&AppState,owner:i64,kind:i64,accounts:&[Value],participants:&[i64],win_left:bool,play_ms:i64,logs:&str)->Result<()> {
     if logs.is_empty() || accounts.len()!=2 {return Ok(());}
     let winner=usize::from(!win_left);let loser=1-winner;
     let before=|side:usize|accounts[side]["BattleInfo"]["MatchScore"].as_i64().unwrap_or(0);
@@ -16,7 +16,7 @@ pub(crate) async fn arena_history(db:&mut PgConnection,s:&AppState,owner:i64,kin
 }
 
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -73,11 +73,11 @@ pub(super) async fn execute(
         _ => honor(db, s, a, r, path).await,
     }
 }
-fn replay(r: &sqlx::postgres::PgRow, data: bool) -> Value {
+fn replay(r: &crate::database::DbRow, data: bool) -> Value {
     json!({"Uid":r.get::<i64,_>("id"),"Info":r.get::<String,_>("info"),"Data":if data{Some(r.get::<String,_>("data"))}else{None}})
 }
 async fn save(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -145,12 +145,12 @@ async fn save(
             .execute(&mut *db)
             .await?;
     }
-    crate::db::query("DELETE FROM service_replays WHERE id IN (SELECT id FROM service_replays WHERE owner=$1 ORDER BY id DESC OFFSET $2)").bind(owner).bind(setting(s,"ReplayLimitPerAccount",100).clamp(1,1000)).execute(db).await?;
+    crate::db::query("DELETE FROM service_replays WHERE id IN (SELECT id FROM service_replays WHERE owner=$1 ORDER BY id DESC LIMIT -1 OFFSET $2)").bind(owner).bind(setting(s,"ReplayLimitPerAccount",100).clamp(1,1000)).execute(db).await?;
     Ok(json!({"ReplayUid":id}))
 }
 /// Snapshot at entry so later level-ups, selling, and equipment changes do not rewrite a recommendation.
 /// Three statements for the whole party: heroes, rune options and equipment.
-pub(crate) async fn snapshot(db: &mut PgConnection, a: i64, party: &[i64]) -> Result<Value> {
+pub(crate) async fn snapshot(db: &mut DbConn, a: i64, party: &[i64]) -> Result<Value> {
     let mut hs = heroes::infos(db, a, party).await?;
     let options = crate::api::extensions::punishment::options_for(db, a, &hs).await?;
     let mut slots = vec![];
@@ -165,7 +165,7 @@ pub(crate) async fn snapshot(db: &mut PgConnection, a: i64, party: &[i64]) -> Re
     let mut stored = std::collections::HashMap::new();
     if !slots.is_empty() {
         let list = serde_json::to_string(&slots).map_err(|e| ServerError::Internal(e.to_string()))?;
-        for r in crate::db::query("SELECT * FROM equip_items WHERE account_id=$1 AND inventory_type=0 AND slot_index IN (SELECT sprk_json_ints($2))")
+        for r in crate::db::query("SELECT * FROM equip_items WHERE account_id=$1 AND inventory_type=0 AND slot_index IN (SELECT value FROM json_each($2))")
             .bind(a).bind(list).fetch_all(&mut *db).await? {
             let eq = crate::models::equip::EquipItemInfo::from_row(&r);
             stored.insert(eq.slot_index as i64, eq);
@@ -179,7 +179,7 @@ pub(crate) async fn snapshot(db: &mut PgConnection, a: i64, party: &[i64]) -> Re
 pub(crate) const RECOMMENDED_DECKS: i64 = 10;
 
 pub(crate) async fn record_clear(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     a: i64,
     entry: &Value,
     seconds: i64,
@@ -199,7 +199,7 @@ pub(crate) async fn record_clear(
     // that many rows are ahead of it. Both kinds in one statement; most clears
     // neither rank nor improve and write nothing.
     let stored: Vec<i64> = crate::db::query_scalar("INSERT INTO service_decks(account,chapter,dungeon,difficulty,kind,metric,data) \
-        SELECT $1,$2,$3,$4,r.kind,r.metric,$7 FROM (VALUES (0::bigint,$5::bigint),(1::bigint,$6::bigint)) r(kind,metric) \
+        SELECT $1,$2,$3,$4,r.kind,r.metric,$7 FROM (SELECT 0 AS kind, $5 AS metric UNION ALL SELECT 1 AS kind, $6 AS metric) r \
         WHERE (SELECT COUNT(*) FROM service_decks d WHERE d.chapter=$2 AND d.dungeon=$3 AND d.difficulty=$4 AND d.kind=r.kind AND (d.metric,d.account)<(r.metric,$1))<$8 \
         ON CONFLICT(account,chapter,dungeon,difficulty,kind) DO UPDATE SET metric=excluded.metric,data=excluded.data WHERE excluded.metric<service_decks.metric RETURNING kind")
         .bind(a).bind(chapter).bind(dungeon).bind(difficulty).bind(levels).bind(seconds).bind(v.to_string()).bind(RECOMMENDED_DECKS)
@@ -213,7 +213,7 @@ pub(crate) async fn record_clear(
     Ok(())
 }
 async fn honor(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -232,7 +232,7 @@ async fn honor(
     // Rank source is persisted server score state; no ranking payload is accepted from clients.
     let source=match kind {
         1=>"SELECT account AS id,season,MAX(score) AS score,0 AS wins,0 AS losses,MAX(boss) AS idx FROM battle_scores WHERE family='world_boss' GROUP BY account,season",
-        2=>"SELECT guild_id AS id,season,SUM(score)::bigint AS score,0 AS wins,0 AS losses,0 AS idx FROM guild_battle_scores WHERE kind='suppress' GROUP BY guild_id,season",
+        2=>"SELECT guild_id AS id,season,SUM(score) AS score,0 AS wins,0 AS losses,0 AS idx FROM guild_battle_scores WHERE kind='suppress' GROUP BY guild_id,season",
         3=>"SELECT account AS id,season,score,wins,losses,0 AS idx FROM arena_scores WHERE kind=0",
         _=>"SELECT account AS id,season,score,wins,losses,0 AS idx FROM arena_scores WHERE kind=1"
     };
@@ -289,7 +289,7 @@ async fn honor(
                 None => continue,
             }
         } else {
-            let u=crate::db::query("SELECT sprk_display_nick(a.account_id,a.nick) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1").bind(id).fetch_optional(&mut *db).await?;
+            let u=crate::db::query("SELECT (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1").bind(id).fetch_optional(&mut *db).await?;
             match u {
                 Some(u) => (
                     u.get::<String, _>("nick"),
@@ -302,7 +302,7 @@ async fn honor(
         let mut deck = vec![];
         if matches!(kind, 3 | 4) {
             // Honor keeps the registration in arena_snapshots; older runs inline.
-            let saved:Option<String>=crate::db::query_scalar::<Option<String>>("SELECT COALESCE(p.data,sprk_json_text(r.data,'$.Register.AccountInfo')) FROM arena_runs r LEFT JOIN arena_snapshots p ON p.run=r.id WHERE r.account=$1 AND r.kind=$2 AND r.status='complete' AND r.season=$3 ORDER BY r.id DESC LIMIT 1").bind(id).bind(if kind==3{0}else{1}).bind(selected).fetch_optional(&mut *db).await?.flatten();
+            let saved:Option<String>=crate::db::query_scalar::<Option<String>>("SELECT COALESCE(p.data,json_extract(r.data,'$.Register.AccountInfo')) FROM arena_runs r LEFT JOIN arena_snapshots p ON p.run=r.id WHERE r.account=$1 AND r.kind=$2 AND r.status='complete' AND r.season=$3 ORDER BY r.id DESC LIMIT 1").bind(id).bind(if kind==3{0}else{1}).bind(selected).fetch_optional(&mut *db).await?.flatten();
             if let Some(saved) = saved {
                 let saved: Value = serde_json::from_str(&saved).map_err(|_| rule("Fail"))?;
                 for h in saved["HeroInfos"]

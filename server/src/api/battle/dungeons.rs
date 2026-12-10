@@ -40,7 +40,7 @@ pub(crate) const EVENT_TICKET: i64 = 12;
 const EVENT_TICKET_CHAPTER: &str = "event_ticket_chapter";
 const EVENT_TICKET_SLOT: i64 = 1_000_000;
 
-pub(crate) async fn set_event_ticket_chapter(db: &mut PgConnection, a: i64, chapter: i64) -> Result<()> {
+pub(crate) async fn set_event_ticket_chapter(db: &mut DbConn, a: i64, chapter: i64) -> Result<()> {
     if chapter > 0 && get(db, a, EVENT_TICKET_CHAPTER, 0).await?["Chapter"].as_i64() != Some(chapter) {
         put(db, a, EVENT_TICKET_CHAPTER, 0, &json!({"Chapter":chapter})).await?;
     }
@@ -48,7 +48,7 @@ pub(crate) async fn set_event_ticket_chapter(db: &mut PgConnection, a: i64, chap
 }
 
 /// The `key` record of a dungeon key; event tickets use their chapter's.
-async fn key_slot(db: &mut PgConnection, a: i64, kind: i64) -> Result<i64> {
+async fn key_slot(db: &mut DbConn, a: i64, kind: i64) -> Result<i64> {
     if kind != EVENT_TICKET {
         return Ok(kind);
     }
@@ -57,7 +57,7 @@ async fn key_slot(db: &mut PgConnection, a: i64, kind: i64) -> Result<i64> {
 }
 
 pub(crate) async fn charge(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     kind: i64,
@@ -76,7 +76,7 @@ pub(crate) async fn charge(
 
 // Deduct a validated cost without awarding stamina EXP twice.
 pub(super) async fn charge_reserved(
-    db: &mut PgConnection, s: &AppState, a: i64, kind: i64, cost: i64,
+    db: &mut DbConn, s: &AppState, a: i64, kind: i64, cost: i64,
 ) -> Result<Value> {
     if cost < 0 {
         return Err(rule("InvalidCost"));
@@ -383,7 +383,7 @@ mod shakmeh_charge_tests {
         assert_eq!(result["NewValue"], 4);
     }
 }
-pub(super) async fn stamina_exp(db: &mut PgConnection, s: &AppState, a: i64, cost: i64) -> Result<Value> {
+pub(super) async fn stamina_exp(db: &mut DbConn, s: &AppState, a: i64, cost: i64) -> Result<Value> {
     let rate = settings(s, "RaiderExpPerStamina", 100);
     let amount = cost.checked_mul(rate).filter(|v| *v >= 0)
         .ok_or_else(|| rule("InvalidCost"))?;
@@ -400,7 +400,7 @@ pub(super) async fn stamina_exp(db: &mut PgConnection, s: &AppState, a: i64, cos
 /// "KeyResult":..}`. The first currency result reports the uncapped sum the
 /// native reward gauge animates (it derives converted keys from it); the second
 /// leaves the client holding the stored remainder.
-pub(super) async fn eclipse_points(db: &mut PgConnection, s: &AppState, a: i64, stamina: i64) -> Result<Value> {
+pub(super) async fn eclipse_points(db: &mut DbConn, s: &AppState, a: i64, stamina: i64) -> Result<Value> {
     const KEY: i64 = 22;
     let gain = stamina.max(0).saturating_mul(settings(s, "EclipsePointPerStamina", 100).max(0));
     let exchange = s.tables.live.find("CurrencyType", &[("CurrencyType", 41)])
@@ -442,7 +442,7 @@ pub(super) async fn eclipse_points(db: &mut PgConnection, s: &AppState, a: i64, 
 
 /// Everything spent stamina earns besides Raider EXP: Darkness Corruption
 /// points, Guild Coins and guild Activity Score. Null when nothing changed.
-pub(super) async fn stamina_awards(db: &mut PgConnection, s: &AppState, a: i64, stamina: i64) -> Result<Value> {
+pub(super) async fn stamina_awards(db: &mut DbConn, s: &AppState, a: i64, stamina: i64) -> Result<Value> {
     let mut award = eclipse_points(db, s, a, stamina).await?;
     let guild = crate::api::community::stamina_activity(db, s, a, stamina).await?;
     if let Some(fields) = guild.as_object() {
@@ -475,7 +475,7 @@ pub(super) fn attach_eclipse_points(out: &mut Value, award: &Value) {
     }
 }
 
-pub(super) async fn key_snapshot(db: &mut PgConnection, s: &AppState, a: i64) -> Result<Value> {
+pub(super) async fn key_snapshot(db: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
     let mut out = vec![];
     for (k, key) in KEYS.iter().enumerate().skip(5) {
         if s.tables.services.find("Stamina", &[("StaminaType", k as i64)]).is_some()
@@ -506,7 +506,7 @@ fn period(r: &Value) -> String {
     }
     "all".into()
 }
-pub(super) async fn tower(db: &mut PgConnection, s: &AppState, a: i64, id: i64) -> Result<Value> {
+pub(super) async fn tower(db: &mut DbConn, s: &AppState, a: i64, id: i64) -> Result<Value> {
     let data = row(s, "Tower", &[("TowerIndex", id)])?;
     let p = period(data);
     let mut info = get(db, a, "tower", id).await?;
@@ -519,7 +519,7 @@ pub(super) async fn tower(db: &mut PgConnection, s: &AppState, a: i64, id: i64) 
     Ok(info)
 }
 pub(super) async fn tower_list(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
 ) -> Result<Vec<Value>> {
@@ -530,7 +530,7 @@ pub(super) async fn tower_list(
     Ok(out)
 }
 
-async fn maze_progress(db: &mut PgConnection, s: &AppState, a: i64) -> Result<(Value, i64)> {
+async fn maze_progress(db: &mut DbConn, s: &AppState, a: i64) -> Result<(Value, i64)> {
     // TowerType.Maze is the seven class towers, reset on the native monthly
     // schedule. Challenge Tower, Tower of Ordeals and Labyrinth are separate.
     let towers: Vec<_> = s.tables.battle.rows("Tower").iter().filter(|t| n(t, "Type") == 5).collect();
@@ -554,7 +554,7 @@ async fn maze_progress(db: &mut PgConnection, s: &AppState, a: i64) -> Result<(V
 
 // Repair missing next-stage unlocks and party-clear overwrites from earned
 // dragon/Arcdim clears. Never grant rewards or change the recorded clear.
-pub(super) async fn repair_raid_progress(db: &mut PgConnection, s: &AppState, a: i64) -> Result<()> {
+pub(super) async fn repair_raid_progress(db: &mut DbConn, s: &AppState, a: i64) -> Result<()> {
     let cleared: BTreeSet<(i64,i64)> = crate::db::query_as("SELECT chapter_id,dungeon_id FROM campaign_progress WHERE account_id=$1 AND clear_count>0")
         .bind(a).fetch_all(&mut *db).await?.into_iter().collect();
     let mut unlocked=std::collections::BTreeMap::<i64,i64>::new();
@@ -587,7 +587,7 @@ pub(super) fn floor<'a>(s: &'a AppState, r: &Request) -> Option<&'a Value> {
     })
 }
 // God King's Temple story completion is shared by Trials and Eclipse.
-pub(super) async fn require_godking_unlock(db: &mut PgConnection, s: &AppState, a: i64) -> Result<()> {
+pub(super) async fn require_godking_unlock(db: &mut DbConn, s: &AppState, a: i64) -> Result<()> {
     let progress = campaign::progress(db, s, a, 65, 11).await?;
     if n(&progress, "FirstRewardedDiff") == 0 {
         return Err(rule("NotCompletedReqDungeon"));
@@ -596,7 +596,7 @@ pub(super) async fn require_godking_unlock(db: &mut PgConnection, s: &AppState, 
 }
 
 // Original ContentsOpenCondition/SubQuest rows: 11580, 11790 and 11900.
-pub(super) async fn require_late_raid_unlock(db: &mut PgConnection, s: &AppState, a: i64, battle_type: i64) -> Result<()> {
+pub(super) async fn require_late_raid_unlock(db: &mut DbConn, s: &AppState, a: i64, battle_type: i64) -> Result<()> {
     let (chapter, dungeon) = match battle_type {
         40 | 45 | 46 => (10, 9),
         41 | 42 => (10, 30),
@@ -610,7 +610,7 @@ pub(super) async fn require_late_raid_unlock(db: &mut PgConnection, s: &AppState
 }
 
 // Room creation and battle entry must use the same earned dragon unlocks.
-pub(super) async fn require_dragon_unlock(db: &mut PgConnection, s: &AppState, a: i64, raid: &Value) -> Result<()> {
+pub(super) async fn require_dragon_unlock(db: &mut DbConn, s: &AppState, a: i64, raid: &Value) -> Result<()> {
     if matches!(n(raid,"Type"),2|3) {
         let condition = raid["OpenCondition"].as_array().filter(|v| v.len() == 2)
             .ok_or_else(|| rule("NotOpenedDungeon"))?;
@@ -647,7 +647,7 @@ pub(super) async fn require_dragon_unlock(db: &mut PgConnection, s: &AppState, a
 
 // Join checks use the same permanent unlocks as entry, without checking a
 // selected deck, reserving resources, or consuming a battle attempt.
-pub(super) async fn require_raid_join_unlock(db:&mut PgConnection,s:&AppState,a:i64,raid:&Value)->Result<()> {
+pub(super) async fn require_raid_join_unlock(db:&mut DbConn,s:&AppState,a:i64,raid:&Value)->Result<()> {
     if matches!(n(raid,"Type"),0..=3) {require_dragon_unlock(db,s,a,raid).await?;}
     let dungeon=row(s,"CampaignDungeon",&[("ChapterIndex",n(raid,"ChapterIndex")),("DungeonIndex",n(raid,"DungeonIndex"))])?;
     let kind=n(dungeon,"BattleType");
@@ -656,7 +656,7 @@ pub(super) async fn require_raid_join_unlock(db:&mut PgConnection,s:&AppState,a:
     Ok(())
 }
 
-async fn require_raid_progress_unlock(db:&mut PgConnection,s:&AppState,a:i64,raid:&Value)->Result<()> {
+async fn require_raid_progress_unlock(db:&mut DbConn,s:&AppState,a:i64,raid:&Value)->Result<()> {
     let condition=raid["OpenCondition"].as_array().filter(|v|v.len()==2).ok_or_else(||rule("NotOpenedDungeon"))?;
     let chapter=condition[0].as_i64().unwrap_or(0);let dungeon=condition[1].as_i64().unwrap_or(0);
     let minimum=s.tables.tutorials.dungeon_difficulty(chapter as i32,dungeon as i32);
@@ -670,7 +670,7 @@ async fn require_raid_progress_unlock(db:&mut PgConnection,s:&AppState,a:i64,rai
 }
 
 pub(super) async fn validate(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -679,7 +679,7 @@ pub(super) async fn validate(
     validate_inner(db, s, a, r, d, false, false).await
 }
 pub(super) async fn validate_inner(
-    db: &mut PgConnection, s: &AppState, a: i64, r: &Request, d: &Value, service: bool, dispatch: bool,
+    db: &mut DbConn, s: &AppState, a: i64, r: &Request, d: &Value, service: bool, dispatch: bool,
 ) -> Result<()> {
     let battle_type = n(d, "BattleType");
     require_late_raid_unlock(db, s, a, battle_type).await?;
@@ -1014,7 +1014,7 @@ pub(super) async fn validate_inner(
     }
     seasons::validate(db, s, a, r).await
 }
-async fn tower_cost(db: &mut PgConnection, a: i64, kind: i64, amount: i64) -> Result<Value> {
+async fn tower_cost(db: &mut DbConn, a: i64, kind: i64, amount: i64) -> Result<Value> {
     if amount == 0 {
         return Ok(Value::Null);
     }
@@ -1032,7 +1032,7 @@ async fn tower_cost(db: &mut PgConnection, a: i64, kind: i64, amount: i64) -> Re
     .await
 }
 pub(super) async fn enter(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -1115,7 +1115,7 @@ pub(super) struct BattleOutcome<'a> {
 }
 
 pub(super) async fn finish(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -1312,7 +1312,7 @@ fn carries_creatures(s: &AppState, id: i64) -> Result<bool> {
         .as_array()
         .is_some_and(|v| v.contains(&def["Type"])))
 }
-pub(super) async fn shakmeh_gauge(db: &mut PgConnection, s: &AppState, a: i64) -> Result<(i64, i64)> {
+pub(super) async fn shakmeh_gauge(db: &mut DbConn, s: &AppState, a: i64) -> Result<(i64, i64)> {
     let max = n(row(s, "CurrencyType", &[("CurrencyType", 48)])?, "MaxValue");
     if max <= 0 {
         return Err(rule("ItemDataNotFound"));
@@ -1321,7 +1321,7 @@ pub(super) async fn shakmeh_gauge(db: &mut PgConnection, s: &AppState, a: i64) -
     Ok((value, max))
 }
 pub(super) async fn shakmeh_passives(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
 ) -> Result<Value> {
@@ -1379,25 +1379,25 @@ pub(super) fn raid_data<'a>(s: &'a AppState, r: &Request) -> Result<&'a Value> {
         ],
     )
 }
-async fn daily_attempts(db: &mut PgConnection, a: i64, kind: &str, c: i64) -> Result<Value> {
+async fn daily_attempts(db: &mut DbConn, a: i64, kind: &str, c: i64) -> Result<Value> {
     let mut p = get(db, a, kind, c).await?;
     if p.is_null() || p["Day"] != day() {
         p = json!({"ChapterIndex":c,"Day":day(),"ResetCount":0,"CompletedCount":0,"LastCompletedTime":null});
     }
     Ok(p)
 }
-pub(super) async fn under(db: &mut PgConnection, s: &AppState, a: i64, c: i64) -> Result<Value> {
+pub(super) async fn under(db: &mut DbConn, s: &AppState, a: i64, c: i64) -> Result<Value> {
     let cleared: Vec<i64> = crate::db::query_scalar(
         "SELECT dungeon_id FROM campaign_progress WHERE account_id=$1 AND chapter_id=$2 AND clear_count>0",
     ).bind(a).bind(c).fetch_all(&mut *db).await?;
     under_with(db, s, a, c, &cleared).await
 }
 /// `under` for every chapter in `chapters`, reading their clears in one statement.
-pub(super) async fn under_all(db: &mut PgConnection, s: &AppState, a: i64, chapters: &[i64]) -> Result<Vec<Value>> {
+pub(super) async fn under_all(db: &mut DbConn, s: &AppState, a: i64, chapters: &[i64]) -> Result<Vec<Value>> {
     if chapters.is_empty() { return Ok(Vec::new()); }
     let list = serde_json::to_string(chapters).map_err(|e| crate::error::ServerError::Internal(e.to_string()))?;
     let rows: Vec<(i64, i64)> = crate::db::query_as(
-        "SELECT chapter_id,dungeon_id FROM campaign_progress WHERE account_id=$1 AND chapter_id IN (SELECT sprk_json_ints($2)) AND clear_count>0",
+        "SELECT chapter_id,dungeon_id FROM campaign_progress WHERE account_id=$1 AND chapter_id IN (SELECT value FROM json_each($2)) AND clear_count>0",
     ).bind(a).bind(list).fetch_all(&mut *db).await?;
     let mut out = Vec::with_capacity(chapters.len());
     for &c in chapters {
@@ -1408,7 +1408,7 @@ pub(super) async fn under_all(db: &mut PgConnection, s: &AppState, a: i64, chapt
 }
 /// The Stockade state of chapter `c` given its cleared dungeons; written only
 /// when it changed (every lobby entry reads each chapter).
-async fn under_with(db: &mut PgConnection, s: &AppState, a: i64, c: i64, cleared: &[i64]) -> Result<Value> {
+async fn under_with(db: &mut DbConn, s: &AppState, a: i64, c: i64, cleared: &[i64]) -> Result<Value> {
     let stored = get(db, a, "under_prison", c).await?;
     let mut p = stored.clone();
     if p.is_null() {
@@ -1433,7 +1433,7 @@ async fn under_with(db: &mut PgConnection, s: &AppState, a: i64, c: i64, cleared
     Ok(p)
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -1848,7 +1848,7 @@ pub(super) async fn execute(
 }
 
 pub(super) async fn punishment_clears(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     group: i64,

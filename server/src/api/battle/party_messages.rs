@@ -45,6 +45,9 @@ fn boolean(v: &Value, key: &str) -> Result<bool> {
 /// Invite All uses Friend/Guild groups with no receiver IDs. Resolve those
 /// groups from persisted membership, and build the invite from the host's room.
 pub(crate) async fn invite(s: &AppState, a: i64, group: &Value, targets: &Value) -> Result<()> {
+    if s.offline_mode {
+        return Err(rule("ContentsDisabled"));
+    }
     let mut db = crate::database::begin(&s.db).await?;
     let (id, family, room) = membership(&mut db, a).await?;
     let members = ids_in(&mut db, id).await?;
@@ -66,7 +69,7 @@ pub(crate) async fn invite(s: &AppState, a: i64, group: &Value, targets: &Value)
         crate::db::query_scalar("SELECT account_id FROM guild_members WHERE guild_id=(SELECT guild_id FROM guild_members WHERE account_id=$1) AND account_id!=$2")
             .bind(a).bind(a).fetch_all(&mut *db).await?
     } else { return Err(rule("InvalidMessage")); };
-    let nick: String = crate::db::query_scalar("SELECT sprk_display_nick(account_id,nick) FROM accounts WHERE account_id=$1")
+    let nick: String = crate::db::query_scalar("SELECT (CASE WHEN nick IS NULL OR nick = '' THEN nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = accounts.account_id), '') || nick END) FROM accounts WHERE account_id=$1")
         .bind(a).fetch_one(&mut *db).await?;
     let content = json!({"InvitorName":nick,"RoomNo":id,"RaidIndex":if family=="raid" {room["RaidIndex"].clone()} else {json!(0)},
         "RaidLevel":if family=="raid" {room["RaidLevel"].clone()} else {json!(0)},"BannedIds":[],"IsSendOne":direct,
@@ -82,13 +85,13 @@ pub(crate) async fn invite(s: &AppState, a: i64, group: &Value, targets: &Value)
     }
     Ok(())
 }
-async fn membership(db: &mut PgConnection, a: i64) -> Result<(i64, String, Value)> {
+async fn membership(db: &mut DbConn, a: i64) -> Result<(i64, String, Value)> {
     let row:Option<(i64,String,String)>=crate::db::query_as("SELECT r.id,r.family,r.data FROM battle_rooms r JOIN battle_room_members m ON m.room=r.id WHERE m.account=$1")
         .bind(a).fetch_optional(db).await?;
     let (id, family, data) = row.ok_or_else(|| rule("RoomNotExist"))?;
     Ok((id, family, read_json(&data)?))
 }
-async fn ids_in(db: &mut PgConnection, id: i64) -> Result<Vec<i64>> {
+async fn ids_in(db: &mut DbConn, id: i64) -> Result<Vec<i64>> {
     Ok(crate::db::query_scalar(
         "SELECT account FROM battle_room_members WHERE room=$1 ORDER BY joined,account",
     )
@@ -96,8 +99,8 @@ async fn ids_in(db: &mut PgConnection, id: i64) -> Result<Vec<i64>> {
     .fetch_all(db)
     .await?)
 }
-async fn member(db: &mut PgConnection, a: i64, room: &Value, index: usize) -> Result<Value> {
-    let user=crate::db::query("SELECT sprk_display_nick(a.account_id,a.nick) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1").bind(a).fetch_one(&mut *db).await?;
+async fn member(db: &mut DbConn, a: i64, room: &Value, index: usize) -> Result<Value> {
+    let user=crate::db::query("SELECT (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1").bind(a).fetch_one(&mut *db).await?;
     let mut v = get(db, a, "party_member", n(room, "RoomNo")).await?;
     if v.is_null() {
         v = json!({"DeckHeros":{},"SubDeckHeros":{},"IsBattleReady":false});
@@ -114,7 +117,7 @@ async fn member(db: &mut PgConnection, a: i64, room: &Value, index: usize) -> Re
     if !v["Status"].is_string() { v["Status"] = json!("PartyRoom"); }
     Ok(v)
 }
-async fn snapshot(db: &mut PgConnection, s: &AppState, room: &Value) -> Result<Value> {
+async fn snapshot(db: &mut DbConn, s: &AppState, room: &Value) -> Result<Value> {
     let mut members = vec![];
     for (index, a) in ids_in(db, n(room, "RoomNo")).await?.into_iter().enumerate() {
         members.push(member(db, a, room, index).await?);
@@ -136,6 +139,9 @@ pub(crate) async fn send(
     protocol: &str,
     mut content: Value,
 ) -> Result<()> {
+    if s.offline_mode {
+        return Err(rule("ContentsDisabled"));
+    }
     if !supported(protocol) || !content.is_object() {
         return Err(rule("InvalidMessage"));
     }
@@ -147,7 +153,7 @@ pub(crate) async fn send(
         // Native declines omit RoomNo and Invitee; there is no join to authorize.
         if !boolean(&content, "Accepted")? { return Ok(()); }
         let id = number(&content, "RoomNo");
-        let raw: Option<(String,String)> = crate::db::query_as("SELECT family,data FROM battle_rooms WHERE id=$1 FOR UPDATE")
+        let raw: Option<(String,String)> = crate::db::query_as("SELECT family,data FROM battle_rooms WHERE id=$1")
             .bind(id)
             .fetch_optional(&mut *db)
             .await?;
@@ -569,7 +575,7 @@ pub(crate) async fn replay_rewards(s: &AppState, a: i64) -> Result<()> {
     let entry:Value=read_json(&raw)?;
     if entry["PartyCampaign"]!=true || number(&entry,"CoopRoom")!=room || !entry["PartyEndResponse"].is_object() {return Ok(());}
     let Some(run)=entry["CoopRunId"].as_str() else {return Ok(());};
-    let rows:Vec<(i64,String)>=crate::db::query_as("SELECT r.account,r.entry FROM battle_runs r JOIN battle_room_members m ON m.account=r.account WHERE m.room=$1 AND r.completed=1 AND sprk_json_text(r.entry,'$.CoopRunId')=$2 AND sprk_json_int(r.entry,'$.CoopRoom')=$3")
+    let rows:Vec<(i64,String)>=crate::db::query_as("SELECT r.account,r.entry FROM battle_runs r JOIN battle_room_members m ON m.account=r.account WHERE m.room=$1 AND r.completed=1 AND json_extract(r.entry,'$.CoopRunId')=$2 AND json_extract(r.entry,'$.CoopRoom')=$3")
         .bind(room).bind(run).bind(room).fetch_all(&mut *db).await?;
     drop(db);
     for (sender,raw) in rows {
@@ -671,7 +677,7 @@ pub(crate) async fn after_room_request(
         crate::api::battle::cooperative::room_departed(s,target,id).await?;
     }
     let mut db = crate::database::begin(&s.db).await?;
-    let raw: Option<String> = crate::db::query_scalar("SELECT data FROM battle_rooms WHERE id=$1 FOR UPDATE")
+    let raw: Option<String> = crate::db::query_scalar("SELECT data FROM battle_rooms WHERE id=$1")
         .bind(id)
         .fetch_optional(&mut *db)
         .await?;

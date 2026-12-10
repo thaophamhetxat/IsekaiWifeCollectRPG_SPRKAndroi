@@ -2,7 +2,7 @@
 use crate::{error::Result, state::AppState};
 use crate::api::inventory::item::{n, rule};
 use serde_json::{json, Value};
-use sqlx::{PgConnection};
+use crate::database::DbConn;
 use crate::db::RowExt;
 
 #[cfg(test)]
@@ -58,7 +58,7 @@ pub(crate) fn events(s: &AppState) -> Vec<Value> {
     events
 }
 
-async fn cleared(db: &mut PgConnection, account: i64, chapter: i64, dungeon: i64) -> Result<bool> {
+async fn cleared(db: &mut DbConn, account: i64, chapter: i64, dungeon: i64) -> Result<bool> {
     let native: Option<String> = crate::db::query_scalar("SELECT data FROM battle_state WHERE account=$1 AND kind='dungeon' AND idx=$2")
         .bind(account).bind((chapter << 32) | dungeon).fetch_optional(&mut *db).await?;
     if let Some(native) = native {
@@ -71,7 +71,7 @@ async fn cleared(db: &mut PgConnection, account: i64, chapter: i64, dungeon: i64
         .is_some_and(|r| r.get::<i64,_>("clear_count") > 0 && r.get::<Option<String>,_>("completed_time").is_some()))
 }
 
-pub(crate) async fn require_battle(db: &mut PgConnection, s: &AppState, account: i64,
+pub(crate) async fn require_battle(db: &mut DbConn, s: &AppState, account: i64,
     chapter_id: i64, dungeon: i64, difficulty: i64) -> Result<()> {
     let Some(e) = chapter(chapter_id) else { return Ok(()); };
     if !enabled(s) { return Err(rule("NotOpenedDungeon")); }

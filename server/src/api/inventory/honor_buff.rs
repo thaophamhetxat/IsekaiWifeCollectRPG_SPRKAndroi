@@ -2,7 +2,7 @@
 use super::item::{n, rule};
 use crate::{error::Result, state::AppState};
 use serde_json::{json, Value};
-use sqlx::PgConnection;
+use crate::database::DbConn;
 
 pub(crate) fn definition(s: &AppState, index: i32) -> Option<i64> {
     let token = s.tables.arena_guild.rows("HonorSeasonBooster").iter()
@@ -15,18 +15,18 @@ pub(crate) fn definition(s: &AppState, index: i32) -> Option<i64> {
     buff.get(1)?.as_str()?.parse::<i64>().ok().filter(|v| *v > 0)
 }
 
-pub(crate) async fn activate(db: &mut PgConnection, s: &AppState, percent: i64, count: i32) -> Result<Value> {
+pub(crate) async fn activate(db: &mut DbConn, s: &AppState, percent: i64, count: i32) -> Result<Value> {
     let (period, _, end) = crate::api::community::arena::season(s);
     let added = percent.checked_mul(i64::from(count)).ok_or_else(|| rule("InvalidItemCount"))?;
-    let total: i64 = crate::db::query_scalar("INSERT INTO community_state(owner,kind,idx,data) VALUES(0,'honor_item_buff',$1,jsonb_build_object('GoldPercent',$2::bigint,'Expires',$3::bigint)::text) ON CONFLICT(owner,kind,idx) DO UPDATE SET data=jsonb_build_object('GoldPercent',sprk_json_int(community_state.data,'$.GoldPercent')+$4::bigint,'Expires',$5::bigint)::text RETURNING CAST(sprk_json_int(data,'$.GoldPercent') AS BIGINT)")
+    let total: i64 = crate::db::query_scalar("INSERT INTO community_state(owner,kind,idx,data) VALUES(0,'honor_item_buff',$1,json_object('GoldPercent',$2,'Expires',$3)) ON CONFLICT(owner,kind,idx) DO UPDATE SET data=json_object('GoldPercent',CAST(json_extract(community_state.data,'$.GoldPercent') AS INTEGER)+$4,'Expires',$5) RETURNING CAST(json_extract(data,'$.GoldPercent') AS INTEGER)")
         .bind(period).bind(added).bind(end).bind(added).bind(end).fetch_one(db).await?;
     let expires = chrono::DateTime::from_timestamp(end, 0).ok_or_else(|| rule("Fail"))?.format("%Y-%m-%d %H:%M:%S UTC").to_string();
     Ok(json!({"AddedGoldPercent":added,"GoldPercent":total,"Expires":end,"Message":format!("Server gold gains increased by {added}%. Active Honor token bonus: {total}%. Applies to all players until the next Honor rewards calculation ({expires}).")}))
 }
 
-pub(crate) async fn bonus(db: &mut PgConnection, s: &AppState) -> Result<i64> {
+pub(crate) async fn bonus(db: &mut DbConn, s: &AppState) -> Result<i64> {
     let period = crate::api::community::arena::season(s).0;
-    let percent: Option<i64> = crate::db::query_scalar("SELECT CAST(sprk_json_int(data,'$.GoldPercent') AS BIGINT) FROM community_state WHERE owner=0 AND kind='honor_item_buff' AND idx=$1 AND CAST(sprk_json_int(data,'$.Expires') AS BIGINT)>$2")
+    let percent: Option<i64> = crate::db::query_scalar("SELECT CAST(json_extract(data,'$.GoldPercent') AS INTEGER) FROM community_state WHERE owner=0 AND kind='honor_item_buff' AND idx=$1 AND CAST(json_extract(data,'$.Expires') AS INTEGER)>$2")
         .bind(period).bind(chrono::Utc::now().timestamp()).fetch_optional(db).await?;
     Ok(percent.unwrap_or(0))
 }
@@ -66,9 +66,9 @@ mod tests {
         let logged = login(&s, "honor-buff-other").await;
         assert_eq!(logged["UserInfo"]["AccountId"], other);
         assert_eq!(bonus(&mut s.db.acquire().await.unwrap(), &s).await.unwrap(), 12);
-        crate::db::query("UPDATE community_state SET data=sprk_json_set(data,'$.Expires',0) WHERE kind='honor_item_buff'").execute(&s.db).await.unwrap();
+        crate::db::query("UPDATE community_state SET data=json_set(data,'$.Expires',0) WHERE kind='honor_item_buff'").execute(&s.db).await.unwrap();
         assert_eq!(bonus(&mut s.db.acquire().await.unwrap(), &s).await.unwrap(), 0);
-        crate::db::query("UPDATE community_state SET idx=idx-1,data=sprk_json_set(data,'$.Expires',9223372036854775807) WHERE kind='honor_item_buff'").execute(&s.db).await.unwrap();
+        crate::db::query("UPDATE community_state SET idx=idx-1,data=json_set(data,'$.Expires',9223372036854775807) WHERE kind='honor_item_buff'").execute(&s.db).await.unwrap();
         assert_eq!(bonus(&mut s.db.acquire().await.unwrap(), &s).await.unwrap(), 0);
     }
     #[tokio::test]

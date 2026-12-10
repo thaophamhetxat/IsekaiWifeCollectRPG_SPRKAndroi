@@ -22,7 +22,7 @@ pub(super) fn authenticate(s: &AppState, h: &HeaderMap) -> Result<()> {
     }
     Ok(())
 }
-pub(super) async fn recover(db: &mut PgConnection, a: i64) -> Result<Value> {
+pub(super) async fn recover(db: &mut DbConn, a: i64) -> Result<Value> {
     let row = crate::db::query("SELECT * FROM battle_runs WHERE account=$1")
         .bind(a)
         .fetch_optional(&mut *db)
@@ -48,7 +48,7 @@ pub(super) async fn recover(db: &mut PgConnection, a: i64) -> Result<Value> {
     )
 }
 async fn bound_run(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     h: &HeaderMap,
@@ -87,7 +87,7 @@ fn coordinates(r: &Request, entry: &Value) -> Result<()> {
     Ok(())
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -150,7 +150,7 @@ pub(super) async fn execute(
                 .and_then(|v| v.parse::<i64>().ok())
                 .ok_or_else(|| rule("Fail"))?;
             let raw: Option<String> = crate::db::query_scalar(
-                "SELECT data FROM arena_runs WHERE (id=$1 OR sprk_json_int(data,'$.OnlineMatchUid')=$2) AND +account=$3 AND status='battle'",
+                "SELECT data FROM arena_runs WHERE (id=$1 OR json_extract(data,'$.OnlineMatchUid')=$2) AND +account=$3 AND status='battle'",
             )
             .bind(id)
             .bind(id)
@@ -254,7 +254,7 @@ pub(super) async fn execute(
                 .bind(now())
                 .execute(&mut *db)
                 .await?;
-            crate::db::query("DELETE FROM service_reports WHERE id IN (SELECT id FROM service_reports ORDER BY id DESC OFFSET 1000)").execute(db).await?;
+            crate::db::query("DELETE FROM service_reports WHERE id IN (SELECT id FROM service_reports ORDER BY id DESC LIMIT -1 OFFSET 1000)").execute(db).await?;
             Ok(json!({}))
         }
         "internal/b2g_battle_start" => {

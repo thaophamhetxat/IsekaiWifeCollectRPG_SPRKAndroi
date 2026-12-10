@@ -64,7 +64,7 @@ async fn gm_creates_assigns_and_deletes_tags_shown_before_the_raw_nick() {
     assert!(gm_call(&s, &format!("Action=assign&Name=nope&AccountId={a_id}")).await.is_err());
 
     // Before assignment the name is plain everywhere.
-    let shown: String = crate::db::query_scalar("SELECT sprk_display_nick(account_id,nick) FROM accounts WHERE account_id=$1")
+    let shown: String = crate::db::query_scalar("SELECT (CASE WHEN nick IS NULL OR nick = '' THEN nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = accounts.account_id), '') || nick END) FROM accounts WHERE account_id=$1")
         .bind(a_id).fetch_one(&s.db).await.unwrap();
     assert_eq!(shown, nick);
 

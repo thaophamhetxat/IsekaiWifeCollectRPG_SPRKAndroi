@@ -223,7 +223,7 @@ fn fixture_package(state: &mut AppState, package: i32, drops: Vec<Value>) {
 }
 
 async fn metric(state: &AppState, u: &user::LoginResponse, kind: &str, arg: i32) -> i64 {
-    crate::db::query_scalar("SELECT COALESCE(SUM(value),0)::bigint FROM progression_metrics WHERE account_id=$1 AND kind=$2 AND arg=$3")
+    crate::db::query_scalar("SELECT COALESCE(SUM(value),0) FROM progression_metrics WHERE account_id=$1 AND kind=$2 AND arg=$3")
         .bind(u.user_info.account_id).bind(kind).bind(arg).fetch_one(&state.db).await.unwrap()
 }
 
@@ -429,7 +429,7 @@ async fn package_batch_counts_the_bag_once_and_refuses_what_does_not_fit() {
     fixture_package(&mut state, 94067, drops);
     // Leave exactly two free slots.
     let free = item::free_slots(&mut *state.db.acquire().await.unwrap(), &state, a, 0).await.unwrap();
-    crate::db::query("INSERT INTO equip_items(account_id,item_index,star,level,exp) SELECT $1,$2,1,1,0 FROM generate_series(1,$3)")
+    crate::db::query("WITH RECURSIVE seq(g) AS (SELECT 1 UNION ALL SELECT g+1 FROM seq WHERE g<$3) INSERT INTO equip_items(account_id,item_index,star,level,exp) SELECT $1,$2,1,1,0 FROM seq WHERE $3>0")
         .bind(a).bind(equip).bind(free - 2).execute(&state.db).await.unwrap();
     let pieces = equipment_count(&state, &u).await;
     let result = open(&state, &u, 94067, 3).await;

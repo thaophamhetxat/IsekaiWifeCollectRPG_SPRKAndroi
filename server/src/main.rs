@@ -7,6 +7,7 @@ mod error;
 mod models;
 mod postgres;
 mod service_mode;
+mod sqlite;
 mod state;
 mod tables;
 mod updates;
@@ -119,22 +120,37 @@ async fn game_router() -> anyhow::Result<Router> {
     
     api::extensions::schema::migrate_technomagic(&db, &tables).await?;
     let reads = database::open_read_pool().await?;
+    let offline_mode = crate::state::offline_mode_from_env();
+    tracing::info!(offline_mode, "Game service mode configured");
     // Create application state
-    let state = AppState::new(db, tables).with_reads(reads);
+    let state = AppState::new(db, tables)
+        .with_reads(reads)
+        .with_offline_mode(offline_mode);
     api::community::mail::start_notifications(state.clone());
     api::battle::cooperative::start_dispatch_preparation(state.clone());
     api::system::cheat::start_admin(state.clone()).await?;
     api::battle::cooperative::recover_orphaned(&state).await?;
-    let chat_bind = std::env::var("CHAT_BIND").unwrap_or_else(|_| "127.0.0.1".into());
-    let chat_listener = tokio::net::TcpListener::bind((chat_bind.as_str(), state.chat.port)).await?;
-    tracing::info!("Message server listening on {}", chat_listener.local_addr()?);
-    let chat_state = state.clone();
-    tokio::spawn(async move {
-        if let Err(error) = api::community::chat::serve(chat_listener, chat_state).await { tracing::error!(%error, "Message server stopped"); }
-    });
-    let battle_bind=std::env::var("BATTLE_BIND").unwrap_or_else(|_|"127.0.0.1".into());
+    if !offline_mode {
+        let chat_bind = std::env::var("CHAT_BIND").unwrap_or_else(|_| "127.0.0.1".into());
+        let chat_listener = tokio::net::TcpListener::bind((chat_bind.as_str(), state.chat.port)).await?;
+        tracing::info!("Message server listening on {}", chat_listener.local_addr()?);
+        let chat_state = state.clone();
+        tokio::spawn(async move {
+            if let Err(error) = api::community::chat::serve(chat_listener, chat_state).await { tracing::error!(%error, "Message server stopped"); }
+        });
+    } else {
+        tracing::info!("Offline mode: TCP chat server disabled");
+    }
+    // Keep loopback 127.0.0.1 battle worker listener alive even in offline mode
+    // so local PvE Dispatch simulation (`BATTLE_WORKER_EXECUTABLE`) keeps working;
+    // player-facing Co-op multiplay rooms and `/ws/battle` are gated off instead.
+    let battle_bind = if offline_mode {
+        "127.0.0.1".into()
+    } else {
+        std::env::var("BATTLE_BIND").unwrap_or_else(|_| "127.0.0.1".into())
+    };
     let battle_listener=tokio::net::TcpListener::bind((battle_bind.as_str(),state.conquest.port)).await?;
-    tracing::info!("Conquest battle server listening on {}",battle_listener.local_addr()?);
+    tracing::info!(offline_mode, "Conquest battle server listening on {}",battle_listener.local_addr()?);
     let battle_state=state.clone();
     tokio::spawn(async move {
         if let Err(error)=api::battle::cooperative::serve(battle_listener,battle_state).await {tracing::error!(%error,"Conquest battle server stopped");}

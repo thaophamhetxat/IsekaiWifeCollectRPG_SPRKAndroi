@@ -1094,7 +1094,7 @@ async fn trial_reentry_preserves_purification_and_rejects_unstarted_or_wrong_sta
     assert_eq!(started["Result"],"Success");
     let lost=campaign::end_campaign(State(s.clone()),form(&u,&format!("{begin}&Completed=false"))).await.unwrap().0;
     assert_eq!(lost["Result"],"Success");assert_eq!(count(&s,&u,essence).await,before);
-    crate::db::query("UPDATE hero_details SET data=sprk_json_set(data,'$.EnterDungeon',0) WHERE account_id=$1 AND hero_index=82")
+    crate::db::query("UPDATE hero_details SET data=json_set(data,'$.EnterDungeon',0) WHERE account_id=$1 AND hero_index=82")
         .bind(account).execute(&s.db).await.unwrap();
     let locked=campaign::begin_campaign(State(s.clone()),form(&u,&begin)).await.unwrap().0;
     assert_ne!(locked["Result"],"Success");assert_eq!(count(&s,&u,essence).await,before);

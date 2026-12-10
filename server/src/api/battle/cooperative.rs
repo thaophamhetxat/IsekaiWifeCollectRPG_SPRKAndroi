@@ -151,7 +151,7 @@ async fn flush_heartbeats(s:&AppState)->Result<()> {
     if pending.is_empty() {return Ok(());}
     let mut db=s.db.acquire().await?;
     for (account,(room,observed)) in pending {
-        crate::db::query("UPDATE battle_room_members SET updated=GREATEST(updated,$1) WHERE account=$2 AND room=$3")
+        crate::db::query("UPDATE battle_room_members SET updated=MAX(updated,$1) WHERE account=$2 AND room=$3")
             .bind(observed).bind(account).bind(room).execute(&mut *db).await?;
         s.conquest.heartbeats.remove_if(&account,|_,value|*value==(room,observed));
     }
@@ -162,7 +162,7 @@ fn number(v:&Value,key:&str)->i64 {v[key].as_i64().or_else(||v[key].as_str().and
 fn request(fields:Value)->Request {
     Request(fields.as_object().unwrap().iter().map(|(k,v)|(k.clone(),v.as_str().map(str::to_owned).unwrap_or_else(||v.to_string()))).collect())
 }
-pub(super) async fn begin(db:&mut PgConnection,s:&AppState,a:i64,r:&Request)->Result<Value> {
+pub(super) async fn begin(db:&mut DbConn,s:&AppState,a:i64,r:&Request)->Result<Value> {
     let level=r.number("RaidLevel",0)?;
     let solo=(101..=103).contains(&level);
     if r.number("RaidIndex",0)?!=90001 || r.number("ChapterIndex",0)?!=9900
@@ -173,7 +173,7 @@ pub(super) async fn begin(db:&mut PgConnection,s:&AppState,a:i64,r:&Request)->Re
     let mut room:Value=if solo {
         json!({"MasterAccountId":a,"RaidIndex":90001,"RaidLevel":level,"Status":0})
     } else {
-    let raw:String=crate::db::query_scalar("SELECT data FROM battle_rooms WHERE id=$1 AND family='raid' AND EXISTS(SELECT 1 FROM battle_room_members WHERE room=$2 AND account=$3) FOR UPDATE")
+    let raw:String=crate::db::query_scalar("SELECT data FROM battle_rooms WHERE id=$1 AND family='raid' AND EXISTS(SELECT 1 FROM battle_room_members WHERE room=$2 AND account=$3)")
         .bind(room_id).bind(room_id).bind(a).fetch_optional(&mut *db).await?.ok_or_else(||rule("RoomNotExist"))?;
     read_json(&raw)?
     };
@@ -262,7 +262,7 @@ pub(super) async fn begin(db:&mut PgConnection,s:&AppState,a:i64,r:&Request)->Re
         // Validate balances before anyone is charged. The actual debit occurs
         // together, only once all players have loaded the combat scene.
         if n(&conquest::tickets(db,s,*member,0).await?,"NewValue")<ticket_cost {return Err(rule("NotEnoughDungeonKey"));}
-        let user=crate::db::query("SELECT sprk_display_nick(a.account_id,a.nick) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1")
+        let user=crate::db::query("SELECT (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1")
             .bind(member).fetch_one(&mut *db).await?;
         let mut account=conquest::combat_buffs(db,s,*member).await?;
         account["UserInfo"]=json!({"AccountId":member,"Nick":user.get::<String,_>("nick"),"TeamLevel":user.get::<i64,_>("team_level"),"AvatarHeroIndex":user.get::<i64,_>("avatar_hero_index")});
@@ -301,7 +301,7 @@ fn ensure_ban(s:&AppState,ban:i64,hero:i64)->Result<()> {
     Ok(())
 }
 
-pub(crate) async fn party_start(db:&mut PgConnection,s:&AppState,a:i64,room:&Value)->Result<Value> {
+pub(crate) async fn party_start(db:&mut DbConn,s:&AppState,a:i64,room:&Value)->Result<Value> {
     let id=room["ConquestRunId"].as_str().or_else(||room["CoopRunId"].as_str()).ok_or_else(||rule("InvalidRoomInfo"))?;
     if !s.conquest.runs.contains_key(id) {return Err(rule("BattleServerNotFound"));}
     if n(room,"MasterAccountId")!=a {return Err(rule("WrongMember"));}
@@ -349,20 +349,20 @@ pub(crate) async fn serve(listener:TcpListener,s:AppState)->std::io::Result<()> 
 pub(crate) async fn recover_orphaned(s:&AppState)->Result<()> {
     let mut db=crate::database::begin(&s.db).await?;
     crate::api::community::arena::online::recover(&mut db,s).await?;
-    crate::db::query("UPDATE battle_runs SET started=started WHERE completed=0 AND sprk_json_text(entry,'$.CoopRunId') IS NOT NULL").execute(&mut *db).await?;
-    let entries:Vec<(i64,String)>=crate::db::query_as("SELECT account,entry FROM battle_runs WHERE completed=0 AND sprk_json_text(entry,'$.CoopRunId') IS NOT NULL").fetch_all(&mut *db).await?;
+    crate::db::query("UPDATE battle_runs SET started=started WHERE completed=0 AND json_extract(entry,'$.CoopRunId') IS NOT NULL").execute(&mut *db).await?;
+    let entries:Vec<(i64,String)>=crate::db::query_as("SELECT account,entry FROM battle_runs WHERE completed=0 AND json_extract(entry,'$.CoopRunId') IS NOT NULL").fetch_all(&mut *db).await?;
     for (a,raw) in entries {
         let entry:Value=read_json(&raw)?;
         if entry["PartyCampaign"] == true {
             let mut entry = entry.clone();
             super::entry_costs::settle(&mut db,s,a,&mut entry,false,&mut json!({})).await?;
         } else if entry["CoopCharged"]==true {
-            crate::db::query("UPDATE community_state SET data=sprk_json_set(data,'$.Count',sprk_json_int(data,'$.Count')+$1) WHERE owner=$2 AND kind='guild_conquest_keys' AND idx=0").bind(n(&entry,"ConquestTicketCost").max(1)).bind(a).execute(&mut *db).await?;
+            crate::db::query("UPDATE community_state SET data=json_set(data,'$.Count',json_extract(data,'$.Count')+$1) WHERE owner=$2 AND kind='guild_conquest_keys' AND idx=0").bind(n(&entry,"ConquestTicketCost").max(1)).bind(a).execute(&mut *db).await?;
         }
-        crate::db::query("UPDATE battle_runs SET completed=1,entry=sprk_json_set(entry,'$.CoopCancelled',('true')::jsonb) WHERE account=$1 AND completed=0").bind(a).execute(&mut *db).await?;
+        crate::db::query("UPDATE battle_runs SET completed=1,entry=json_set(entry,'$.CoopCancelled',json('true')) WHERE account=$1 AND completed=0").bind(a).execute(&mut *db).await?;
     }
-    crate::db::query("UPDATE battle_rooms SET data=sprk_json_remove(sprk_json_set(data,'$.Status',0),'$.ConquestRunId') WHERE sprk_json(data,'$.ConquestRunId') IS NOT NULL").execute(&mut *db).await?;
-    crate::db::query("UPDATE battle_rooms SET data=sprk_json_remove(sprk_json_set(data,'$.Status',0),'$.CoopRunId') WHERE sprk_json_text(data,'$.CoopRunId') IS NOT NULL").execute(&mut *db).await?;
+    crate::db::query("UPDATE battle_rooms SET data=json_remove(json_set(data,'$.Status',0),'$.ConquestRunId') WHERE json_extract(data,'$.ConquestRunId') IS NOT NULL").execute(&mut *db).await?;
+    crate::db::query("UPDATE battle_rooms SET data=json_remove(json_set(data,'$.Status',0),'$.CoopRunId') WHERE json_extract(data,'$.CoopRunId') IS NOT NULL").execute(&mut *db).await?;
     db.commit().await?;Ok(())
 }
 async fn connection(socket:TcpStream,s:AppState)->Result<()> {
@@ -409,7 +409,7 @@ where S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin + Send + 'static {
                         let mut db=s.db.acquire().await?;
                         let match_uid=number(&body,"MatchUid");
                         let id = if match_uid>0 {
-                            let valid:bool=crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM arena_runs WHERE +account=$1 AND status IN ('battle','complete') AND sprk_json_int(data,'$.OnlineMatchUid')=$2)")
+                            let valid:bool=crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM arena_runs WHERE +account=$1 AND status IN ('battle','complete') AND json_extract(data,'$.OnlineMatchUid')=$2)")
                                 .bind(account).bind(match_uid).fetch_one(&mut *db).await?;
                             if !valid {return Err(rule("WrongMember"));}
                             format!("arena:{match_uid}")
@@ -530,7 +530,7 @@ async fn player_packet_for_run(s:&AppState,a:i64,id:&str,name:&str,body:Value,tx
             else {
             if run.departed.contains(&a) { return Err(rule("WrongMember")); }
             if run.payload["PartyCampaign"] == true {
-                let pending: bool = crate::db::query_scalar("SELECT COALESCE(sprk_json_int(entry,'$.PartyResourceChoicePending'),0) FROM battle_runs WHERE account=$1 AND sprk_json_text(entry,'$.CoopRunId')=$2")
+                let pending: bool = crate::db::query_scalar("SELECT COALESCE(json_extract(entry,'$.PartyResourceChoicePending'),0) FROM battle_runs WHERE account=$1 AND json_extract(entry,'$.CoopRunId')=$2")
                     .bind(a).bind(id).fetch_one(&s.db).await?;
                 if pending { return Err(rule("NotCompletedBattle")); }
             }
@@ -688,20 +688,20 @@ async fn start_wave(s:&AppState,run:&mut Run)->Result<()> {
             if run.payload["PartyCampaign"] == true {
                 // A guest who leaves before BeginCampaign never confirmed its
                 // resource choice. Cancel its provisional entry without loot.
-                let raw:String=crate::db::query_scalar("SELECT entry FROM battle_runs WHERE account=$1 AND sprk_json_text(entry,'$.CoopRunId')=$2")
+                let raw:String=crate::db::query_scalar("SELECT entry FROM battle_runs WHERE account=$1 AND json_extract(entry,'$.CoopRunId')=$2")
                     .bind(member).bind(&run.id).fetch_one(&mut *db).await?;
                 let mut entry:Value=read_json(&raw)?;
                 if entry["PartyResourceChoicePending"] == true {
                     super::entry_costs::settle(&mut db,s,*member,&mut entry,false,&mut json!({})).await?;
                     entry["CoopCancelled"]=json!(true);
-                    crate::db::query("UPDATE battle_runs SET completed=1,entry=$1 WHERE account=$2 AND sprk_json_text(entry,'$.CoopRunId')=$3")
+                    crate::db::query("UPDATE battle_runs SET completed=1,entry=$1 WHERE account=$2 AND json_extract(entry,'$.CoopRunId')=$3")
                         .bind(entry.to_string()).bind(member).bind(&run.id).execute(&mut *db).await?;
                     cancelled.push(*member);
                     continue;
                 }
             }
             if run.payload["PartyCampaign"] != true {conquest::tickets(&mut db,s,*member,number(&run.payload,"ConquestTicketCost").max(1)).await?;}
-            crate::db::query("UPDATE battle_runs SET entry=sprk_json_set(entry,'$.CoopCharged',('true')::jsonb) WHERE account=$1 AND completed=0 AND sprk_json_text(entry,'$.CoopRunId')=$2")
+            crate::db::query("UPDATE battle_runs SET entry=json_set(entry,'$.CoopCharged',json('true')) WHERE account=$1 AND completed=0 AND json_extract(entry,'$.CoopRunId')=$2")
                 .bind(member).bind(&run.id).execute(&mut *db).await?;
         }
         db.commit().await?;
@@ -832,9 +832,9 @@ async fn settle(s:&AppState,run:&Run,body:&Value)->Result<()> {
         out["CampaignResults"]=json!([]);entry["ConquestEndResponse"]=out;
         crate::db::query("UPDATE battle_runs SET completed=1,entry=$1 WHERE account=$2 AND completed=0").bind(entry.to_string()).bind(a).execute(&mut *db).await?;
     }
-    crate::db::query("UPDATE battle_rooms SET data=sprk_json_remove(sprk_json_set(data,'$.Status',0),'$.ConquestRunId'),updated=$1 WHERE id=$2 AND sprk_json_text(data,'$.ConquestRunId')=$3")
+    crate::db::query("UPDATE battle_rooms SET data=json_remove(json_set(data,'$.Status',0),'$.ConquestRunId'),updated=$1 WHERE id=$2 AND json_extract(data,'$.ConquestRunId')=$3")
         .bind(now()).bind(run.room).bind(&run.id).execute(&mut *db).await?;
-    crate::db::query("UPDATE battle_room_members SET updated=GREATEST(updated,$1) WHERE room=$2")
+    crate::db::query("UPDATE battle_room_members SET updated=MAX(updated,$1) WHERE room=$2")
         .bind(now()).bind(run.room).execute(&mut *db).await?;
     db.commit().await?;Ok(())
 }
@@ -842,23 +842,23 @@ async fn cancel(s:&AppState,run:&Run)->Result<()> {
     if run.payload["ArenaMatch"] == true {return arena::cancel(s,run).await;}
     let mut db=crate::database::begin(&s.db).await?;crate::postgres::lock_account(&mut *db, run.master).await?;
     for a in &run.members {
-        let raw:Option<String>=crate::db::query_scalar("SELECT entry FROM battle_runs WHERE account=$1 AND completed=0 AND sprk_json_text(entry,'$.CoopRunId')=$2").bind(a).bind(&run.id).fetch_optional(&mut *db).await?;
+        let raw:Option<String>=crate::db::query_scalar("SELECT entry FROM battle_runs WHERE account=$1 AND completed=0 AND json_extract(entry,'$.CoopRunId')=$2").bind(a).bind(&run.id).fetch_optional(&mut *db).await?;
         if let Some(raw)=raw {
             let entry:Value=read_json(&raw)?;
             if entry["PartyCampaign"] == true {
                 let mut entry = entry.clone();
                 super::entry_costs::settle(&mut db,s,*a,&mut entry,false,&mut json!({})).await?;
             } else if entry["CoopCharged"]==true {
-                crate::db::query("UPDATE community_state SET data=sprk_json_set(data,'$.Count',sprk_json_int(data,'$.Count')+$1) WHERE owner=$2 AND kind='guild_conquest_keys' AND idx=0").bind(n(&entry,"ConquestTicketCost").max(1)).bind(a).execute(&mut *db).await?;
+                crate::db::query("UPDATE community_state SET data=json_set(data,'$.Count',json_extract(data,'$.Count')+$1) WHERE owner=$2 AND kind='guild_conquest_keys' AND idx=0").bind(n(&entry,"ConquestTicketCost").max(1)).bind(a).execute(&mut *db).await?;
             }
-            crate::db::query("UPDATE battle_runs SET completed=1,entry=sprk_json_set(entry,'$.CoopCancelled',('true')::jsonb) WHERE account=$1").bind(a).execute(&mut *db).await?;
+            crate::db::query("UPDATE battle_runs SET completed=1,entry=json_set(entry,'$.CoopCancelled',json('true')) WHERE account=$1").bind(a).execute(&mut *db).await?;
         }
     }
-    crate::db::query("UPDATE battle_rooms SET data=sprk_json_remove(sprk_json_set(data,'$.Status',0),'$.ConquestRunId'),updated=$1 WHERE id=$2 AND sprk_json_text(data,'$.ConquestRunId')=$3")
+    crate::db::query("UPDATE battle_rooms SET data=json_remove(json_set(data,'$.Status',0),'$.ConquestRunId'),updated=$1 WHERE id=$2 AND json_extract(data,'$.ConquestRunId')=$3")
         .bind(now()).bind(run.room).bind(&run.id).execute(&mut *db).await?;
-    crate::db::query("UPDATE battle_rooms SET data=sprk_json_remove(sprk_json_set(data,'$.Status',0),'$.CoopRunId'),updated=$1 WHERE id=$2 AND sprk_json_text(data,'$.CoopRunId')=$3")
+    crate::db::query("UPDATE battle_rooms SET data=json_remove(json_set(data,'$.Status',0),'$.CoopRunId'),updated=$1 WHERE id=$2 AND json_extract(data,'$.CoopRunId')=$3")
         .bind(now()).bind(run.room).bind(&run.id).execute(&mut *db).await?;
-    crate::db::query("UPDATE battle_room_members SET updated=GREATEST(updated,$1) WHERE room=$2")
+    crate::db::query("UPDATE battle_room_members SET updated=MAX(updated,$1) WHERE room=$2")
         .bind(now()).bind(run.room).execute(&mut *db).await?;
     db.commit().await?;
     s.conquest.notify(run,"BattleEndNot",json!({"Reason":"MasterLogOff"}));
@@ -1280,7 +1280,7 @@ mod tests {
         // Establish the saved completed-entry boundary without closing its socket.
         s.conquest.runs.get(&old_id).unwrap().lock().await.result=Some(json!({"Win":true}));
         crate::db::query("UPDATE battle_runs SET completed=1").execute(&s.db).await.unwrap();
-        crate::db::query("UPDATE battle_rooms SET data=sprk_json_remove(sprk_json_set(data,'$.Status',0),'$.ConquestRunId')").execute(&s.db).await.unwrap();
+        crate::db::query("UPDATE battle_rooms SET data=json_remove(json_set(data,'$.Status',0),'$.ConquestRunId')").execute(&s.db).await.unwrap();
         let members:Vec<_>=users.iter().map(|u|n(&u["UserInfo"],"AccountId")).collect();
         let args=request(json!({"RaidRoomNo":1,"RaidIndex":90001,"RaidLevel":1,"ChapterIndex":9900,"DungeonIndex":1,"DungeonDifficulty":0,
             "MultiplayMasterId":a,"MultiplayMemberIds":members,"HeroIndices":[1,4],"AccountIds":[a,a]}));
@@ -1413,7 +1413,7 @@ mod tests {
             let heroes=report["Creatures"].as_array().unwrap().iter().filter(|v|number(v,"TeamId")==0).map(|v|number(v,"Index")).collect::<BTreeSet<_>>();
             assert_eq!(heroes,(1..=6).collect(),"Every main and support hero must enter native combat");
         }
-        let total:i64=crate::db::query_scalar("SELECT SUM(score)::bigint FROM guild_battle_scores WHERE guild_id=$1 AND kind='suppress'").bind(g).fetch_one(&s.db).await.unwrap();assert!(total>0,"Native battle must deal nonzero damage");
+        let total:i64=crate::db::query_scalar("SELECT SUM(score) FROM guild_battle_scores WHERE guild_id=$1 AND kind='suppress'").bind(g).fetch_one(&s.db).await.unwrap();assert!(total>0,"Native battle must deal nonzero damage");
         let board=call(&s,&users[0],"guild_suppress/get_guild_suppress_status_board","").await;
         assert_eq!(board["GuildSuppressStatusBoardInfos"][0]["GuildSuppressPlayInfos"][((level-1)%100) as usize]["MonsterHp0"],if level%100==3 {initial_hp}else{initial_hp-total});
         for user in users {let mut db=s.db.acquire().await.unwrap();assert_eq!(conquest::tickets(&mut db,&s,n(&user["UserInfo"],"AccountId"),0).await.unwrap()["NewValue"],if level>100 {0}else{1});}
@@ -1466,7 +1466,7 @@ mod tests {
         let result=json!({"RunId":id,"Win":false,"Creatures":creatures,"AccountDamage":damage,"TimeMs":10000,"MaxWaveIndex":1});
         worker_packet(&s,"forged-worker","WorkerResult",result.clone()).await.unwrap_err();
         worker_packet(&s,"test-worker","WorkerResult",result.clone()).await.unwrap();worker_packet(&s,"test-worker","WorkerResult",result).await.unwrap();
-        let total:i64=crate::db::query_scalar("SELECT SUM(score)::bigint FROM guild_battle_scores WHERE guild_id=$1 AND kind='suppress'").bind(g).fetch_one(&s.db).await.unwrap();assert_eq!(total,600);
+        let total:i64=crate::db::query_scalar("SELECT SUM(score) FROM guild_battle_scores WHERE guild_id=$1 AND kind='suppress'").bind(g).fetch_one(&s.db).await.unwrap();assert_eq!(total,600);
         // Shared by hero count (host 2, guests 1 each), not by the 100/200/300 damage.
         for (u,expected) in users.iter().zip([300_i64,150,150]) {
             let a=n(&u["UserInfo"],"AccountId");let score:i64=crate::db::query_scalar("SELECT score FROM guild_battle_scores WHERE account=$1 AND kind='suppress'").bind(a).fetch_one(&s.db).await.unwrap();assert_eq!(score,expected);
@@ -1504,7 +1504,7 @@ mod tests {
         for (i,a) in members.iter().enumerate() {creatures.push(json!({"Index":i+1,"TeamId":0,"AccountId":a,"Hp":0,"GivedDamage":0}));}
         let damage=members.iter().map(|a|(a.to_string(),json!(100))).collect::<serde_json::Map<_,_>>();
         worker_packet(&s,"test-worker","WorkerResult",json!({"RunId":id,"Win":false,"Creatures":creatures,"AccountDamage":damage,"TimeMs":5000,"MaxWaveIndex":1})).await.unwrap();
-        let total:i64=crate::db::query_scalar("SELECT SUM(score)::bigint FROM guild_battle_scores WHERE guild_id=$1 AND kind='suppress'").bind(g).fetch_one(&s.db).await.unwrap();
+        let total:i64=crate::db::query_scalar("SELECT SUM(score) FROM guild_battle_scores WHERE guild_id=$1 AND kind='suppress'").bind(g).fetch_one(&s.db).await.unwrap();
         assert_eq!(total,300);
         for a in &members {
             let mut db=s.db.acquire().await.unwrap();

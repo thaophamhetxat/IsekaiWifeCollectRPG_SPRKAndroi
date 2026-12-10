@@ -2,7 +2,7 @@ use super::*;
 use crate::models::item::ItemGrant;
 
 pub(crate) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -228,7 +228,7 @@ pub(crate) async fn execute(
     Ok(out)
 }
 async fn transition(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -317,7 +317,7 @@ async fn transition(
     Ok(out)
 }
 async fn ability(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -436,7 +436,7 @@ async fn ability(
     )
 }
 async fn flask(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -489,7 +489,7 @@ async fn flask(
 
 #[cfg(test)]
 pub(crate) async fn fill_flask(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     hero_id: i32,
@@ -503,7 +503,7 @@ pub(crate) async fn fill_flask(
 /// without saving them: the caller saves every changed Hero's `details` in
 /// one statement (`hero::save_details_many`).
 pub(crate) async fn fill_flask_with(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     hero_id: i32,
@@ -515,7 +515,7 @@ pub(crate) async fn fill_flask_with(
 
 #[cfg(test)]
 pub(crate) async fn fill_stamina_flask(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     hero_id: i32,
@@ -528,7 +528,7 @@ pub(crate) async fn fill_stamina_flask(
 /// `fill_stamina_flask` with the hero's stored details already read;
 /// `details` follows what is saved.
 pub(crate) async fn fill_stamina_flask_with(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     hero_id: i32,
@@ -550,7 +550,7 @@ pub(crate) fn holds_flask(state: &AppState, details: &Value) -> bool {
 }
 
 async fn fill_flask_from_source(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     hero_id: i32,

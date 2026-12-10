@@ -441,14 +441,14 @@ fn changed_claims(old: &[Claim], new: &[Claim]) -> BTreeSet<(String, i64)> {
 }
 
 impl View {
-    pub async fn load(db: &mut PgConnection, account: i64) -> Result<Self> {
+    pub async fn load(db: &mut DbConn, account: i64) -> Result<Self> {
         Ok(Self::refresh(db, account, None).await?.0)
     }
 
     /// Load the parts `changes` names into `previous` (everything without one),
     /// keeping its other parts. Also returns what changed, as evaluation deps:
     /// a reloaded part whose data is unchanged is not a change.
-    pub(super) async fn refresh(db: &mut PgConnection, account: i64, previous: Option<(View, &part::Invalidates)>)
+    pub(super) async fn refresh(db: &mut DbConn, account: i64, previous: Option<(View, &part::Invalidates)>)
         -> Result<(Self, Deps)> {
         use part::*;
         let (mut d, mask, kinds, claims, fact_kinds, equipment_added, lookups) = match previous {
@@ -498,13 +498,13 @@ impl View {
             // Plain columns: building JSON per row in the database and parsing
             // it here cost more than the rows (thousands per account). In slot
             // order, as inserted pieces are appended.
-            let mut rows = crate::db::query_as::<(i64, i64, i64, i64)>("SELECT slot_index::bigint,item_index::bigint,star::bigint,inventory_type::bigint FROM equip_items WHERE account_id=$1")
+            let mut rows = crate::db::query_as::<(i64, i64, i64, i64)>("SELECT slot_index,item_index,star,inventory_type FROM equip_items WHERE account_id=$1")
                 .bind(account).fetch_all(&mut *db).await?;
             rows.sort_unstable();
             update!(equipment, EQUIPMENT, rows.into_iter().map(equipment_row).collect::<Vec<_>>());
         } else if equipment_added {
             let last = d.equipment.last().map(|e| n(e, "SlotIndex")).unwrap_or(0);
-            added = crate::db::query_as::<(i64, i64, i64, i64)>("SELECT slot_index::bigint,item_index::bigint,star::bigint,inventory_type::bigint FROM equip_items WHERE account_id=$1 AND slot_index>$2 ORDER BY slot_index")
+            added = crate::db::query_as::<(i64, i64, i64, i64)>("SELECT slot_index,item_index,star,inventory_type FROM equip_items WHERE account_id=$1 AND slot_index>$2 ORDER BY slot_index")
                 .bind(account).bind(last).fetch_all(&mut *db).await?;
             if !added.is_empty() {
                 d.equipment.extend(added.iter().copied().map(equipment_row));
@@ -513,7 +513,7 @@ impl View {
         }
         if has(NPC) { update!(npc_friendly, NPC, crate::api::extensions::list(db, account, "npc").await?); }
         if has(GUILD_DAMAGE) {
-            update!(guild_damage, GUILD_DAMAGE, crate::db::query_as::<(String, i64)>("SELECT kind,SUM(score)::bigint FROM guild_battle_scores WHERE account=$1 GROUP BY kind")
+            update!(guild_damage, GUILD_DAMAGE, crate::db::query_as::<(String, i64)>("SELECT kind,SUM(score) FROM guild_battle_scores WHERE account=$1 GROUP BY kind")
                 .bind(account).fetch_all(&mut *db).await?.into_iter().collect());
         }
         if has(CONQUEST_KILLS) {
@@ -557,7 +557,7 @@ impl View {
                 let mut rows = Vec::<Metric>::new();
                 if !whole.is_empty() {
                     let list = serde_json::to_string(&whole).map_err(|e| ServerError::Internal(e.to_string()))?;
-                    rows.extend(crate::db::query_as::<Metric>("SELECT day,kind,arg,arg2,value FROM progression_metrics WHERE account_id=$1 AND kind = ANY(ARRAY(SELECT jsonb_array_elements_text($2::jsonb)))")
+                    rows.extend(crate::db::query_as::<Metric>("SELECT day,kind,arg,arg2,value FROM progression_metrics WHERE account_id=$1 AND kind IN (SELECT value FROM json_each($2))")
                         .bind(account).bind(list).fetch_all(&mut *db).await?);
                 }
                 if !days.is_empty() {
@@ -567,7 +567,7 @@ impl View {
                     let kind_list: BTreeSet<&String> = days.iter().map(|(kind, _)| *kind).collect();
                     let json = |v: &BTreeSet<&String>| serde_json::to_string(v).map_err(|e| ServerError::Internal(e.to_string()));
                     rows.extend(crate::db::query_as::<Metric>("SELECT day,kind,arg,arg2,value FROM progression_metrics WHERE account_id=$1 \
-                        AND day = ANY(ARRAY(SELECT jsonb_array_elements_text($2::jsonb))) AND kind = ANY(ARRAY(SELECT jsonb_array_elements_text($3::jsonb)))")
+                        AND day IN (SELECT value FROM json_each($2)) AND kind IN (SELECT value FROM json_each($3))")
                         .bind(account).bind(json(&day_list)?).bind(json(&kind_list)?).fetch_all(&mut *db).await?
                         .into_iter().filter(|m| days.contains(&(&m.1, &m.0))));
                 }

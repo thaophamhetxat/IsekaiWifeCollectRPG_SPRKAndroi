@@ -1,7 +1,7 @@
 //! PvE costs are held logically and deducted only when a victory is committed.
 use super::*;
 
-pub(crate) async fn enabled(db: &mut PgConnection, a: i64) -> Result<bool> {
+pub(crate) async fn enabled(db: &mut DbConn, a: i64) -> Result<bool> {
     Ok(get(db, a, "entry_policy", 0).await?["RefundPveDefeats"] == true)
 }
 
@@ -13,24 +13,24 @@ fn resource(family: &str, kind: i64) -> (&str, i64) {
     }
 }
 pub(crate) async fn held(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     a: i64,
     family: &str,
     kind: i64,
 ) -> Result<i64> {
     let (family, kind) = resource(family, kind);
-    Ok(crate::db::query_scalar("SELECT COALESCE(SUM(amount)::bigint,0) FROM battle_entry_holds WHERE account=$1 AND family=$2 AND kind=$3 AND expires>$4")
+    Ok(crate::db::query_scalar("SELECT COALESCE(SUM(amount),0) FROM battle_entry_holds WHERE account=$1 AND family=$2 AND kind=$3 AND expires>$4")
         .bind(a).bind(family).bind(kind).bind(now()).fetch_one(db).await?)
 }
 async fn owned_hold(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     a: i64,
     owner: &str,
     family: &str,
     kind: i64,
 ) -> Result<i64> {
     let (family, kind) = resource(family, kind);
-    Ok(crate::db::query_scalar("SELECT COALESCE(SUM(amount)::bigint,0) FROM battle_entry_holds WHERE account=$1 AND owner=$2 AND family=$3 AND kind=$4 AND expires>$5")
+    Ok(crate::db::query_scalar("SELECT COALESCE(SUM(amount),0) FROM battle_entry_holds WHERE account=$1 AND owner=$2 AND family=$3 AND kind=$4 AND expires>$5")
         .bind(a).bind(owner).bind(family).bind(kind).bind(now()).fetch_one(db).await?)
 }
 fn currency(family: &str, kind: i64) -> Result<&'static str> {
@@ -45,7 +45,7 @@ fn currency(family: &str, kind: i64) -> Result<&'static str> {
     }
 }
 async fn peek(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     family: &str,
@@ -67,7 +67,7 @@ struct Reservation<'a> {
 }
 
 async fn reserve(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     reservation: Reservation<'_>,
@@ -97,7 +97,7 @@ async fn reserve(
 pub(super) fn deferred_receipt() -> Value {
     json!({"VictoryEntryCosts":[],"DeferredEntryCosts":true,"EntryCostReservation":uuid::Uuid::new_v4().to_string()})
 }
-pub(super) async fn clear_hold(db: &mut PgConnection, a: i64, owner: &str) -> Result<()> {
+pub(super) async fn clear_hold(db: &mut DbConn, a: i64, owner: &str) -> Result<()> {
     crate::db::query("DELETE FROM battle_entry_holds WHERE account=$1 AND owner=$2")
         .bind(a)
         .bind(owner)
@@ -106,7 +106,7 @@ pub(super) async fn clear_hold(db: &mut PgConnection, a: i64, owner: &str) -> Re
     Ok(())
 }
 pub(super) async fn prepare(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -199,7 +199,7 @@ pub(super) fn note(entry: &mut Value, family: &str, kind: i64, amount: i64) {
 }
 
 pub(super) async fn charge(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     entry: &mut Value,
@@ -245,7 +245,7 @@ pub(super) async fn charge(
 }
 
 pub(super) async fn charge_currency(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     entry: &mut Value,
@@ -283,7 +283,7 @@ pub(super) async fn charge_currency(
 }
 
 pub(super) async fn mark_gate(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     a: i64,
     gate: &mut Value,
     kind: i64,
@@ -305,7 +305,7 @@ pub(super) async fn mark_gate(
 }
 
 pub(super) async fn opening_charge(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     kind: i64,
@@ -334,7 +334,7 @@ fn stamina_result(out: &mut Value, result: Value) {
 }
 
 pub(crate) async fn settle(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     entry: &mut Value,
@@ -494,7 +494,7 @@ pub(crate) async fn settle(
 }
 
 pub(super) async fn fill_stamina_flasks(
-    db:&mut PgConnection,s:&AppState,a:i64,entry:&mut Value,spent:i64,out:&mut Value,
+    db:&mut DbConn,s:&AppState,a:i64,entry:&mut Value,spent:i64,out:&mut Value,
 ) -> Result<()> {
     if spent<=0 || entry["FlaskStaminaSettled"]==true || !entry["PresetStoryParty"].is_null() {
         return Ok(());
@@ -518,7 +518,7 @@ pub(super) async fn fill_stamina_flasks(
 }
 
 pub(super) async fn release_gate(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     state: &str,
@@ -551,7 +551,7 @@ pub(super) async fn release_gate(
 // Adopt an open dungeon saved by the temporary refund policy. Pay an unpaid
 // opening once, preserving its open state and all clear records.
 pub(super) async fn restore_godking_gate(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     idx: i64,
@@ -582,7 +582,7 @@ pub(super) async fn restore_godking_gate(
 }
 
 pub(super) async fn abandon_on_login(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
 ) -> Result<()> {

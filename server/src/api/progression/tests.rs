@@ -104,7 +104,7 @@ async fn play_records_login_streaks_use_calendar_days_and_login_is_idempotent() 
     assert_eq!(play_value(&login.play_record_infos,3),"3");
     assert_eq!(play_value(&login.play_record_infos,4),"4");
     assert_eq!(play_value(&relogin(&s).await.play_record_infos,2),"1");
-    crate::db::query("DELETE FROM progression_metrics WHERE account_id=$1 AND kind='LoginDaily' AND day=sprk_date('now','-1 day')").bind(a).execute(&s.db).await.unwrap();
+    crate::db::query("DELETE FROM progression_metrics WHERE account_id=$1 AND kind='LoginDaily' AND day=date('now','-1 day')").bind(a).execute(&s.db).await.unwrap();
     let login=relogin(&s).await;
     assert_eq!(play_value(&login.play_record_infos,3),"1");
     assert_eq!(play_value(&login.play_record_infos,4),"4");
@@ -147,7 +147,7 @@ async fn old_metric_days_fold_into_history_without_changing_any_snapshot() {
     relogin(&s).await;
     assert_eq!(crate::db::query_scalar::<i64>("SELECT value FROM progression_metrics WHERE account_id=$1 AND day=$2 AND kind='ClearDungeon' AND arg=1")
         .bind(a).bind(METRIC_HISTORY_DAY).fetch_one(&s.db).await.unwrap(),9,"same-day relogin does not fold");
-    crate::db::query("UPDATE progression_login SET last_day=sprk_date('now','-1 day') WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
+    crate::db::query("UPDATE progression_login SET last_day=date('now','-1 day') WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
     relogin(&s).await;
     assert_eq!(crate::db::query_scalar::<i64>("SELECT value FROM progression_metrics WHERE account_id=$1 AND day=$2 AND kind='ClearDungeon' AND arg=1")
         .bind(a).bind(METRIC_HISTORY_DAY).fetch_one(&s.db).await.unwrap(),14);
@@ -339,7 +339,7 @@ async fn world_boss_normal_achievement_claim_uses_completed_battle_access_proof(
     let claim="AchievementIndices=[20]&Steps=[0]";
     // A menu predicate alone must never grant participation or a reward.
     assert_ne!(call(&s,&u,"reward_achievement",claim).await["Result"],"Success");
-    crate::db::query("INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,sprk_date('now'),'CompleteWorldBoss',4,0,1)")
+    crate::db::query("INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,date('now'),'CompleteWorldBoss',4,0,1)")
         .bind(a).execute(&s.db).await.unwrap();
     let infos=call(&s,&u,"get_achievements","").await;
     assert_eq!(infos["AchievementInfos"].as_array().unwrap().iter()
@@ -476,7 +476,7 @@ async fn accumulated_login_uses_days_not_request_count() {
 #[tokio::test]
 async fn lobby_preserves_accumulated_login_days_and_claims() {
     let (s, u) = setup().await;
-    crate::db::query("UPDATE progression_login SET days=14,last_day=sprk_date('now') WHERE account_id=$1")
+    crate::db::query("UPDATE progression_login SET days=14,last_day=date('now') WHERE account_id=$1")
         .bind(u.user_info.account_id).execute(&s.db).await.unwrap();
     let login = relogin(&s).await;
     assert_eq!(serde_json::to_value(&login).unwrap()["MiscInfo"]["LoginDailyCount"], 14);
@@ -501,7 +501,7 @@ async fn attendance_continues_past_seven_days_without_resetting_claims() {
     assert_eq!(u.attendance_datas[0]["PageSize"], 28);
     assert_eq!(u.attendance_datas[0]["RewardEndDay"], 28);
     assert_eq!(u.attendance_datas[0]["Reward"].as_array().unwrap().len(), 28);
-    crate::db::query("INSERT INTO attendance_calendar_state(account_id,idx,claims,last_day) VALUES($1,1,7,sprk_date('now','-1 day'))")
+    crate::db::query("INSERT INTO attendance_calendar_state(account_id,idx,claims,last_day) VALUES($1,1,7,date('now','-1 day'))")
         .bind(u.user_info.account_id).execute(&s.db).await.unwrap();
     let response = call(&s, &u, "get_attendance_reward", "AttendanceIndex=1").await;
     assert_eq!(response["Result"], "Success");
@@ -1150,7 +1150,7 @@ async fn daily_hot_time_claims_activate_boosters_once_per_step_and_reset_daily()
         );
     }
     // Move only this fixture's claims to yesterday to exercise the next day's allowance.
-    crate::db::query("UPDATE progression_claims SET period=sprk_date('now','-1 day') WHERE account_id=$1 AND family='achievement' AND idx IN (54,55)")
+    crate::db::query("UPDATE progression_claims SET period=date('now','-1 day') WHERE account_id=$1 AND family='achievement' AND idx IN (54,55)")
         .bind(account).execute(&s.db).await.unwrap();
     for id in [54, 55] {
         assert_eq!(
@@ -1672,7 +1672,7 @@ async fn mission_notification_baselines_are_isolated_per_session() {
 async fn attendance_cycle_wraps_and_nonrepeating_calendar_finishes() {
     let (mut s, u) = setup().await;
     let days = s.tables.progression.calendars[0]["Reward"].as_array().unwrap().len() as i64;
-    crate::db::query("INSERT INTO attendance_calendar_state(account_id,idx,claims,last_day) VALUES($1,1,$2,sprk_date('now'))")
+    crate::db::query("INSERT INTO attendance_calendar_state(account_id,idx,claims,last_day) VALUES($1,1,$2,date('now'))")
         .bind(u.user_info.account_id).bind(days).execute(&s.db).await.unwrap();
     let completed = call(&s, &u, "attendance_info", "").await;
     assert_eq!(completed["AttendanceInfos"][0]["CompletedDay"], days);
@@ -1682,7 +1682,7 @@ async fn attendance_cycle_wraps_and_nonrepeating_calendar_finishes() {
         "Fail"
     );
     crate::db::query(
-        "UPDATE attendance_calendar_state SET last_day=sprk_date('now','-1 day') WHERE account_id=$1",
+        "UPDATE attendance_calendar_state SET last_day=date('now','-1 day') WHERE account_id=$1",
     )
     .bind(u.user_info.account_id)
     .execute(&s.db)
@@ -1869,7 +1869,7 @@ async fn trial_weekly_reward_accepts_proven_access_and_respects_week_and_replays
     assert_eq!(view.achievement(&s,row),(0,5));
     let claim="AchievementIndices=[1708]&Steps=[0]";
     assert_ne!(call(&s,&u,"reward_achievement",claim).await["Result"],"Success");
-    crate::db::query("UPDATE progression_metrics SET day=sprk_date('now') WHERE account_id=$1 AND kind='ClearDungeon'")
+    crate::db::query("UPDATE progression_metrics SET day=date('now') WHERE account_id=$1 AND kind='ClearDungeon'")
         .bind(a).execute(&s.db).await.unwrap();
     let view=View::load(&mut s.db.acquire().await.unwrap(),a).await.unwrap();
     assert_eq!(view.achievement(&s,row),(5,5));

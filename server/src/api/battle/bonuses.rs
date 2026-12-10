@@ -2,7 +2,7 @@
 use super::*;
 
 pub(crate) async fn calculate(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     battle: i64,
@@ -58,7 +58,7 @@ pub(crate) async fn calculate(
 /// Dispatch stamina saving, as the native dispatch window shows it: the sum of
 /// `SaveDispatchStamina` booster abilities on owned Legend costumes.
 pub(crate) async fn dispatch_stamina_discount(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
 ) -> Result<i64> {

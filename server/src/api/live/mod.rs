@@ -17,7 +17,7 @@ use axum::{
     Json,
 };
 use serde_json::{json, Value};
-use sqlx::PgConnection;
+use crate::database::DbConn;
 mod events;
 mod offers;
 mod pets;
@@ -221,7 +221,7 @@ fn currency_name(s: &AppState, id: i64) -> Result<&str> {
         .ok_or_else(|| rule("InvalidCost"))
 }
 async fn charge(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     kind: i64,
@@ -236,7 +236,7 @@ async fn charge(
     hero::currency(db, a, currency_name(s, kind)?, -cost).await
 }
 async fn consume_code(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     code: &str,
@@ -255,7 +255,7 @@ async fn consume_code(
     .await
 }
 async fn group(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     code: &str,
@@ -280,7 +280,7 @@ async fn group(
     .await
 }
 async fn reward(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     index: i64,
@@ -330,7 +330,7 @@ pub(crate) async fn lobby_shop_snapshot(s: &AppState, a: i64, session: &str, ack
 pub(crate) use offers::catalog_token;
 
 pub(crate) async fn validate_purchase_dungeon(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     c: i64,
@@ -345,7 +345,7 @@ pub(crate) async fn validate_purchase_dungeon(
         .tables
         .get_item_index(data["BoosterItemCode"].as_str().unwrap_or(""))
         .ok_or_else(|| rule("ItemDataNotFound"))?;
-    let active:bool=crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM item_boosters WHERE account_id=$1 AND item_index=$2 AND end_time>sprk_datetime('now'))").bind(a).bind(id).fetch_one(db).await?;
+    let active:bool=crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM item_boosters WHERE account_id=$1 AND item_index=$2 AND end_time>datetime('now'))").bind(a).bind(id).fetch_one(db).await?;
     if !active {
         return Err(rule("NotOpenedDungeon"));
     }

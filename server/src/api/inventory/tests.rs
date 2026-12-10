@@ -253,10 +253,12 @@ async fn currency64_rubies_preserve_exact_totals_login_and_paid_spending() {
 #[tokio::test]
 async fn initialized_inventory_reads_without_row_changes_and_repairs_rolled_back_slots() {
     let (s,u)=setup().await;let a=u.user_info.account_id;
-    let mut db=s.db.acquire().await.unwrap();
     let before:i64=crate::database::row_changes(&s.db).await;
+    let mut db=s.db.acquire().await.unwrap();
     item::init(&mut db,&s,a).await.unwrap();
+    drop(db);
     assert_eq!(crate::database::row_changes(&s.db).await,before);
+    let mut db=s.db.acquire().await.unwrap();
     crate::db::query("DELETE FROM craft_slots WHERE account_id=$1 AND slot_index=1").bind(a).execute(&mut *db).await.unwrap();
     use sqlx::Connection;
     let mut tx=db.begin().await.unwrap();item::init(&mut tx,&s,a).await.unwrap();tx.rollback().await.unwrap();
@@ -385,7 +387,7 @@ async fn gold_64_bit_payments_and_grants_preserve_large_balances_and_integer_sto
         assert_eq!(paid["NewValue"],initial-100_000);assert_eq!(paid["AddValue"],-100_000);
         let earned=item::money(&mut c,a,"Gold",200_000).await.unwrap();
         assert_eq!(earned["NewValue"],initial+100_000);
-        assert_eq!(crate::db::query_scalar::<String>("SELECT pg_typeof(gold)::text FROM user_info WHERE account_id=$1").bind(a).fetch_one(&mut *c).await.unwrap(),"bigint");
+        assert_eq!(crate::db::query_scalar::<String>("SELECT typeof(gold) FROM user_info WHERE account_id=$1").bind(a).fetch_one(&mut *c).await.unwrap(),"integer");
         drop(c);assert_eq!(login(&s).await.user_info.gold,initial+100_000);
     }
 }
@@ -397,8 +399,8 @@ async fn gold_64_bit_bounds_reject_overflow_and_insufficient_funds_without_mutat
     for (balance,amount) in [(i64::MAX,1),(i64::MAX-10,11),(0,-1),(100,-101),(i64::MAX,i64::MIN)] {
         crate::db::query("UPDATE user_info SET gold=$1 WHERE account_id=$2").bind(balance).bind(a).execute(&mut *c).await.unwrap();
         assert!(item::money(&mut c,a,"Gold",amount).await.is_err());
-        let saved:(i64,String)=crate::db::query_as("SELECT gold,pg_typeof(gold)::text FROM user_info WHERE account_id=$1").bind(a).fetch_one(&mut *c).await.unwrap();
-        assert_eq!(saved,(balance,"bigint".into()));
+        let saved:(i64,String)=crate::db::query_as("SELECT gold,typeof(gold) FROM user_info WHERE account_id=$1").bind(a).fetch_one(&mut *c).await.unwrap();
+        assert_eq!(saved,(balance,"integer".into()));
     }
     assert_eq!(item::money(&mut c,a,"Gold",-1).await.unwrap()["NewValue"],i64::MAX-1);
     assert_eq!(item::money(&mut c,a,"Gold",1).await.unwrap()["NewValue"],i64::MAX);
@@ -680,7 +682,7 @@ async fn mail_achievement_token_failed_use_rolls_back_and_login_recovers_once() 
         assert!(!login.items.iter().any(|r|r.item_index==990203));
         assert_eq!(login.achievement_infos.iter().find(|r|r["AchievementIndex"]==203).unwrap()["Achievement"],2);
     }
-    let progress:i64=crate::db::query_scalar("SELECT SUM(value)::bigint FROM progression_metrics WHERE account_id=$1 AND kind='WinGuildSuppress'")
+    let progress:i64=crate::db::query_scalar("SELECT SUM(value) FROM progression_metrics WHERE account_id=$1 AND kind='WinGuildSuppress'")
         .bind(u.user_info.account_id).fetch_one(&s.db).await.unwrap();
     assert_eq!(progress,2);
 }
@@ -1798,7 +1800,7 @@ async fn potion_boosters_preserve_named_durations_and_survive_restart() {
         assert_eq!(count(&state, &u, id).await, 1);
         assert_eq!(response["ItemTimeDurationInfos"].as_array().unwrap().len(), effects.len());
         for effect in &effects {
-            let duration: i64 = crate::db::query_scalar("SELECT CAST(sprk_epoch(end_time) AS BIGINT)-CAST(sprk_epoch(start_time) AS BIGINT) FROM item_boosters WHERE account_id=$1 AND item_index=$2")
+            let duration: i64 = crate::db::query_scalar("SELECT CAST(CAST(strftime('%s',end_time) AS INTEGER) AS INTEGER)-CAST(CAST(strftime('%s',start_time) AS INTEGER) AS INTEGER) FROM item_boosters WHERE account_id=$1 AND item_index=$2")
                 .bind(u.user_info.account_id).bind(effect).fetch_one(&state.db).await.unwrap();
             assert_eq!(duration, seconds * 2, "{id}: effect {effect}");
         }
@@ -1864,12 +1866,12 @@ async fn legacy_booster_timers_merge_remaining_time_once_and_ignore_expired_alia
     let account = u.user_info.account_id;
     let now = state.server_time_str();
     for (id, seconds) in [(110008,3600),(110014,7200),(110007,1800),(110013,-60)] {
-        crate::db::query("INSERT INTO item_boosters VALUES($1,$2,$3,sprk_datetime($4,$5))")
+        crate::db::query("INSERT INTO item_boosters VALUES($1,$2,$3,datetime($4,$5))")
             .bind(account).bind(id).bind(&now).bind(&now).bind(format!("{seconds:+} seconds"))
             .execute(&state.db).await.unwrap();
     }
     // A second account's legacy data must remain untouched.
-    crate::db::query("INSERT INTO item_boosters VALUES($1,110014,$2,sprk_datetime($3,'+1 day'))")
+    crate::db::query("INSERT INTO item_boosters VALUES($1,110014,$2,datetime($3,'+1 day'))")
         .bind(account+1).bind(&now).bind(&now).execute(&state.db).await.unwrap();
     let restored = item::booster_login(&state,account).await.unwrap();
     assert_eq!(restored.len(),2);
@@ -2253,7 +2255,7 @@ async fn selling_a_full_expanded_bag_succeeds_in_one_request() {
         })
         .unwrap();
     let slots: Vec<i64> = crate::db::query_scalar(
-        "INSERT INTO equip_items(account_id,item_index) SELECT $1,$2 FROM generate_series(1,1400) RETURNING slot_index",
+        "WITH RECURSIVE seq(g) AS (SELECT 1 UNION ALL SELECT g+1 FROM seq WHERE g<1400) INSERT INTO equip_items(account_id,item_index) SELECT $1,$2 FROM seq RETURNING slot_index",
     )
     .bind(a)
     .bind(id)
@@ -2281,7 +2283,7 @@ async fn selling_a_full_expanded_bag_succeeds_in_one_request() {
         result["CurrencyResult"]["AddValue"],
         item::n(item, "SellGold") * 1400
     );
-    let left: i64 = crate::db::query_scalar("SELECT count(*) FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT sprk_json_ints($2))")
+    let left: i64 = crate::db::query_scalar("SELECT count(*) FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT value FROM json_each($2))")
         .bind(a)
         .bind(json!(slots).to_string())
         .fetch_one(&state.db)
@@ -2349,7 +2351,7 @@ async fn gear_tickets_accept_native_repeated_options_and_preserve_duplicates() {
         assert_eq!(count(&state, &u, ticket).await, 0);
         let gear = &result["EquipItemResults"][0];
         for slot in 1..=required { assert_eq!(gear[format!("OptionIndex{slot}")], option); }
-        let stored: String = crate::db::query_scalar("SELECT jsonb_build_array(option_index_1,option_index_2,option_index_3,option_index_4)::text FROM equip_items WHERE account_id=$1 AND slot_index=$2")
+        let stored: String = crate::db::query_scalar("SELECT json_array(option_index_1,option_index_2,option_index_3,option_index_4) FROM equip_items WHERE account_id=$1 AND slot_index=$2")
             .bind(u.user_info.account_id).bind(gear["SlotIndex"].as_i64().unwrap()).fetch_one(&state.db).await.unwrap();
         let stored: Vec<i32> = serde_json::from_str(&stored).unwrap();
         assert!(stored[..required].iter().all(|id| *id == option));
@@ -2936,7 +2938,7 @@ async fn large_inventory_ticket_partial_compensation_matches_confirmation_and_re
     let forged=use_ticket(&args.replace("6250","12500")).await.unwrap().0;
     assert_ne!(forged["Result"],"Success");
     assert_eq!(count(&s,&u,2401).await,2);
-    let used:i64=crate::db::query_scalar("SELECT SUM(value)::bigint FROM progression_metrics WHERE account_id=$1 AND kind='UsePotionItem' AND arg=2401").bind(a).fetch_one(&s.db).await.unwrap();
+    let used:i64=crate::db::query_scalar("SELECT SUM(value) FROM progression_metrics WHERE account_id=$1 AND kind='UsePotionItem' AND arg=2401").bind(a).fetch_one(&s.db).await.unwrap();
     assert_eq!(used,1,"Retry must not advance item-use missions twice");
 }
 

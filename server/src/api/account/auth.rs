@@ -59,7 +59,7 @@ async fn issue(db: &DbPool, login_id: &str) -> Result<TokenResponse> {
     tx.commit().await?;
     Ok(response)
 }
-async fn issue_in(db: &mut sqlx::PgConnection, login_id: &str) -> Result<TokenResponse> {
+async fn issue_in(db: &mut crate::database::DbConn, login_id: &str) -> Result<TokenResponse> {
     let access = secret(); let refresh = secret();
     crate::db::query("DELETE FROM auth_tickets WHERE expires_at <= $1").bind(now()).execute(&mut *db).await?;
     for (token, kind, ttl) in [(&access, "access", ACCESS_SECONDS), (&refresh, "refresh", REFRESH_SECONDS)] {
@@ -107,14 +107,14 @@ pub async fn delete_account(State(state): State<AppState>, Json(body): Json<Dele
     // The schema is server-owned. Remove per-player rows across all content tables,
     // including features added after this endpoint; never touch shared global rows.
     // Team keys are JSON arrays of account IDs.
-    crate::db::query("DELETE FROM challenge_teams WHERE team::jsonb @> jsonb_build_array($1::bigint)")
+    crate::db::query("DELETE FROM challenge_teams WHERE EXISTS (SELECT 1 FROM json_each(team) WHERE value = $1)")
         .bind(session.account_id).execute(&mut *tx).await?;
     // Compensation grants are an operator audit trail, not player content.
-    let tables:Vec<String>=crate::db::query_scalar("SELECT table_name::text FROM information_schema.tables WHERE table_schema='public' AND table_type='BASE TABLE' AND table_name NOT LIKE '!_sqlx%' ESCAPE '!' AND table_name NOT LIKE 'sprk!_compensation!_%' ESCAPE '!' ORDER BY table_name").fetch_all(&mut *tx).await?;
+    let tables:Vec<String>=crate::db::query_scalar("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_sqlx%' AND name NOT LIKE 'sprk_compensation_%' ORDER BY name").fetch_all(&mut *tx).await?;
     for table in tables {
         if table=="accounts" {continue;}
         let quoted=format!("\"{}\"",table.replace('"',"\"\""));
-        let columns:Vec<String>=crate::db::query_scalar("SELECT column_name::text FROM information_schema.columns WHERE table_schema='public' AND table_name=$1")
+        let columns:Vec<String>=crate::db::query_scalar("SELECT name FROM pragma_table_info($1)")
             .bind(&table).fetch_all(&mut *tx).await?;
         let mut keys:Vec<&str>=vec![];
         for name in columns.iter().map(String::as_str) {

@@ -2,7 +2,7 @@ use super::*;
 use crate::models::item::ItemGrant;
 use rand::RngExt;
 
-async fn progress(db: &mut PgConnection, s: &AppState, a: i64, season: i64) -> Result<Value> {
+async fn progress(db: &mut DbConn, s: &AppState, a: i64, season: i64) -> Result<Value> {
     let mut v = get(db, a, "event_step", season).await?;
     if v.is_null() {
         v = json!({"DailyStep":0,"DailyCount":0,"TotalCount":0,"MissionCount":0,"MissionStep":0,"GroupTotalStep":0,"Day":day()});
@@ -33,7 +33,7 @@ async fn progress(db: &mut PgConnection, s: &AppState, a: i64, season: i64) -> R
     Ok(v)
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,

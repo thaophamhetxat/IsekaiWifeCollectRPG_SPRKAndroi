@@ -19,7 +19,7 @@ pub(super) fn calendars(state: &AppState, view: &View) -> Vec<Value> {
 }
 /// Attendance after this transaction's own writes (the view may predate them).
 pub(super) async fn snapshot(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     view: &View,
@@ -56,7 +56,7 @@ fn from_rows(state: &AppState, view: &View, rows: &[(i64,i64,String,Option<Strin
     (datas, infos)
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -128,7 +128,7 @@ pub(super) async fn execute(
             for r in entries {
                 db_reward(db, state, account, r, &mut rewards).await?;
             }
-            crate::db::query("INSERT INTO attendance_calendar_state(account_id,idx,claims,last_day,completed_time) VALUES($1,$2,$3,sprk_date('now'),sprk_datetime('now')) ON CONFLICT(account_id,idx) DO UPDATE SET claims=excluded.claims,last_day=excluded.last_day,completed_time=excluded.completed_time").bind(account).bind(id).bind(count+1).execute(&mut *db).await?;
+            crate::db::query("INSERT INTO attendance_calendar_state(account_id,idx,claims,last_day,completed_time) VALUES($1,$2,$3,date('now'),datetime('now')) ON CONFLICT(account_id,idx) DO UPDATE SET claims=excluded.claims,last_day=excluded.last_day,completed_time=excluded.completed_time").bind(account).bind(id).bind(count+1).execute(&mut *db).await?;
         }
         out["AttendanceRewardResult"] = item::reward_response(db, state, account, rewards).await?;
         let (datas, infos) = snapshot(db, state, account, &view).await?;

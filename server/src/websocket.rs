@@ -44,6 +44,9 @@ pub(crate) async fn chat(State(state): State<AppState>, ws: WebSocketUpgrade) ->
 }
 
 pub(crate) async fn battle(State(state): State<AppState>, ws: WebSocketUpgrade) -> Response {
+    if state.offline_mode {
+        return axum::response::IntoResponse::into_response(axum::http::StatusCode::SERVICE_UNAVAILABLE);
+    }
     ws.max_message_size(8 * 1024 * 1024)
         .max_frame_size(8 * 1024 * 1024)
         .on_upgrade(move |socket| crate::database::REQUEST_PATH.scope(std::sync::Arc::from("ws:battle"), serve(socket, state, true)))

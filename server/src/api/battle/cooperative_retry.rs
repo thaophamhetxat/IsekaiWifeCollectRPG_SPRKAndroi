@@ -156,20 +156,20 @@ async fn finish(s: &AppState, run: &mut Run) -> Result<bool> {
 async fn restart(s: &AppState, run: &Run, voters: &BTreeSet<i64>) -> Result<Value> {
     if !voters.contains(&run.master) { return Err(rule("WrongMember")); }
     let mut db = crate::database::begin(&s.db).await?;
-    let raw: Option<String> = crate::db::query_scalar("SELECT data FROM battle_rooms WHERE id=$1 FOR UPDATE")
+    let raw: Option<String> = crate::db::query_scalar("SELECT data FROM battle_rooms WHERE id=$1")
         .bind(run.room).fetch_optional(&mut *db).await?;
     let mut room: Value = read_json(&raw.ok_or_else(|| rule("RoomNotExist"))?)?;
     if room["CoopRunId"] != json!(run.id) || n(&room, "MasterAccountId") != run.master {
         return Err(rule("WrongMember"));
     }
     for a in &run.members {
-        let raw: Option<String> = crate::db::query_scalar("SELECT entry FROM battle_runs WHERE account=$1 AND completed=0 AND sprk_json_text(entry,'$.CoopRunId')=$2")
+        let raw: Option<String> = crate::db::query_scalar("SELECT entry FROM battle_runs WHERE account=$1 AND completed=0 AND json_extract(entry,'$.CoopRunId')=$2")
             .bind(a).bind(&run.id).fetch_optional(&mut *db).await?;
         let Some(raw) = raw else { continue; };
         let mut entry: Value = read_json(&raw)?;
         // A retry is a defeat for cost purposes: victory-only holds are released.
         super::super::entry_costs::settle(&mut db, s, *a, &mut entry, false, &mut json!({})).await?;
-        crate::db::query("UPDATE battle_runs SET completed=1,entry=sprk_json_set(sprk_json_set(entry,'$.CoopCancelled',('true')::jsonb),'$.CoopRetried',('true')::jsonb) WHERE account=$1")
+        crate::db::query("UPDATE battle_runs SET completed=1,entry=json_set(json_set(entry,'$.CoopCancelled',json('true')),'$.CoopRetried',json('true')) WHERE account=$1")
             .bind(a).execute(&mut *db).await?;
     }
     room["Status"] = json!(0);
@@ -186,7 +186,7 @@ async fn restart(s: &AppState, run: &Run, voters: &BTreeSet<i64>) -> Result<Valu
     fields.insert("MultiplayMemberIds".into(), json!(voters).to_string());
     let request = Request(fields);
     super::party::begin_party_for(&mut db, s, run.master, &request, Some(voters)).await?;
-    let raw: String = crate::db::query_scalar("SELECT data FROM battle_rooms WHERE id=$1 FOR UPDATE")
+    let raw: String = crate::db::query_scalar("SELECT data FROM battle_rooms WHERE id=$1")
         .bind(run.room).fetch_one(&mut *db).await?;
     let mut room: Value = read_json(&raw)?;
     room["RoomNo"] = json!(run.room);

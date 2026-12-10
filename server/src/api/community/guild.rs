@@ -1,7 +1,7 @@
 use super::*;
 
 // Keep legacy database roles: master=2, admin=1, member=0. Convert at the wire boundary.
-pub(super) async fn membership(db: &mut PgConnection, a: i64) -> Result<(i64, i64)> {
+pub(super) async fn membership(db: &mut DbConn, a: i64) -> Result<(i64, i64)> {
     let r = crate::db::query("SELECT guild_id,role FROM guild_members WHERE account_id=$1")
         .bind(a)
         .fetch_optional(db)
@@ -16,7 +16,7 @@ pub(super) fn admin(role: i64) -> Result<()> {
         Ok(())
     }
 }
-pub(super) async fn contents_available(db: &mut PgConnection, a: i64) -> Result<()> {
+pub(super) async fn contents_available(db: &mut DbConn, a: i64) -> Result<()> {
     let p = get(db, a, "withdraw", 0).await?;
     if now() < n(&p, "ContentsAt") {
         return Err(rule("ContentsDisabled"));
@@ -30,15 +30,15 @@ fn master(role: i64) -> Result<()> {
         Ok(())
     }
 }
-pub(super) async fn state(db: &mut PgConnection, s: &AppState, g: i64) -> Result<Value> {
+pub(super) async fn state(db: &mut DbConn, s: &AppState, g: i64) -> Result<Value> {
     let v = view(db, s, g).await?;
     put(db, g, "guild", 0, &v).await?;
     Ok(v)
 }
 /// The normalized guild info without persisting it, for read-only connections
 /// (inspecting a guild member's profile runs on the reader pool).
-pub(super) async fn view(db: &mut PgConnection, s: &AppState, g: i64) -> Result<Value> {
-    let r=crate::db::query("SELECT g.*,sprk_display_nick(a.account_id,a.nick) AS master_nick,(SELECT count(*) FROM guild_members m WHERE m.guild_id=g.guild_id) AS members FROM guilds g JOIN accounts a ON a.account_id=g.master_account_id WHERE g.guild_id=$1").bind(g).fetch_optional(&mut *db).await?.ok_or_else(||rule("NoGuild"))?;
+pub(super) async fn view(db: &mut DbConn, s: &AppState, g: i64) -> Result<Value> {
+    let r=crate::db::query("SELECT g.*,(CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS master_nick,(SELECT count(*) FROM guild_members m WHERE m.guild_id=g.guild_id) AS members FROM guilds g JOIN accounts a ON a.account_id=g.master_account_id WHERE g.guild_id=$1").bind(g).fetch_optional(&mut *db).await?.ok_or_else(||rule("NoGuild"))?;
     let mut v = get(db, g, "guild", 0).await?;
     if v.is_null() {
         v = json!({"Logo":1,"Back":1,"Flag":0,"JoinWay":1,"ReqTeamLevel":1,"Introduce":"","CountryCode":"US","ActivityPoint":r.get::<i64,_>("exp"),"SuppressPoint":0,"Wood":0,"Stone":0,"Metal":0,"SkillInfos":[],"SkillInitTime":null,"AutoApplySuppress":0});
@@ -69,7 +69,7 @@ pub(super) async fn view(db: &mut PgConnection, s: &AppState, g: i64) -> Result<
         v["ContributionDay"] = json!(period);
         v["ContributedGem"] = json!(0);
     }
-    let votes=crate::db::query("SELECT sprk_json_int(c.data,'$.ReqGuildSkill') AS skill,COUNT(*) AS votes FROM community_state c JOIN guild_members m ON m.account_id=c.owner AND m.guild_id=c.idx WHERE c.kind='guild_member' AND c.idx=$1 AND sprk_json_int(c.data,'$.ReqGuildSkill')>0 GROUP BY skill").bind(g).fetch_all(&mut *db).await?;
+    let votes=crate::db::query("SELECT json_extract(c.data,'$.ReqGuildSkill') AS skill,COUNT(*) AS votes FROM community_state c JOIN guild_members m ON m.account_id=c.owner AND m.guild_id=c.idx WHERE c.kind='guild_member' AND c.idx=$1 AND json_extract(c.data,'$.ReqGuildSkill')>0 GROUP BY skill").bind(g).fetch_all(&mut *db).await?;
     let mut skills = v["SkillInfos"].as_array().cloned().unwrap_or_default();
     for def in s.tables.arena_guild.rows("GuildSkill") {
         let id = n(def, "GuildSkillIndex");
@@ -127,13 +127,13 @@ fn strip_profile(v: &mut Value) {
     }
 }
 /// Persist per-member guild state without any live profile fields.
-pub(super) async fn save_member(db: &mut PgConnection, a: i64, g: i64, v: &Value) -> Result<()> {
+pub(super) async fn save_member(db: &mut DbConn, a: i64, g: i64, v: &Value) -> Result<()> {
     let mut v = v.clone();
     strip_profile(&mut v);
     put(db, a, "guild_member", g, &v).await
 }
 /// Stored per-member guild state, with the weekly activity reset applied.
-pub(super) async fn member_state(db: &mut PgConnection, s: &AppState, a: i64, g: i64) -> Result<Value> {
+pub(super) async fn member_state(db: &mut DbConn, s: &AppState, a: i64, g: i64) -> Result<Value> {
     Ok(member_state_of(s, get(db, a, "guild_member", g).await?))
 }
 /// `member_state` from the stored row `v` (null when absent).
@@ -153,7 +153,7 @@ pub(super) fn member_state_of(s: &AppState, mut v: Value) -> Value {
     }
     v
 }
-pub(super) async fn member(db: &mut PgConnection, s: &AppState, a: i64) -> Result<Value> {
+pub(super) async fn member(db: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
     let (g, role) = membership(db, a).await?;
     let mut u = user(db, a).await?;
     let mut v = member_state(db, s, a, g).await?;
@@ -178,7 +178,7 @@ pub(super) async fn member(db: &mut PgConnection, s: &AppState, a: i64) -> Resul
     // of inactivity. Long-lived logins and saved attendance must count too.
     // Derive this on read so existing check-ins work after server restarts,
     // without rewriting the account's actual login time or attendance rewards.
-    let saved:Option<String>=crate::db::query_scalar("SELECT MAX(last_time) FROM (SELECT last_login AS last_time FROM accounts WHERE account_id=$1 UNION ALL SELECT last_logout FROM accounts WHERE account_id=$2 UNION ALL SELECT sprk_json_text(data,'$.LastAttendanceTime') FROM community_state WHERE owner=$3 AND kind='attendance' AND idx=$4)")
+    let saved:Option<String>=crate::db::query_scalar("SELECT MAX(last_time) FROM (SELECT last_login AS last_time FROM accounts WHERE account_id=$1 UNION ALL SELECT last_logout FROM accounts WHERE account_id=$2 UNION ALL SELECT json_extract(data,'$.LastAttendanceTime') FROM community_state WHERE owner=$3 AND kind='attendance' AND idx=$4)")
         .bind(a).bind(a).bind(a).bind(g).fetch_one(&mut *db).await?;
     let session=s.sessions.iter().filter(|entry|entry.account_id==a)
         .map(|entry|entry.last_activity.format("%Y-%m-%d %H:%M:%S").to_string()).max();
@@ -186,7 +186,7 @@ pub(super) async fn member(db: &mut PgConnection, s: &AppState, a: i64) -> Resul
     u["LastLoginTime"]=json!(saved.into_iter().chain(session).chain(connected).max());
     Ok(u)
 }
-pub(super) async fn save(db: &mut PgConnection, g: i64, v: &Value) -> Result<()> {
+pub(super) async fn save(db: &mut DbConn, g: i64, v: &Value) -> Result<()> {
     crate::db::query("UPDATE guilds SET exp=$1,level=$2,notice=$3 WHERE guild_id=$4")
         .bind(n(v, "ActivityPoint"))
         .bind(n(v, "Level"))
@@ -196,7 +196,7 @@ pub(super) async fn save(db: &mut PgConnection, g: i64, v: &Value) -> Result<()>
         .await?;
     put(db, g, "guild", 0, v).await
 }
-async fn name(db: &mut PgConnection, s: &AppState, name: &str) -> Result<()> {
+async fn name(db: &mut DbConn, s: &AppState, name: &str) -> Result<()> {
     let len = name.chars().count() as i64;
     if len < constant(s, "MinGuildNameLength", 4) {
         return Err(rule("TooShortName"));
@@ -272,7 +272,7 @@ fn settings_fields(s: &AppState, r: &Request, create: bool) -> Result<Value> {
         json!({"Logo":logo,"Back":back,"JoinWay":way,"ReqTeamLevel":level,"Introduce":text(r,fields[4],constant(s,"MaxGuildIntroduceLength",26) as usize)?,"CountryCode":country.to_uppercase()}),
     )
 }
-async fn joinable(db: &mut PgConnection, s: &AppState, a: i64, g: i64) -> Result<Value> {
+async fn joinable(db: &mut DbConn, s: &AppState, a: i64, g: i64) -> Result<Value> {
     if membership(db, a).await.is_ok() {
         return Err(rule("AlreadyJoined"));
     }
@@ -293,7 +293,7 @@ async fn joinable(db: &mut PgConnection, s: &AppState, a: i64, g: i64) -> Result
     }
     Ok(v)
 }
-async fn join(db: &mut PgConnection, a: i64, g: i64) -> Result<()> {
+async fn join(db: &mut DbConn, a: i64, g: i64) -> Result<()> {
     crate::db::query("INSERT INTO guild_members(guild_id,account_id,role,contribution) VALUES($1,$2,0,0)")
         .bind(g)
         .bind(a)
@@ -306,7 +306,7 @@ async fn join(db: &mut PgConnection, a: i64, g: i64) -> Result<()> {
     crate::db::query("UPDATE guilds SET member_count=(SELECT count(*) FROM guild_members WHERE guild_id=$1) WHERE guild_id=$2").bind(g).bind(g).execute(db).await?;
     Ok(())
 }
-async fn withdraw(db: &mut PgConnection, s: &AppState, a: i64, g: i64) -> Result<Value> {
+async fn withdraw(db: &mut DbConn, s: &AppState, a: i64, g: i64) -> Result<Value> {
     let mut p = get(db, a, "withdraw", 0).await?;
     if p.is_null() {
         p = json!({});
@@ -339,7 +339,7 @@ async fn withdraw(db: &mut PgConnection, s: &AppState, a: i64, g: i64) -> Result
     Ok(json!({"GuildWithdrawCount":count,"GuildWithdrawTime":time(now())}))
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,

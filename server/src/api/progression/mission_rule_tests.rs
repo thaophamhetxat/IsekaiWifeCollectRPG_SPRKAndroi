@@ -29,7 +29,7 @@ async fn mission_rules_login_days_enforce_each_native_target_and_claim_once() {
     let (s,u)=setup().await;let a=u.user_info.account_id;
     assert_ne!(claim(&s,&u,5001490).await["Result"],"Success","Day 7 must not complete on day 1");
     for days in [1,6,7,14] {
-        crate::db::query("UPDATE progression_login SET days=$1,last_day=sprk_date('now') WHERE account_id=$2")
+        crate::db::query("UPDATE progression_login SET days=$1,last_day=date('now') WHERE account_id=$2")
             .bind(days).bind(a).execute(&s.db).await.unwrap();
         let v=view(&s,a).await;
         let rows:Vec<_>=s.tables.progression.sub_quests.iter().filter(|r|r["Kind"]=="LoginDaily").collect();

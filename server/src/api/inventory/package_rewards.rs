@@ -1,7 +1,7 @@
 //! Coalesce positive package grants without changing per-roll client results.
 use std::collections::BTreeMap;
 
-use super::{data, free_slots, give, give_with, n, rule, AppState, ItemGrant, PgConnection, Result, Rewards, Value};
+use super::{data, free_slots, give, give_with, n, rule, AppState, ItemGrant, DbConn, Result, Rewards, Value};
 use serde_json::json;
 
 #[derive(Default)]
@@ -23,7 +23,7 @@ impl PackageRewards {
 
     pub(super) async fn currency(
         &mut self,
-        db: &mut PgConnection,
+        db: &mut DbConn,
         state: &AppState,
         account: i64,
         kind: &str,
@@ -60,7 +60,7 @@ impl PackageRewards {
 
     pub(super) async fn give(
         &mut self,
-        db: &mut PgConnection,
+        db: &mut DbConn,
         state: &AppState,
         account: i64,
         grant: ItemGrant,
@@ -134,7 +134,7 @@ impl PackageRewards {
 
     pub(super) async fn flush(
         &mut self,
-        db: &mut PgConnection,
+        db: &mut DbConn,
         state: &AppState,
         account: i64,
     ) -> Result<()> {
@@ -155,7 +155,7 @@ impl PackageRewards {
         Ok(())
     }
 
-    async fn flush_equipment(&mut self, db: &mut PgConnection, account: i64) -> Result<()> {
+    async fn flush_equipment(&mut self, db: &mut DbConn, account: i64) -> Result<()> {
         let pending = std::mem::take(&mut self.equipment.pending);
         crate::api::tutorial::insert_equipment(db, account, &pending).await
     }

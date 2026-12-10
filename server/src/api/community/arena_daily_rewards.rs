@@ -2,7 +2,7 @@
 use super::*;
 use std::collections::BTreeMap;
 
-pub(super) async fn due(db: &mut PgConnection, s: &AppState, account: i64, at: i64) -> Result<Vec<(String, i64)>> {
+pub(super) async fn due(db: &mut DbConn, s: &AppState, account: i64, at: i64) -> Result<Vec<(String, i64)>> {
     let snapshots: Vec<(i64, String)> = crate::db::query_as("SELECT idx,data FROM community_state WHERE owner=$1 AND kind='arena_daily' AND idx<$2 ORDER BY idx")
         .bind(account).bind(at.div_euclid(86400)).fetch_all(&mut *db).await?;
     let participating: BTreeSet<i64> = crate::db::query_scalar("SELECT season FROM arena_scores WHERE account=$1 AND kind=0 AND wins+losses>0")

@@ -1,6 +1,6 @@
 use super::*;
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -13,7 +13,7 @@ pub(super) async fn execute(
     }
 }
 async fn eclipse(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -123,7 +123,7 @@ pub(super) fn eclipse_heroes(value: &Value) -> Result<Vec<i64>> {
 fn eclipse_hero_string(heroes: &[i64]) -> String {
     heroes.iter().map(i64::to_string).collect::<Vec<_>>().join(",")
 }
-pub(super) async fn cached_hero(db: &mut PgConnection, a: i64, id: i32) -> Result<Value> {
+pub(super) async fn cached_hero(db: &mut DbConn, a: i64, id: i32) -> Result<Value> {
     let mut hero = hero::info(db, a, id).await?;
     for part in 1..=10 {
         let slot = n(&hero, &format!("EquipItemSlotIndex{part}"));
@@ -147,7 +147,7 @@ pub(super) async fn cached_hero(db: &mut PgConnection, a: i64, id: i32) -> Resul
     crate::api::extensions::cosmetics::complete_snapshot_appearance(db, a, &mut hero).await?;
     Ok(hero)
 }
-pub(super) async fn opponent(db: &mut PgConnection, a: i64, exclude: i64) -> Result<Value> {
+pub(super) async fn opponent(db: &mut DbConn, a: i64, exclude: i64) -> Result<Value> {
     let selected:Option<i64>=crate::db::query_scalar("SELECT account_id FROM heroes WHERE account_id!=$1 AND account_id!=$2 GROUP BY account_id ORDER BY RANDOM() LIMIT 1").bind(a).bind(exclude).fetch_optional(&mut *db).await?;
     let account = selected.unwrap_or(a);
     let ids = crate::api::community::arena::defense_heroes(db, account).await?;
@@ -155,12 +155,12 @@ pub(super) async fn opponent(db: &mut PgConnection, a: i64, exclude: i64) -> Res
     for id in ids {
         heroes.insert(id.to_string(), cached_hero(db, account, id as i32).await?);
     }
-    let user=crate::db::query("SELECT sprk_display_nick(a.account_id,a.nick) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u ON a.account_id=u.account_id WHERE a.account_id=$1").bind(account).fetch_one(db).await?;
+    let user=crate::db::query("SELECT (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u ON a.account_id=u.account_id WHERE a.account_id=$1").bind(account).fetch_one(db).await?;
     Ok(
         json!({"UserInfo":{"AccountId":if account == a {-a} else {account},"Nick":user.get::<String,_>("nick"),"TeamLevel":user.get::<i64,_>("team_level"),"AvatarHeroIndex":user.get::<i64,_>("avatar_hero_index"),"MatchScore":0,"SeasonWin":0,"SeasonLose":0},"HeroInfos":heroes,"AiHeroInfos":{},"GroupHeroInfos":{},"DeckInfos":{}}),
     )
 }
-async fn nodes(db: &mut PgConnection, s: &AppState, a: i64) -> Result<Vec<Value>> {
+async fn nodes(db: &mut DbConn, s: &AppState, a: i64) -> Result<Vec<Value>> {
     let mut result = vec![];
     for v in s.tables.battle.rows("OrdealArenaNode") {
         let account = if n(v, "NodeType") == 2 {
@@ -186,7 +186,7 @@ fn buffs(s: &AppState) -> Vec<i64> {
     pool
 }
 async fn ordeal(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,

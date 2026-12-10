@@ -2,7 +2,7 @@
 use super::*;
 
 pub(super) async fn prepare(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -154,7 +154,7 @@ mod tests {
         assert_eq!(used["ItemResult"]["AddCount"],-1);
         assert_eq!(used["ItemTimeDurationInfo"]["ItemIndex"],110005);
         use_item(&s,&u,110005,false).await;
-        let duration:i64=crate::db::query_scalar("SELECT sprk_epoch(end_time)-sprk_epoch(start_time) FROM item_boosters WHERE account_id=$1 AND item_index=110005")
+        let duration:i64=crate::db::query_scalar("SELECT CAST(strftime('%s',end_time) AS INTEGER)-CAST(strftime('%s',start_time) AS INTEGER) FROM item_boosters WHERE account_id=$1 AND item_index=110005")
             .bind(a).fetch_one(&s.db).await.unwrap();
         assert_eq!(duration,7200);
         assert!(item::booster_login(&s,a).await.unwrap().iter().any(|v|v["ItemIndex"]==110005));
@@ -166,7 +166,7 @@ mod tests {
         assert_eq!(out["EquipItemInfos"].as_array().unwrap().len(),2);
         assert_eq!(out["EquipItemBoostInfos"].as_array().unwrap().len(),1);
         assert_eq!(gems(&s,a).await,before+137,"The timed item never charges rubies");
-        crate::db::query("UPDATE item_boosters SET end_time=sprk_datetime('now','-1 second') WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
+        crate::db::query("UPDATE item_boosters SET end_time=datetime('now','-1 second') WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
         assert_eq!(call(&s,&u,"campaign/begin_campaign",ENTRY).await["Result"],"Success");
         let plain=call(&s,&u,"campaign/end_campaign",END).await;
         assert_eq!(fragments(&plain),2);
@@ -539,7 +539,7 @@ pub(super) fn active(entry: &Value) -> bool {
 /// campaign::complete_dispatch with zero instead: dispatch never inherits item boosters
 /// from either dispatch start or collection time.
 pub(super) async fn percent(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -570,7 +570,7 @@ pub(super) async fn percent(
 }
 
 pub(super) async fn settle(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     a: i64,
     entry: &mut Value,
     won: bool,

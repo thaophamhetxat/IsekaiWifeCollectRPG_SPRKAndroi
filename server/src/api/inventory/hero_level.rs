@@ -11,7 +11,7 @@ use axum::{
     response::Response,
 };
 use serde_json::{json, Value};
-use sqlx::{PgConnection};
+use crate::database::DbConn;
 use crate::db::RowExt;
 use std::collections::HashMap;
 
@@ -51,7 +51,7 @@ fn lookup(state: &AppState) -> (std::sync::Arc<HashMap<i64, Option<i64>>>, std::
 }
 
 pub(crate) async fn synchronize(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
 ) -> Result<Vec<Value>> {
@@ -68,21 +68,21 @@ pub(crate) async fn synchronize(
     // and other shared gear (null owner) follow the highest-level hero
     // wearing them.
     let rows = crate::db::query(
-        "WITH lookup AS (SELECT key::bigint AS item, value::bigint AS owner FROM jsonb_each_text($2::jsonb)), \
+        "WITH lookup AS (SELECT CAST(key AS INTEGER) AS item, CAST(value AS INTEGER) AS owner FROM json_each($2)), \
          hero_level AS (SELECT hero_index, MAX(level) AS level FROM heroes WHERE account_id=$1 GROUP BY hero_index), \
-         worn_level AS (SELECT w.slot, MAX(h.level) AS level FROM heroes h CROSS JOIN LATERAL unnest(ARRAY[\
+         worn_level AS (SELECT CAST(w.value AS INTEGER) AS slot, MAX(h.level) AS level FROM heroes h, json_each(json_array(\
          h.equip_item_slot_index_1, h.equip_item_slot_index_2, h.equip_item_slot_index_3, h.equip_item_slot_index_4, \
          h.equip_item_slot_index_5, h.equip_item_slot_index_6, h.equip_item_slot_index_7, h.equip_item_slot_index_8, \
-         h.equip_item_slot_index_9, h.equip_item_slot_index_10]) AS w(slot) \
-         WHERE h.account_id=$1 AND w.slot > 0 GROUP BY w.slot), \
+         h.equip_item_slot_index_9, h.equip_item_slot_index_10)) AS w \
+         WHERE h.account_id=$1 AND CAST(w.value AS INTEGER) > 0 GROUP BY slot), \
          target AS (SELECT e.slot_index, COALESCE(hl.level, wl.level) AS level FROM equip_items e \
          JOIN lookup l ON l.item = e.item_index \
          LEFT JOIN hero_level hl ON l.owner IS NOT NULL AND hl.hero_index = l.owner \
          LEFT JOIN worn_level wl ON l.owner IS NULL AND wl.slot = e.slot_index \
          WHERE e.account_id=$1) \
-         UPDATE equip_items e SET level = t.level FROM target t \
-         WHERE e.account_id=$1 AND e.slot_index = t.slot_index AND t.level >= 1 AND t.level <> e.level \
-         RETURNING e.slot_index, e.item_index, e.level"
+         UPDATE equip_items SET level = target.level FROM target \
+         WHERE equip_items.account_id=$1 AND equip_items.slot_index = target.slot_index AND target.level >= 1 AND target.level <> equip_items.level \
+         RETURNING equip_items.slot_index, equip_items.item_index, equip_items.level"
     ).bind(account).bind(lookup.to_string()).fetch_all(&mut *db).await?;
     let mut updates: Vec<(i64, i64, i64)> = rows.iter()
         .map(|row| (row.get("slot_index"), row.get("item_index"), row.get("level"))).collect();
@@ -151,7 +151,7 @@ fn attach(value: &mut Value, updates: Vec<Value>, team_buffs: Vec<Value>) {
 /// transaction (the caller holds the account lock): saves `notify` a second
 /// write transaction after battles, which nearly always change hero levels or
 /// drop gear. Returns the equipment revision to `remember` after commit.
-pub(crate) async fn settle(db: &mut PgConnection, state: &AppState, account: i64, value: &mut Value) -> Result<i64> {
+pub(crate) async fn settle(db: &mut DbConn, state: &AppState, account: i64, value: &mut Value) -> Result<i64> {
     let updates = synchronize(db, state, account).await?;
     let team_buffs = crate::api::extensions::buffs::unlock_team_buffs(db, state, account).await?;
     attach(value, updates, team_buffs);

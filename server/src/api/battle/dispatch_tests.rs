@@ -383,7 +383,7 @@ async fn dispatch_equipment_fills_inventory_and_mails_only_overflow_once() {
             assert_ne!(call(&s,&u,path,&args).await["Result"],"Success");
             assert_eq!(crate::db::query_scalar::<i64>("SELECT COUNT(*) FROM equip_items WHERE account_id=$1")
                 .bind(a).fetch_one(&s.db).await.unwrap(),after);
-            assert_eq!(crate::db::query_scalar::<serde_json::Value>("SELECT COALESCE(json_agg(reward_equipment ORDER BY mail_id),'[]')::text FROM mails WHERE account_id=$1 AND reward_equipment IS NOT NULL")
+            assert_eq!(crate::db::query_scalar::<serde_json::Value>("SELECT COALESCE(json_group_array(reward_equipment ORDER BY mail_id),'[]') FROM mails WHERE account_id=$1 AND reward_equipment IS NOT NULL")
                 .bind(a).fetch_one(&s.db).await.unwrap(),json!(mails));
         }
     }
@@ -826,7 +826,17 @@ async fn settled_dispatches_store_no_settlement_reply_and_migration_drops_old_on
     put(&mut db, a, "dispatch", 2, &json!({"SlotIndex":2,"State":"Cancel","SimulationSnapshot":{"A":1}})).await.unwrap();
     put(&mut db, a, "dispatch", 3, &json!({"SlotIndex":3,"State":"Battle","SimulationSnapshot":{"A":1}})).await.unwrap();
     drop(db);
-    sqlx::raw_sql(include_str!("../../../migrations/0015_dispatch_dead_weight.sql")).execute(&s.db).await.unwrap();
+    sqlx::raw_sql(
+        "UPDATE battle_state \
+         SET data = json_remove(data, '$.CollectionResponse', '$.SimulationSnapshot') \
+         WHERE kind = 'dispatch' \
+           AND (json_type(data, '$.CollectionResponse') IS NOT NULL \
+                OR (json_type(data, '$.SimulationSnapshot') IS NOT NULL \
+                    AND json_extract(data, '$.State') IN ('Complete', 'Cancel')))",
+    )
+    .execute(&s.db)
+    .await
+    .unwrap();
     let mut db = s.db.acquire().await.unwrap();
     assert_eq!(get(&mut db, a, "dispatch", 1).await.unwrap(), json!({"SlotIndex":1,"State":"Complete","WinCount":2}));
     assert_eq!(get(&mut db, a, "dispatch", 2).await.unwrap(), json!({"SlotIndex":2,"State":"Cancel"}));

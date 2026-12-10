@@ -13,7 +13,7 @@ pub async fn report(State(s): State<AppState>, body: Bytes) -> Result<Json<Value
         || !(0..=10000).contains(&files) || !(0..=10000).contains(&prefs) || !matches!(source,0|1) {
         return Err(ServerError::InvalidRequest("Invalid storage migration receipt".into()));
     }
-    crate::db::query("INSERT INTO client_storage_reports(account_id,installation,schema_version,source_present,files_copied,preferences_copied) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(account_id,installation) DO UPDATE SET last_seen=sprk_datetime('now')")
+    crate::db::query("INSERT INTO client_storage_reports(account_id,installation,schema_version,source_present,files_copied,preferences_copied) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(account_id,installation) DO UPDATE SET last_seen=datetime('now')")
         .bind(account).bind(installation.to_ascii_lowercase()).bind(schema).bind(source).bind(files).bind(prefs).execute(&s.db).await?;
     Ok(Json(json!({"BaseResult":"Success","Result":"Success"})))
 }

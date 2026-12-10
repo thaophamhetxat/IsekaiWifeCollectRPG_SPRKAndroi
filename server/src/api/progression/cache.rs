@@ -38,12 +38,12 @@ fn changes(parts: &[String]) -> Option<state::part::Invalidates> {
 /// revision) the progression parts changed after it: `table`, `table:kind`
 /// or `progression_metrics:kind@day`, global ones prefixed `global:`, as
 /// recorded by the triggers in migrations/0011_revision_parts.sql.
-async fn rebuild_inputs(db: &mut PgConnection, state: &AppState, account: i64, since: Option<(i64, i64)>) -> Result<(bool, Option<Vec<String>>)> {
+async fn rebuild_inputs(db: &mut DbConn, state: &AppState, account: i64, since: Option<(i64, i64)>) -> Result<(bool, Option<Vec<String>>)> {
     let slots = state.tables.inventory.constant("CraftSlotCountMin", 2);
     let (ready, parts): (bool, Option<String>) = crate::db::query_as("SELECT EXISTS(SELECT 1 FROM inventory_settings WHERE account_id=$1) \
         AND (SELECT COUNT(*) FROM craft_slots WHERE account_id=$1 AND slot_index BETWEEN 1 AND $2)=$2 \
-        AND EXISTS(SELECT 1 FROM progression_login WHERE account_id=$1 AND last_day=sprk_date('now')), \
-        CASE WHEN $3 <> 0 THEN (SELECT COALESCE(json_agg(CASE WHEN account=0 THEN 'global:'||part ELSE part END),'[]')::text FROM response_revision_parts \
+        AND EXISTS(SELECT 1 FROM progression_login WHERE account_id=$1 AND last_day=date('now')), \
+        CASE WHEN $3 <> 0 THEN (SELECT COALESCE(json_group_array(CASE WHEN account=0 THEN 'global:'||part ELSE part END),'[]') FROM response_revision_parts \
             WHERE scope='progression' AND ((account=$1 AND revision>$4) OR (account=0 AND revision>$5))) END")
         .bind(account).bind(slots).bind(since.is_some()).bind(since.unwrap_or_default().0).bind(since.unwrap_or_default().1)
         .fetch_one(db).await?;
@@ -140,7 +140,7 @@ pub(crate) async fn get(state: &AppState, session_key: &str, account: i64) -> Re
 /// Tests: every incremental rebuild must equal a full one from the same
 /// snapshot (play record UpdatedTime is the observation time).
 #[cfg(test)]
-async fn verify_incremental(tx: &mut PgConnection, state: &AppState, account: i64, value: &Value) {
+async fn verify_incremental(tx: &mut DbConn, state: &AppState, account: i64, value: &Value) {
     if std::env::var("SPRK_PROGRESSION_VERIFY").is_ok_and(|v| v == "0") { return; }
     let strip = |mut v: Value| {
         for record in v["PlayRecordInfos"].as_array_mut().into_iter().flatten() { record.as_object_mut().unwrap().remove("UpdatedTime"); }
@@ -227,22 +227,22 @@ mod tests {
         let evaluated = || super::super::EVALUATED.with(|c| c.replace(0));
         let other: i64 = crate::db::query_scalar("INSERT INTO accounts(login_id) VALUES('incremental-other') RETURNING account_id").fetch_one(&state.db).await.unwrap();
         for (label, sql) in [
-            ("metric", "INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,sprk_date('now'),'ClearDungeon',1,1,3)"),
-            ("unread metric", "INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,sprk_date('now'),'SprkUnreadMetric',0,0,1)"),
+            ("metric", "INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,date('now'),'ClearDungeon',1,1,3)"),
+            ("unread metric", "INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,date('now'),'SprkUnreadMetric',0,0,1)"),
             // Other days of a kind: reloaded by day, folded into the whole kind.
             ("older metric day", "INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,'2020-01-02','ClearDungeon',1,1,2)"),
-            ("metric today again", "INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,sprk_date('now'),'ClearDungeon',1,1,3) ON CONFLICT(account_id,day,kind,arg,arg2) DO UPDATE SET value=progression_metrics.value+1"),
+            ("metric today again", "INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,date('now'),'ClearDungeon',1,1,3) ON CONFLICT(account_id,day,kind,arg,arg2) DO UPDATE SET value=progression_metrics.value+1"),
             ("deleted metric day", "DELETE FROM progression_metrics WHERE account_id=$1 AND day='2020-01-02'"),
             // Battles change flask progress, which no mission reads.
             ("unread hero flask", "INSERT INTO hero_details(account_id,hero_index,data) SELECT account_id,hero_index,'{\"FlaskExp\":5}' FROM heroes WHERE account_id=$1 \
-                ON CONFLICT(account_id,hero_index) DO UPDATE SET data=(hero_details.data::jsonb || jsonb_build_object('FlaskExp',7))::text"),
-            ("claim", "INSERT INTO progression_claims(account_id,family,idx,step,period,claimed_time) VALUES($1,'achievement',1,1,'all',sprk_datetime('now'))"),
-            ("subquest claim", "INSERT INTO progression_claims(account_id,family,idx,step,period,claimed_time) VALUES($1,'subquest',1,1,'all',sprk_datetime('now'))"),
+                ON CONFLICT(account_id,hero_index) DO UPDATE SET data=json_set(hero_details.data,'$.FlaskExp',7)"),
+            ("claim", "INSERT INTO progression_claims(account_id,family,idx,step,period,claimed_time) VALUES($1,'achievement',1,1,'all',datetime('now'))"),
+            ("subquest claim", "INSERT INTO progression_claims(account_id,family,idx,step,period,claimed_time) VALUES($1,'subquest',1,1,'all',datetime('now'))"),
             ("item", "INSERT INTO items(account_id,item_index,count) VALUES($1,1,5) ON CONFLICT(account_id,item_index) DO UPDATE SET count=items.count+5"),
             ("level", "UPDATE user_info SET team_level=team_level+1 WHERE account_id=$1"),
             ("hero", "UPDATE heroes SET level=level+1 WHERE account_id=$1"),
             ("dungeon", "INSERT INTO campaign_progress(account_id,chapter_id,dungeon_id,clear_count,best_star) VALUES($1,1,1,1,3) ON CONFLICT(account_id,chapter_id,dungeon_id) DO UPDATE SET clear_count=campaign_progress.clear_count+1"),
-            ("shown dungeon", "INSERT INTO battle_state(account,kind,idx,data) VALUES($1,'dungeon',(1::bigint<<32)|2,'{\"MaxStar\":13}') ON CONFLICT(account,kind,idx) DO UPDATE SET data='{\"MaxStar\":12}'"),
+            ("shown dungeon", "INSERT INTO battle_state(account,kind,idx,data) VALUES($1,'dungeon',(1<<32)|2,'{\"MaxStar\":13}') ON CONFLICT(account,kind,idx) DO UPDATE SET data='{\"MaxStar\":12}'"),
             ("unread extension kind", "INSERT INTO extension_state(account_id,kind,idx,data) VALUES($1,'stamina_recharges',1,'{\"Count\":1}') ON CONFLICT(account_id,kind,idx) DO UPDATE SET data='{\"Count\":2}'"),
             ("pet", "INSERT INTO extension_state(account_id,kind,idx,data) VALUES($1,'pet_misc',6,'{\"MiscValue\":2}') ON CONFLICT(account_id,kind,idx) DO UPDATE SET data='{\"MiscValue\":3}'"),
             ("play record", "INSERT INTO play_record_values(account_id,kind,idx,value) VALUES($1,'arena_wins',0,4) ON CONFLICT(account_id,kind,idx) DO UPDATE SET value=play_record_values.value+1"),
@@ -256,7 +256,7 @@ mod tests {
             ("deleted equipment", "DELETE FROM equip_items WHERE account_id=$1 AND item_index=1002"),
             ("eclipse", "INSERT INTO battle_state(account,kind,idx,data) VALUES($1,'eclipse_record',0,'{\"BestWave\":7}') ON CONFLICT(account,kind,idx) DO UPDATE SET data='{\"BestWave\":8}'"),
             ("login", "UPDATE progression_login SET days=days+1 WHERE account_id=$1"),
-            ("entitlement", "INSERT INTO progression_entitlements(account_id,product_index,created_time) VALUES($1,1,sprk_datetime('now')) ON CONFLICT DO NOTHING"),
+            ("entitlement", "INSERT INTO progression_entitlements(account_id,product_index,created_time) VALUES($1,1,datetime('now')) ON CONFLICT DO NOTHING"),
         ] {
             crate::db::query(sql).bind(account).execute(&state.db).await.unwrap_or_else(|e| panic!("{label}: {e}"));
             evaluated();
@@ -273,7 +273,7 @@ mod tests {
         // A friendship written by another player and a global world boss score.
         crate::db::query("INSERT INTO friends(account_id,friend_account_id,status) VALUES($1,$2,'accepted')").bind(other).bind(account).execute(&state.db).await.unwrap();
         get(&state, &key, account).await.unwrap();
-        crate::db::query("INSERT INTO battle_scores(family,boss,season,account,day,score) VALUES('world_boss',1,1,$1,sprk_date('now'),10)").bind(other).execute(&state.db).await.unwrap();
+        crate::db::query("INSERT INTO battle_scores(family,boss,season,account,day,score) VALUES('world_boss',1,1,$1,date('now'),10)").bind(other).execute(&state.db).await.unwrap();
         get(&state, &key, account).await.unwrap();
     }
     /// A metric part names its day, so a snapshot reloads only that day; the
@@ -284,7 +284,7 @@ mod tests {
         let db = crate::database::test_pool().await;
         let a: i64 = crate::db::query_scalar("INSERT INTO accounts(login_id) VALUES('metric-parts') RETURNING account_id").fetch_one(&db).await.unwrap();
         let parts = || async {
-            crate::db::query_as::<(String, i64)>("SELECT part,revision FROM response_revision_parts WHERE scope='progression' AND account=$1 AND left(part,20)='progression_metrics:' ORDER BY part")
+            crate::db::query_as::<(String, i64)>("SELECT part,revision FROM response_revision_parts WHERE scope='progression' AND account=$1 AND substr(part,1,20)='progression_metrics:' ORDER BY part")
                 .bind(a).fetch_all(&db).await.unwrap()
         };
         let metric = |day: &'static str, kind: &'static str| crate::db::query("INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,$2,$3,0,0,1) \
@@ -363,8 +363,8 @@ mod tests {
         // Another player's own progress must not invalidate this player's cache.
         let other: i64 = crate::db::query_scalar("INSERT INTO accounts(login_id) VALUES('other-cache-account') RETURNING account_id").fetch_one(&state.db).await.unwrap();
         crate::db::query("INSERT INTO items(account_id,item_index,count) VALUES($1,1,5)").bind(other).execute(&state.db).await.unwrap();
-        crate::db::query("INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,sprk_date('now'),'AddEquip',1,0,1)").bind(other).execute(&state.db).await.unwrap();
-        crate::db::query("INSERT INTO battle_scores(family,boss,season,account,day,score) VALUES('raid',1,1,$1,sprk_date('now'),10)").bind(other).execute(&state.db).await.unwrap();
+        crate::db::query("INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,date('now'),'AddEquip',1,0,1)").bind(other).execute(&state.db).await.unwrap();
+        crate::db::query("INSERT INTO battle_scores(family,boss,season,account,day,score) VALUES('raid',1,1,$1,date('now'),10)").bind(other).execute(&state.db).await.unwrap();
         get(&state, &key, account).await.unwrap();
         assert_eq!(session.progression_cache.lock().await.as_ref().unwrap().revision, changed_revision);
         // Cross-account ranking/friendship dependencies cannot reuse old data.
@@ -372,7 +372,7 @@ mod tests {
         get(&state, &key, account).await.unwrap();
         let befriended = session.progression_cache.lock().await.as_ref().unwrap().revision;
         assert!(befriended.0 > changed_revision.0 && befriended.1 == changed_revision.1);
-        crate::db::query("INSERT INTO battle_scores(family,boss,season,account,day,score) VALUES('world_boss',1,1,$1,sprk_date('now'),10)").bind(other).execute(&state.db).await.unwrap();
+        crate::db::query("INSERT INTO battle_scores(family,boss,season,account,day,score) VALUES('world_boss',1,1,$1,date('now'),10)").bind(other).execute(&state.db).await.unwrap();
         get(&state, &key, account).await.unwrap();
         let ranked = session.progression_cache.lock().await.as_ref().unwrap().revision;
         assert!(ranked.0 == befriended.0 && ranked.1 > befriended.1);

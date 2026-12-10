@@ -45,7 +45,7 @@ async fn profile_requests() {
     let session = login.user_info.session_key.clone();
     crate::api::progression::notifications::remember_login_sections(&state, &session, &serde_json::to_value(&login).unwrap()["AchievementInfos"]);
     let app = crate::game_routes(state.clone());
-    let stats = crate::db::query_scalar::<i64>("SELECT COALESCE(SUM(calls),0)::bigint FROM pg_stat_statements").fetch_one(&state.db).await.is_ok();
+    let stats = crate::db::query_scalar::<i64>("SELECT COALESCE(SUM(calls),0) FROM pg_stat_statements").fetch_one(&state.db).await.is_ok();
     if stats {
         // Leave only the measured requests in pg_stat_statements.
         crate::db::query("SELECT pg_stat_statements_reset()").execute(&state.db).await.unwrap();
@@ -68,7 +68,7 @@ async fn profile_requests() {
                 // full-rebuild deadline.
                 if let Some(entry) = state.get_session(&session).unwrap().progression_cache.lock().await.as_mut() { entry.expire(); }
             }
-            let before = if stats { crate::db::query_scalar::<i64>("SELECT COALESCE(SUM(calls),0)::bigint FROM pg_stat_statements").fetch_one(&state.db).await.unwrap() } else { 0 };
+            let before = if stats { crate::db::query_scalar::<i64>("SELECT COALESCE(SUM(calls),0) FROM pg_stat_statements").fetch_one(&state.db).await.unwrap() } else { 0 };
             let start = Instant::now();
             let response = app.clone().oneshot(request.body(Body::from(body)).unwrap()).await.unwrap();
             let status = response.status();
@@ -77,7 +77,7 @@ async fn profile_requests() {
             run.0.push(start.elapsed().as_secs_f64() * 1000.0);
             if stats {
                 // Minus this query and the one before the request.
-                run.3 = crate::db::query_scalar::<i64>("SELECT COALESCE(SUM(calls),0)::bigint FROM pg_stat_statements").fetch_one(&state.db).await.unwrap() - before - 1;
+                run.3 = crate::db::query_scalar::<i64>("SELECT COALESCE(SUM(calls),0) FROM pg_stat_statements").fetch_one(&state.db).await.unwrap() - before - 1;
             }
             run.2 = raw.len();
             let value: Value = serde_json::from_slice(&raw).unwrap_or(Value::Null);

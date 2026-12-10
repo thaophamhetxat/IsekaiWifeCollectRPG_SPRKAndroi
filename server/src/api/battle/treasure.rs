@@ -34,12 +34,12 @@ pub(super) fn max(s: &AppState) -> Result<i64> {
         .ok_or_else(|| rule("DungeonNotFound"))
 }
 
-pub(super) async fn info(db: &mut PgConnection, s: &AppState, a: i64) -> Result<Value> {
+pub(super) async fn info(db: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
     info_at(db, s, a, Utc::now().date_naive()).await
 }
 
 async fn info_at(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     date: NaiveDate,
@@ -77,7 +77,7 @@ async fn info_at(
     Ok(p)
 }
 
-pub(super) async fn snapshot(db: &mut PgConnection, a: i64) -> Result<Value> {
+pub(super) async fn snapshot(db: &mut DbConn, a: i64) -> Result<Value> {
     hero::currency(db, a, CURRENCY, 0).await
 }
 
@@ -91,7 +91,7 @@ fn sync(out: &mut Value, result: Value) {
 }
 
 pub(super) async fn validate(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     d: &Value,
@@ -109,7 +109,7 @@ pub(super) async fn validate(
 }
 
 pub(super) async fn clear(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     out: &mut Value,
@@ -124,7 +124,7 @@ pub(super) async fn clear(
     Ok(())
 }
 
-pub(super) async fn reroll(db: &mut PgConnection, s: &AppState, a: i64) -> Result<Value> {
+pub(super) async fn reroll(db: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
     let mut p = info(db, s, a).await?;
     p["Index"] = json!(choose(s)?);
     p["UpdatedTime"] = json!(time(now()));
@@ -133,7 +133,7 @@ pub(super) async fn reroll(db: &mut PgConnection, s: &AppState, a: i64) -> Resul
 }
 
 pub(super) async fn record_time(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,

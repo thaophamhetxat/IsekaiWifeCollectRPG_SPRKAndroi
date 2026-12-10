@@ -4,12 +4,12 @@ use std::collections::BTreeMap;
 /// Missing records mean locked to the native client. Unlock the base effect at
 /// its table-defined team level without spending currency or replacing upgrades.
 pub(crate) async fn unlock_team_buffs(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
 ) -> Result<Vec<Value>> {
     // The team level and the unlocked buffs in one read.
-    let (level, existing): (i64, String) = crate::db::query_as("SELECT team_level,COALESCE((SELECT json_agg(idx) FROM extension_state WHERE account_id=$1 AND kind='team_buff'),'[]')::text FROM user_info WHERE account_id=$1")
+    let (level, existing): (i64, String) = crate::db::query_as("SELECT team_level,COALESCE((SELECT json_group_array(idx) FROM extension_state WHERE account_id=$1 AND kind='team_buff'),'[]') FROM user_info WHERE account_id=$1")
         .bind(account).fetch_one(&mut *db).await?;
     let existing: BTreeSet<i64> = serde_json::from_str(&existing).map_err(|e| ServerError::Internal(e.to_string()))?;
     let mut added = Vec::new();
@@ -27,13 +27,13 @@ pub(crate) async fn unlock_team_buffs(
     Ok(added)
 }
 
-pub(crate) async fn team_snapshot(db: &mut PgConnection, state: &AppState, account: i64) -> Result<Vec<Value>> {
+pub(crate) async fn team_snapshot(db: &mut DbConn, state: &AppState, account: i64) -> Result<Vec<Value>> {
     unlock_team_buffs(db, state, account).await?;
     list(db, account, "team_buff").await
 }
 
 pub(crate) async fn class_snapshot(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
 ) -> Result<Value> {
@@ -138,7 +138,7 @@ pub(crate) async fn class_snapshot(
     Ok(json!({"ClassBuffPointInfos":points,"ClassBuffInfos":buffs}))
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -188,7 +188,7 @@ pub(super) async fn execute(
                 -reset[1].as_i64().unwrap_or(0),
             )
             .await?;
-            crate::db::query("DELETE FROM extension_state WHERE account_id=$1 AND kind='class_buff' AND sprk_json_int(data,'$.TagType')=$2").bind(account).bind(tag).execute(&mut *db).await?;
+            crate::db::query("DELETE FROM extension_state WHERE account_id=$1 AND kind='class_buff' AND json_extract(data,'$.TagType')=$2").bind(account).bind(tag).execute(&mut *db).await?;
         } else {
             let index = req.number("ClassBuffIndex", 0)?;
             let level = req.number("ClassBuffLevel", 0)?;
@@ -259,7 +259,7 @@ pub(super) async fn execute(
     Ok(out)
 }
 async fn team(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,

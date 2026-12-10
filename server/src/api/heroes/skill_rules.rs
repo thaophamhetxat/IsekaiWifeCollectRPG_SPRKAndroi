@@ -8,7 +8,7 @@
 use crate::api::{inventory::item::{self, n, rule}, system::request::Request};
 use crate::error::Result;
 use serde_json::{json, Map, Value};
-use sqlx::PgConnection;
+use crate::database::DbConn;
 use std::collections::{BTreeMap, BTreeSet};
 
 const KIND: &str = "skill_rules";
@@ -38,7 +38,7 @@ pub(crate) fn parse(raw: &str) -> Option<BTreeMap<i64, i64>> {
 }
 
 /// Every stored rule of an account, as the worker expects it: `{"heroIndex": rules}`.
-pub(crate) async fn all(db: &mut PgConnection, account: i64) -> Result<Map<String, Value>> {
+pub(crate) async fn all(db: &mut DbConn, account: i64) -> Result<Map<String, Value>> {
     let mut out = Map::new();
     for row in crate::api::extensions::list(db, account, KIND).await? {
         let (hero, rules) = (n(&row, "HeroIndex"), n(&row, "Rules"));
@@ -51,7 +51,7 @@ pub(crate) async fn all(db: &mut PgConnection, account: i64) -> Result<Map<Strin
 
 /// `hero/set_skill_rules`: `SkillRules` = `{"heroIndex": rules}` (0 clears a hero). With
 /// `Replace=1` the map becomes the account's complete set. Only owned heroes are stored.
-pub(crate) async fn set(db: &mut PgConnection, account: i64, req: &Request) -> Result<Value> {
+pub(crate) async fn set(db: &mut DbConn, account: i64, req: &Request) -> Result<Value> {
     let wanted = parse(req.text("SkillRules")).ok_or_else(|| rule("InvalidHeroIndex"))?;
     if wanted.len() > MAX_HEROES {
         return Err(rule("InvalidHeroIndex"));

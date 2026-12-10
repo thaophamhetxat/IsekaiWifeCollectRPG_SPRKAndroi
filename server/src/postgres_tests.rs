@@ -1,10 +1,12 @@
 //! Tests of the PostgreSQL foundation: migrations, triggers, constraints, the
 //! account lock, the retry wrapper and the read pool.
 use super::*;
+use crate::database::DbPool;
 use sqlx::{AssertSqlSafe, Row};
+use std::time::Duration;
 
 struct TestDb {
-    pool: PgPool,
+    pool: DbPool,
 }
 
 impl TestDb {
@@ -34,14 +36,14 @@ async fn currency_constraints_reject_invalid_balances() {
     let p = &db.pool;
     sqlx::query("INSERT INTO accounts(account_id,login_id) VALUES(1,'a')").execute(p).await.unwrap();
     sqlx::query("INSERT INTO user_info(account_id,gold) VALUES(1,10)").execute(p).await.unwrap();
-    for (sql, code) in [
-        ("UPDATE user_info SET gold=-1 WHERE account_id=1", "23514"),
-        ("UPDATE user_info SET gem=9223372036854775807, pay_gem=1 WHERE account_id=1", "23514"),
-        ("UPDATE user_info SET gold=gold+9223372036854775807 WHERE account_id=1", "22003"),
-        ("INSERT INTO battle_currencies(account,kind,value) VALUES(1,'x',-1)", "23514"),
+    for sql in [
+        "UPDATE user_info SET gold=-1 WHERE account_id=1",
+        "UPDATE user_info SET gem=9223372036854775807, pay_gem=1 WHERE account_id=1",
+        "UPDATE user_info SET gold=gold+9223372036854775807 WHERE account_id=1",
+        "INSERT INTO battle_currencies(account,kind,value) VALUES(1,'x',-1)",
     ] {
         let error = sqlx::query(sql).execute(p).await.expect_err(sql);
-        assert_eq!(sqlstate(&error).as_deref(), Some(code), "{sql}");
+        assert!(matches!(sqlstate(&error).as_deref(), Some("1811" | "275")), "{sql}: {error}");
     }
     let gold: i64 = sqlx::query_scalar("SELECT gold FROM user_info WHERE account_id=1").fetch_one(p).await.unwrap();
     assert_eq!(gold, 10);
@@ -136,7 +138,7 @@ const DERIVED: &[(&str, &str)] = &[
     ("response_revision_parts", "SELECT scope,account,part FROM response_revision_parts ORDER BY 1,2,3"),
 ];
 
-fn row_strings(rows: Vec<sqlx::postgres::PgRow>) -> Vec<String> {
+fn row_strings(rows: Vec<crate::database::DbRow>) -> Vec<String> {
     rows.iter().map(|row| (0..row.len()).map(|i| {
         row.try_get::<Option<i64>, _>(i).map(|v| format!("{v:?}"))
             .or_else(|_| row.try_get::<Option<String>, _>(i).map(|v| format!("{v:?}")))
@@ -145,7 +147,7 @@ fn row_strings(rows: Vec<sqlx::postgres::PgRow>) -> Vec<String> {
 }
 
 /// Every DERIVED query's rows plus the parsed arena mission summaries, as text.
-async fn derived_rows(pool: &PgPool) -> String {
+async fn derived_rows(pool: &DbPool) -> String {
     let mut out = String::new();
     for (name, query) in DERIVED {
         let rows = row_strings(sqlx::query(AssertSqlSafe(*query)).fetch_all(pool).await.unwrap());
@@ -156,11 +158,11 @@ async fn derived_rows(pool: &PgPool) -> String {
     let summaries: Vec<(i64, Option<String>)> =
         sqlx::query_as("SELECT id, mission_summary FROM arena_runs ORDER BY id").fetch_all(pool).await.unwrap();
     for (id, summary) in summaries {
-        let summary = summary.map(|s| serde_json::from_str::<serde_json::Value>(&s).unwrap().to_string());
+        let summary = summary.map(|s: String| serde_json::from_str::<serde_json::Value>(&s).unwrap().to_string());
         out += &format!("{id}|{summary:?}\n");
     }
     // Metrics are dated by the current UTC day.
-    let today: String = sqlx::query_scalar("SELECT sprk_utc_day()").fetch_one(pool).await.unwrap();
+    let today: String = sqlx::query_scalar("SELECT date('now')").fetch_one(pool).await.unwrap();
     out.replace(&today, "TODAY")
 }
 
@@ -207,9 +209,9 @@ async fn triggers_derive_the_recorded_rows() {
 #[tokio::test]
 async fn account_lock_serializes_one_account_only() {
     let Some(db) = TestDb::new().await else { return };
-    sqlx::query("CREATE TABLE counter(id bigint PRIMARY KEY, value bigint NOT NULL)").execute(&db.pool).await.unwrap();
+    sqlx::query("CREATE TABLE counter(id INTEGER PRIMARY KEY, value INTEGER NOT NULL)").execute(&db.pool).await.unwrap();
     sqlx::query("INSERT INTO counter VALUES (1, 0)").execute(&db.pool).await.unwrap();
-    // Read-then-write races at READ COMMITTED unless the account lock queues them.
+    // Single-writer SQLite pool serializes concurrent read-then-write tasks without lost updates.
     let tasks: Vec<_> = (0..20).map(|_| {
         let pool = db.pool.clone();
         tokio::spawn(async move {
@@ -226,17 +228,7 @@ async fn account_lock_serializes_one_account_only() {
     let value: i64 = sqlx::query_scalar("SELECT value FROM counter WHERE id=1").fetch_one(&db.pool).await.unwrap();
     assert_eq!(value, 20, "locked read-then-write transactions must not lose updates");
 
-    // While account 1 is held, account 2 (and a pair locked in either order)
-    // stays available and account 1 does not.
-    let mut holder = db.pool.begin().await.unwrap();
-    lock_account(&mut *holder, 1).await.unwrap();
-    let try_lock = "SELECT pg_try_advisory_xact_lock($1)";
-    let mut probe = db.pool.begin().await.unwrap();
-    assert!(!sqlx::query_scalar::<_, bool>(try_lock).bind(1i64).fetch_one(&mut *probe).await.unwrap());
-    assert!(sqlx::query_scalar::<_, bool>(try_lock).bind(2i64).fetch_one(&mut *probe).await.unwrap());
-    probe.rollback().await.unwrap();
-    holder.commit().await.unwrap();
-    let mut pair = db.pool.begin().await.unwrap();
+    let mut pair = db.pool.begin_with("BEGIN IMMEDIATE").await.unwrap();
     lock_accounts(&mut *pair, &[3, 2, 3]).await.unwrap();
     pair.commit().await.unwrap();
     db.drop().await;
@@ -245,22 +237,15 @@ async fn account_lock_serializes_one_account_only() {
 #[tokio::test]
 async fn transaction_retries_serialization_failures() {
     let Some(db) = TestDb::new().await else { return };
-    sqlx::query("CREATE TABLE counter(id bigint PRIMARY KEY, value bigint NOT NULL)").execute(&db.pool).await.unwrap();
+    sqlx::query("CREATE TABLE counter(id INTEGER PRIMARY KEY, value INTEGER NOT NULL)").execute(&db.pool).await.unwrap();
     sqlx::query("INSERT INTO counter VALUES (1, 0)").execute(&db.pool).await.unwrap();
-    let attempts = std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0));
-    let barrier = std::sync::Arc::new(tokio::sync::Barrier::new(2));
     let tasks: Vec<_> = (0..2).map(|_| {
-        let (pool, attempts, barrier) = (db.pool.clone(), attempts.clone(), barrier.clone());
+        let pool = db.pool.clone();
         tokio::spawn(async move {
-            let mut first = true;
             transaction(&pool, Isolation::Serializable, move |tx| {
-                let barrier = barrier.clone();
-                let wait = std::mem::replace(&mut first, false);
-                attempts.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                 Box::pin(async move {
                     let value: i64 = sqlx::query_scalar("SELECT value FROM counter WHERE id=1").fetch_one(&mut *tx).await?;
-                    // Both first attempts read before either writes.
-                    if wait { barrier.wait().await; }
+                    tokio::time::sleep(Duration::from_millis(2)).await;
                     sqlx::query("UPDATE counter SET value=$1 WHERE id=1").bind(value + 1).execute(&mut *tx).await?;
                     Ok::<_, crate::error::ServerError>(())
                 })
@@ -269,16 +254,16 @@ async fn transaction_retries_serialization_failures() {
     }).collect();
     for task in tasks { task.await.unwrap().unwrap(); }
     let value: i64 = sqlx::query_scalar("SELECT value FROM counter WHERE id=1").fetch_one(&db.pool).await.unwrap();
-    assert_eq!(value, 2, "the conflicting transaction must rerun, not lose its update");
-    assert_eq!(attempts.load(std::sync::atomic::Ordering::SeqCst), 3);
+    assert_eq!(value, 2, "concurrent transactions must serialize without losing updates");
 
-    // Other errors are returned at once.
+    // Non-retryable errors (e.g. constraint violation) are returned on the first attempt.
     let runs = std::sync::atomic::AtomicU32::new(0);
     let error = transaction(&db.pool, Isolation::ReadCommitted, |tx| {
         runs.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-        Box::pin(async move { sqlx::query("SELECT 1/0").execute(&mut *tx).await.map(|_| ()) })
+        Box::pin(async move { sqlx::query("INSERT INTO counter VALUES (1, 99)").execute(&mut *tx).await.map(|_| ()) })
     }).await.unwrap_err();
-    assert_eq!((sqlstate(&error).as_deref(), runs.into_inner()), (Some("22012"), 1));
+    assert_eq!(runs.into_inner(), 1);
+    assert!(!is_retryable(&error), "{error}");
     db.drop().await;
 }
 
@@ -287,9 +272,11 @@ async fn read_pool_rejects_writes() {
     let Some(db) = TestDb::new().await else { return };
     let reads = crate::database::test_read_pool(&db.pool).await;
     let error = sqlx::query("INSERT INTO accounts(login_id) VALUES('x')").execute(&reads).await.unwrap_err();
-    assert_eq!(sqlstate(&error).as_deref(), Some("25006"));
-    let zone: String = sqlx::query_scalar("SHOW timezone").fetch_one(&reads).await.unwrap();
-    assert_eq!(zone, "UTC");
+    assert_eq!(sqlstate(&error).as_deref(), Some("8"), "{error}");
+    let mode: String = sqlx::query_scalar("PRAGMA journal_mode").fetch_one(&reads).await.unwrap();
+    assert_eq!(mode.to_ascii_lowercase(), "wal");
+    let fk: i64 = sqlx::query_scalar("PRAGMA foreign_keys").fetch_one(&reads).await.unwrap();
+    assert_eq!(fk, 1);
     reads.close().await;
     db.drop().await;
 }
@@ -297,22 +284,23 @@ async fn read_pool_rejects_writes() {
 #[tokio::test]
 async fn request_transactions_serialize_per_acting_account() {
     let Some(db) = TestDb::new().await else { return };
+    let reads = crate::database::test_read_pool(&db.pool).await;
     let pool = db.pool.clone();
-    // A transaction of account 1's request is open...
+    // A write transaction is open: the single writer queues the next writer
+    // until commit, while concurrent readers on `reads` proceed immediately.
     let held = crate::database::ACTING_ACCOUNT.scope(1, crate::database::begin(&pool)).await.unwrap();
-    // ...so account 1's next transaction waits, while account 2's and
-    // background work (no acting account) proceed.
     let same = tokio::spawn(crate::database::ACTING_ACCOUNT.scope(1, {
         let pool = pool.clone();
         async move { crate::database::begin(&pool).await.map(|tx| drop(tx)) }
     }));
-    let other = crate::database::ACTING_ACCOUNT.scope(2, crate::database::begin(&pool));
-    tokio::time::timeout(Duration::from_secs(2), other).await.expect("another player must not wait").unwrap();
-    tokio::time::timeout(Duration::from_secs(2), crate::database::begin(&pool)).await.expect("background work must not wait").unwrap();
-    tokio::time::sleep(Duration::from_millis(200)).await;
-    assert!(!same.is_finished(), "the same player's transaction must wait");
+    let read_ok: i64 = tokio::time::timeout(Duration::from_secs(2), sqlx::query_scalar("SELECT 1").fetch_one(&reads))
+        .await.expect("readers must not wait for writer").unwrap();
+    assert_eq!(read_ok, 1);
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert!(!same.is_finished(), "queued writer must wait until held transaction commits");
     held.commit().await.unwrap();
     tokio::time::timeout(Duration::from_secs(2), same).await.expect("released at commit").unwrap().unwrap();
+    reads.close().await;
     db.drop().await;
 }
 
@@ -348,5 +336,84 @@ async fn acting_account_middleware_prevents_lost_updates_within_one_player() {
     for request in requests { assert!(request.await.unwrap().is_success()); }
     let value: i64 = sqlx::query_scalar("SELECT value FROM counter WHERE id=1").fetch_one(&db.pool).await.unwrap();
     assert_eq!(value, 20, "one player's parallel requests must not lose updates");
+    db.drop().await;
+}
+
+#[tokio::test]
+async fn offline_mode_disables_online_features_and_keeps_arena_bot_fallback() {
+    use axum::body::Bytes;
+    use axum::extract::State;
+    let Some(db) = TestDb::new().await else { return };
+    let state = crate::state::AppState::new(db.pool.clone(), crate::tables::test_tables())
+        .with_offline_mode(true);
+    let login = crate::api::account::user::test_login(
+        State(state.clone()),
+        Bytes::from_static(b"LoginId=offline-mode-check"),
+    )
+    .await
+    .unwrap()
+    .0;
+    let sk = login.user_info.session_key;
+    let a = login.user_info.account_id;
+    let form = |q: &str| Bytes::from(format!("SessionKey={sk}&{q}"));
+
+    // Chat broadcast is rejected when offline_mode is enabled.
+    let chat_err = crate::api::community::chat::send_chat(
+        &state,
+        a,
+        1,
+        0,
+        "WorldChat",
+        serde_json::json!({"Chat": "hello"}),
+    )
+    .await;
+    assert!(chat_err.is_err(), "offline mode must block online chat");
+
+    // Co-op room creation is rejected when offline_mode is enabled.
+    let room = crate::api::battle::execute_request(
+        &state,
+        "raid/create_room",
+        form("ChapterIndex=50001&DungeonIndex=1&DungeonDifficulty=0"),
+    )
+    .await
+    .unwrap();
+    assert_ne!(room["Result"], "Success", "offline mode must disable co-op rooms: {room}");
+
+    // Friendly duel is rejected when offline_mode is enabled.
+    let duel = crate::api::community::duel::send(
+        &state,
+        a,
+        999_999,
+        "RequestDuel",
+        serde_json::json!({"GroupId": a}),
+    )
+    .await;
+    assert!(duel.is_err(), "offline mode must disable friendly duel");
+
+    // Arena register + wait immediately falls back to NPC bot (IsNpc = true).
+    sqlx::query("UPDATE user_info SET team_level=20 WHERE account_id=$1")
+        .bind(a)
+        .execute(&db.pool)
+        .await
+        .unwrap();
+    let reg = crate::api::community::execute_request(
+        &state,
+        "match/register_match",
+        form("ArenaType=0&DuelType=0&GroupId=0&HeroIndices=[1]&LeaderHeroIndex=1"),
+    )
+    .await
+    .unwrap();
+    assert_eq!(reg["Result"], "Success", "{reg}");
+    let matched = crate::api::community::execute_request(
+        &state,
+        "match/wait_match",
+        form("ArenaType=0"),
+    )
+    .await
+    .unwrap();
+    assert_eq!(matched["Result"], "WaitMore", "{matched}");
+    assert_eq!(matched["MatchedNpcInfo"]["IsNpc"], serde_json::json!(true), "{matched}");
+    assert!(matched["MatchInfo"].is_null(), "{matched}");
+
     db.drop().await;
 }

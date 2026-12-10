@@ -1,6 +1,6 @@
 //! Currency arithmetic stays within bigint: overflow fails the statement instead of wrapping.
 use crate::{error::Result, api::inventory::item::rule};
-use sqlx::PgConnection;
+use crate::database::DbConn;
 
 
 pub(crate) fn balance(old: i64, delta: i64) -> Result<i64> {
@@ -9,7 +9,7 @@ pub(crate) fn balance(old: i64, delta: i64) -> Result<i64> {
 }
 
 /// Call only with a column selected by server code, never request text.
-pub(crate) async fn user(db: &mut PgConnection, account: i64, column: &str, delta: i64, held: i64) -> Result<i64> {
+pub(crate) async fn user(db: &mut DbConn, account: i64, column: &str, delta: i64, held: i64) -> Result<i64> {
     let minimum = if delta < 0 {
         delta.checked_neg().and_then(|v| v.checked_add(held)).ok_or_else(|| rule("NotEnoughCurrency"))?
     } else { 0 };

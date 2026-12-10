@@ -11,7 +11,7 @@ use crate::{
 };
 use axum::{body::Bytes, extract::State, Json};
 use serde_json::{json, Value};
-use sqlx::{PgConnection};
+use crate::database::DbConn;
 use crate::db::RowExt;
 
 macro_rules! endpoint {($($name:ident),*)=>{$(pub async fn $name(State(state):State<AppState>,body:Bytes)->Result<Json<Value>>{handle(state,body,stringify!($name)).await})*};}
@@ -33,7 +33,7 @@ pub(crate) async fn login_data(state: &AppState, account: i64) -> Result<Vec<Val
     tx.commit().await?;
     Ok(rows.iter().map(|r|json!({"SlotIndex":r.get::<i32,_>("slot_index"),"CraftIndex":r.get::<i32,_>("craft_index"),"ItemIndex":r.get::<i32,_>("item_index"),"ItemCount":r.get::<i32,_>("item_count"),"CompleteTime":chrono::DateTime::from_timestamp(r.get("complete_time"),0).map(|t|t.format("%Y-%m-%d %H:%M:%S").to_string())})).collect())
 }
-async fn slot_result(db: &mut PgConnection, account: i64, slot: i64) -> Result<Value> {
+async fn slot_result(db: &mut DbConn, account: i64, slot: i64) -> Result<Value> {
     let r = crate::db::query("SELECT * FROM craft_slots WHERE account_id=$1 AND slot_index=$2")
         .bind(account)
         .bind(slot)
@@ -43,13 +43,13 @@ async fn slot_result(db: &mut PgConnection, account: i64, slot: i64) -> Result<V
         json!({"SlotIndex":slot,"CraftIndex":r.get::<i32,_>("craft_index"),"ItemIndex":r.get::<i32,_>("item_index"),"ItemCount":r.get::<i32,_>("item_count"),"RemainTime":(r.get::<i64,_>("complete_time")-chrono::Utc::now().timestamp()).max(0)}),
     )
 }
-async fn clear(db: &mut PgConnection, account: i64, slot: i64) -> Result<()> {
+async fn clear(db: &mut DbConn, account: i64, slot: i64) -> Result<()> {
     crate::db::query("UPDATE craft_slots SET craft_index=0,item_index=0,item_count=0,complete_time=0,paid_gold=0,materials='[]' WHERE account_id=$1 AND slot_index=$2").bind(account).bind(slot).execute(db).await?;
     Ok(())
 }
 /// Missions name the crafted item ("Craft a Stone of Infinity"), so a finished
 /// craft records the item and recipe. Cancelled crafts never reach this.
-async fn crafted(db: &mut PgConnection, account: i64, item: i64, recipe: i64, crafts: i64) -> Result<()> {
+async fn crafted(db: &mut DbConn, account: i64, item: i64, recipe: i64, crafts: i64) -> Result<()> {
     crate::api::progression::record(db, account, "CraftItem", item, recipe, crafts).await
 }
 async fn handle(state: AppState, body: Bytes, action: &str) -> Result<Json<Value>> {
@@ -72,7 +72,7 @@ async fn handle(state: AppState, body: Bytes, action: &str) -> Result<Json<Value
     }
 }
 async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,

@@ -13,7 +13,7 @@ use axum::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sqlx::{PgConnection};
+use crate::database::DbConn;
 use crate::db::RowExt;
 use std::collections::BTreeSet;
 
@@ -123,7 +123,7 @@ const RESERVED_SLOTS: i64 = 64;
 /// Insert `pieces` (with their reserved slot indices) in one statement, with
 /// the columns `equipment` writes, in slot (= roll) order; the row triggers
 /// run per piece as before.
-pub(crate) async fn insert_equipment(db: &mut PgConnection, account_id: i64, pieces: &[EquipItemInfo]) -> Result<()> {
+pub(crate) async fn insert_equipment(db: &mut DbConn, account_id: i64, pieces: &[EquipItemInfo]) -> Result<()> {
     if pieces.is_empty() { return Ok(()); }
     let rows: Vec<Value> = pieces.iter().map(|e| json!({
         "slot_index": e.slot_index, "item_index": e.item_index, "star": e.star, "level": e.level, "exp": e.exp,
@@ -136,13 +136,13 @@ pub(crate) async fn insert_equipment(db: &mut PgConnection, account_id: i64, pie
         "option_renew_count_3": e.option_renew_count_3, "is_renewed_option_3": e.is_renewed_option_3,
         "option_renew_count_4": e.option_renew_count_4, "is_renewed_option_4": e.is_renewed_option_4,
     })).collect();
-    crate::db::query("INSERT INTO equip_items (slot_index, account_id, item_index, star, level, exp, option_index_1, option_step_1, option_index_2, option_step_2, option_index_3, option_step_3, option_index_4, option_step_4, rune_slot_count, rune_item_index_1, rune_item_index_2, rune_item_index_3, created_time, identified, option_renew_count_1, is_renewed_option_1, option_renew_count_2, is_renewed_option_2, option_renew_count_3, is_renewed_option_3, option_renew_count_4, is_renewed_option_4)         SELECT r.slot_index, $1, r.item_index, r.star, r.level, r.exp, r.option_index_1, r.option_step_1, r.option_index_2, r.option_step_2, r.option_index_3, r.option_step_3, r.option_index_4, r.option_step_4, r.rune_slot_count, r.rune_item_index_1, r.rune_item_index_2, r.rune_item_index_3, r.created_time, r.identified, r.option_renew_count_1, r.is_renewed_option_1, r.option_renew_count_2, r.is_renewed_option_2, r.option_renew_count_3, r.is_renewed_option_3, r.option_renew_count_4, r.is_renewed_option_4         FROM jsonb_to_recordset($2::jsonb) AS r(slot_index bigint, item_index bigint, star bigint, level bigint, exp bigint, option_index_1 bigint, option_step_1 bigint, option_index_2 bigint, option_step_2 bigint, option_index_3 bigint, option_step_3 bigint, option_index_4 bigint, option_step_4 bigint, rune_slot_count bigint, rune_item_index_1 bigint, rune_item_index_2 bigint, rune_item_index_3 bigint, created_time text, identified bigint, option_renew_count_1 bigint, is_renewed_option_1 bigint, option_renew_count_2 bigint, is_renewed_option_2 bigint, option_renew_count_3 bigint, is_renewed_option_3 bigint, option_renew_count_4 bigint, is_renewed_option_4 bigint) ORDER BY r.slot_index")
+    crate::db::query("INSERT INTO equip_items (slot_index, account_id, item_index, star, level, exp, option_index_1, option_step_1, option_index_2, option_step_2, option_index_3, option_step_3, option_index_4, option_step_4, rune_slot_count, rune_item_index_1, rune_item_index_2, rune_item_index_3, created_time, identified, option_renew_count_1, is_renewed_option_1, option_renew_count_2, is_renewed_option_2, option_renew_count_3, is_renewed_option_3, option_renew_count_4, is_renewed_option_4) SELECT json_extract(e.value,'$.slot_index'), $1, json_extract(e.value,'$.item_index'), json_extract(e.value,'$.star'), json_extract(e.value,'$.level'), json_extract(e.value,'$.exp'), json_extract(e.value,'$.option_index_1'), json_extract(e.value,'$.option_step_1'), json_extract(e.value,'$.option_index_2'), json_extract(e.value,'$.option_step_2'), json_extract(e.value,'$.option_index_3'), json_extract(e.value,'$.option_step_3'), json_extract(e.value,'$.option_index_4'), json_extract(e.value,'$.option_step_4'), json_extract(e.value,'$.rune_slot_count'), json_extract(e.value,'$.rune_item_index_1'), json_extract(e.value,'$.rune_item_index_2'), json_extract(e.value,'$.rune_item_index_3'), json_extract(e.value,'$.created_time'), json_extract(e.value,'$.identified'), json_extract(e.value,'$.option_renew_count_1'), json_extract(e.value,'$.is_renewed_option_1'), json_extract(e.value,'$.option_renew_count_2'), json_extract(e.value,'$.is_renewed_option_2'), json_extract(e.value,'$.option_renew_count_3'), json_extract(e.value,'$.is_renewed_option_3'), json_extract(e.value,'$.option_renew_count_4'), json_extract(e.value,'$.is_renewed_option_4') FROM json_each($2) e ORDER BY json_extract(e.value,'$.slot_index')")
         .bind(account_id).bind(Value::Array(rows).to_string()).execute(&mut *db).await?;
     Ok(())
 }
 
 pub(crate) async fn currency(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account_id: i64,
     kind: &str,
     amount: i64,
@@ -157,7 +157,7 @@ pub(crate) async fn currency(
 }
 
 pub(crate) async fn team_exp(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account_id: i64,
     amount: i64,
@@ -198,16 +198,24 @@ pub(crate) async fn team_exp(
 }
 
 pub(crate) async fn equipment(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account_id: i64,
     mut item: EquipItemInfo,
     rewards: &mut Rewards,
 ) -> Result<()> {
     if let Some(deferred) = rewards.deferred_equipment.as_mut() {
         if deferred.slots.is_empty() {
-            deferred.slots = crate::db::query_scalar::<i64>("SELECT nextval(pg_get_serial_sequence('equip_items','slot_index')) FROM generate_series(1,$1)")
-                .bind(RESERVED_SLOTS).fetch_all(&mut *db).await?;
-            deferred.slots.reverse();
+            let current_max: i64 = crate::db::query_scalar(
+                "SELECT MAX(COALESCE((SELECT seq FROM sqlite_sequence WHERE name='equip_items'), 0), COALESCE((SELECT MAX(slot_index) FROM equip_items), 0))"
+            ).fetch_one(&mut *db).await?;
+            let new_seq = current_max + RESERVED_SLOTS;
+            let updated = crate::db::query("UPDATE sqlite_sequence SET seq=$1 WHERE name='equip_items'")
+                .bind(new_seq).execute(&mut *db).await?.rows_affected();
+            if updated == 0 {
+                crate::db::query("INSERT INTO sqlite_sequence(name, seq) VALUES('equip_items', $1)")
+                    .bind(new_seq).execute(&mut *db).await?;
+            }
+            deferred.slots = ((current_max + 1)..=new_seq).rev().collect();
         }
         item.slot_index = deferred.slots.pop().ok_or_else(|| ServerError::Internal("No reserved equipment slot".into()))? as i32;
         item.uid = item.slot_index.to_string();
@@ -235,7 +243,7 @@ pub(crate) async fn equipment(
 }
 
 pub(crate) async fn grant_item(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account_id: i64,
     grant: ItemGrant,
@@ -250,7 +258,7 @@ pub(crate) async fn grant_item(
 /// nothing is written and the grant fails with InvalidItemCount, and a new
 /// row records its first-grant time: one statement per grant.
 pub(crate) async fn grant_item_rolled(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account_id: i64,
     grant: ItemGrant,
@@ -315,7 +323,7 @@ pub(crate) async fn grant_item_rolled(
                 if i64::from(count) > cap {
                     return Err(crate::api::inventory::item::rule("InvalidItemCount"));
                 }
-                crate::db::query("INSERT INTO items (account_id, item_index, count, created_time) VALUES ($1, $2, $3, sprk_datetime('now'))                     ON CONFLICT(account_id, item_index) DO UPDATE SET count = items.count + excluded.count, created_time = COALESCE(items.created_time, excluded.created_time)                     WHERE items.count + excluded.count <= $4 RETURNING count, locked")
+                crate::db::query("INSERT INTO items (account_id, item_index, count, created_time) VALUES ($1, $2, $3, datetime('now'))                     ON CONFLICT(account_id, item_index) DO UPDATE SET count = items.count + excluded.count, created_time = COALESCE(items.created_time, excluded.created_time)                     WHERE items.count + excluded.count <= $4 RETURNING count, locked")
                     .bind(account_id).bind(index).bind(count).bind(cap).fetch_optional(&mut *db).await?
                     .ok_or_else(|| crate::api::inventory::item::rule("InvalidItemCount"))?
             }
@@ -328,7 +336,7 @@ pub(crate) async fn grant_item_rolled(
 }
 
 async fn reward_action(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account_id: i64,
     action: &[String],
@@ -381,7 +389,7 @@ async fn reward_action(
         }
         ("SetHeroStar", [index, star]) => {
             crate::db::query(
-                "UPDATE heroes SET star = GREATEST(star, $1) WHERE account_id = $2 AND hero_index = $3",
+                "UPDATE heroes SET star = MAX(star, $1) WHERE account_id = $2 AND hero_index = $3",
             )
             .bind(star)
             .bind(account_id)
@@ -416,12 +424,12 @@ async fn reward_action(
     Ok(())
 }
 
-pub(crate) async fn hero_info(db: &mut PgConnection, account_id: i64, index: i32) -> Result<Value> {
+pub(crate) async fn hero_info(db: &mut DbConn, account_id: i64, index: i32) -> Result<Value> {
     crate::api::heroes::info(db, account_id, index).await
 }
 
 async fn grant_rewards(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account_id: i64,
     data: &TutorialDefinition,
@@ -488,7 +496,7 @@ async fn grant_rewards(
     team_exp(db, state, account_id, rewards.team_exp_to_add, rewards).await?;
     for &(chapter, dungeon) in &data.dungeons {
         let now = state.server_time_str();
-        crate::db::query("INSERT INTO campaign_progress (account_id, chapter_id, dungeon_id, clear_count, best_star, is_unlocked, completed_time) VALUES ($1, $2, $3, 1, 3, 1, $4) ON CONFLICT(account_id, chapter_id, dungeon_id) DO UPDATE SET clear_count = GREATEST(campaign_progress.clear_count, 1), best_star = GREATEST(campaign_progress.best_star, 3), is_unlocked = 1, completed_time = COALESCE(campaign_progress.completed_time, excluded.completed_time)")
+        crate::db::query("INSERT INTO campaign_progress (account_id, chapter_id, dungeon_id, clear_count, best_star, is_unlocked, completed_time) VALUES ($1, $2, $3, 1, 3, 1, $4) ON CONFLICT(account_id, chapter_id, dungeon_id) DO UPDATE SET clear_count = MAX(campaign_progress.clear_count, 1), best_star = MAX(campaign_progress.best_star, 3), is_unlocked = 1, completed_time = COALESCE(campaign_progress.completed_time, excluded.completed_time)")
             .bind(account_id).bind(chapter).bind(dungeon).bind(&now).execute(&mut *db).await?;
         let row = crate::db::query("SELECT clear_count, best_star, completed_time FROM campaign_progress WHERE account_id = $1 AND chapter_id = $2 AND dungeon_id = $3")
             .bind(account_id).bind(chapter).bind(dungeon).fetch_one(&mut *db).await?;
@@ -513,7 +521,7 @@ async fn grant_rewards(
 /// Preserve the reward receipt on retry, but return current totals so an old
 /// request cannot undo later purchases, hero upgrades, or equipment changes in the client.
 async fn refresh_receipt(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account_id: i64,
     response: &mut Value,
 ) -> Result<()> {
@@ -615,7 +623,7 @@ pub async fn complete_tutorial(
 }
 
 async fn complete_in_transaction(
-    tx: &mut PgConnection,
+    tx: &mut DbConn,
     state: &AppState,
     account_id: i64,
     index: i32,
@@ -657,7 +665,7 @@ async fn complete_in_transaction(
     Ok(response)
 }
 
-async fn clause_stage_cleared(db: &mut PgConnection, account_id: i64) -> Result<bool> {
+async fn clause_stage_cleared(db: &mut DbConn, account_id: i64) -> Result<bool> {
     Ok(crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM campaign_progress WHERE account_id=$1 AND chapter_id=1 AND dungeon_id=20 AND clear_count>0)")
         .bind(account_id).fetch_one(db).await?)
 }
@@ -691,7 +699,7 @@ pub(crate) async fn restore_clause_reward(state: &AppState, account_id: i64) -> 
 /// Tutorial skip suppresses the cave's story sequence, but 7-7 still needs its flag.
 /// Recover only after both real cave battles were cleared; never grant battle progress.
 pub(crate) async fn restore_skipped_cave_story(state: &AppState, account_id: i64) -> Result<()> {
-    crate::db::query("INSERT INTO tutorial_progress (account_id,tutorial_index,is_completed,completed_time) SELECT $1,70001,1,sprk_datetime('now') WHERE EXISTS(SELECT 1 FROM tutorial_settings WHERE account_id=$2 AND is_skipped=1) AND (SELECT COUNT(*) FROM campaign_progress WHERE account_id=$3 AND chapter_id=117 AND dungeon_id IN (3,4) AND clear_count>0)=2 ON CONFLICT(account_id,tutorial_index) DO UPDATE SET is_completed=1,completed_time=excluded.completed_time WHERE tutorial_progress.is_completed=0")
+    crate::db::query("INSERT INTO tutorial_progress (account_id,tutorial_index,is_completed,completed_time) SELECT $1,70001,1,datetime('now') WHERE EXISTS(SELECT 1 FROM tutorial_settings WHERE account_id=$2 AND is_skipped=1) AND (SELECT COUNT(*) FROM campaign_progress WHERE account_id=$3 AND chapter_id=117 AND dungeon_id IN (3,4) AND clear_count>0)=2 ON CONFLICT(account_id,tutorial_index) DO UPDATE SET is_completed=1,completed_time=excluded.completed_time WHERE tutorial_progress.is_completed=0")
         .bind(account_id).bind(account_id).bind(account_id).execute(&state.db).await?;
     Ok(())
 }
@@ -725,7 +733,7 @@ pub async fn skip_tutorial(
         .bind(account_id).execute(&mut *tx).await?;
     // Skipping suppresses the World Tree story battle, but the path to 1-18
     // still requires its completion flag. Grant no battle clears or rewards.
-    crate::db::query("INSERT INTO tutorial_progress (account_id, tutorial_index, is_completed, completed_time) VALUES ($1, 14000, 1, sprk_datetime('now')) ON CONFLICT(account_id, tutorial_index) DO UPDATE SET is_completed = 1, completed_time = excluded.completed_time WHERE tutorial_progress.is_completed = 0")
+    crate::db::query("INSERT INTO tutorial_progress (account_id, tutorial_index, is_completed, completed_time) VALUES ($1, 14000, 1, datetime('now')) ON CONFLICT(account_id, tutorial_index) DO UPDATE SET is_completed = 1, completed_time = excluded.completed_time WHERE tutorial_progress.is_completed = 0")
         .bind(account_id).execute(&mut *tx).await?;
     // A skipped introduction still needs the basic party to play campaign battles.
     let mut rewards = Rewards::default();
@@ -770,7 +778,7 @@ pub(crate) const OPENING_TUTORIALS: [i32; 9] =
 
 /// The opening may be skipped by an account that has not used the global
 /// tutorial skip and has no campaign clear beyond the opening's own 1-1 to 1-3.
-async fn opening_skippable(db: &mut PgConnection, account_id: i64) -> Result<bool> {
+async fn opening_skippable(db: &mut DbConn, account_id: i64) -> Result<bool> {
     Ok(crate::db::query_scalar("SELECT NOT EXISTS(SELECT 1 FROM tutorial_settings WHERE account_id=$1 AND is_skipped=1) AND NOT EXISTS(SELECT 1 FROM campaign_progress WHERE account_id=$1 AND clear_count>0 AND NOT (chapter_id=1 AND dungeon_id BETWEEN 1 AND 3))")
         .bind(account_id).fetch_one(db).await?)
 }

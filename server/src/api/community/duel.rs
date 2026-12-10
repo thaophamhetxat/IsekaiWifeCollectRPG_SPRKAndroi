@@ -16,6 +16,7 @@ pub(crate) fn supported(protocol: &str) -> bool {
     matches!(protocol, "CanDuelRequest"|"CanDuelResponse"|"RequestDuel"|"AcceptDuel"|"CancelDuel"|"CompletePartySetting"|"BeginDuel"|"DuelPing"|"DuelPong")
 }
 pub(crate) async fn send(s: &AppState, a: i64, b: i64, protocol: &str, mut content: Value) -> Result<()> {
+    if s.offline_mode { return Err(rule("ContentsDisabled")); }
     if a==b || b<=0 || !s.chat.online(b) { return Err(rule("WrongMember")); }
     let mut tx=crate::database::begin(&s.db).await?;
     item::init(&mut tx,s,a).await?;
@@ -53,7 +54,7 @@ pub(crate) async fn send(s: &AppState, a: i64, b: i64, protocol: &str, mut conte
             // native client has already entered the party step. Answer with the
             // inviter's CancelDuel so it shows "canceled" and returns, instead
             // of waiting for a partner who will never start.
-            let withdrawn=|row:&Option<sqlx::postgres::PgRow>| match row {
+            let withdrawn=|row:&Option<crate::database::DbRow>| match row {
                 None=>true,
                 Some(row)=>row.get::<i64,_>("requester")==b && row.get::<i64,_>("opponent")==a && row.get::<String,_>("status")!="invited",
             };
@@ -81,7 +82,7 @@ pub(crate) async fn send(s: &AppState, a: i64, b: i64, protocol: &str, mut conte
     s.chat.notify(b,a,protocol,content);
     Ok(())
 }
-pub(crate) async fn opponent(db:&mut PgConnection,a:i64,group:i64)->Result<i64> {
+pub(crate) async fn opponent(db:&mut DbConn,a:i64,group:i64)->Result<i64> {
     crate::db::query_scalar("SELECT CASE WHEN requester=$1 THEN opponent ELSE requester END FROM friendly_duels WHERE group_id=$2 AND status='accepted' AND expires>$3 AND (requester=$4 OR opponent=$5)")
         .bind(a).bind(group).bind(now()).bind(a).bind(a).fetch_optional(db).await?.ok_or_else(||rule("MatchingBlocked"))
 }
@@ -98,7 +99,7 @@ pub(super) async fn registration_failed(s:&AppState,a:i64,r:&Request)->Result<()
     let Some(b)=partner else {return Ok(());};
     // A bad duplicate request must not cancel an already valid registration or
     // a match in progress. Nor may a forged group cancel another player's duel.
-    let registered:bool=crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM arena_runs WHERE account=$1 AND status IN ('waiting','battle') AND sprk_json_int(data,'$.DuelType')=1 AND sprk_json_int(data,'$.GroupId')=$2)")
+    let registered:bool=crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM arena_runs WHERE account=$1 AND status IN ('waiting','battle') AND json_extract(data,'$.DuelType')=1 AND json_extract(data,'$.GroupId')=$2)")
         .bind(a).bind(group).fetch_one(&mut *tx).await?;
     if registered {return Ok(());}
     cancel_waiting(&mut tx,a,b,group).await?;
@@ -110,10 +111,10 @@ pub(super) async fn registration_failed(s:&AppState,a:i64,r:&Request)->Result<()
     Ok(())
 }
 
-pub(super) async fn cancel_waiting(db:&mut PgConnection,a:i64,b:i64,group:i64)->Result<()> {
+pub(super) async fn cancel_waiting(db:&mut DbConn,a:i64,b:i64,group:i64)->Result<()> {
     crate::db::query("UPDATE friendly_duels SET status='canceled' WHERE group_id=$1 AND ((requester=$2 AND opponent=$3) OR (requester=$4 AND opponent=$5))")
         .bind(group).bind(a).bind(b).bind(b).bind(a).execute(&mut *db).await?;
-    crate::db::query("UPDATE arena_runs SET status='canceled',data=sprk_json_set(data,'$.QueueCancelReason','DuelCanceled') WHERE account IN ($1,$2) AND status='waiting' AND sprk_json_int(data,'$.DuelType')=1 AND sprk_json_int(data,'$.GroupId')=$3")
+    crate::db::query("UPDATE arena_runs SET status='canceled',data=json_set(data,'$.QueueCancelReason','DuelCanceled') WHERE account IN ($1,$2) AND status='waiting' AND json_extract(data,'$.DuelType')=1 AND json_extract(data,'$.GroupId')=$3")
         .bind(a).bind(b).bind(group).execute(db).await?;
     Ok(())
 }

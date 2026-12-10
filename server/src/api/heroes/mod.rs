@@ -19,7 +19,7 @@ use crate::{
 };
 use axum::{body::Bytes, extract::State, Json};
 use serde_json::{json, Value};
-use sqlx::{PgConnection};
+use crate::database::DbConn;
 use crate::db::RowExt;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -61,7 +61,7 @@ endpoints!(
     set_skill_rules
 );
 
-pub(crate) async fn details(db: &mut PgConnection, account: i64, index: i32) -> Result<Value> {
+pub(crate) async fn details(db: &mut DbConn, account: i64, index: i32) -> Result<Value> {
     let s: Option<String> =
         crate::db::query_scalar("SELECT data FROM hero_details WHERE account_id=$1 AND hero_index=$2")
             .bind(account)
@@ -74,7 +74,7 @@ pub(crate) async fn details(db: &mut PgConnection, account: i64, index: i32) -> 
         .unwrap_or(json!({})))
 }
 pub(crate) async fn save_details(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     index: i32,
     data: &Value,
@@ -85,7 +85,7 @@ pub(crate) async fn save_details(
 /// `save_details` for several Heroes in one statement (a battle's party).
 /// Each Hero once: one statement cannot update a row twice.
 pub(crate) async fn save_details_many(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     details: &std::collections::BTreeMap<i32, &Value>,
 ) -> Result<()> {
@@ -93,11 +93,11 @@ pub(crate) async fn save_details_many(
         return Ok(());
     }
     let rows: Vec<Value> = details.iter().map(|(index, data)| json!({"h":index,"d":data.to_string()})).collect();
-    crate::db::query("INSERT INTO hero_details(account_id,hero_index,data) SELECT $1,(e->>'h')::bigint,e->>'d' FROM jsonb_array_elements($2::jsonb) e ON CONFLICT(account_id,hero_index) DO UPDATE SET data=excluded.data")
+    crate::db::query("INSERT INTO hero_details(account_id,hero_index,data) SELECT $1,CAST(json_extract(e.value,'$.h') AS INTEGER),json_extract(e.value,'$.d') FROM json_each($2) e WHERE 1 ON CONFLICT(account_id,hero_index) DO UPDATE SET data=excluded.data")
         .bind(account).bind(Value::Array(rows).to_string()).execute(db).await?;
     Ok(())
 }
-pub(crate) async fn info(db: &mut PgConnection, account: i64, index: i32) -> Result<Value> {
+pub(crate) async fn info(db: &mut DbConn, account: i64, index: i32) -> Result<Value> {
     let row = crate::db::query("SELECT * FROM heroes WHERE account_id=$1 AND hero_index=$2")
         .bind(account)
         .bind(index)
@@ -109,22 +109,22 @@ pub(crate) async fn info(db: &mut PgConnection, account: i64, index: i32) -> Res
 
 /// `info` for several heroes in one statement, in `indices` order (a missing
 /// hero fails with NoHero, as `info` does).
-pub(crate) async fn infos(db: &mut PgConnection, account: i64, indices: &[i64]) -> Result<Vec<Value>> {
+pub(crate) async fn infos(db: &mut DbConn, account: i64, indices: &[i64]) -> Result<Vec<Value>> {
     Ok(infos_with_details(db, account, indices).await?.into_iter().map(|(info, _)| info).collect())
 }
 
 /// `infos` paired with each hero's stored details (`details`), in one
 /// statement.
-pub(crate) async fn infos_with_details(db: &mut PgConnection, account: i64, indices: &[i64]) -> Result<Vec<(Value, Value)>> {
+pub(crate) async fn infos_with_details(db: &mut DbConn, account: i64, indices: &[i64]) -> Result<Vec<(Value, Value)>> {
     let mut owned = owned_details(db, account, indices).await?;
     indices.iter().map(|index| owned.remove(index).ok_or_else(|| rule("NoHero"))).collect()
 }
 
 /// Owned heroes among `indices` with (`info`, stored `details`); heroes the
 /// account does not own are absent.
-pub(crate) async fn owned_details(db: &mut PgConnection, account: i64, indices: &[i64]) -> Result<std::collections::HashMap<i64, (Value, Value)>> {
+pub(crate) async fn owned_details(db: &mut DbConn, account: i64, indices: &[i64]) -> Result<std::collections::HashMap<i64, (Value, Value)>> {
     let list = serde_json::to_string(indices).map_err(|e| ServerError::Internal(e.to_string()))?;
-    let rows = crate::db::query("SELECT h.*, d.data AS detail_data FROM heroes h LEFT JOIN hero_details d ON d.account_id=h.account_id AND d.hero_index=h.hero_index WHERE h.account_id=$1 AND h.hero_index IN (SELECT sprk_json_ints($2))")
+    let rows = crate::db::query("SELECT h.*, d.data AS detail_data FROM heroes h LEFT JOIN hero_details d ON d.account_id=h.account_id AND d.hero_index=h.hero_index WHERE h.account_id=$1 AND h.hero_index IN (SELECT value FROM json_each($2))")
         .bind(account).bind(list).fetch_all(&mut *db).await?;
     rows.iter().map(|row| {
         let details: Option<String> = row.get("detail_data");
@@ -134,7 +134,7 @@ pub(crate) async fn owned_details(db: &mut PgConnection, account: i64, indices: 
     }).collect()
 }
 
-fn hero_from_row(row: &sqlx::postgres::PgRow, details: Value) -> Result<Value> {
+fn hero_from_row(row: &crate::database::DbRow, details: Value) -> Result<Value> {
     let mut out = json!(HeroInfo::new(row.get("hero_id"), row.get("hero_index"), row.get("star")));
     for (wire, col) in [
         ("Level", "level"),
@@ -170,7 +170,7 @@ fn hero_from_row(row: &sqlx::postgres::PgRow, details: Value) -> Result<Value> {
     }
     Ok(out)
 }
-pub(crate) async fn snapshot(db: &mut PgConnection, account: i64) -> Result<Vec<HeroInfo>> {
+pub(crate) async fn snapshot(db: &mut DbConn, account: i64) -> Result<Vec<HeroInfo>> {
     let rows =
         crate::db::query("SELECT h.*, d.data AS detail_data FROM heroes h LEFT JOIN hero_details d ON d.account_id=h.account_id AND d.hero_index=h.hero_index WHERE h.account_id=$1 ORDER BY h.hero_id")
             .bind(account)
@@ -188,10 +188,10 @@ pub(crate) async fn snapshot(db: &mut PgConnection, account: i64) -> Result<Vec<
     }
     Ok(result)
 }
-pub(crate) async fn costumes(db: &mut PgConnection, account: i64) -> Result<Vec<Value>> {
+pub(crate) async fn costumes(db: &mut DbConn, account: i64) -> Result<Vec<Value>> {
     Ok(crate::db::query("SELECT costume_index,created_time FROM costumes WHERE account_id=$1 ORDER BY costume_index").bind(account).fetch_all(db).await?.iter().map(|r|json!({"CostumeIndex":r.get::<i32,_>("costume_index"),"CreatedTime":r.get::<String,_>("created_time"),"ColorCostumeIndices":[]})).collect())
 }
-pub(crate) async fn presets(db: &mut PgConnection, account: i64) -> Result<Vec<Value>> {
+pub(crate) async fn presets(db: &mut DbConn, account: i64) -> Result<Vec<Value>> {
     let rows: Vec<String> = crate::db::query_scalar(
         "SELECT data FROM costume_presets WHERE account_id=$1 ORDER BY hero_index,slot_index",
     )
@@ -203,7 +203,7 @@ pub(crate) async fn presets(db: &mut PgConnection, account: i64) -> Result<Vec<V
         .collect()
 }
 pub(crate) async fn currency(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     kind: &str,
     amount: i64,
@@ -239,7 +239,7 @@ pub(crate) async fn currency(
     let value = crate::currency::user(db, account, col, amount, held).await?;
     let daily: i64 = if kind == "FriendshipPoint" {
         crate::db::query_scalar(
-            "SELECT points FROM friend_daily WHERE account_id=$1 AND day=sprk_date('now')",
+            "SELECT points FROM friend_daily WHERE account_id=$1 AND day=date('now')",
         )
         .bind(account)
         .fetch_optional(db)
@@ -348,7 +348,7 @@ fn next_star<'a>(state: &'a AppState, h: &Value) -> Result<&'a Value> {
     )
 }
 pub(crate) async fn check_costume(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     h: &Value,
@@ -385,7 +385,7 @@ pub(crate) async fn check_costume(
     Ok(())
 }
 pub(crate) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -750,7 +750,7 @@ struct HeroUpdate<'a> {
 }
 
 async fn skills(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -874,7 +874,7 @@ async fn skills(
 /// every learned skill's tier (II-IV) as far as its own slot book allows. Each
 /// slot uses a different book, so skills never compete for materials.
 async fn extend_all_skills(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     c: &Value,
@@ -943,7 +943,7 @@ async fn extend_all_skills(
 }
 
 async fn progress(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     index: i32,
@@ -1108,7 +1108,7 @@ async fn progress(
 }
 
 async fn transcend_skills(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -1310,7 +1310,7 @@ pub(crate) async fn trial(
     Ok(Some(result))
 }
 
-async fn avatar_appearance(db: &mut PgConnection, account: i64, h: &Value) -> Result<Value> {
+async fn avatar_appearance(db: &mut DbConn, account: i64, h: &Value) -> Result<Value> {
     let mut out = appearance(h);
     out["SprkAccessories"] = json!(crate::api::extensions::cosmetics::equipped_accessories(db, account, h).await?);
     // RenderFacadeBuilder also uses awakening rank and equipped weapon/soul
@@ -1341,7 +1341,7 @@ async fn avatar_appearance(db: &mut PgConnection, account: i64, h: &Value) -> Re
 }
 
 async fn save_avatar_appearance(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     avatar_index: i64,
     appearance: &Value,
@@ -1357,7 +1357,7 @@ async fn save_avatar_appearance(
 }
 
 pub(crate) async fn avatar_info(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
 ) -> Result<Value> {
@@ -1412,7 +1412,7 @@ pub(crate) async fn avatar_info(
     save_avatar_appearance(db, account, avatar, &out).await?;
     Ok(out)
 }
-pub(crate) async fn bookmarks(db: &mut PgConnection, account: i64) -> Result<Value> {
+pub(crate) async fn bookmarks(db: &mut DbConn, account: i64) -> Result<Value> {
     let ids:Vec<i32>=crate::db::query_scalar("SELECT hero_index FROM heroes WHERE account_id=$1 AND is_bookmarked>0 ORDER BY is_bookmarked DESC,hero_id").bind(account).fetch_all(db).await?;
     Ok(
         json!({"AccountId":account,"BookMarkHeroIndices":ids.iter().map(|i|i.to_string()).collect::<Vec<_>>().join(",")}),
@@ -1420,7 +1420,7 @@ pub(crate) async fn bookmarks(db: &mut PgConnection, account: i64) -> Result<Val
 }
 
 pub(crate) async fn recruit_at(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     index: i32,
@@ -1453,7 +1453,7 @@ pub(crate) async fn recruit_at(
     Ok(json!({"HeroInfo":info(db,account,index).await?,"TeamExpResult":r.team_exp.first()}))
 }
 async fn collection_item(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,

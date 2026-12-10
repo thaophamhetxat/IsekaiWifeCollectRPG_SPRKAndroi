@@ -18,7 +18,7 @@ fn reset_offset(v: &Value) -> i64 {
     // Unix epoch was a Thursday; weekly shop resets follow UTC Monday.
     if n(v, "ResetSeconds") == 604800 { 3 * 86400 } else { 0 }
 }
-async fn ledger(db: &mut PgConnection, a: i64, d: &Value) -> Result<Value> {
+async fn ledger(db: &mut DbConn, a: i64, d: &Value) -> Result<Value> {
     let id = n(d, "Index");
     let mut v = get(db, a, "product", id).await?;
     if v.is_null() || n(&v, "Period") != period(d) {
@@ -27,7 +27,7 @@ async fn ledger(db: &mut PgConnection, a: i64, d: &Value) -> Result<Value> {
     Ok(v)
 }
 pub(super) async fn purchases(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
 ) -> Result<Vec<Value>> {
@@ -46,7 +46,7 @@ pub(super) async fn purchases(
     Ok(out)
 }
 async fn selection(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     category: &str,
@@ -98,7 +98,7 @@ async fn selection(
     }
     Ok((v, currency))
 }
-async fn price(db: &mut PgConnection, a: i64, d: &Value) -> Result<(i64, Value)> {
+async fn price(db: &mut DbConn, a: i64, d: &Value) -> Result<(i64, Value)> {
     let local = ledger(db, a, d).await?;
     let total = get(db, 0, "product_global", n(d, "Index")).await?;
     let used = if n(&total, "Period") == period(d) {
@@ -120,14 +120,14 @@ async fn price(db: &mut PgConnection, a: i64, d: &Value) -> Result<(i64, Value)>
         json!({"ProductIndex":d["Index"],"PurchasedCount":local["PurchasedCount"],"Step":if discount>0{1}else{0},"DiscountPrice":p,"DefaultPrice":d["Price"],"ServerLimitedCount":(n(d,"DiscountLimit")-used).max(0)}),
     ))
 }
-async fn product(db: &mut PgConnection, s: &AppState, a: i64, id: i64) -> Result<Value> {
+async fn product(db: &mut DbConn, s: &AppState, a: i64, id: i64) -> Result<Value> {
     let configured = products(s)
         .find(|v| n(v, "Index") == id)
         .ok_or_else(|| rule("ProductNotFound"))?;
     configured_product(db, s, a, configured).await
 }
 
-async fn configured_product(db: &mut PgConnection, s: &AppState, a: i64, configured: &Value) -> Result<Value> {
+async fn configured_product(db: &mut DbConn, s: &AppState, a: i64, configured: &Value) -> Result<Value> {
     let id = n(configured, "Index");
     let mut d = configured.clone();
     if let Some(category) = d["SelectionCategory"].as_str() {
@@ -221,7 +221,7 @@ fn wired_lobby_catalog(s: &AppState) -> Result<std::sync::Arc<Wired>> {
 }
 
 /// Read-only: safe on a reader connection (no selection-shop rolls).
-pub(super) async fn lobby_snapshot(db: &mut PgConnection, s: &AppState, a: i64) -> Result<Value> {
+pub(super) async fn lobby_snapshot(db: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
     let wired = wired_lobby_catalog(s)?;
     let mut out = Vec::with_capacity(wired.products.len());
     for (product, discounted) in wired.products.iter() {
@@ -240,7 +240,7 @@ pub(super) async fn lobby_snapshot(db: &mut PgConnection, s: &AppState, a: i64) 
 /// catalog and every discounted price, the only inputs of PayShopProductInfos,
 /// so it changes exactly when that list would. An acknowledged catalog (~1 MB)
 /// is then neither copied nor serialized again.
-pub(super) async fn conditional_lobby_snapshot(db: &mut PgConnection, s: &AppState, a: i64, session: &str, acknowledged: &str) -> Result<Value> {
+pub(super) async fn conditional_lobby_snapshot(db: &mut DbConn, s: &AppState, a: i64, session: &str, acknowledged: &str) -> Result<Value> {
     let wired = wired_lobby_catalog(s)?;
     let mut prices = Vec::new();
     for (product, discounted) in wired.products.iter() {
@@ -288,7 +288,7 @@ mod performance_tests {
     }
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,

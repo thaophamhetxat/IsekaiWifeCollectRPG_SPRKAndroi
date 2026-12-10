@@ -188,7 +188,7 @@ async fn enter_lobby_inner(state: AppState, req: EnterLobbyRequest, compact: boo
         (None, Vec::new(), Vec::new())
     } else {
         // Legacy API consumers can still request the full account snapshot.
-        let account_row = crate::db::query("SELECT sprk_display_nick(account_id,nick) AS nick FROM accounts WHERE account_id = $1")
+        let account_row = crate::db::query("SELECT (CASE WHEN nick IS NULL OR nick = '' THEN nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = accounts.account_id), '') || nick END) AS nick FROM accounts WHERE account_id = $1")
             .bind(account_id)
             .fetch_optional(&state.db)
             .await?

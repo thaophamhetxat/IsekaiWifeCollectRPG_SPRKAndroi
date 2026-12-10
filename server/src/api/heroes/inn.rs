@@ -615,7 +615,7 @@ pub async fn recruit_hero(
     };
     if row.get::<i32,_>("friendly_point") < *required_points {return Ok(fail("FriendlyPointMismatch"));}
     let mut reward=crate::api::heroes::recruit_at(&mut tx,&state,account,index,crate::api::inventory::item::n(c,"StartHeroStar"),crate::api::inventory::item::n(c,"StartHeroLevel"),0).await?;
-    crate::db::query("UPDATE hero_friendly_info SET hero_index=0,selected_hero_index=0,friendly_point=0,selected_time=sprk_datetime('now') WHERE account_id=$1").bind(account).execute(&mut *tx).await?;
+    crate::db::query("UPDATE hero_friendly_info SET hero_index=0,selected_hero_index=0,friendly_point=0,selected_time=datetime('now') WHERE account_id=$1").bind(account).execute(&mut *tx).await?;
     reward["HeroFriendlyInfo"]=json!({"HeroIndex":0,"SelectedHeroIndex":0,"FriendlyPoint":0,"SelectedTime":state.server_time_str(),"SelectedHeroIndice":""});
     tx.commit().await?;
     Ok(Json(json!({"BaseResult":"Success","Result":"Success","HeroResult":reward})))

@@ -6,7 +6,8 @@ use crate::{
 };
 use axum::{body::Bytes, extract::State, Json};
 use serde_json::{json, Value};
-use sqlx::{QueryBuilder, PgConnection};
+use crate::database::DbConn;
+use sqlx::QueryBuilder;
 use crate::db::RowExt;
 
 pub const FRIEND_LIMIT: i64 = 50;
@@ -19,23 +20,23 @@ fn response(result: &str) -> Value {
 }
 
 pub async fn profile(state: &AppState, account: i64) -> Result<Value> {
-    let row = crate::db::query("SELECT a.account_id, sprk_display_nick(a.account_id,a.nick) AS nick, a.last_login, a.last_logout, u.team_level, u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id = $1 AND a.is_banned = 0")
+    let row = crate::db::query("SELECT a.account_id, (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick, a.last_login, a.last_logout, u.team_level, u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id = $1 AND a.is_banned = 0")
         .bind(account).fetch_one(&state.db).await?;
     profile_row(&mut *state.db.acquire().await?, state, &row).await
 }
-async fn profile_row(db: &mut PgConnection, state: &AppState, row: &sqlx::postgres::PgRow) -> Result<Value> {
+async fn profile_row(db: &mut DbConn, state: &AppState, row: &crate::database::DbRow) -> Result<Value> {
     let account: i64 = row.get("account_id");
     let stage = last_stages(db, state, &[account]).await?[&account];
     Ok(profile_with(state, row, stage))
 }
 /// Profiles of `rows` (each with the columns `profile_row` reads), in order,
 /// reading every player's last stage in one go.
-async fn profile_rows(db: &mut PgConnection, state: &AppState, rows: &[&sqlx::postgres::PgRow]) -> Result<Vec<Value>> {
+async fn profile_rows(db: &mut DbConn, state: &AppState, rows: &[&crate::database::DbRow]) -> Result<Vec<Value>> {
     let accounts: Vec<i64> = rows.iter().map(|row| row.get("account_id")).collect();
     let stages = last_stages(db, state, &accounts).await?;
     Ok(rows.iter().zip(&accounts).map(|(row, account)| profile_with(state, row, stages[account])).collect())
 }
-fn profile_with(state: &AppState, row: &sqlx::postgres::PgRow, (chapter, dungeon): (i64, i64)) -> Value {
+fn profile_with(state: &AppState, row: &crate::database::DbRow, (chapter, dungeon): (i64, i64)) -> Value {
     let account: i64 = row.get("account_id");
     let last: Option<String> = row.get("last_login");
     let logout: Option<String> = row.get("last_logout");
@@ -55,14 +56,14 @@ pub(crate) type LastStages = std::collections::HashMap<i64, (i64, usize, (i64, i
 /// `battle_state:dungeon`) take the account's new progression revision on
 /// every write, so other progress (any request of an active player bumps the
 /// whole revision) keeps the entry; a player without either part keys 0.
-pub(crate) async fn last_stages(db: &mut PgConnection, state: &AppState, accounts: &[i64]) -> Result<std::collections::HashMap<i64, (i64, i64)>> {
+pub(crate) async fn last_stages(db: &mut DbConn, state: &AppState, accounts: &[i64]) -> Result<std::collections::HashMap<i64, (i64, i64)>> {
     let mut out = std::collections::HashMap::new();
     if accounts.is_empty() { return Ok(out); }
     let json_list = |ids: &[i64]| serde_json::to_string(ids).map_err(|e| ServerError::Internal(e.to_string()));
     // Revisions first: a clear committed after this read can only make the
     // entry look stale, never label older stages with a newer revision.
     let revisions: std::collections::HashMap<i64, i64> = crate::db::query_as::<(i64, i64)>(
-        "SELECT account,MAX(revision) FROM response_revision_parts WHERE scope='progression' AND account IN (SELECT sprk_json_ints($1)) \
+        "SELECT account,MAX(revision) FROM response_revision_parts WHERE scope='progression' AND account IN (SELECT value FROM json_each($1)) \
          AND part IN ('campaign_progress','battle_state:dungeon') GROUP BY account")
         .bind(json_list(accounts)?).fetch_all(&mut *db).await?.into_iter().collect();
     let revision = |a: &i64| revisions.get(a).copied().unwrap_or(0);
@@ -81,10 +82,10 @@ pub(crate) async fn last_stages(db: &mut PgConnection, state: &AppState, account
     // Both persisted progress formats are in use. An unlock or a numerically
     // higher raid/event chapter is not main-story completion. Each stored
     // dungeon row is parsed once.
-    let clears: Vec<(i64, i64, i64)> = crate::db::query_as("SELECT account_id,chapter_id,dungeon_id FROM campaign_progress WHERE account_id IN (SELECT sprk_json_ints($1)) AND clear_count>0 \
-        UNION SELECT b.account,COALESCE(sprk_json_int(j->'ChapterIndex'),b.idx >> 32),COALESCE(sprk_json_int(j->'DungeonIndex'),b.idx & 4294967295) \
-        FROM battle_state b CROSS JOIN LATERAL (SELECT b.data::jsonb AS j) x WHERE b.account IN (SELECT sprk_json_ints($1)) AND b.kind='dungeon' \
-        AND (sprk_json_int(j->'FirstRewardedDiff')>0 OR sprk_json_int(j->'MaxStar')>0 OR sprk_json_int(j->'ScenarioComplete')=1)")
+    let clears: Vec<(i64, i64, i64)> = crate::db::query_as("SELECT account_id,chapter_id,dungeon_id FROM campaign_progress WHERE account_id IN (SELECT value FROM json_each($1)) AND clear_count>0 \
+        UNION SELECT b.account,COALESCE(json_extract(b.data,'$.ChapterIndex'),b.idx >> 32),COALESCE(json_extract(b.data,'$.DungeonIndex'),b.idx & 4294967295) \
+        FROM battle_state b WHERE b.account IN (SELECT value FROM json_each($1)) AND b.kind='dungeon' \
+        AND (json_extract(b.data,'$.FirstRewardedDiff')>0 OR json_extract(b.data,'$.MaxStar')>0 OR json_extract(b.data,'$.ScenarioComplete')=1)")
         .bind(json_list(&stale)?).fetch_all(&mut *db).await?;
     let main = main_story_stages(state);
     let mut best = std::collections::HashMap::<i64, (i64, i64)>::new();
@@ -148,7 +149,7 @@ pub async fn inspect_user(State(state): State<AppState>, body: Bytes) -> Result<
     // Read-only snapshot of another player (~100 Hero snapshots): serve it
     // from a reader instead of queueing every request behind it on the writer.
     let mut db = state.reads.begin().await?;
-    let row = crate::db::query("SELECT a.account_id,sprk_display_nick(a.account_id,a.nick) AS nick,a.last_login, a.last_logout,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1 AND a.is_banned=0")
+    let row = crate::db::query("SELECT a.account_id,(CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,a.last_login, a.last_logout,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1 AND a.is_banned=0")
         .bind(target).fetch_optional(&mut *db).await?;
     let Some(row) = row else { return Ok(Json(response("NoTargetAccountId"))); };
     let mut user = profile_row(&mut db, &state, &row).await?;
@@ -209,7 +210,7 @@ pub async fn login_data(
     state: &AppState,
     account: i64,
 ) -> Result<(Vec<Value>, Vec<Value>, Vec<Value>, Vec<Value>)> {
-    let rows = crate::db::query("SELECT f.account_id AS sender, f.friend_account_id AS receiver, f.status, f.created_at, a.account_id, sprk_display_nick(a.account_id,a.nick) AS nick, a.last_login, a.last_logout, u.team_level, u.avatar_hero_index FROM friends f JOIN accounts a ON a.account_id = CASE WHEN f.account_id = $1 THEN f.friend_account_id ELSE f.account_id END JOIN user_info u ON u.account_id = a.account_id WHERE (f.account_id = $2 OR f.friend_account_id = $3) AND a.is_banned = 0 ORDER BY f.id")
+    let rows = crate::db::query("SELECT f.account_id AS sender, f.friend_account_id AS receiver, f.status, f.created_at, a.account_id, (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick, a.last_login, a.last_logout, u.team_level, u.avatar_hero_index FROM friends f JOIN accounts a ON a.account_id = CASE WHEN f.account_id = $1 THEN f.friend_account_id ELSE f.account_id END JOIN user_info u ON u.account_id = a.account_id WHERE (f.account_id = $2 OR f.friend_account_id = $3) AND a.is_banned = 0 ORDER BY f.id")
         .bind(account).bind(account).bind(account).fetch_all(&state.reads).await?;
     let mut outgoing = Vec::new();
     let mut incoming_rows = Vec::new();
@@ -236,10 +237,10 @@ pub async fn login_data(
     let sent = rows.iter().map(point_row).collect();
     Ok((outgoing, incoming, own, sent))
 }
-fn point_row(row: &sqlx::postgres::PgRow) -> Value {
+fn point_row(row: &crate::database::DbRow) -> Value {
     json!({"FriendId":row.get::<i64,_>("friend_id"), "LastSendTime":row.get::<Option<String>,_>("last_send_time"), "LastRecvTime":row.get::<Option<String>,_>("last_recv_time")})
 }
-async fn point_infos(db: &mut PgConnection, account: i64) -> Result<Vec<Value>> {
+async fn point_infos(db: &mut DbConn, account: i64) -> Result<Vec<Value>> {
     let rows = crate::db::query("SELECT p.* FROM friend_points p WHERE p.account_id = $1 AND EXISTS(SELECT 1 FROM friends f WHERE f.status='accepted' AND ((f.account_id=p.account_id AND f.friend_account_id=p.friend_id) OR (f.account_id=p.friend_id AND f.friend_account_id=p.account_id))) ORDER BY p.friend_id").bind(account).fetch_all(db).await?;
     Ok(rows.iter().map(point_row).collect())
 }
@@ -263,8 +264,8 @@ pub async fn search_friend(State(state): State<AppState>, body: Bytes) -> Result
     }
     // The native client requests recommendations with an omitted/empty Keyword
     // when opening Accept/Request, and uses this same endpoint for Find.
-    let mut query = QueryBuilder::<sqlx::Postgres>::new(
-        "SELECT a.account_id,sprk_display_nick(a.account_id,a.nick) AS nick,a.last_login, a.last_logout,u.team_level,u.avatar_hero_index \
+    let mut query = QueryBuilder::<sqlx::Sqlite>::new(
+        "SELECT a.account_id,(CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,a.last_login, a.last_logout,u.team_level,u.avatar_hero_index \
          FROM accounts a JOIN user_info u USING(account_id) \
          LEFT JOIN credentials c ON c.login_id = a.login_id \
          WHERE a.is_banned = 0 AND u.team_level > 0 AND COALESCE(a.nick, '') != '' \
@@ -289,11 +290,11 @@ pub async fn search_friend(State(state): State<AppState>, body: Bytes) -> Result
                 .replace('_', "!_")
         );
         let player_id = keyword.parse::<i64>().ok().filter(|id| *id > 0);
-        query.push(" AND (a.nick ILIKE ");
+        query.push(" AND (LOWER(a.nick) LIKE LOWER(");
         query.push_bind(pattern.clone());
-        query.push(" ESCAPE '!' OR c.username ILIKE ");
+        query.push(") ESCAPE '!' OR LOWER(c.username) LIKE LOWER(");
         query.push_bind(pattern);
-        query.push(" ESCAPE '!' OR a.account_id = ");
+        query.push(") ESCAPE '!' OR a.account_id = ");
         query.push_bind(player_id);
         // Prioritize exact IDs/names ahead of partial name matches.
         query.push(") ORDER BY CASE WHEN a.account_id = ");
@@ -312,7 +313,7 @@ pub async fn search_friend(State(state): State<AppState>, body: Bytes) -> Result
     ))
 }
 
-async fn friend_count(db: &mut PgConnection, account: i64) -> Result<i64> {
+async fn friend_count(db: &mut DbConn, account: i64) -> Result<i64> {
     Ok(crate::db::query_scalar("SELECT COUNT(*) FROM friends WHERE status = 'accepted' AND (account_id = $1 OR friend_account_id = $2)").bind(account).bind(account).fetch_one(db).await?)
 }
 
@@ -411,7 +412,7 @@ async fn invite(state: AppState, body: Bytes, force_accept: bool) -> Result<Json
     ))
 }
 
-async fn reset_daily(db: &mut PgConnection, account: i64, day: &str) -> Result<()> {
+async fn reset_daily(db: &mut DbConn, account: i64, day: &str) -> Result<()> {
     crate::db::query("INSERT INTO friend_daily(account_id,day) VALUES ($1,$2) ON CONFLICT(account_id) DO UPDATE SET day = excluded.day, points = CASE WHEN friend_daily.day = excluded.day THEN friend_daily.points ELSE 0 END, removed = CASE WHEN friend_daily.day = excluded.day THEN friend_daily.removed ELSE 0 END")
         .bind(account).bind(day).execute(db).await?;
     Ok(())

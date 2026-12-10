@@ -65,7 +65,7 @@ async fn challenge_season_rollover_and_unselected_raid_cannot_award() {
     crate::db::query("UPDATE heroes SET level=100").execute(&s.db).await.unwrap();
     assert_ne!(call(&s,&u,"campaign/begin_campaign",&ENTER.replace("&RaidIndex=70002&RaidLevel=1","")).await["Result"],"Success");
     assert_eq!(call(&s,&u,"campaign/begin_campaign",ENTER).await["Result"],"Success");
-    crate::db::query("UPDATE battle_runs SET started=started-60,entry=sprk_json_set(entry,'$.ChallengeSeason',0)").execute(&s.db).await.unwrap();
+    crate::db::query("UPDATE battle_runs SET started=started-60,entry=json_set(entry,'$.ChallengeSeason',0)").execute(&s.db).await.unwrap();
     assert_ne!(call(&s,&u,"campaign/end_campaign",&format!("{END}&PureBattleTime=60")).await["Result"],"Success");
     assert_eq!(crate::db::query_scalar::<i64>("SELECT COUNT(*) FROM challenge_results").fetch_one(&s.db).await.unwrap(),0);
 }

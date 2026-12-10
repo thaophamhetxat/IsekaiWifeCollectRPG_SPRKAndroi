@@ -103,7 +103,7 @@ pub(crate) fn party_dungeon_index(s: &AppState, level: i64) -> Result<i64> {
     if !(1..=3).contains(&level) {return Err(rule("WrongDungeonIndex"));}
     Ok(n(definition(s,current(s),level)?,"Index"))
 }
-async fn registration(db: &mut PgConnection, s: &AppState, g: i64) -> Result<Value> {
+async fn registration(db: &mut DbConn, s: &AppState, g: i64) -> Result<Value> {
     let session=current(s);
     let mut value=get(db,g,"guild_conquest",session.index).await?;
     if value.is_null() { value=json!({"Applied":false,"AppliedTime":null,"GroupIndex":0,"SessionIndex":session.index}); }
@@ -113,9 +113,9 @@ async fn registration(db: &mut PgConnection, s: &AppState, g: i64) -> Result<Val
     }
     Ok(value)
 }
-async fn apply(db: &mut PgConnection, g: i64, session: Session, value: &mut Value) -> Result<()> {
+async fn apply(db: &mut DbConn, g: i64, session: Session, value: &mut Value) -> Result<()> {
     // Four guilds per local group; the archived group reward table has four places.
-    let registered:i64=crate::db::query_scalar("SELECT COUNT(*) FROM community_state WHERE kind='guild_conquest' AND idx=$1 AND sprk_json_int(data,'$.Applied')=1")
+    let registered:i64=crate::db::query_scalar("SELECT COUNT(*) FROM community_state WHERE kind='guild_conquest' AND idx=$1 AND json_extract(data,'$.Applied')=1")
         .bind(session.index).fetch_one(&mut *db).await?;
     value["Applied"]=json!(true);value["AppliedTime"]=json!(time(now()));
     value["GroupIndex"]=json!(registered/4+1);
@@ -124,7 +124,7 @@ async fn apply(db: &mut PgConnection, g: i64, session: Session, value: &mut Valu
     value["Members"]=json!(members);
     put(db,g,"guild_conquest",session.index,value).await
 }
-async fn plays(db: &mut PgConnection, s: &AppState, g: i64, session: i64) -> Result<Vec<Value>> {
+async fn plays(db: &mut DbConn, s: &AppState, g: i64, session: i64) -> Result<Vec<Value>> {
     let mut result=vec![];
     for level in 1..=3 {
         let key=session*10+level;
@@ -144,8 +144,8 @@ fn info(g: i64, registration: &Value, plays: &[Value]) -> Value {
         "AppliedTime":registration["AppliedTime"],"RaidIndex":RAID,"Level":1,
         "MonsterHp0":play["MonsterHp0"],"TotalDamage":plays.iter().map(|v|n(v,"TotalDamage")).sum::<i64>(),"ServerGroup":"local"})
 }
-pub(super) async fn rankers(db: &mut PgConnection, s: &AppState, session: i64, group: Option<i64>) -> Result<Vec<Value>> {
-    let rows=crate::db::query("SELECT c.owner,c.data,COALESCE(SUM(b.score)::bigint,0) AS score FROM community_state c JOIN guilds g ON g.guild_id=c.owner LEFT JOIN guild_battle_scores b ON b.guild_id=c.owner AND b.kind='suppress' AND b.season=c.idx WHERE c.kind='guild_conquest' AND c.idx=$1 AND sprk_json_int(c.data,'$.Applied')=1 GROUP BY c.owner,c.kind,c.idx ORDER BY score DESC,c.owner")
+pub(super) async fn rankers(db: &mut DbConn, s: &AppState, session: i64, group: Option<i64>) -> Result<Vec<Value>> {
+    let rows=crate::db::query("SELECT c.owner,c.data,COALESCE(SUM(b.score),0) AS score FROM community_state c JOIN guilds g ON g.guild_id=c.owner LEFT JOIN guild_battle_scores b ON b.guild_id=c.owner AND b.kind='suppress' AND b.season=c.idx WHERE c.kind='guild_conquest' AND c.idx=$1 AND json_extract(c.data,'$.Applied')=1 GROUP BY c.owner,c.kind,c.idx ORDER BY score DESC,c.owner")
         .bind(session).fetch_all(&mut *db).await?;
     let mut result=vec![];
     for row in rows {
@@ -157,8 +157,8 @@ pub(super) async fn rankers(db: &mut PgConnection, s: &AppState, session: i64, g
     }
     Ok(result)
 }
-async fn member_scores(db: &mut PgConnection, s: &AppState, g: i64, session: i64) -> Result<Vec<Value>> {
-    let rows=crate::db::query("SELECT m.account_id,COALESCE(SUM(b.score)::bigint,0) AS score FROM guild_members m LEFT JOIN guild_battle_scores b ON b.account=m.account_id AND b.guild_id=m.guild_id AND b.kind='suppress' AND b.season=$1 WHERE m.guild_id=$2 GROUP BY m.account_id ORDER BY score DESC,m.account_id")
+async fn member_scores(db: &mut DbConn, s: &AppState, g: i64, session: i64) -> Result<Vec<Value>> {
+    let rows=crate::db::query("SELECT m.account_id,COALESCE(SUM(b.score),0) AS score FROM guild_members m LEFT JOIN guild_battle_scores b ON b.account=m.account_id AND b.guild_id=m.guild_id AND b.kind='suppress' AND b.season=$1 WHERE m.guild_id=$2 GROUP BY m.account_id ORDER BY score DESC,m.account_id")
         .bind(session).bind(g).fetch_all(&mut *db).await?;
     let mut result=vec![];
     for row in rows {
@@ -169,7 +169,7 @@ async fn member_scores(db: &mut PgConnection, s: &AppState, g: i64, session: i64
     }
     Ok(result)
 }
-pub(super) async fn settle(db: &mut PgConnection, s: &AppState, a: i64) -> Result<()> {
+pub(super) async fn settle(db: &mut DbConn, s: &AppState, a: i64) -> Result<()> {
     let previous=crate::db::query("SELECT owner,idx,data FROM community_state c WHERE kind='guild_conquest' AND idx<$1 AND EXISTS(SELECT 1 FROM guild_battle_scores b WHERE b.guild_id=c.owner AND b.account=$2 AND b.kind='suppress' AND b.season=c.idx AND b.score>0) AND NOT EXISTS(SELECT 1 FROM community_claims x WHERE x.account=$3 AND x.kind='guild_conquest_session_reward' AND x.period=CAST(c.idx AS TEXT)) ORDER BY idx LIMIT 100")
         .bind(current(s).index).bind(a).bind(a).fetch_all(&mut *db).await?;
     for registration in previous {
@@ -196,16 +196,16 @@ const RANK_POINTS: [i64; 4] = [1000, 800, 650, 550];
 /// Credits the caller's guild once per ended session with the rank's base
 /// Conquest Points plus a bonus of base x participation rate (members who
 /// scored that session / current members).
-async fn award_points(db: &mut PgConnection, s: &AppState, a: i64) -> Result<()> {
+async fn award_points(db: &mut DbConn, s: &AppState, a: i64) -> Result<()> {
     let Ok((g,_))=guild::membership(db,a).await else {return Ok(());};
-    let sessions:Vec<(i64,String)>=crate::db::query_as("SELECT idx,data FROM community_state c WHERE kind='guild_conquest' AND owner=$1 AND idx<$2 AND sprk_json_int(data,'$.Applied')=1 AND COALESCE(sprk_json_int(data,'$.PointsAwarded'),0)=0 AND EXISTS(SELECT 1 FROM guild_battle_scores b WHERE b.guild_id=c.owner AND b.kind='suppress' AND b.season=c.idx AND b.score>0) ORDER BY idx LIMIT 100")
+    let sessions:Vec<(i64,String)>=crate::db::query_as("SELECT idx,data FROM community_state c WHERE kind='guild_conquest' AND owner=$1 AND idx<$2 AND json_extract(data,'$.Applied')=1 AND COALESCE(json_extract(data,'$.PointsAwarded'),0)=0 AND EXISTS(SELECT 1 FROM guild_battle_scores b WHERE b.guild_id=c.owner AND b.kind='suppress' AND b.season=c.idx AND b.score>0) ORDER BY idx LIMIT 100")
         .bind(g).bind(current(s).index).fetch_all(&mut *db).await?;
     let mut total=0;
     for (period,data) in sessions {
         let data:Value=parse(&data)?;
         let ranks=rankers(db,s,period,Some(n(&data,"GroupIndex"))).await?;
         let Some(mine)=ranks.iter().find(|v|n(v,"GuildId")==g) else {continue;};
-        let marked=crate::db::query("UPDATE community_state SET data=sprk_json_set(data,'$.PointsAwarded',1::bigint) WHERE kind='guild_conquest' AND owner=$1 AND idx=$2 AND COALESCE(sprk_json_int(data,'$.PointsAwarded'),0)=0")
+        let marked=crate::db::query("UPDATE community_state SET data=json_set(data,'$.PointsAwarded',1) WHERE kind='guild_conquest' AND owner=$1 AND idx=$2 AND COALESCE(json_extract(data,'$.PointsAwarded'),0)=0")
             .bind(g).bind(period).execute(&mut *db).await?.rows_affected();
         if marked==0 {continue;}
         let Some(&base)=RANK_POINTS.get(n(mine,"Rank") as usize) else {continue;};
@@ -222,7 +222,7 @@ async fn award_points(db: &mut PgConnection, s: &AppState, a: i64) -> Result<()>
     }
     Ok(())
 }
-pub(crate) async fn tickets(db: &mut PgConnection, s: &AppState, a: i64, cost: i64) -> Result<Value> {
+pub(crate) async fn tickets(db: &mut DbConn, s: &AppState, a: i64, cost: i64) -> Result<Value> {
     // Custom (server-issued) stamina. Reset to the table's two keys each UTC day;
     // it does not accumulate offline or accept ruby recharges.
     if cost<0 {return Err(rule("InvalidCost"));}
@@ -241,7 +241,7 @@ pub(crate) async fn tickets(db: &mut PgConnection, s: &AppState, a: i64, cost: i
         "FullRechargeRemainTime":if count>=grant {0}else{(stamp(s).div_euclid(86400)+1)*86400-stamp(s)},
         "RechargeCount":0,"IsHide":false}))
 }
-pub(crate) async fn combat_buffs(db:&mut PgConnection,s:&AppState,a:i64)->Result<Value> {
+pub(crate) async fn combat_buffs(db:&mut DbConn,s:&AppState,a:i64)->Result<Value> {
     let g: Option<i64> = crate::db::query_scalar("SELECT guild_id FROM guild_members WHERE account_id=$1").bind(a).fetch_optional(&mut *db).await?;
     let guild = if let Some(g) = g { guild::state(db,s,g).await? } else { Value::Null };
     let skills=guild["SkillInfos"].as_array().into_iter().flatten().filter(|v|n(v,"EffectSkillIndex")>0)
@@ -268,7 +268,7 @@ pub(crate) async fn combat_buffs(db:&mut PgConnection,s:&AppState,a:i64)->Result
     let rules=crate::api::heroes::skill_rules::all(db,a).await?;
     Ok(json!({"GuildSkills":skills,"AccountBuffs":[],"ClassBuffDataBases":classes,"ExtraStatDatas":stats,"PetStatDataBases":conditions,"SkillRules":rules}))
 }
-pub(super) async fn execute(db: &mut PgConnection, s: &AppState, a: i64, r: &Request, action: &str) -> Result<Value> {
+pub(super) async fn execute(db: &mut DbConn, s: &AppState, a: i64, r: &Request, action: &str) -> Result<Value> {
     let (g,role)=guild::membership(db,a).await?;guild::contents_available(db,a).await?;
     settle(db,s,a).await?;
     let session=current(s);let mut registration=registration(db,s,g).await?;
@@ -309,7 +309,7 @@ pub(super) async fn execute(db: &mut PgConnection, s: &AppState, a: i64, r: &Req
                 let mut boards=vec![];
                 for rank in &ranks {
                     let guild_id=n(rank,"GuildId");let guild=guild::state(db,s,guild_id).await?;
-                    let histories=crate::db::query_scalar::<String>("SELECT data FROM community_state WHERE owner=$1 AND kind='guild_conquest_history' AND sprk_json_int(data,'$.SessionIndex')=$2 ORDER BY idx DESC LIMIT 100")
+                    let histories=crate::db::query_scalar::<String>("SELECT data FROM community_state WHERE owner=$1 AND kind='guild_conquest_history' AND json_extract(data,'$.SessionIndex')=$2 ORDER BY idx DESC LIMIT 100")
                         .bind(guild_id).bind(session.index).fetch_all(&mut *db).await?;
                     let histories=histories.iter().map(|v|parse::<Value>(v)).collect::<Result<Vec<_>>>()?;
                     boards.push(json!({"GuildInfo":guild,"GuildSuppressPlayInfos":plays(db,s,guild_id,session.index).await?,
@@ -323,7 +323,7 @@ pub(super) async fn execute(db: &mut PgConnection, s: &AppState, a: i64, r: &Req
     }
     Ok(result)
 }
-pub(crate) async fn validate(db: &mut PgConnection, s: &AppState, a: i64, r: &Request) -> Result<i64> {
+pub(crate) async fn validate(db: &mut DbConn, s: &AppState, a: i64, r: &Request) -> Result<i64> {
     guild::contents_available(db,a).await?;let (g,_)=guild::membership(db,a).await?;
     let session=current(s);
     if session.state(stamp(s))!="Battle" {return Err(rule("NotOpenedDungeon"));}
@@ -345,7 +345,7 @@ pub(crate) async fn validate(db: &mut PgConnection, s: &AppState, a: i64, r: &Re
     }
     Ok(n(definition(s,session,level)?,"BanIndex"))
 }
-pub(crate) async fn enter(db: &mut PgConnection, s: &AppState, a: i64, r: &Request, entry: &mut Value, out: &mut Value) -> Result<()> {
+pub(crate) async fn enter(db: &mut DbConn, s: &AppState, a: i64, r: &Request, entry: &mut Value, out: &mut Value) -> Result<()> {
     let (g,_)=guild::membership(db,a).await?;let session=current(s);let requested=r.number("RaidLevel",0)?;let level=if requested>100 {requested-100} else {requested};
     let plays=plays(db,s,g,session.index).await?;let play=&plays[(level-1) as usize];
     let mut guild_info=info(g,&registration(db,s,g).await?,&plays);
@@ -362,7 +362,7 @@ pub(crate) async fn enter(db: &mut PgConnection, s: &AppState, a: i64, r: &Reque
     Ok(())
 }
 pub(crate) async fn finish(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,

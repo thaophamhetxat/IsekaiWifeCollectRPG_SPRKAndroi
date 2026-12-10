@@ -279,7 +279,7 @@ async fn valance_identification_and_enchantment_restore_pending_choices() {
         call(&s, &u, "valance_identified", &args).await["Result"],
         "Success"
     );
-    assert_eq!(crate::db::query_scalar::<i64>("SELECT SUM(value)::bigint FROM progression_metrics WHERE account_id=$1 AND kind='IdentifiedEquip'")
+    assert_eq!(crate::db::query_scalar::<i64>("SELECT SUM(value) FROM progression_metrics WHERE account_id=$1 AND kind='IdentifiedEquip'")
         .bind(a).fetch_one(&s.db).await.unwrap(),1);
     let enchant = s
         .tables
@@ -538,8 +538,8 @@ async fn enchant_until_targets_reports_exact_odds_and_charges_only_tries_made() 
     }
     let held = |s: &AppState| { let db = s.db.clone(); async move {
         let gold: i64 = crate::db::query_scalar("SELECT gold FROM user_info WHERE account_id=$1").bind(a).fetch_one(&db).await.unwrap();
-        let blue: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count)::bigint,0) FROM items WHERE account_id=$1 AND item_index=990108").bind(a).fetch_one(&db).await.unwrap();
-        let yellow: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count)::bigint,0) FROM items WHERE account_id=$1 AND item_index=990111").bind(a).fetch_one(&db).await.unwrap();
+        let blue: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=990108").bind(a).fetch_one(&db).await.unwrap();
+        let yellow: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=990111").bind(a).fetch_one(&db).await.unwrap();
         let pending: i64 = crate::db::query_scalar("SELECT COUNT(*) FROM equipment_pending WHERE account_id=$1").bind(a).fetch_one(&db).await.unwrap();
         (gold, blue, yellow, pending)
     }};
@@ -1757,7 +1757,7 @@ async fn reforge_until_target_spends_coupons_then_rubies_and_leaves_one_pending_
     let gems=|v:i64| crate::db::query("UPDATE user_info SET gem=$1,pay_gem=0 WHERE account_id=$2").bind(v).bind(a);
     let state=|s:&AppState| {let db=s.db.clone(); async move {
         let gem:i64=crate::db::query_scalar("SELECT gem FROM user_info WHERE account_id=$1").bind(a).fetch_one(&db).await.unwrap();
-        let coupons:i64=crate::db::query_scalar("SELECT COALESCE(SUM(count)::bigint,0) FROM items WHERE account_id=$1 AND item_index=2200").bind(a).fetch_one(&db).await.unwrap();
+        let coupons:i64=crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=2200").bind(a).fetch_one(&db).await.unwrap();
         let pending:i64=crate::db::query_scalar("SELECT COUNT(*) FROM equipment_pending WHERE account_id=$1").bind(a).fetch_one(&db).await.unwrap();
         (gem,coupons,pending)
     }};
@@ -1854,12 +1854,12 @@ async fn enchant_same_stat_strictly_improves_and_capped_rolls_are_not_charged() 
         eq = serde_json::from_value(value).unwrap();
         save_equip(&mut s.db.acquire().await.unwrap(), a, &eq).await.unwrap();
         let before_gold = gold(&s).await;
-        let before_items: i64 = crate::db::query_scalar("SELECT SUM(count)::bigint FROM items WHERE account_id=$1 AND item_index=45021")
+        let before_items: i64 = crate::db::query_scalar("SELECT SUM(count) FROM items WHERE account_id=$1 AND item_index=45021")
             .bind(a).fetch_one(&s.db).await.unwrap();
         let rejected = call(&s, &u, "enchant_equip", &args).await;
         assert_ne!(rejected["Result"], "Success", "{rejected}");
         assert_eq!(gold(&s).await, before_gold);
-        let after_items: i64 = crate::db::query_scalar("SELECT SUM(count)::bigint FROM items WHERE account_id=$1 AND item_index=45021")
+        let after_items: i64 = crate::db::query_scalar("SELECT SUM(count) FROM items WHERE account_id=$1 AND item_index=45021")
             .bind(a).fetch_one(&s.db).await.unwrap();
         assert_eq!(before_items, after_items);
         assert_eq!(crate::db::query_scalar::<i64>("SELECT COUNT(*) FROM equipment_pending WHERE account_id=$1")
@@ -1919,7 +1919,7 @@ async fn technomagic_reforge_charges_materials_for_both_options_without_currency
             }
             current = r["ResultEquipItem"].clone();
             for id in [2200, fragment] {
-                let remaining: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count)::bigint,0) FROM items WHERE account_id=$1 AND item_index=$2")
+                let remaining: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2")
                     .bind(a).bind(id).fetch_one(&s.db).await.unwrap();
                 assert_eq!(remaining, (2-slot) * if id == 2200 { 1 } else { 300 });
             }
@@ -1956,7 +1956,7 @@ async fn technomagic_reforge_rolls_back_ticket_when_fragments_are_insufficient()
     let rejected = call(&s, &u, "renew_equip_option", &args).await;
     assert_ne!(rejected["Result"], "Success");
     for (id, expected) in [(2200, 1), (fragment, 299)] {
-        assert_eq!(crate::db::query_scalar::<i64>("SELECT COALESCE(SUM(count)::bigint,0) FROM items WHERE account_id=$1 AND item_index=$2")
+        assert_eq!(crate::db::query_scalar::<i64>("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2")
             .bind(a).bind(id).fetch_one(&s.db).await.unwrap(), expected);
     }
     assert_eq!(json!(equip(&mut s.db.acquire().await.unwrap(), a, eq.slot_index as i64).await.unwrap()),
@@ -2017,7 +2017,7 @@ async fn valance_craft_honors_owned_hero_material_discount() {
         "SetType=Gargoria&CreatureTagType=Knight&PartType=Armor&SubPartType=None&SelectEquipOptionIndices=[]").await;
     assert_eq!(r["Result"], "Success", "{r}");
     assert_eq!(r["EquipItemResult"]["Identified"], 0);
-    let remaining: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count)::bigint,0) FROM items WHERE account_id=$1 AND item_index=990001")
+    let remaining: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=990001")
         .bind(a).fetch_one(&s.db).await.unwrap();
     assert_eq!(remaining, 0);
     assert_eq!(gold(&s).await, 91000000);
@@ -2053,7 +2053,7 @@ async fn valance_craft_selected_skill_is_identified_and_uses_discounted_material
     assert_eq!(gold(&s).await, 91000000);
     for id in [990001, 990000] {
         let remaining: i64 = crate::db::query_scalar(
-            "SELECT COALESCE(SUM(count)::bigint,0) FROM items WHERE account_id=$1 AND item_index=$2",
+            "SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2",
         )
         .bind(a)
         .bind(id)
@@ -2147,7 +2147,7 @@ async fn valance_craft_selected_skill_failures_roll_back_all_costs_and_rewards()
             .bind(a).fetch_all(&s.db).await.unwrap();
         let equipment = crate::db::query_scalar("SELECT COUNT(*) FROM equip_items WHERE account_id=$1")
             .bind(a).fetch_one(&s.db).await.unwrap();
-        let crafts = crate::db::query_scalar("SELECT COALESCE(SUM(value)::bigint,0) FROM progression_metrics WHERE account_id=$1 AND kind='CraftEquip'")
+        let crafts = crate::db::query_scalar("SELECT COALESCE(SUM(value),0) FROM progression_metrics WHERE account_id=$1 AND kind='CraftEquip'")
             .bind(a).fetch_one(&s.db).await.unwrap();
         (gold(s).await, materials, equipment, crafts)
     }
@@ -2191,7 +2191,7 @@ async fn valance_craft_uses_recipe_and_preserves_materials_on_failure() {
     assert_eq!(r["Result"], "Success", "{r}");
     assert_eq!(r["EquipItemResult"]["Identified"], 0);
     assert_eq!(gold(&s).await, 99000000);
-    assert_eq!(crate::db::query_scalar::<i64>("SELECT SUM(value)::bigint FROM progression_metrics WHERE account_id=$1 AND kind='CraftEquip'")
+    assert_eq!(crate::db::query_scalar::<i64>("SELECT SUM(value) FROM progression_metrics WHERE account_id=$1 AND kind='CraftEquip'")
         .bind(a).fetch_one(&s.db).await.unwrap(),1);
 }
 #[tokio::test]
@@ -3223,14 +3223,14 @@ async fn grinding_a_full_expanded_bag_succeeds_in_one_request() {
     let (s,u)=setup().await;
     let a=u.user_info.account_id;
     let template=give(&s,a,1001,1).await.equipment.remove(0);
-    let slots:Vec<i64>=crate::db::query_scalar("INSERT INTO equip_items(account_id,item_index) SELECT $1,$2 FROM generate_series(1,1399) RETURNING slot_index")
+    let slots:Vec<i64>=crate::db::query_scalar("WITH RECURSIVE seq(g) AS (SELECT 1 UNION ALL SELECT g+1 FROM seq WHERE g<1399) INSERT INTO equip_items(account_id,item_index) SELECT $1,$2 FROM seq RETURNING slot_index")
         .bind(a).bind(template.item_index).fetch_all(&s.db).await.unwrap();
     let slots:Vec<i64>=std::iter::once(template.slot_index as i64).chain(slots).collect();
     let started=std::time::Instant::now();
     let r=call(&s,&u,"break_equip",&format!("EquipItemSlotIndices={}",json!(slots))).await;
     eprintln!("ground 1400 pieces in {:?}",started.elapsed());
     assert_eq!(r["Result"],"Success","{r}");
-    let left:i64=crate::db::query_scalar("SELECT count(*) FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT sprk_json_ints($2))")
+    let left:i64=crate::db::query_scalar("SELECT count(*) FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT value FROM json_each($2))")
         .bind(a).bind(json!(slots).to_string()).fetch_one(&s.db).await.unwrap();
     assert_eq!(left,0);
 }
@@ -3243,13 +3243,13 @@ async fn native_equipment_grind_rejects_locked_duplicates_and_rolls_back_entire_
     let first=equipment[0].slot_index;
     let second=equipment[1].slot_index;
     crate::db::query("UPDATE equip_items SET locked=1 WHERE account_id=$1 AND slot_index=$2").bind(a).bind(second).execute(&s.db).await.unwrap();
-    let before:i64=crate::db::query_scalar("SELECT COALESCE(SUM(count)::bigint,0) FROM items WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap();
+    let before:i64=crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap();
     let result=call(&s,&u,"break_equip",&format!("EquipItemSlotIndices={first}&EquipItemSlotIndices={second}")).await;
     assert_eq!(result["Result"],"LockedEquipItemExists","{result}");
     let result=call(&s,&u,"break_equip",&format!("EquipItemSlotIndices={first}&EquipItemSlotIndices={first}")).await;
     assert_ne!(result["Result"],"Success");
     assert_eq!(crate::db::query_scalar::<i64>("SELECT COUNT(*) FROM equip_items WHERE account_id=$1 AND slot_index IN ($2,$3)").bind(a).bind(first).bind(second).fetch_one(&s.db).await.unwrap(),2);
-    assert_eq!(crate::db::query_scalar::<i64>("SELECT COALESCE(SUM(count)::bigint,0) FROM items WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap(),before);
+    assert_eq!(crate::db::query_scalar::<i64>("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap(),before);
 }
 
 #[tokio::test]
@@ -3616,7 +3616,7 @@ async fn batch_break_clears_every_reference_once_and_grants_summed_materials() {
     let ids = slots.iter().map(|e| e.slot_index.to_string()).collect::<Vec<_>>().join(",");
     let result = call(&s, &u, "break_equip", &format!("EquipItemSlotIndices=[{ids}]")).await;
     assert_eq!(result["Result"], "Success", "{result}");
-    let remaining: i64 = crate::db::query_scalar("SELECT count(*) FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT sprk_json_ints($2))")
+    let remaining: i64 = crate::db::query_scalar("SELECT count(*) FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT value FROM json_each($2))")
         .bind(a).bind(format!("[{ids}]")).fetch_one(&s.db).await.unwrap();
     assert_eq!(remaining, 0);
     let mut db = s.db.acquire().await.unwrap();
@@ -3768,7 +3768,7 @@ async fn soul_weapon_rearrange_until_reports_exact_odds_pays_tickets_then_gems_a
     let gems = |v: i64| crate::db::query("UPDATE user_info SET gem=$1,pay_gem=0 WHERE account_id=$2").bind(v).bind(a);
     let wallet = || async {
         let gem: i64 = crate::db::query_scalar("SELECT gem FROM user_info WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap();
-        let tickets: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count)::bigint,0) FROM items WHERE account_id=$1 AND item_index=2202")
+        let tickets: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=2202")
             .bind(a).fetch_one(&s.db).await.unwrap();
         (gem, tickets)
     };
@@ -3993,7 +3993,35 @@ async fn legend_repair_migration_fixes_stored_looks_only() {
     }
     crate::db::query("INSERT INTO lobby_appearance(account_id,avatar_hero_index,costume_index,hair_costume_index,weapon_costume_index,hide_unique_weapon,snapshot) VALUES ($1,12519,2519,888,777,0,$2) ON CONFLICT(account_id) DO UPDATE SET costume_index=2519,hair_costume_index=888,weapon_costume_index=777,hide_unique_weapon=0,snapshot=excluded.snapshot")
         .bind(a).bind(bad.to_string()).execute(&s.db).await.unwrap();
-    sqlx::raw_sql(LEGEND_REPAIR).execute(&s.db).await.unwrap();
+    sqlx::raw_sql(
+        "CREATE TEMP TABLE IF NOT EXISTS legend_costumes (costume_index TEXT PRIMARY KEY);
+         DELETE FROM legend_costumes;
+         INSERT INTO legend_costumes VALUES ('1112'), ('1113'), ('1212'), ('2519'), ('2520'), ('4515'), ('10010');
+         UPDATE hero_details
+         SET data = json_set(data, '$.HideUniqueWeapon', 1, '$.WeaponCostumeIndex', 0, '$.HairCostumeIndex', 0)
+         WHERE CAST(json_extract(data, '$.CostumeIndex') AS TEXT) IN (SELECT costume_index FROM legend_costumes)
+           AND (COALESCE(CAST(json_extract(data, '$.HideUniqueWeapon') AS TEXT), '0') <> '1'
+                OR COALESCE(CAST(json_extract(data, '$.WeaponCostumeIndex') AS TEXT), '0') <> '0'
+                OR COALESCE(CAST(json_extract(data, '$.HairCostumeIndex') AS TEXT), '0') <> '0');
+         UPDATE costume_presets
+         SET data = json_set(data, '$.HideUniqueWeapon', 1, '$.WeaponCostumeIndex', 0, '$.HairCostumeIndex', 0)
+         WHERE CAST(json_extract(data, '$.CostumeIndex') AS TEXT) IN (SELECT costume_index FROM legend_costumes)
+           AND (COALESCE(CAST(json_extract(data, '$.HideUniqueWeapon') AS TEXT), '0') <> '1'
+                OR COALESCE(CAST(json_extract(data, '$.WeaponCostumeIndex') AS TEXT), '0') <> '0'
+                OR COALESCE(CAST(json_extract(data, '$.HairCostumeIndex') AS TEXT), '0') <> '0');
+         UPDATE lobby_appearance
+         SET hide_unique_weapon = 1,
+             weapon_costume_index = 0,
+             hair_costume_index = 0,
+             snapshot = CASE WHEN snapshot IS NULL THEN NULL
+                 ELSE json_set(snapshot, '$.HideUniqueWeapon', 1, '$.WeaponCostumeIndex', 0, '$.HairCostumeIndex', 0) END
+         WHERE CAST(costume_index AS TEXT) IN (SELECT costume_index FROM legend_costumes)
+           AND (hide_unique_weapon <> 1 OR weapon_costume_index <> 0 OR hair_costume_index <> 0);
+         DROP TABLE legend_costumes;",
+    )
+    .execute(&s.db)
+    .await
+    .unwrap();
     let fixed = |v: &Value| [n(v, "HideUniqueWeapon"), n(v, "WeaponCostumeIndex"), n(v, "HairCostumeIndex")];
     let details = hero::details(&mut s.db.acquire().await.unwrap(), a, 25).await.unwrap();
     assert_eq!(fixed(&details), [1, 0, 0]);

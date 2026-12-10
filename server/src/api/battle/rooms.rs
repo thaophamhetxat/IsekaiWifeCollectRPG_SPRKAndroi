@@ -8,13 +8,13 @@ pub(super) fn wire_room(room: &Value) -> Value {
     }
     out
 }
-pub(super) async fn remove_account(db: &mut PgConnection, a: i64) -> Result<()> {
+pub(super) async fn remove_account(db: &mut DbConn, a: i64) -> Result<()> {
     leave(db, a, a, None).await
 }
 
-async fn room(db: &mut PgConnection, id: i64, family: &str) -> Result<Value> {
+async fn room(db: &mut DbConn, id: i64, family: &str) -> Result<Value> {
     let v: Option<String> =
-        crate::db::query_scalar("SELECT data FROM battle_rooms WHERE id=$1 AND family=$2 FOR UPDATE")
+        crate::db::query_scalar("SELECT data FROM battle_rooms WHERE id=$1 AND family=$2")
             .bind(id)
             .bind(family)
             .fetch_optional(db)
@@ -22,7 +22,7 @@ async fn room(db: &mut PgConnection, id: i64, family: &str) -> Result<Value> {
     v.map(|s| read_json(&s))
         .unwrap_or_else(|| Err(rule("RoomNotExist")))
 }
-async fn members(db: &mut PgConnection, id: i64) -> Result<Vec<i64>> {
+async fn members(db: &mut DbConn, id: i64) -> Result<Vec<i64>> {
     Ok(crate::db::query_scalar(
         "SELECT account FROM battle_room_members WHERE room=$1 ORDER BY joined,account",
     )
@@ -30,7 +30,7 @@ async fn members(db: &mut PgConnection, id: i64) -> Result<Vec<i64>> {
     .fetch_all(db)
     .await?)
 }
-async fn save(db: &mut PgConnection, id: i64, v: &Value) -> Result<()> {
+async fn save(db: &mut DbConn, id: i64, v: &Value) -> Result<()> {
     crate::db::query("UPDATE battle_rooms SET master=$1,data=$2,updated=$3 WHERE id=$4")
         .bind(n(v, "MasterAccountId"))
         .bind(v.to_string())
@@ -40,9 +40,9 @@ async fn save(db: &mut PgConnection, id: i64, v: &Value) -> Result<()> {
         .await?;
     Ok(())
 }
-async fn prune(db: &mut PgConnection, s: &AppState) -> Result<()> {
+async fn prune(db: &mut DbConn, s: &AppState) -> Result<()> {
     let expired: Vec<i64> =
-        crate::db::query_scalar("SELECT m.account FROM battle_room_members m JOIN battle_rooms r ON r.id=m.room WHERE m.updated<$1 AND COALESCE(sprk_json_int(r.data,'$.Status'),0)!=2")
+        crate::db::query_scalar("SELECT m.account FROM battle_room_members m JOIN battle_rooms r ON r.id=m.room WHERE m.updated<$1 AND COALESCE(json_extract(r.data,'$.Status'),0)!=2")
             .bind(now() - settings(s, "RoomTimeoutSeconds", 120))
             .fetch_all(&mut *db)
             .await?;
@@ -52,7 +52,7 @@ async fn prune(db: &mut PgConnection, s: &AppState) -> Result<()> {
     Ok(())
 }
 async fn leave(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     actor: i64,
     target: i64,
     requested: Option<i64>,
@@ -84,7 +84,7 @@ async fn leave(
     v["CurPartyMember"] = json!(ids.len());
     if master == target {
         let next = ids[0];
-        let nick: String = crate::db::query_scalar("SELECT sprk_display_nick(account_id,nick) FROM accounts WHERE account_id=$1")
+        let nick: String = crate::db::query_scalar("SELECT (CASE WHEN nick IS NULL OR nick = '' THEN nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = accounts.account_id), '') || nick END) FROM accounts WHERE account_id=$1")
             .bind(next)
             .fetch_one(&mut *db)
             .await?;
@@ -93,7 +93,7 @@ async fn leave(
     }
     save(db, id, &v).await
 }
-async fn definition<'a>(db: &mut PgConnection, s: &'a AppState, a: i64, r: &Request, family: &str) -> Result<&'a Value> {
+async fn definition<'a>(db: &mut DbConn, s: &'a AppState, a: i64, r: &Request, family: &str) -> Result<&'a Value> {
     if family == "raid" {
         let v = row(
             s,
@@ -139,12 +139,15 @@ async fn definition<'a>(db: &mut PgConnection, s: &'a AppState, a: i64, r: &Requ
     }
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
     path: &str,
 ) -> Result<Value> {
+    if s.offline_mode {
+        return Err(rule("ContentsDisabled"));
+    }
     prune(db, s).await?;
     let (family, action) = path.split_once('/').unwrap();
     let mut out = item::success();
@@ -162,7 +165,7 @@ pub(super) async fn execute(
         if opened > 1 {
             return Err(rule("InvalidRoomInfo"));
         }
-        let nick: String = crate::db::query_scalar("SELECT sprk_display_nick(account_id,nick) FROM accounts WHERE account_id=$1")
+        let nick: String = crate::db::query_scalar("SELECT (CASE WHEN nick IS NULL OR nick = '' THEN nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = accounts.account_id), '') || nick END) FROM accounts WHERE account_id=$1")
             .bind(a)
             .fetch_one(&mut *db)
             .await?;
@@ -263,7 +266,7 @@ pub(super) async fn execute(
         }
         v["MasterAccountId"] = json!(target);
         v["MasterNick"] = json!(
-            crate::db::query_scalar::<String>("SELECT sprk_display_nick(account_id,nick) FROM accounts WHERE account_id=$1")
+            crate::db::query_scalar::<String>("SELECT (CASE WHEN nick IS NULL OR nick = '' THEN nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = accounts.account_id), '') || nick END) FROM accounts WHERE account_id=$1")
                 .bind(target)
                 .fetch_one(&mut *db)
                 .await?
@@ -339,7 +342,7 @@ pub(super) async fn execute(
     save(db, id, &v).await?;
     Ok(out)
 }
-pub(super) async fn require_join_unlock(db:&mut PgConnection,s:&AppState,a:i64,v:&Value,family:&str)->Result<()> {
+pub(super) async fn require_join_unlock(db:&mut DbConn,s:&AppState,a:i64,v:&Value,family:&str)->Result<()> {
     if family=="raid" {
         let raid=row(s,"Raid",&[("Index",n(v,"RaidIndex")),("Level",n(v,"RaidLevel"))])?;
         dungeons::require_raid_join_unlock(db,s,a,raid).await?;
@@ -349,7 +352,7 @@ pub(super) async fn require_join_unlock(db:&mut PgConnection,s:&AppState,a:i64,v
     Ok(())
 }
 
-pub(super) async fn join(db: &mut PgConnection, s:&AppState, a: i64, id: i64, family: &str) -> Result<Value> {
+pub(super) async fn join(db: &mut DbConn, s:&AppState, a: i64, id: i64, family: &str) -> Result<Value> {
     let mut v = room(db, id, family).await?;
     require_join_unlock(db,s,a,&v,family).await.map_err(|error|match error {
         ServerError::InvalidRequest(_)=>rule("DungeonLocked"),other=>other,
@@ -390,7 +393,7 @@ pub(super) async fn join(db: &mut PgConnection, s:&AppState, a: i64, id: i64, fa
     Ok(v)
 }
 pub(super) async fn validate_battle(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     _s: &AppState,
     a: i64,
     r: &Request,
@@ -419,7 +422,7 @@ pub(super) async fn validate_battle(
     Ok(())
 }
 pub(super) async fn finish(
-    _db: &mut PgConnection,
+    _db: &mut DbConn,
     _s: &AppState,
     _a: i64,
     _r: &Request,
@@ -429,7 +432,7 @@ pub(super) async fn finish(
     Ok(())
 }
 pub(super) async fn reward(
-    _db: &mut PgConnection,
+    _db: &mut DbConn,
     _s: &AppState,
     _a: i64,
     _r: &Request,

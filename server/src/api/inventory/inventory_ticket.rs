@@ -2,10 +2,10 @@
 use super::item::{self,n,rule};
 use crate::{api::system::request::Request,error::Result,state::AppState};
 use serde_json::{json,Value};
-use sqlx::{PgConnection};
+use crate::database::DbConn;
 use crate::db::RowExt;
 
-pub(crate) async fn redeem(db:&mut PgConnection,state:&AppState,account:i64,req:&Request,count:i32)->Result<Option<Value>> {
+pub(crate) async fn redeem(db:&mut DbConn,state:&AppState,account:i64,req:&Request,count:i32)->Result<Option<Value>> {
     let token=req.text("InventoryTicketToken");
     let fields=json!({"ItemIndex":2401,"ItemCount":count,
         "ExpectedInventoryExtend":req.number("ExpectedInventoryExtend",-1)?,

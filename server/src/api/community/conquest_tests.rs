@@ -71,7 +71,7 @@ async fn conquest_boss_kill_mails_once_and_final_boss_uses_native_boss_damage() 
     call(&s,&u,"guild_suppress/get_guild_suppress_session_info","").await;
     assert_eq!(crate::db::query_scalar::<i64>("SELECT COUNT(*) FROM mails WHERE title='Guild Conquest session reward'").fetch_one(&s.db).await.unwrap(),1);
     // Rank 1: 1,000 base Conquest Points + 1,000 x 100% participation, credited once.
-    let points=||crate::db::query_scalar::<i64>("SELECT sprk_json_int(data,'$.SuppressPoint') FROM community_state WHERE kind='guild' AND owner=$1 AND idx=0").bind(g);
+    let points=||crate::db::query_scalar::<i64>("SELECT json_extract(data,'$.SuppressPoint') FROM community_state WHERE kind='guild' AND owner=$1 AND idx=0").bind(g);
     assert_eq!(points().fetch_one(&s.db).await.unwrap(),2000);
     login(&s,"conquest-gameplay").await;
     assert_eq!(points().fetch_one(&s.db).await.unwrap(),2000);

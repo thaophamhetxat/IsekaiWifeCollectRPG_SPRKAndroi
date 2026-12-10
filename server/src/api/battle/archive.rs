@@ -10,7 +10,7 @@ use crate::error::Result;
 use crate::state::AppState;
 use crate::tables::ArchiveMonster;
 use serde_json::{json, Value};
-use sqlx::PgConnection;
+use crate::database::DbConn;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Bosses whose HP pool outlasts one battle (Guild Raid, World Boss, Guild
@@ -52,21 +52,21 @@ pub(crate) fn defeated(s: &AppState, r: &Request) -> Result<Vec<ArchiveMonster>>
 }
 
 /// Store `monsters` and return the ones not recorded before.
-pub(crate) async fn add(db: &mut PgConnection, a: i64, monsters: &[ArchiveMonster]) -> Result<Vec<ArchiveMonster>> {
+pub(crate) async fn add(db: &mut DbConn, a: i64, monsters: &[ArchiveMonster]) -> Result<Vec<ArchiveMonster>> {
     if monsters.is_empty() {
         return Ok(vec![]);
     }
     Ok(crate::db::query_as(
         "INSERT INTO monster_archive(account_id,archive_type,monster,recorded_time) \
-         SELECT $1,(e->>0)::smallint,(e->>1)::bigint,$3 FROM jsonb_array_elements($2::jsonb) e \
-         ON CONFLICT DO NOTHING RETURNING archive_type::bigint,monster")
+         SELECT $1,CAST(json_extract(e.value,'$[0]') AS INTEGER),CAST(json_extract(e.value,'$[1]') AS INTEGER),$3 FROM json_each($2) e WHERE 1 \
+         ON CONFLICT DO NOTHING RETURNING archive_type,monster")
         .bind(a).bind(json!(monsters)).bind(time(now()))
         .fetch_all(&mut *db).await?)
 }
 
 /// After a battle request succeeds: record what it defeated and attach the
 /// new entries to the response.
-pub(super) async fn record(db: &mut PgConnection, s: &AppState, a: i64, r: &Request, out: &mut Value) -> Result<()> {
+pub(super) async fn record(db: &mut DbConn, s: &AppState, a: i64, r: &Request, out: &mut Value) -> Result<()> {
     let added = add(db, a, &defeated(s, r)?).await?;
     if !added.is_empty() {
         out["ReservedPlayerArchiveInfos"] = json!(infos(s, &added));
@@ -93,13 +93,13 @@ pub(crate) fn infos(s: &AppState, monsters: &[ArchiveMonster]) -> Vec<Value> {
 /// the account cleared before the archive was recorded, from its dungeon
 /// progress (`(chapter, dungeon, FirstRewardedDiff bits, ScenarioComplete)`).
 pub(crate) async fn login_infos(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     cleared: impl IntoIterator<Item = (i64, i64, i64, bool)>,
 ) -> Result<Vec<Value>> {
     let mut monsters: BTreeSet<ArchiveMonster> = crate::db::query_as(
-        "SELECT archive_type::bigint,monster FROM monster_archive WHERE account_id=$1")
+        "SELECT archive_type,monster FROM monster_archive WHERE account_id=$1")
         .bind(a).fetch_all(&mut *db).await?.into_iter().collect();
     let table = &s.tables.monster_archive;
     for (c, d, difficulties, scenario) in cleared {

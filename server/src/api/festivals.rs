@@ -11,7 +11,7 @@ use crate::api::inventory::item::{n, rule};
 use crate::{error::Result, state::AppState};
 use chrono::{Datelike, NaiveDate};
 use serde_json::{json, Value};
-use sqlx::PgConnection;
+use crate::database::DbConn;
 
 pub(crate) mod phase_step;
 #[cfg(test)]
@@ -163,7 +163,7 @@ impl<'a> Calendar<'a> {
         Self { config, defs, now, overrides }
     }
 
-    pub async fn load(db: &mut PgConnection, s: &'a AppState) -> Result<Self> {
+    pub async fn load(db: &mut DbConn, s: &'a AppState) -> Result<Self> {
         let overrides = get(db, 0, OVERRIDE_KIND, 0).await?;
         Ok(Self::at(s, chrono::Utc::now().timestamp(), overrides))
     }
@@ -402,7 +402,7 @@ impl<'a> Calendar<'a> {
 /// Expire festival currencies and items whose run has ended since this account
 /// last saw it. An account seen for the first time keeps its balance, so
 /// currency collected before scheduling began stays until its next run ends.
-pub(crate) async fn expire(db: &mut PgConnection, s: &AppState, account: i64, cal: &Calendar<'_>) -> Result<()> {
+pub(crate) async fn expire(db: &mut DbConn, s: &AppState, account: i64, cal: &Calendar<'_>) -> Result<()> {
     let mut marker = get(db, account, EXPIRY_KIND, 0).await?;
     if !marker.is_object() { marker = json!({}); }
     let before = marker.clone();
@@ -434,7 +434,7 @@ pub(crate) async fn expire(db: &mut PgConnection, s: &AppState, account: i64, ca
 
 /// Participation gifts (`Gifts`): on each day of a run an account logs in it
 /// is mailed the `Daily` gift, and after `Days` such days the `Final` one.
-pub(crate) async fn gifts(db: &mut PgConnection, s: &AppState, account: i64, cal: &Calendar<'_>) -> Result<()> {
+pub(crate) async fn gifts(db: &mut DbConn, s: &AppState, account: i64, cal: &Calendar<'_>) -> Result<()> {
     let mut state = get(db, account, GIFT_KIND, 0).await?;
     if !state.is_object() { state = json!({}); }
     let before = state.clone();
@@ -465,7 +465,7 @@ pub(crate) async fn gifts(db: &mut PgConnection, s: &AppState, account: i64, cal
     Ok(())
 }
 
-async fn mail_gift(db: &mut PgConnection, s: &AppState, account: i64, gift: &Value, expires: &str) -> Result<()> {
+async fn mail_gift(db: &mut DbConn, s: &AppState, account: i64, gift: &Value, expires: &str) -> Result<()> {
     let Some(code) = gift["Item"].as_str() else { return Ok(()) };
     let Some(index) = s.tables.get_item_index(code) else {
         tracing::warn!(code, "Festival gift item is unknown");
@@ -480,7 +480,7 @@ async fn mail_gift(db: &mut PgConnection, s: &AppState, account: i64, gift: &Val
 }
 
 /// Battle entry for calendar-controlled event chapters.
-pub(crate) async fn require_chapter(db: &mut PgConnection, s: &AppState, account: i64, chapter: i64) -> Result<()> {
+pub(crate) async fn require_chapter(db: &mut DbConn, s: &AppState, account: i64, chapter: i64) -> Result<()> {
     let cal = Calendar::load(db, s).await?;
     if !cal.manages_chapter(chapter) { return Ok(()); }
     if !cal.chapter_open(chapter) { return Err(rule("NotOpenedDungeon")); }
@@ -490,7 +490,7 @@ pub(crate) async fn require_chapter(db: &mut PgConnection, s: &AppState, account
 /// Archived event chapters that predate reward-table drops define their
 /// festival points per dungeon: a per-mille chance and an amount per difficulty.
 pub(crate) async fn dungeon_points(
-    db: &mut PgConnection, s: &AppState, account: i64, chapter: i64, dungeon: i64, difficulty: i64,
+    db: &mut DbConn, s: &AppState, account: i64, chapter: i64, dungeon: i64, difficulty: i64,
     count: i64, rewards: &mut crate::api::tutorial::Rewards,
 ) -> Result<()> {
     let cal = Calendar::at(s, 0, Value::Null);
@@ -513,7 +513,7 @@ pub(crate) async fn dungeon_points(
 }
 
 /// GM: force a festival open or closed for `hours`, or return it to its dates.
-pub(crate) async fn set_override(db: &mut PgConnection, s: &AppState, key: &str, mode: &str, hours: i64) -> Result<Vec<Value>> {
+pub(crate) async fn set_override(db: &mut DbConn, s: &AppState, key: &str, mode: &str, hours: i64) -> Result<Vec<Value>> {
     let cal = Calendar::load(db, s).await?;
     if !cal.defs.iter().any(|d| d["Key"] == key) {
         return Err(crate::error::ServerError::InvalidRequest(format!("Unknown festival {key}")));

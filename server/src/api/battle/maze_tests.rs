@@ -14,7 +14,7 @@ async fn floors(s: &AppState, a: i64, total: i64) {
 }
 
 async fn fragments(s: &AppState, a: i64) -> i64 {
-    crate::db::query_scalar("SELECT COALESCE(SUM(count)::bigint,0) FROM items WHERE account_id=$1 AND item_index=45039")
+    crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=45039")
         .bind(a).fetch_one(&s.db).await.unwrap()
 }
 

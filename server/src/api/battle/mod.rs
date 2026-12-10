@@ -15,7 +15,7 @@ use axum::{
     Json,
 };
 use serde_json::{json, Value};
-use sqlx::PgConnection;
+use crate::database::DbConn;
 use crate::db::RowExt;
 use std::collections::BTreeSet;
 mod campaign;
@@ -55,7 +55,7 @@ mod loot_booster;
 /// partial index and the preparation poller: PostgreSQL only uses a partial
 /// index when the query implies its WHERE terms, so the poller reads just pending rows
 /// instead of parsing every account's battle_state JSON every few seconds.
-pub(crate) const PENDING_DISPATCH_SIMULATION: &str = "kind='dispatch' AND sprk_json_int(data,'$.SimulationVersion') IN (1,2) AND sprk_json_text(data,'$.State') NOT IN ('Complete','Cancel') AND COALESCE(sprk_json_array_length(data,'$.SimulationResults'),0)<sprk_json_int(data,'$.RepeatCount')";
+pub(crate) const PENDING_DISPATCH_SIMULATION: &str = "kind='dispatch' AND json_extract(data,'$.SimulationVersion') IN (1,2) AND json_extract(data,'$.State') NOT IN ('Complete','Cancel') AND COALESCE(json_array_length(data,'$.SimulationResults'),0)<json_extract(data,'$.RepeatCount')";
 pub fn routes(tables: &crate::tables::BattleTable) -> axum::Router<AppState> {
     let mut r = axum::Router::new();
     for path in tables.contracts.keys() {
@@ -313,7 +313,7 @@ fn time(t: i64) -> String {
 fn day() -> String {
     chrono::Utc::now().format("%Y-%m-%d").to_string()
 }
-pub(crate) async fn get(db: &mut PgConnection, a: i64, kind: &str, idx: i64) -> Result<Value> {
+pub(crate) async fn get(db: &mut DbConn, a: i64, kind: &str, idx: i64) -> Result<Value> {
     use crate::api::system::prefetch;
     let data: Option<String> = match prefetch::get(prefetch::Table::Battle, a, kind, idx) {
         Some(row) => row,
@@ -343,13 +343,13 @@ pub(crate) fn campaign_inspection_deck(s: &AppState, entry: &Value, played: i64)
     for slot in 0..4 { deck[format!("HeroIndex{}",slot+1)] = json!(ids.get(slot).copied().unwrap_or(0)); }
     Some(deck)
 }
-pub(crate) async fn put(db: &mut PgConnection, a: i64, kind: &str, idx: i64, v: &Value) -> Result<()> {
+pub(crate) async fn put(db: &mut DbConn, a: i64, kind: &str, idx: i64, v: &Value) -> Result<()> {
     let data = v.to_string();
     crate::db::query("INSERT INTO battle_state(account,kind,idx,data) VALUES($1,$2,$3,$4) ON CONFLICT(account,kind,idx) DO UPDATE SET data=excluded.data").bind(a).bind(kind).bind(idx).bind(&data).execute(db).await?;
     crate::api::system::prefetch::put(crate::api::system::prefetch::Table::Battle, a, kind, idx, data);
     Ok(())
 }
-async fn list(db: &mut PgConnection, a: i64, kind: &str) -> Result<Vec<Value>> {
+async fn list(db: &mut DbConn, a: i64, kind: &str) -> Result<Vec<Value>> {
     use crate::api::system::prefetch;
     let rows: Vec<String> = match prefetch::list(prefetch::Table::Battle, a, kind) {
         Some(rows) => rows,
@@ -363,17 +363,17 @@ async fn list(db: &mut PgConnection, a: i64, kind: &str) -> Result<Vec<Value>> {
 }
 /// Fails with NoHero unless the account owns every hero, in one statement
 /// (a party entry took two statements per hero).
-async fn owned(db: &mut PgConnection, a: i64, heroes: &[i64]) -> Result<()> {
+async fn owned(db: &mut DbConn, a: i64, heroes: &[i64]) -> Result<()> {
     let wanted: BTreeSet<i64> = heroes.iter().copied().collect();
     if wanted.is_empty() { return Ok(()); }
     let list = serde_json::to_string(&wanted).map_err(|e| ServerError::Internal(e.to_string()))?;
-    let found: i64 = crate::db::query_scalar("SELECT COUNT(DISTINCT hero_index) FROM heroes WHERE account_id=$1 AND hero_index IN (SELECT sprk_json_ints($2))")
+    let found: i64 = crate::db::query_scalar("SELECT COUNT(DISTINCT hero_index) FROM heroes WHERE account_id=$1 AND hero_index IN (SELECT value FROM json_each($2))")
         .bind(a).bind(list).fetch_one(db).await?;
     if found != wanted.len() as i64 { return Err(rule("NoHero")); }
     Ok(())
 }
 async fn claim(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     a: i64,
     kind: &str,
     idx: i64,
@@ -394,7 +394,7 @@ async fn claim(
     Ok(())
 }
 async fn reward_index(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     index: i64,
@@ -406,7 +406,7 @@ async fn reward_index(
     }
     Ok(())
 }
-async fn rewards(db: &mut PgConnection, s: &AppState, a: i64, r: Rewards) -> Result<Value> {
+async fn rewards(db: &mut DbConn, s: &AppState, a: i64, r: Rewards) -> Result<Value> {
     crate::api::progression::record(db,a,"BattleRewardEquip",0,0,r.equipment.len() as i64).await?;
     let mut out = item::reward_response(db, s, a, r).await?;
     out["EquipItemInfos"] = out["EquipItemResults"].clone();
@@ -488,7 +488,7 @@ pub(crate) const LOGIN_BATTLE_KINDS: &[&str] = &["key", "tower", "under_prison",
     "hideout", "conquest", "punishment_open", "treasure", "shakmeh_passive"];
 /// The login snapshot inside the caller's transaction, which holds the
 /// account lock (and initializes the inventory here).
-pub(crate) async fn login_in(tx: &mut PgConnection, s: &AppState, a: i64) -> Result<Value> {
+pub(crate) async fn login_in(tx: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
     let mut tx = tx;
     item::init(&mut tx, s, a).await?;
     entry_costs::abandon_on_login(&mut tx,s,a).await?;
@@ -550,7 +550,7 @@ pub(crate) async fn login_in(tx: &mut PgConnection, s: &AppState, a: i64) -> Res
     Ok(out)
 }
 
-pub(crate) async fn reset(db: &mut PgConnection, a: i64, keep_heroes: bool) -> Result<()> {
+pub(crate) async fn reset(db: &mut DbConn, a: i64, keep_heroes: bool) -> Result<()> {
     let membership: bool =
         crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM battle_room_members WHERE account=$1)")
             .bind(a)

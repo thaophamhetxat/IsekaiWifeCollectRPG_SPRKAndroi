@@ -358,7 +358,7 @@ async fn friend_recommendations_sample_the_player_pool_with_a_limit() {
     let mut eligible = std::collections::BTreeSet::from([b.user_info.account_id]);
     for index in 0..30 {
         let id: i64 = crate::db::query_scalar(
-            "INSERT INTO accounts(login_id,nick,last_login) VALUES($1,$2,sprk_datetime('now')) RETURNING account_id",
+            "INSERT INTO accounts(login_id,nick,last_login) VALUES($1,$2,datetime('now')) RETURNING account_id",
         )
         .bind(format!("candidate-{index}"))
         .bind(format!("Candidate {index}"))
@@ -1507,7 +1507,7 @@ async fn native_party_battle_callouts_echo_all_four_buttons_and_stay_inside_the_
             assert_eq!(body,json!({"ChatType":"Party","Emoti":expected,"SenderName":guest.user_info.nick,"SenderAvatarIndex":guest.user_info.avatar_hero_index,"SenderTeamLevel":guest.user_info.team_level,"ReceiverId":0,"ReceiverName":""}));
             sc.send("PingReq",json!({"RequestId":21})).await;assert_eq!(sc.read().await.0,"PingRes","Outsiders must not receive callouts");
             // Simulate the native button cooldown without slowing the socket test.
-            crate::db::query("UPDATE chat_messages SET created_at=sprk_datetime('now','-5 seconds') WHERE sender_id=$1").bind(b).execute(&state.db).await.unwrap();
+            crate::db::query("UPDATE chat_messages SET created_at=datetime('now','-5 seconds') WHERE sender_id=$1").bind(b).execute(&state.db).await.unwrap();
         }
         for invalid in [json!("None"),json!(0),json!(5),json!(-1),json!(1.5),json!("heal"),Value::Null] {
             sb.send("MessageReq",json!({"RequestId":22,"Message":format!("PartyMemberEmoti {}",json!({"Emoti":invalid}))})).await;

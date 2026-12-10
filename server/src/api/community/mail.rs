@@ -12,7 +12,7 @@ use crate::{
 use axum::{body::Bytes, extract::State, Json};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use sqlx::{postgres::PgRow, PgConnection};
+use crate::database::{DbConn, DbRow};
 use crate::db::RowExt;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -25,7 +25,7 @@ pub struct MailItemInfo {
 fn response(result: &str) -> Value {
     json!({"BaseResult":"Success","Result":result})
 }
-fn attachments<T: serde::de::DeserializeOwned>(row: &PgRow, column: &str) -> Result<Vec<T>> {
+fn attachments<T: serde::de::DeserializeOwned>(row: &DbRow, column: &str) -> Result<Vec<T>> {
     let data: Option<String> = row.get(column);
     match data.as_deref().filter(|s| !s.trim().is_empty()) {
         None | Some("null") => Ok(vec![]),
@@ -38,7 +38,8 @@ fn attachments<T: serde::de::DeserializeOwned>(row: &PgRow, column: &str) -> Res
 /// source, including background rewards and direct administrator inserts.
 pub fn start_notifications(state: AppState) -> tokio::task::JoinHandle<()> {
     crate::database::spawn_labelled("task:mail-notifications", async move {
-        let mut tick = tokio::time::interval(std::time::Duration::from_millis(250));
+        let interval_ms = if state.offline_mode { 1500 } else { 250 };
+        let mut tick = tokio::time::interval(std::time::Duration::from_millis(interval_ms));
         tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         loop {
             tick.tick().await;
@@ -50,7 +51,7 @@ pub fn start_notifications(state: AppState) -> tokio::task::JoinHandle<()> {
 }
 
 pub(super) async fn deliver_notifications(state: &AppState) -> Result<usize> {
-    let rows = crate::db::query("SELECT q.mail_id,q.account_id,q.is_global,(m.mail_id IS NOT NULL AND m.is_received=0 AND (m.expires_at IS NULL OR m.expires_at='' OR sprk_datetime(m.expires_at)>sprk_datetime('now'))) AS deliver FROM mail_notifications q LEFT JOIN mails m ON m.mail_id=q.mail_id ORDER BY q.mail_id LIMIT 256")
+    let rows = crate::db::query("SELECT q.mail_id,q.account_id,q.is_global,(m.mail_id IS NOT NULL AND m.is_received=0 AND (m.expires_at IS NULL OR m.expires_at='' OR datetime(m.expires_at)>datetime('now'))) AS deliver FROM mail_notifications q LEFT JOIN mails m ON m.mail_id=q.mail_id ORDER BY q.mail_id LIMIT 256")
         .fetch_all(&state.db).await?;
     let Some(last) = rows.last() else { return Ok(0); };
     let last_id: i64 = last.get("mail_id");
@@ -82,12 +83,12 @@ async fn deliver_globals(state: &AppState, account: i64) -> Result<()> {
         super::arena::settle(&mut arena, state, account).await?;
         arena.commit().await?;
     }
-    let pending: bool = crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM global_mails g WHERE (expires_at IS NULL OR expires_at='' OR sprk_datetime(expires_at)>sprk_datetime('now')) AND NOT EXISTS(SELECT 1 FROM global_mail_deliveries d WHERE d.account_id=$1 AND d.global_id=g.global_id))")
+    let pending: bool = crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM global_mails g WHERE (expires_at IS NULL OR expires_at='' OR datetime(expires_at)>datetime('now')) AND NOT EXISTS(SELECT 1 FROM global_mail_deliveries d WHERE d.account_id=$1 AND d.global_id=g.global_id))")
         .bind(account).fetch_one(&state.reads).await?;
     if !pending { return Ok(()); }
     let mut tx = crate::database::begin(&state.db).await?;
     crate::postgres::lock_account(&mut *tx, account).await?;
-    let rows = crate::db::query("SELECT global_id FROM global_mails g WHERE (expires_at IS NULL OR expires_at='' OR sprk_datetime(expires_at)>sprk_datetime('now')) AND NOT EXISTS(SELECT 1 FROM global_mail_deliveries d WHERE d.account_id=$1 AND d.global_id=g.global_id) ORDER BY global_id")
+    let rows = crate::db::query("SELECT global_id FROM global_mails g WHERE (expires_at IS NULL OR expires_at='' OR datetime(expires_at)>datetime('now')) AND NOT EXISTS(SELECT 1 FROM global_mail_deliveries d WHERE d.account_id=$1 AND d.global_id=g.global_id) ORDER BY global_id")
         .bind(account).fetch_all(&mut *tx).await?;
     for row in rows {
         let global: i64 = row.get("global_id");
@@ -106,7 +107,7 @@ async fn deliver_globals(state: &AppState, account: i64) -> Result<()> {
     Ok(())
 }
 
-fn mail_info(row: &PgRow) -> Result<Value> {
+fn mail_info(row: &DbRow) -> Result<Value> {
     let opens: Option<String> = row.get("opens_at");
     let remain = opens
         .as_deref()
@@ -130,7 +131,7 @@ pub async fn check_new_mail(State(state): State<AppState>, body: Bytes) -> Resul
     let req = Request::parse(&body)?;
     let account = req.account(&state)?;
     deliver_globals(&state, account).await?;
-    let row=crate::db::query("SELECT COUNT(*) AS total, COALESCE(MAX(mail_id),0) AS latest FROM mails WHERE account_id=$1 AND is_received=0 AND (expires_at IS NULL OR expires_at='' OR sprk_datetime(expires_at)>sprk_datetime('now'))")
+    let row=crate::db::query("SELECT COUNT(*) AS total, COALESCE(MAX(mail_id),0) AS latest FROM mails WHERE account_id=$1 AND is_received=0 AND (expires_at IS NULL OR expires_at='' OR datetime(expires_at)>datetime('now'))")
         .bind(account).fetch_one(&state.reads).await?;
     let latest: i64 = row.get("latest");
     Ok(Json(
@@ -172,7 +173,7 @@ async fn list(state: AppState, body: Bytes, paged: bool, global: bool) -> Result
     } else {
         0
     };
-    let filter="account_id=$1 AND is_received=0 AND (expires_at IS NULL OR expires_at='' OR sprk_datetime(expires_at)>sprk_datetime('now')) AND (($2=1 AND global_id IS NOT NULL) OR ($3=0 AND global_id IS NULL))";
+    let filter="account_id=$1 AND is_received=0 AND (expires_at IS NULL OR expires_at='' OR datetime(expires_at)>datetime('now')) AND (($2=1 AND global_id IS NOT NULL) OR ($3=0 AND global_id IS NULL))";
     let rows=crate::db::query(sqlx::AssertSqlSafe(format!("SELECT * FROM mails WHERE {filter} AND ($4=0 OR mail_id<$5) ORDER BY mail_id DESC LIMIT $6 OFFSET $7")))
         .bind(account).bind(global).bind(global).bind(cursor).bind(cursor).bind(max).bind(offset).fetch_all(&state.reads).await?;
     let total: i64 = crate::db::query_scalar(sqlx::AssertSqlSafe(format!("SELECT COUNT(*) FROM mails WHERE {filter}")))
@@ -188,10 +189,10 @@ async fn list(state: AppState, body: Bytes, paged: bool, global: bool) -> Result
 }
 
 async fn claim(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
-    row: &PgRow,
+    row: &DbRow,
 ) -> Result<Value> {
     let gold: i64 = row.get("reward_gold");
     let gem: i64 = row.get("reward_gem");
@@ -316,7 +317,7 @@ async fn claim(
     if let Some(index) = rewards.heroes.first() {
         result["HeroAddResult"] = json!({"HeroInfo":tutorial::hero_info(db,account,*index).await?,"TeamExpResult":rewards.team_exp.first()});
     }
-    crate::db::query("UPDATE mails SET is_received=1,is_read=1,read_time=sprk_datetime('now'),received_time=sprk_datetime('now'),receipt=$1 WHERE mail_id=$2 AND account_id=$3")
+    crate::db::query("UPDATE mails SET is_received=1,is_read=1,read_time=datetime('now'),received_time=datetime('now'),receipt=$1 WHERE mail_id=$2 AND account_id=$3")
         .bind(result.to_string()).bind(row.get::<i64,_>("mail_id")).bind(account).execute(db).await?;
     Ok(result)
 }
@@ -343,7 +344,7 @@ async fn receive(state: AppState, body: Bytes, all: bool) -> Result<Json<Value>>
     let mut tx = crate::database::begin(&state.db).await?;
     // Acquire the write lock before selecting attachments: concurrent claims cannot both grant.
     crate::postgres::lock_account(&mut *tx, account).await?;
-    let rows=crate::db::query("SELECT * FROM mails WHERE account_id=$1 AND is_received=0 AND ($2=1 OR mail_id=$3) AND (expires_at IS NULL OR expires_at='' OR sprk_datetime(expires_at)>sprk_datetime('now')) AND (opens_at IS NULL OR opens_at='' OR sprk_datetime(opens_at)<=sprk_datetime('now')) ORDER BY mail_id DESC LIMIT $4")
+    let rows=crate::db::query("SELECT * FROM mails WHERE account_id=$1 AND is_received=0 AND ($2=1 OR mail_id=$3) AND (expires_at IS NULL OR expires_at='' OR datetime(expires_at)>datetime('now')) AND (opens_at IS NULL OR opens_at='' OR datetime(opens_at)<=datetime('now')) ORDER BY mail_id DESC LIMIT $4")
         .bind(account).bind(all).bind(id).bind(max).fetch_all(&mut *tx).await?;
     if !all && rows.is_empty() {
         return Ok(Json(response("Fail")));

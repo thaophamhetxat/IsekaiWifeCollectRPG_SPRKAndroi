@@ -2,7 +2,7 @@
 use super::*;
 
 pub(crate) async fn begin_party(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -13,14 +13,14 @@ pub(crate) async fn begin_party(
 /// `only` limits a Party Retry restart to the players still in the battle;
 /// members who exited to the party room stay in the room without joining.
 pub(super) async fn begin_party_for(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
     only: Option<&BTreeSet<i64>>,
 ) -> Result<Value> {
     let room_id = r.number("RaidRoomNo", 0)?.max(r.number("MultiRoomNo", 0)?);
-    let (family, raw): (String, String) = crate::db::query_as("SELECT family,data FROM battle_rooms WHERE id=$1 AND EXISTS(SELECT 1 FROM battle_room_members WHERE room=$2 AND account=$3) FOR UPDATE")
+    let (family, raw): (String, String) = crate::db::query_as("SELECT family,data FROM battle_rooms WHERE id=$1 AND EXISTS(SELECT 1 FROM battle_room_members WHERE room=$2 AND account=$3)")
         .bind(room_id).bind(room_id).bind(a).fetch_optional(&mut *db).await?.ok_or_else(|| rule("RoomNotExist"))?;
     let mut room: Value = read_json(&raw)?;
     let master = n(&room, "MasterAccountId");
@@ -36,7 +36,7 @@ pub(super) async fn begin_party_for(
         return Err(rule("InvalidDiff"));
     }
     if let Some(id) = room["CoopRunId"].as_str() {
-        let saved: Option<(String,String)> = crate::db::query_as("SELECT entry,begin_response FROM battle_runs WHERE account=$1 AND sprk_json_text(entry,'$.CoopRunId')=$2")
+        let saved: Option<(String,String)> = crate::db::query_as("SELECT entry,begin_response FROM battle_runs WHERE account=$1 AND json_extract(entry,'$.CoopRunId')=$2")
             .bind(a).bind(id).fetch_optional(&mut *db).await?;
         let (raw,out) = saved.ok_or_else(|| rule("AlreadyOnBattleHero"))?;
         let mut entry: Value = read_json(&raw)?;
@@ -241,7 +241,7 @@ pub(super) async fn begin_party_for(
         entry["CoopRoom"] = json!(room_id);
         entry["PartyResourceChoicePending"] = json!(!use_stamina);
         let mut info = conquest::combat_buffs(db, s, *account).await?;
-        let user = crate::db::query("SELECT sprk_display_nick(a.account_id,a.nick) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1")
+        let user = crate::db::query("SELECT (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1")
             .bind(account).fetch_one(&mut *db).await?;
         info["UserInfo"] = json!({"AccountId":account,"Nick":user.get::<String,_>("nick"),"TeamLevel":user.get::<i64,_>("team_level"),"AvatarHeroIndex":user.get::<i64,_>("avatar_hero_index")});
         let mut heroes = serde_json::Map::new();
@@ -363,7 +363,7 @@ pub(super) async fn settle_party(s: &AppState, run: &Run, body: &Value) -> Resul
         }
         if n(&entry,"ChallengeIndex")>0 {
             let participants:Vec<_>=run.members.iter().filter(|id|!run.cancelled.contains(id)).collect();
-            crate::db::query("UPDATE battle_runs SET entry=sprk_json_set(entry,'$.ChallengeTeam',($1)::jsonb) WHERE account=$2")
+            crate::db::query("UPDATE battle_runs SET entry=json_set(entry,'$.ChallengeTeam',json($1)) WHERE account=$2")
                 .bind(json!(participants).to_string()).bind(account).execute(&mut *db).await?;
         }
         let alive: Vec<_> = creatures
@@ -390,10 +390,10 @@ pub(super) async fn settle_party(s: &AppState, run: &Run, body: &Value) -> Resul
         // even when all drops were awarded individually and the shared pool is empty.
         out["MultiplayMemberIds"] = json!(run.members);
         out["MultiplayRewardItems"] = json!([]);
-        crate::db::query("UPDATE battle_runs SET entry=sprk_json_set(entry,'$.PartyEndResponse',($1)::jsonb) WHERE account=$2")
+        crate::db::query("UPDATE battle_runs SET entry=json_set(entry,'$.PartyEndResponse',json($1)) WHERE account=$2")
             .bind(out.to_string()).bind(account).execute(&mut *db).await?;
     }
-    crate::db::query("UPDATE battle_rooms SET data=sprk_json_remove(sprk_json_set(data,'$.Status',0),'$.CoopRunId'),updated=$1 WHERE id=$2 AND sprk_json_text(data,'$.CoopRunId')=$3")
+    crate::db::query("UPDATE battle_rooms SET data=json_remove(json_set(data,'$.Status',0),'$.CoopRunId'),updated=$1 WHERE id=$2 AND json_extract(data,'$.CoopRunId')=$3")
         .bind(now()).bind(run.room).bind(&run.id).execute(&mut *db).await?;
     crate::db::query("UPDATE battle_room_members SET updated=$1 WHERE room=$2")
         .bind(now()).bind(run.room).execute(&mut *db).await?;
@@ -465,7 +465,7 @@ mod tests {
             let _worker=attach_worker(&s).await;
             let members:Vec<_>=users.iter().map(account).collect();
             crate::db::query("UPDATE heroes SET level=100").execute(&s.db).await.unwrap();
-            crate::db::query("UPDATE battle_rooms SET family='raid',data=sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(data,'$.RaidIndex',70001),'$.RaidLevel',1),'$.ChapterIndex',951),'$.DungeonIndex',1),'$.DungeonDifficulty',0),'$.AffixIndices',('[6]')::jsonb)")
+            crate::db::query("UPDATE battle_rooms SET family='raid',data=json_set(json_set(json_set(json_set(json_set(json_set(data,'$.RaidIndex',70001),'$.RaidLevel',1),'$.ChapterIndex',951),'$.DungeonIndex',1),'$.DungeonDifficulty',0),'$.AffixIndices',json('[6]'))")
                 .execute(&s.db).await.unwrap();
             let args=format!("ChapterIndex=951&DungeonIndex=1&DungeonDifficulty=0&RaidIndex=70001&RaidLevel=1&RaidRoomNo=1&MultiplayMasterId={}&MultiplayMemberIds={}&HeroIndices=[1]&AccountIds=[{}]&AffixIndices=[999999]",members[0],json!(members),members[0]);
             s.conquest.workers.write().await.first_mut().unwrap().challenge_version=0;
@@ -476,12 +476,12 @@ mod tests {
             let run=s.conquest.runs.iter().next().unwrap().value().clone();
             let run=run.lock().await;
             assert_eq!(run.payload["AffixIndices"],json!([6]));
-            crate::db::query("UPDATE battle_runs SET started=started-60,entry=sprk_json_set(sprk_json_set(entry,'$.CoopCharged',('true')::jsonb),'$.PartyResourceChoicePending',('false')::jsonb)").execute(&s.db).await.unwrap();
+            crate::db::query("UPDATE battle_runs SET started=started-60,entry=json_set(json_set(entry,'$.CoopCharged',json('true')),'$.PartyResourceChoicePending',json('false'))").execute(&s.db).await.unwrap();
             let body=json!({"Win":true,"TimeMs":60000,"DefeatedCreatures":{"1001":3,"4401":1},"Creatures":[{"Index":1,"AccountId":members[0],"TeamId":0,"Hp":10},{"Index":2,"AccountId":members[1],"TeamId":0,"Hp":10}]});
             settle_party(&s,&run,&body).await.unwrap();
             settle_party(&s,&run,&body).await.unwrap();
             for account in &members {
-                let kills:i64=crate::db::query_scalar("SELECT SUM(value)::bigint FROM progression_metrics WHERE account_id=$1 AND kind='DefeatMonster'")
+                let kills:i64=crate::db::query_scalar("SELECT SUM(value) FROM progression_metrics WHERE account_id=$1 AND kind='DefeatMonster'")
                     .bind(account).fetch_one(&s.db).await.unwrap();
                 assert_eq!(kills,4,"duplicate worker results must not duplicate kill credit");
                 let points:i64=crate::db::query_scalar("SELECT COALESCE((SELECT value FROM battle_currencies WHERE account=$1 AND kind='ChallengeRaidPoint'),0)")
@@ -507,7 +507,7 @@ mod tests {
                 let (s,users,mut args)=fixture().await;let mut worker=attach_worker(&s).await;
                 if dragon {
                     crate::db::query("UPDATE heroes SET level=100").execute(&s.db).await.unwrap();
-                    crate::db::query("UPDATE battle_rooms SET family='raid',data=sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(data,'$.RaidIndex',1),'$.RaidLevel',7),'$.ChapterIndex',901),'$.DungeonIndex',7),'$.DungeonDifficulty',0),'$.Capacity',2)").execute(&s.db).await.unwrap();
+                    crate::db::query("UPDATE battle_rooms SET family='raid',data=json_set(json_set(json_set(json_set(json_set(json_set(data,'$.RaidIndex',1),'$.RaidLevel',7),'$.ChapterIndex',901),'$.DungeonIndex',7),'$.DungeonDifficulty',0),'$.Capacity',2)").execute(&s.db).await.unwrap();
                     args=format!("ChapterIndex=901&DungeonIndex=7&DungeonDifficulty=0&RaidIndex=1&RaidLevel=7&RaidRoomNo=1&MultiplayMasterId={}&MultiplayMemberIds=[{},{}]&HeroIndices=[1]&AccountIds=[{}]",account(&users[0]),account(&users[0]),account(&users[1]),account(&users[0]));
                 }
                 assert_eq!(call(&s,&users[0],"campaign/begin_campaign",&args).await["Result"],"Success");
@@ -590,7 +590,7 @@ mod tests {
                     (n(old,"ChapterIndex"),n(old,"DungeonIndex"),n(new,"ChapterIndex"),n(new,"DungeonIndex"))
                 };
                 if raid>0 {
-                    crate::db::query("UPDATE battle_rooms SET family='raid',data=sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(data,'$.RaidIndex',$1),'$.RaidLevel',$2),'$.ChapterIndex',$3),'$.DungeonIndex',$4),'$.DungeonDifficulty',0),'$.CurPartyMember',2)")
+                    crate::db::query("UPDATE battle_rooms SET family='raid',data=json_set(json_set(json_set(json_set(json_set(json_set(data,'$.RaidIndex',$1),'$.RaidLevel',$2),'$.ChapterIndex',$3),'$.DungeonIndex',$4),'$.DungeonDifficulty',0),'$.CurPartyMember',2)")
                         .bind(raid).bind(old_level).bind(old_chapter).bind(old_dungeon).execute(&s.db).await.unwrap();
                     put(&mut s.db.acquire().await.unwrap(),host,"raid",raid,&json!({"RaidIndex":raid,"RaidLevel":new_level})).await.unwrap();
                     put(&mut s.db.acquire().await.unwrap(),guest,"raid",raid,&json!({"RaidIndex":raid,"RaidLevel":new_level})).await.unwrap();
@@ -748,7 +748,7 @@ mod tests {
             .await["Result"],
             "Success"
         );
-        crate::db::query("UPDATE battle_state SET data=sprk_json_set(data,'$.IsBattleReady',('false')::jsonb) WHERE account=$1 AND kind='party_member'")
+        crate::db::query("UPDATE battle_state SET data=json_set(data,'$.IsBattleReady',json('false')) WHERE account=$1 AND kind='party_member'")
             .bind(account(&users[1])).execute(&s.db).await.unwrap();
         assert_ne!(
             call(&s, &users[0], "campaign/begin_campaign", &args).await["Result"],
@@ -970,7 +970,7 @@ mod tests {
         );
         assert_eq!(
             crate::db::query_scalar::<i64>(
-                "SELECT sprk_json_int(data,'$.Status') FROM battle_rooms WHERE id=1"
+                "SELECT json_extract(data,'$.Status') FROM battle_rooms WHERE id=1"
             )
             .fetch_one(&s.db)
             .await
@@ -984,7 +984,7 @@ mod tests {
         let (s,users,_) = fixture().await;
         let _worker = attach_worker(&s).await;
         crate::db::query("UPDATE heroes SET level=100").execute(&s.db).await.unwrap();
-        crate::db::query("UPDATE battle_rooms SET family='raid',data=sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(data,'$.RaidIndex',1),'$.RaidLevel',7),'$.ChapterIndex',901),'$.DungeonIndex',7),'$.DungeonDifficulty',0),'$.Capacity',2)").execute(&s.db).await.unwrap();
+        crate::db::query("UPDATE battle_rooms SET family='raid',data=json_set(json_set(json_set(json_set(json_set(json_set(data,'$.RaidIndex',1),'$.RaidLevel',7),'$.ChapterIndex',901),'$.DungeonIndex',7),'$.DungeonDifficulty',0),'$.Capacity',2)").execute(&s.db).await.unwrap();
         let args = format!("ChapterIndex=901&DungeonIndex=7&DungeonDifficulty=0&RaidIndex=1&RaidLevel=7&RaidRoomNo=1&MultiplayMasterId={}&MultiplayMemberIds=[{},{}]&HeroIndices=[1]&AccountIds=[{}]",account(&users[0]),account(&users[0]),account(&users[1]),account(&users[0]));
         let direct = "ChapterIndex=901&DungeonIndex=7&DungeonDifficulty=0&RaidIndex=1&RaidLevel=7&HeroIndices=[1]&ServiceOwned=true";
         assert_eq!(call(&s,&users[0],"campaign/begin_campaign",direct).await["Result"],"ContentsDisabled");
@@ -1001,7 +1001,7 @@ mod tests {
         let (s,users,_) = fixture().await;
         let _worker = attach_worker(&s).await;
         crate::db::query("UPDATE heroes SET level=100").execute(&s.db).await.unwrap();
-        crate::db::query("UPDATE battle_rooms SET family='raid',data=sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(data,'$.RaidIndex',1),'$.RaidLevel',7),'$.ChapterIndex',901),'$.DungeonIndex',7),'$.DungeonDifficulty',0),'$.Capacity',2)").execute(&s.db).await.unwrap();
+        crate::db::query("UPDATE battle_rooms SET family='raid',data=json_set(json_set(json_set(json_set(json_set(json_set(data,'$.RaidIndex',1),'$.RaidLevel',7),'$.ChapterIndex',901),'$.DungeonIndex',7),'$.DungeonDifficulty',0),'$.Capacity',2)").execute(&s.db).await.unwrap();
         put(&mut s.db.acquire().await.unwrap(),account(&users[1]),"raid",1,&json!({"RaidIndex":1,"RaidLevel":16})).await.unwrap();
         // RaidPartySetting has no Resource Spent toggle and leaves this flag
         // false for both players. Both still pay the normal dragon entry cost.
@@ -1009,7 +1009,7 @@ mod tests {
         assert_eq!(call(&s,&users[0],"campaign/begin_campaign",&args).await["Result"],"Success");
         assert_eq!(call(&s,&users[1],"campaign/begin_campaign",&guest_args(&users,&args,false)).await["Result"],"Success");
         let id=s.conquest.runs.iter().next().unwrap().key().clone();
-        crate::db::query("UPDATE battle_runs SET entry=sprk_json_set(entry,'$.CoopCharged',('true')::jsonb)").execute(&s.db).await.unwrap();
+        crate::db::query("UPDATE battle_runs SET entry=json_set(entry,'$.CoopCharged',json('true'))").execute(&s.db).await.unwrap();
         let handle=s.conquest.runs.get(&id).unwrap().clone();let mut run=handle.lock().await;run.started=true;drop(run);
         worker_packet(&s,"party-worker","WorkerResult",json!({"RunId":id,"Win":true,"Creatures":[{"TeamId":0,"AccountId":account(&users[0]),"Index":1,"Hp":10},{"TeamId":0,"AccountId":account(&users[1]),"Index":2,"Hp":10}],"TimeMs":10000,"MaxWaveIndex":1})).await.unwrap();
         let end="ChapterIndex=901&DungeonIndex=7&DungeonDifficulty=0&Completed=true&Star=3";
@@ -1047,7 +1047,7 @@ mod tests {
         // A restarted client (e.g. after a crash) cannot rejoin the party even
         // while its battle runs; a retained membership would hide invites and
         // block creating rooms ("AlreadyJoined").
-        crate::db::query("UPDATE battle_rooms SET data=sprk_json_set(data,'$.Status',2) WHERE id=1")
+        crate::db::query("UPDATE battle_rooms SET data=json_set(data,'$.Status',2) WHERE id=1")
             .execute(&s.db)
             .await
             .unwrap();
@@ -1122,13 +1122,13 @@ mod tests {
                 put(&mut s.db.acquire().await.unwrap(),account(user),"party_member",1,&json!({"IsBattleReady":true,"DeckHeros":deck,"SubDeckHeros":{}})).await.unwrap();
             }
             crate::db::query("UPDATE heroes SET star=5,transcend=5").execute(&s.db).await.unwrap();
-            crate::db::query("UPDATE battle_rooms SET family='raid',data=sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(data,'$.RaidIndex',1),'$.RaidLevel',7),'$.ChapterIndex',901),'$.DungeonIndex',7),'$.DungeonDifficulty',0),'$.Capacity',2)").execute(&s.db).await.unwrap();
+            crate::db::query("UPDATE battle_rooms SET family='raid',data=json_set(json_set(json_set(json_set(json_set(json_set(data,'$.RaidIndex',1),'$.RaidLevel',7),'$.ChapterIndex',901),'$.DungeonIndex',7),'$.DungeonDifficulty',0),'$.Capacity',2)").execute(&s.db).await.unwrap();
             let host=account(&users[0]);
             args=format!("ChapterIndex=901&DungeonIndex=7&DungeonDifficulty=0&RaidIndex=1&RaidLevel=7&RaidRoomNo=1&MultiplayMasterId={host}&MultiplayMemberIds=[{host},{}]&HeroIndices=[1,3,4]&AccountIds=[{host},{host},{host}]",account(&users[1]));
         }
         if challenge_raid {
             Arc::make_mut(&mut Arc::make_mut(&mut s.tables).battle).rules["ChallengeRaidRotation"]=json!([70001]);
-            crate::db::query("UPDATE battle_rooms SET data=sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(sprk_json_set(data,'$.RaidIndex',70001),'$.RaidLevel',1),'$.ChapterIndex',951),'$.DungeonIndex',1),'$.Capacity',3),'$.AffixIndices',('[6]')::jsonb)").execute(&s.db).await.unwrap();
+            crate::db::query("UPDATE battle_rooms SET data=json_set(json_set(json_set(json_set(json_set(json_set(data,'$.RaidIndex',70001),'$.RaidLevel',1),'$.ChapterIndex',951),'$.DungeonIndex',1),'$.Capacity',3),'$.AffixIndices',json('[6]'))").execute(&s.db).await.unwrap();
             args=args.replace("ChapterIndex=901", "ChapterIndex=951").replace("DungeonIndex=7", "DungeonIndex=1").replace("RaidIndex=1&", "RaidIndex=70001&").replace("RaidLevel=7", "RaidLevel=1");
         }
         let key = uuid::Uuid::new_v4().to_string(); s.battle_service_key = Arc::new(Some(key.clone()));
@@ -1217,7 +1217,7 @@ mod tests {
         assert_eq!(crate::db::query_scalar::<i64>("SELECT COUNT(*) FROM battle_entry_holds").fetch_one(&s.db).await.unwrap(),0);
         if !dragon && leave_wave==0 {
             for user in &users {
-                let kills:i64=crate::db::query_scalar("SELECT COALESCE(SUM(value)::bigint,0) FROM progression_metrics WHERE account_id=$1 AND kind='DefeatMonster'")
+                let kills:i64=crate::db::query_scalar("SELECT COALESCE(SUM(value),0) FROM progression_metrics WHERE account_id=$1 AND kind='DefeatMonster'")
                     .bind(account(user)).fetch_one(&s.db).await.unwrap();
                 assert!(kills>0,"The real worker must report confirmed monster defeats");
                 println!("Native worker mission defeat credit: {kills}");

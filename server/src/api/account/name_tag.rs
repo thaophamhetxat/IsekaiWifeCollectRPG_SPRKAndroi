@@ -2,7 +2,7 @@
 //! text in a coloured pill, shown after a player's name on every screen and
 //! in chat. Only GMs manage them (`gm.py name-tag ...`, admin listener).
 //!
-//! Every query that shows a name selects `sprk_display_nick(account_id, nick)`
+//! Every query that shows a name selects `(CASE WHEN nick IS NULL OR nick = '' THEN nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = accounts.account_id), '') || nick END)`
 //! (migration 0018), which prefixes tagged players' nicks with an invisible
 //! marker: `MARK_START <tag id> MARK_END`. The client (`SprkNameTag`) strips
 //! the marker from labels and draws the badge, fetching each tag's look once
@@ -38,7 +38,7 @@ pub fn strip_markers(text: String) -> String {
     }
 }
 
-fn tag_json(row: &sqlx::postgres::PgRow, with_icon: bool) -> Value {
+fn tag_json(row: &crate::database::DbRow, with_icon: bool) -> Value {
     let icon: Option<Vec<u8>> = row.get("icon");
     let mut tag = json!({
         "TagId": row.get::<i64, _>("tag_id"),
@@ -65,7 +65,7 @@ pub async fn get(State(state): State<AppState>, body: Bytes) -> Result<Json<Valu
     req.account(&state)?;
     let ids = req.ids_with_limit("TagIds", MAX_LIST)?;
     let rows = if ids.is_empty() { Vec::new() } else {
-        crate::db::query("SELECT * FROM name_tags WHERE tag_id IN (SELECT jsonb_array_elements_text($1::jsonb)::bigint)")
+        crate::db::query("SELECT * FROM name_tags WHERE tag_id IN (SELECT CAST(value AS INTEGER) FROM json_each($1))")
             .bind(serde_json::to_string(&ids).unwrap_or_default()).fetch_all(&state.db).await?
     };
     let tags: serde_json::Map<String, Value> = rows.iter()
@@ -120,13 +120,13 @@ fn icon(base64: &str) -> Result<Vec<u8>> {
     }
 }
 
-async fn tag_by_name(state: &AppState, name: &str) -> Result<sqlx::postgres::PgRow> {
+async fn tag_by_name(state: &AppState, name: &str) -> Result<crate::database::DbRow> {
     crate::db::query("SELECT t.*,(SELECT count(*) FROM account_name_tags a WHERE a.tag_id=t.tag_id) AS members FROM name_tags t WHERE t.name=$1")
         .bind(name).fetch_optional(&state.db).await?
         .ok_or_else(|| ServerError::NotFound(format!("No name tag named {name}")))
 }
 
-fn gm_json(row: &sqlx::postgres::PgRow) -> Value {
+fn gm_json(row: &crate::database::DbRow) -> Value {
     let mut tag = tag_json(row, false);
     tag["Name"] = json!(row.get::<String, _>("name"));
     tag["Members"] = json!(row.get::<i64, _>("members"));
@@ -164,7 +164,7 @@ pub async fn gm(State(state): State<AppState>, body: Bytes) -> Result<Json<Value
             let background = if present("BackgroundColor") { color(req.text("BackgroundColor"), "BackgroundColor")? } else { old.get("background_color") };
             let png: Option<Vec<u8>> = if req.text("RemoveIcon") == "true" { None }
                 else if present("Icon") { Some(icon(req.text("Icon"))?) } else { old.get("icon") };
-            crate::db::query("UPDATE name_tags SET label=$2,text_color=$3,background_color=$4,icon=$5,updated_at=sprk_now() WHERE name=$1")
+            crate::db::query("UPDATE name_tags SET label=$2,text_color=$3,background_color=$4,icon=$5,updated_at=datetime('now') WHERE name=$1")
                 .bind(&name).bind(&text).bind(&text_color).bind(&background).bind(png).execute(&state.db).await?;
             Ok(Json(json!({"Tag": gm_json(&tag_by_name(&state, &name).await?)})))
         }
@@ -185,14 +185,21 @@ pub async fn gm(State(state): State<AppState>, body: Bytes) -> Result<Json<Value
                 return Err(ServerError::NotFound("Account not found".into()));
             }
             // One tag per player: assigning replaces the previous one.
-            crate::db::query("INSERT INTO account_name_tags(account_id,tag_id) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET tag_id=EXCLUDED.tag_id,assigned_at=sprk_now()")
+            crate::db::query("INSERT INTO account_name_tags(account_id,tag_id) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET tag_id=EXCLUDED.tag_id,assigned_at=datetime('now')")
                 .bind(account).bind(tag).execute(&state.db).await?;
             Ok(Json(json!({"AccountId": account, "Tag": name})))
         }
         "unassign" => {
             let account = req.number("AccountId", 0)?;
-            let removed: Option<String> = crate::db::query_scalar("DELETE FROM account_name_tags a USING name_tags t WHERE a.account_id=$1 AND t.tag_id=a.tag_id RETURNING t.name")
-                .bind(account).fetch_optional(&state.db).await?;
+            let mut tx = crate::database::begin(&state.db).await?;
+            let removed: Option<String> = crate::db::query_scalar(
+                "SELECT t.name FROM account_name_tags a JOIN name_tags t ON t.tag_id=a.tag_id WHERE a.account_id=$1"
+            ).bind(account).fetch_optional(&mut *tx).await?;
+            if removed.is_some() {
+                crate::db::query("DELETE FROM account_name_tags WHERE account_id=$1")
+                    .bind(account).execute(&mut *tx).await?;
+            }
+            tx.commit().await?;
             Ok(Json(json!({"AccountId": account, "Removed": removed})))
         }
         "members" => {

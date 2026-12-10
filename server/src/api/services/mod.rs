@@ -14,7 +14,7 @@ use axum::{
     Json,
 };
 use serde_json::{json, Value};
-use sqlx::PgConnection;
+use crate::database::DbConn;
 use crate::db::RowExt;
 mod internal;
 pub(crate) mod records;

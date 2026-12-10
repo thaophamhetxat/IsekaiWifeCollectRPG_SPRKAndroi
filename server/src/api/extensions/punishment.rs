@@ -6,7 +6,7 @@ use rand::RngExt;
 /// including inactive pages. Account login resolves these from EquipItemInfos;
 /// remote heroes and saved battle snapshots have no account inventory to query.
 pub(crate) async fn options(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     hero: &Value,
 ) -> Result<Value> {
@@ -29,7 +29,7 @@ pub(crate) async fn options(
 
 /// `options` for several heroes with one statement.
 pub(crate) async fn options_for(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     heroes: &[Value],
 ) -> Result<Vec<Value>> {
@@ -40,7 +40,7 @@ pub(crate) async fn options_for(
     if !all.is_empty() {
         let list = serde_json::to_string(&all).map_err(|e| ServerError::Internal(e.to_string()))?;
         for (slot, raw) in crate::db::query_as::<(i64, Option<String>)>(
-            "SELECT slot_index,punishment_rune_option FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT sprk_json_ints($2))",
+            "SELECT slot_index,punishment_rune_option FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT value FROM json_each($2))",
         ).bind(account).bind(list).fetch_all(&mut *db).await? {
             if let Some(raw) = raw { stored.insert(slot, raw); }
         }
@@ -59,11 +59,11 @@ pub(crate) async fn options_for(
     }).collect()
 }
 
-pub(crate) async fn attached(db: &mut PgConnection, account: i64, slot: i64) -> Result<bool> {
-    Ok(crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM hero_details h,sprk_json_each(h.data,'$.HeroRunePageInfos') r WHERE h.account_id=$1 AND sprk_json_int(r.value,'$.EquipItemSlotIndex')=$2)").bind(account).bind(slot).fetch_one(db).await?)
+pub(crate) async fn attached(db: &mut DbConn, account: i64, slot: i64) -> Result<bool> {
+    Ok(crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM hero_details h,json_each(h.data,'$.HeroRunePageInfos') r WHERE h.account_id=$1 AND json_extract(r.value,'$.EquipItemSlotIndex')=$2)").bind(account).bind(slot).fetch_one(db).await?)
 }
 async fn stored(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     slot: i64,
 ) -> Result<EquipItemInfo> {
@@ -78,7 +78,7 @@ async fn stored(
     Ok(EquipItemInfo::from_row(&r))
 }
 pub(crate) async fn available(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     slot: i64,
 ) -> Result<EquipItemInfo> {
@@ -92,7 +92,7 @@ pub(crate) async fn available(
 // the equipment. A lock must not prevent the move, but a rune already assigned
 // to any hero/page must not be assigned a second time.
 pub(super) async fn for_equipping(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     slot: i64,
 ) -> Result<EquipItemInfo> {
@@ -103,7 +103,7 @@ pub(super) async fn for_equipping(
     Ok(eq)
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -248,7 +248,7 @@ pub(super) async fn execute(
     )
 }
 pub(crate) async fn dismantle(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,

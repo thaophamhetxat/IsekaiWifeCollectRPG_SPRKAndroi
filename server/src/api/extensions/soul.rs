@@ -3,7 +3,7 @@ use crate::models::item::ItemGrant;
 use rand::RngExt;
 
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -287,7 +287,7 @@ pub(super) async fn execute(
 /// Ether is spent from the lowest tier up. Ether that cannot complete a level
 /// stays injected, as it would after a manual Add Ether, and is not gambled.
 async fn auto_enhance(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     info: &mut Value,
@@ -324,7 +324,7 @@ async fn auto_enhance(
     for ether in &ethers {
         let id = n(ether, "ItemIndex");
         let count: Option<i64> = crate::db::query_scalar(
-            "SELECT count::bigint FROM items WHERE account_id=$1 AND item_index=$2 AND locked=0",
+            "SELECT count FROM items WHERE account_id=$1 AND item_index=$2 AND locked=0",
         )
         .bind(account)
         .bind(id as i32)
@@ -528,7 +528,7 @@ impl RenewTarget {
 }
 
 /// `SprkPreview=1`: the exact odds and guarantee progress, without charging.
-async fn renew_preview(db: &mut PgConnection, account: i64, slot: i64, target: RenewTarget) -> Result<Value> {
+async fn renew_preview(db: &mut DbConn, account: i64, slot: i64, target: RenewTarget) -> Result<Value> {
     let (hits, all) = target.odds();
     let mut out = item::success();
     out["SprkHits"] = json!(hits);
@@ -552,7 +552,7 @@ async fn renew_preview(db: &mut PgConnection, account: i64, slot: i64, target: R
 /// inside the target.
 #[allow(clippy::too_many_arguments)]
 async fn renew_until(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -665,7 +665,7 @@ pub(super) fn stats(state: &AppState, info: &mut Value) -> Result<()> {
 }
 
 async fn break_soul(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -723,7 +723,7 @@ async fn break_soul(
     Ok(json!({"BaseResult":"Success","Result":"Success","ItemResults":rewards.items}))
 }
 async fn limit_break(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -809,7 +809,7 @@ async fn limit_break(
 }
 
 async fn restore(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,

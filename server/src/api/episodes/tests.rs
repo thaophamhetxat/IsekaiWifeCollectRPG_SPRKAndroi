@@ -129,7 +129,7 @@ async fn episodes_battle_gates_use_real_clears_and_can_be_disabled() {
         require_battle(&mut db,&s,a,e.chapter,2,0).await.unwrap();
         assert!(require_battle(&mut db,&s,a,e.chapter,3,0).await.is_err());
         assert!(require_battle(&mut db,&s,a,e.chapter,1,1).await.is_err());
-        crate::db::query("UPDATE battle_state SET data=sprk_json_set(sprk_json_set(data,'$.MaxStar',0),'$.CompletedTime',NULL) WHERE account=$1 AND kind='dungeon' AND idx=$2")
+        crate::db::query("UPDATE battle_state SET data=json_set(json_set(data,'$.MaxStar',0),'$.CompletedTime',NULL) WHERE account=$1 AND kind='dungeon' AND idx=$2")
             .bind(a).bind((e.gate.0<<32)|e.gate.1).execute(&mut *db).await.unwrap();
         assert!(require_battle(&mut db,&s,a,e.chapter,2,0).await.is_err());
     }
@@ -228,6 +228,6 @@ async fn episodes_concurrent_milestone_claims_grant_one_reward() {
         call(&s,&u,"recv_reward_friendly_point","HeroIndex=835&Step=1"),
         call(&s,&u,"recv_reward_friendly_point","HeroIndex=835&Step=1"));
     assert_eq!([first,second].iter().filter(|r|r["Result"]=="Success").count(),1);
-    assert_eq!(crate::db::query_scalar::<i64>("SELECT sprk_json_int(data,'$.Step') FROM extension_state WHERE account_id=$1 AND kind='npc' AND idx=835")
+    assert_eq!(crate::db::query_scalar::<i64>("SELECT json_extract(data,'$.Step') FROM extension_state WHERE account_id=$1 AND kind='npc' AND idx=835")
         .bind(a).fetch_one(&s.db).await.unwrap(),2);
 }

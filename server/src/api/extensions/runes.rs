@@ -2,7 +2,7 @@ use super::*;
 use crate::models::item::ItemGrant;
 
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -148,7 +148,7 @@ pub(super) async fn execute(
 }
 // A rune remains owned when it moves onto a page. Preserve the stack's lock
 // and battle reservations while allowing this non-destructive transfer.
-async fn move_inventory_rune_to_page(db: &mut PgConnection, account: i64, index: i32) -> Result<Value> {
+async fn move_inventory_rune_to_page(db: &mut DbConn, account: i64, index: i32) -> Result<Value> {
     let reserved = crate::api::battle::entry_costs::held(db, account, "Item", index as i64).await?;
     let row = crate::db::query("UPDATE items SET count=count-1 WHERE account_id=$1 AND item_index=$2 AND count>=$3 RETURNING count,locked")
         .bind(account).bind(index).bind(1 + reserved).fetch_optional(&mut *db).await?

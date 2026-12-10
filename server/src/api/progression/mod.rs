@@ -12,7 +12,7 @@ use crate::{
 };
 use axum::{body::Bytes, extract::State, Json};
 use serde_json::{json, Value};
-use sqlx::PgConnection;
+use crate::database::DbConn;
 use std::collections::BTreeSet;
 mod attendance;
 pub mod notifications;
@@ -51,7 +51,7 @@ endpoints!(
     attendance_info
 );
 pub(super) async fn claim(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     family: &str,
     id: i64,
@@ -65,7 +65,7 @@ pub(super) async fn claim(
     Ok(())
 }
 pub(crate) async fn record(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     kind: &str,
     arg: i64,
@@ -75,7 +75,7 @@ pub(crate) async fn record(
     if value <= 0 {
         return Ok(());
     }
-    crate::db::query("INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,sprk_date('now'),$2,$3,$4,$5) ON CONFLICT(account_id,day,kind,arg,arg2) DO UPDATE SET value=LEAST(progression_metrics.value::numeric+excluded.value,9223372036854775807)::bigint").bind(account).bind(kind).bind(arg).bind(arg2).bind(value).execute(db).await?;
+    crate::db::query("INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) VALUES($1,date('now'),$2,$3,$4,$5) ON CONFLICT(account_id,day,kind,arg,arg2) DO UPDATE SET value=CASE WHEN progression_metrics.value > 9223372036854775807 - excluded.value THEN 9223372036854775807 ELSE progression_metrics.value + excluded.value END").bind(account).bind(kind).bind(arg).bind(arg2).bind(value).execute(db).await?;
     Ok(())
 }
 pub(crate) mod cache;
@@ -94,8 +94,8 @@ pub(crate) async fn login(state: &AppState, account: i64) -> Result<Value> {
     Ok(out)
 }
 /// Read-only: whether `touch_day` would write nothing (today is already counted).
-async fn touch_day(db: &mut PgConnection, account: i64) -> Result<()> {
-    let changed=crate::db::query("INSERT INTO progression_login(account_id,days,last_day) VALUES($1,1,sprk_date('now')) ON CONFLICT(account_id) DO UPDATE SET days=progression_login.days+1,last_day=excluded.last_day WHERE progression_login.last_day!=excluded.last_day").bind(account).execute(&mut *db).await?.rows_affected();
+async fn touch_day(db: &mut DbConn, account: i64) -> Result<()> {
+    let changed=crate::db::query("INSERT INTO progression_login(account_id,days,last_day) VALUES($1,1,date('now')) ON CONFLICT(account_id) DO UPDATE SET days=progression_login.days+1,last_day=excluded.last_day WHERE progression_login.last_day!=excluded.last_day").bind(account).execute(&mut *db).await?.rows_affected();
     if changed > 0 {
         record(db, account, "LoginDaily", 0, 0, 1).await?;
         fold_old_metrics(db, account).await?;
@@ -115,19 +115,29 @@ pub(crate) const METRIC_HISTORY_DAY: &str = "0001-01-01";
 /// Fold one account's metric days older than `METRIC_DAYS_KEPT` into
 /// `METRIC_HISTORY_DAY`, keeping every sum. Runs on the first login of a day,
 /// under the account lock, so usually one day crosses the limit at a time.
-pub(crate) async fn fold_old_metrics(db: &mut PgConnection, account: i64) -> Result<u64> {
-    let folded = crate::db::query("WITH old AS (DELETE FROM progression_metrics WHERE account_id=$1 \
-            AND day < sprk_date('now',$2) AND day <> $3 AND kind <> 'LoginDaily' RETURNING kind,arg,arg2,value) \
-        INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) \
-        SELECT $1,$3,kind,arg,arg2,LEAST(SUM(value),9223372036854775807)::bigint FROM old GROUP BY kind,arg,arg2 \
-        ON CONFLICT(account_id,day,kind,arg,arg2) DO UPDATE \
-        SET value=LEAST(progression_metrics.value::numeric+excluded.value,9223372036854775807)::bigint")
-        .bind(account).bind(format!("-{METRIC_DAYS_KEPT} days")).bind(METRIC_HISTORY_DAY)
-        .execute(&mut *db).await?.rows_affected();
+pub(crate) async fn fold_old_metrics(db: &mut DbConn, account: i64) -> Result<u64> {
+    let cutoff = format!("-{METRIC_DAYS_KEPT} days");
+    let folded = crate::db::query(
+        "INSERT INTO progression_metrics(account_id,day,kind,arg,arg2,value) \
+         SELECT $1,$3,kind,arg,arg2,CASE WHEN SUM(value) > 9223372036854775807 THEN 9223372036854775807 ELSE CAST(SUM(value) AS INTEGER) END \
+         FROM progression_metrics WHERE account_id=$1 AND day < date('now',$2) AND day <> $3 AND kind <> 'LoginDaily' \
+         GROUP BY kind,arg,arg2 \
+         ON CONFLICT(account_id,day,kind,arg,arg2) DO UPDATE \
+         SET value=CASE WHEN progression_metrics.value > 9223372036854775807 - excluded.value THEN 9223372036854775807 ELSE progression_metrics.value + excluded.value END"
+    )
+    .bind(account).bind(&cutoff).bind(METRIC_HISTORY_DAY)
+    .execute(&mut *db).await?.rows_affected();
+    if folded > 0 {
+        crate::db::query(
+            "DELETE FROM progression_metrics WHERE account_id=$1 AND day < date('now',$2) AND day <> $3 AND kind <> 'LoginDaily'"
+        )
+        .bind(account).bind(&cutoff).bind(METRIC_HISTORY_DAY)
+        .execute(&mut *db).await?;
+    }
     Ok(folded)
 }
 pub(crate) async fn snapshot(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
 ) -> Result<Value> {
@@ -248,7 +258,7 @@ fn build(state: &AppState, view: View, previous: Option<(Sections, Value, &state
     (out, Built { view, sections: Sections { achievements, subquests, play_records: play_deps } })
 }
 pub(crate) async fn mission_categories(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
 ) -> Result<Value> {
@@ -298,7 +308,7 @@ pub(super) async fn handle(state: AppState, body: Bytes, action: &str) -> Result
     }
 }
 pub(super) async fn db_reward(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     r: &Value,
@@ -344,7 +354,7 @@ pub(super) async fn db_reward(
     Ok(())
 }
 async fn achievement_reward(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     row: &Value,
@@ -456,7 +466,7 @@ fn arrays(req: &Request, key: &str) -> Result<Vec<i64>> {
     Ok(v)
 }
 async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -773,7 +783,7 @@ async fn execute(
 }
 
 async fn world_reward(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,

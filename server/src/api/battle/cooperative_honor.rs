@@ -88,7 +88,7 @@ async fn complete(s:&AppState,run:&mut Run)->Result<()> {
         if heroes.len()!=4 {return Err(rule("InvalidHero"));}
         accounts[side]["HeroInfos"].as_object_mut().unwrap().retain(|id,_|id.parse::<i64>().is_ok_and(|id|heroes.contains(&id)));
         accounts[side]["LeaderHeroIndex"]=json!(heroes[0]);
-        crate::db::query("UPDATE arena_runs SET data=sprk_json_set(sprk_json_set(data,'$.Heroes',($1)::jsonb),'$.Leader',$2) WHERE +account=$3 AND status='battle' AND sprk_json_int(data,'$.OnlineMatchUid')=$4")
+        crate::db::query("UPDATE arena_runs SET data=json_set(json_set(data,'$.Heroes',json($1)),'$.Leader',$2) WHERE +account=$3 AND status='battle' AND json_extract(data,'$.OnlineMatchUid')=$4")
             .bind(json!(heroes).to_string()).bind(heroes[0]).bind(a).bind(number(&run.payload,"MatchUid")).execute(&mut *db).await?;
     }
     db.commit().await?;
@@ -195,7 +195,7 @@ mod tests {
         assert_eq!(out["MatchInfo"]["ArenaType"],"BanPick");
         // Collections live in arena_snapshots; the run JSON stays small.
         let uid=number(&out["MatchInfo"],"Uid");
-        let rows:Vec<String>=crate::db::query_scalar("SELECT r.data FROM arena_runs r JOIN arena_snapshots p ON p.run=r.id WHERE sprk_json_int(r.data,'$.OnlineMatchUid')=$1")
+        let rows:Vec<String>=crate::db::query_scalar("SELECT r.data FROM arena_runs r JOIN arena_snapshots p ON p.run=r.id WHERE json_extract(r.data,'$.OnlineMatchUid')=$1")
             .bind(uid).fetch_all(&s.db).await.unwrap();
         assert_eq!(rows.len(),2);
         for raw in &rows {
@@ -203,7 +203,7 @@ mod tests {
             assert!(data["Register"]["AccountInfo"].is_null(),"{data}");
             assert_eq!(data["Wait"]["MatchInfo"]["AccountInfos"],json!([]));
         }
-        let heroes:Vec<i64>=crate::db::query_scalar("SELECT (SELECT COUNT(*) FROM sprk_json_each(data,'$.HeroInfos')) FROM arena_snapshots").fetch_all(&s.db).await.unwrap();
+        let heroes:Vec<i64>=crate::db::query_scalar("SELECT (SELECT COUNT(*) FROM json_each(data,'$.HeroInfos')) FROM arena_snapshots").fetch_all(&s.db).await.unwrap();
         assert_eq!(heroes,vec![16,16]);
         // The opponent's poll and a repeated poll rebuild the same full MatchInfo.
         for u in users.iter().rev() {

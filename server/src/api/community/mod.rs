@@ -15,7 +15,7 @@ use axum::{
     Json,
 };
 use serde_json::{json, Value};
-use sqlx::PgConnection;
+use crate::database::DbConn;
 use crate::db::RowExt;
 use std::collections::BTreeSet;
 pub(crate) mod arena;
@@ -40,7 +40,7 @@ mod conquest_tests;
 pub(crate) use conquest::{enter as conquest_enter, finish as conquest_finish, validate as conquest_validate, tickets as conquest_tickets};
 pub(crate) use warfare::{raid_enter, raid_finish, raid_validate};
 
-pub(crate) async fn guild_reward_boost(db: &mut PgConnection, s: &AppState, a: i64) -> Result<(i64, i64)> {
+pub(crate) async fn guild_reward_boost(db: &mut DbConn, s: &AppState, a: i64) -> Result<(i64, i64)> {
     // Membership, the guild's existence and its stored info in one read; the
     // bonus needs only the skill levels, normalized as `guild::view` does.
     let row: Option<(Option<i64>, Option<String>)> = crate::db::query_as("SELECT g.guild_id,(SELECT data FROM community_state WHERE owner=m.guild_id AND kind='guild' AND idx=0) \
@@ -69,14 +69,14 @@ pub(crate) async fn guild_reward_boost(db: &mut PgConnection, s: &AppState, a: i
 
 /// Guild Coins earned from stamina today (UTC), as PlayerGuildPointInfo's
 /// DailyAccGuildPoint reports it.
-pub(crate) async fn daily_guild_point(db: &mut PgConnection, a: i64) -> Result<i64> {
+pub(crate) async fn daily_guild_point(db: &mut DbConn, a: i64) -> Result<i64> {
     let v = get(db, a, "guild_point_daily", 0).await?;
     Ok(if v["Day"] == day() { n(&v, "Acc") } else { 0 })
 }
 /// Completes a GuildPointResult that did not come from stamina. The client
 /// overwrites its DailyAccGuildPoint with NewDailyAccValue on every result,
 /// so a missing value would read as 0.
-pub(crate) async fn guild_point_result(db: &mut PgConnection, a: i64, mut result: Value) -> Result<Value> {
+pub(crate) async fn guild_point_result(db: &mut DbConn, a: i64, mut result: Value) -> Result<Value> {
     if result["AddDailyAccValue"].is_null() {
         result["AddDailyAccValue"] = json!(0);
     }
@@ -89,14 +89,14 @@ pub(crate) async fn guild_point_result(db: &mut PgConnection, a: i64, mut result
 /// natively. Returns null outside a guild, otherwise the GuildPointResult,
 /// GuildActivityPointResult and GuildMemberAccActivityPointResult EndCampaign
 /// carries.
-pub(crate) async fn stamina_activity(db: &mut PgConnection, s: &AppState, a: i64, spent: i64) -> Result<Value> {
+pub(crate) async fn stamina_activity(db: &mut DbConn, s: &AppState, a: i64, spent: i64) -> Result<Value> {
     let spent = spent.max(0);
     if spent == 0 {
         return Ok(Value::Null);
     }
     // Lock the guild so concurrent members' battles do not lose each other's points.
     // With today's coins (the member's own row: its account lock is held).
-    let guild: Option<(i64, i64, Option<String>)> = crate::db::query_as("SELECT g.guild_id,m.role,        (SELECT data FROM community_state WHERE owner=$1 AND kind='guild_point_daily' AND idx=0)         FROM guild_members m JOIN guilds g ON g.guild_id=m.guild_id WHERE m.account_id=$1 FOR UPDATE OF g")
+    let guild: Option<(i64, i64, Option<String>)> = crate::db::query_as("SELECT g.guild_id,m.role,        (SELECT data FROM community_state WHERE owner=$1 AND kind='guild_point_daily' AND idx=0)         FROM guild_members m JOIN guilds g ON g.guild_id=m.guild_id WHERE m.account_id=$1")
         .bind(a).fetch_optional(&mut *db).await?;
     let Some((g, role, daily)) = guild else { return Ok(Value::Null); };
     let mut out = json!({});
@@ -135,18 +135,21 @@ pub(crate) async fn stamina_activity(db: &mut PgConnection, s: &AppState, a: i64
     }
     let total = n(&info, "ActivityPoint").saturating_add(gain);
     info["ActivityPoint"] = json!(total);
-    // Each state row with its column in one statement (`put` + UPDATE): every
-    // stamina battle of a guild member runs this.
+    // Save the guild state and mirrored exp column in the same transaction.
     let data = info.to_string();
-    crate::db::query("WITH saved AS (INSERT INTO community_state(owner,kind,idx,data) VALUES($1,'guild',0,$2) ON CONFLICT(owner,kind,idx) DO UPDATE SET data=excluded.data) \
-        UPDATE guilds SET exp=$3 WHERE guild_id=$1").bind(g).bind(&data).bind(total).execute(&mut *db).await?;
+    crate::db::query("INSERT INTO community_state(owner,kind,idx,data) VALUES($1,'guild',0,$2) ON CONFLICT(owner,kind,idx) DO UPDATE SET data=excluded.data")
+        .bind(g).bind(&data).execute(&mut *db).await?;
+    crate::db::query("UPDATE guilds SET exp=$2 WHERE guild_id=$1")
+        .bind(g).bind(total).execute(&mut *db).await?;
     crate::api::system::prefetch::put(crate::api::system::prefetch::Table::Community, g, "guild", 0, data);
     let mut m = guild::member_state_of(s, member.map(|v| parse::<Value>(&v)).transpose()?.unwrap_or(Value::Null));
     let mine = n(&m, "AccActivityPoint").saturating_add(gain);
     m["AccActivityPoint"] = json!(mine);
     let data = m.to_string();
-    crate::db::query("WITH saved AS (INSERT INTO community_state(owner,kind,idx,data) VALUES($1,'guild_member',$2,$3) ON CONFLICT(owner,kind,idx) DO UPDATE SET data=excluded.data) \
-        UPDATE guild_members SET contribution=contribution+$4 WHERE account_id=$1 AND guild_id=$2").bind(a).bind(g).bind(&data).bind(gain).execute(&mut *db).await?;
+    crate::db::query("INSERT INTO community_state(owner,kind,idx,data) VALUES($1,'guild_member',$2,$3) ON CONFLICT(owner,kind,idx) DO UPDATE SET data=excluded.data")
+        .bind(a).bind(g).bind(&data).execute(&mut *db).await?;
+    crate::db::query("UPDATE guild_members SET contribution=contribution+$3 WHERE account_id=$1 AND guild_id=$2")
+        .bind(a).bind(g).bind(gain).execute(&mut *db).await?;
     crate::api::system::prefetch::put(crate::api::system::prefetch::Table::Community, a, "guild_member", g, data);
     out["GuildActivityPointResult"] = json!({"NewValue":total});
     out["GuildMemberAccActivityPointResult"] = json!({"AddValue":gain,"NewValue":mine});
@@ -352,7 +355,7 @@ fn row<'a>(s: &'a AppState, t: &str, f: &[(&str, i64)]) -> Result<&'a Value> {
 fn parse<T: serde::de::DeserializeOwned>(v: &str) -> Result<T> {
     serde_json::from_str(v).map_err(|e| ServerError::Internal(e.to_string()))
 }
-async fn get(db: &mut PgConnection, a: i64, kind: &str, idx: i64) -> Result<Value> {
+async fn get(db: &mut DbConn, a: i64, kind: &str, idx: i64) -> Result<Value> {
     use crate::api::system::prefetch;
     let v: Option<String> = match prefetch::get(prefetch::Table::Community, a, kind, idx) {
         Some(row) => row,
@@ -367,14 +370,14 @@ async fn get(db: &mut PgConnection, a: i64, kind: &str, idx: i64) -> Result<Valu
         .transpose()
         .map(|v| v.unwrap_or(Value::Null))
 }
-async fn put(db: &mut PgConnection, a: i64, kind: &str, idx: i64, v: &Value) -> Result<()> {
+async fn put(db: &mut DbConn, a: i64, kind: &str, idx: i64, v: &Value) -> Result<()> {
     let data = v.to_string();
     crate::db::query("INSERT INTO community_state(owner,kind,idx,data) VALUES($1,$2,$3,$4) ON CONFLICT(owner,kind,idx) DO UPDATE SET data=excluded.data").bind(a).bind(kind).bind(idx).bind(&data).execute(db).await?;
     crate::api::system::prefetch::put(crate::api::system::prefetch::Table::Community, a, kind, idx, data);
     Ok(())
 }
 async fn claim(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     a: i64,
     k: &str,
     target: i64,
@@ -397,7 +400,7 @@ async fn claim(
     Ok(())
 }
 async fn reward(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     idx: i64,
@@ -409,19 +412,19 @@ async fn reward(
     Ok(())
 }
 async fn rewards(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     reward: Rewards,
 ) -> Result<Value> {
     item::reward_response(db, s, a, reward).await
 }
-pub(crate) async fn cached_hero(db: &mut PgConnection, a: i64, id: i64) -> Result<Value> {
+pub(crate) async fn cached_hero(db: &mut DbConn, a: i64, id: i64) -> Result<Value> {
     let mut h = hero::info(db, a, id as i32).await?;
     // All ten equipped pieces in one statement: snapshots run per Hero, and
     // Honor/inspection build up to ~200 of them in one transaction.
     let slots: Vec<i64> = (1..=10).map(|part| n(&h, &format!("EquipItemSlotIndex{part}"))).collect();
-    let rows = crate::db::query("SELECT * FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT sprk_json_ints($2))")
+    let rows = crate::db::query("SELECT * FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT value FROM json_each($2))")
         .bind(a)
         .bind(json!(slots).to_string())
         .fetch_all(&mut *db)
@@ -440,14 +443,14 @@ pub(crate) async fn cached_hero(db: &mut PgConnection, a: i64, id: i64) -> Resul
     crate::api::extensions::cosmetics::complete_snapshot_appearance(db, a, &mut h).await?;
     Ok(h)
 }
-async fn user(db: &mut PgConnection, a: i64) -> Result<Value> {
-    let r=crate::db::query("SELECT sprk_display_nick(a.account_id,a.nick) AS nick,a.last_login,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u ON u.account_id=a.account_id WHERE a.account_id=$1").bind(a).fetch_optional(db).await?.ok_or_else(||rule("GuildMemberNotFound"))?;
+async fn user(db: &mut DbConn, a: i64) -> Result<Value> {
+    let r=crate::db::query("SELECT (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,a.last_login,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u ON u.account_id=a.account_id WHERE a.account_id=$1").bind(a).fetch_optional(db).await?.ok_or_else(||rule("GuildMemberNotFound"))?;
     Ok(
         json!({"AccountId":a,"Nick":r.get::<String,_>("nick"),"TeamLevel":r.get::<i64,_>("team_level"),"AvatarHeroIndex":r.get::<i64,_>("avatar_hero_index"),"LastLoginTime":r.get::<Option<String>,_>("last_login"),"MatchScore":0,"SeasonWin":0,"SeasonLose":0}),
     )
 }
 pub(crate) async fn validate_shop(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     shop: i64,
@@ -473,7 +476,7 @@ pub(crate) async fn validate_shop(
 /// The login snapshot inside the caller's transaction, which holds the
 /// account lock and has initialized the inventory
 /// (`account::stamina::locked_logins`).
-pub(crate) async fn login_in(tx: &mut PgConnection, s: &AppState, a: i64) -> Result<Value> {
+pub(crate) async fn login_in(tx: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
     let mut tx = tx;
     arena::settle(&mut tx, s, a).await?;
     warfare::settle(&mut tx, s, a).await?;
@@ -489,7 +492,7 @@ pub(crate) async fn login_in(tx: &mut PgConnection, s: &AppState, a: i64) -> Res
     Ok(out)
 }
 pub(crate) async fn guild_ticket(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     amount: i64,
@@ -520,11 +523,11 @@ pub(crate) async fn guild_ticket(
     Ok(result)
 }
 pub(crate) async fn ensure_available(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     a: i64,
     heroes: &[i64],
 ) -> Result<()> {
-    let rows:Vec<String>=crate::db::query_scalar("SELECT data FROM arena_runs WHERE account=$1 AND status IN ('waiting','battle') AND COALESCE(sprk_json_int(data,'$.Expires'),started+900)>=$2").bind(a).bind(now()).fetch_all(&mut *db).await?;
+    let rows:Vec<String>=crate::db::query_scalar("SELECT data FROM arena_runs WHERE account=$1 AND status IN ('waiting','battle') AND COALESCE(json_extract(data,'$.Expires'),started+900)>=$2").bind(a).bind(now()).fetch_all(&mut *db).await?;
     for v in rows {
         let v: Value = parse(&v)?;
         if v["Heroes"]

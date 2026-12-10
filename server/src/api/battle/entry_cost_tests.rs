@@ -1031,7 +1031,7 @@ async fn expired_battle_service_run_is_released() {
     let expiry = settings(&s, "BattleExpirySeconds", 14400) + 1;
     // The battle service took each run over, then restarted with the server.
     let orphan = || async {
-        crate::db::query("UPDATE battle_runs SET entry=sprk_json_set(entry,'$.ServiceOwned',('true')::jsonb) WHERE account=$1 AND completed=0")
+        crate::db::query("UPDATE battle_runs SET entry=json_set(entry,'$.ServiceOwned',json('true')) WHERE account=$1 AND completed=0")
             .bind(a).execute(&s.db).await.unwrap();
     };
     let run_id = || async {

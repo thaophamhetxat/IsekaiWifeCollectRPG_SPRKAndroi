@@ -3,7 +3,7 @@ use crate::models::item::ItemGrant;
 use rand::{seq::IndexedRandom, RngExt};
 
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -453,7 +453,7 @@ pub(super) fn item_pairs(req: &Request, key: &str) -> Result<Vec<(i64, i64)>> {
         .collect()
 }
 async fn break_equipment(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -549,7 +549,7 @@ async fn break_equipment(
     Ok(json!({"BaseResult":"Success","Result":"Success","ItemResults":r["ItemResults"]}))
 }
 pub(super) async fn pending(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     slot: i32,
     kind: &str,
@@ -657,7 +657,7 @@ pub(super) const RENEW_UNTIL_MAX_TRIES: i64 = REFORGE_PITY;
 
 /// Misses so far toward a guarantee for `target` on this item; 0 when the saved
 /// misses were for another target.
-pub(super) async fn pity_misses(db: &mut PgConnection, account: i64, slot: i32, kind: &str, target: &str) -> Result<i64> {
+pub(super) async fn pity_misses(db: &mut DbConn, account: i64, slot: i32, kind: &str, target: &str) -> Result<i64> {
     let row: Option<(String, i64)> = crate::db::query_as(
         "SELECT target,misses FROM sprk_target_pity WHERE account_id=$1 AND slot_index=$2 AND kind=$3",
     )
@@ -669,7 +669,7 @@ pub(super) async fn pity_misses(db: &mut PgConnection, account: i64, slot: i32, 
     Ok(row.filter(|(saved, _)| saved == target).map(|(_, misses)| misses.max(0)).unwrap_or(0))
 }
 
-pub(super) async fn save_pity(db: &mut PgConnection, account: i64, slot: i32, kind: &str, target: &str, misses: i64) -> Result<()> {
+pub(super) async fn save_pity(db: &mut DbConn, account: i64, slot: i32, kind: &str, target: &str, misses: i64) -> Result<()> {
     crate::db::query(
         "INSERT INTO sprk_target_pity(account_id,slot_index,kind,target,misses) VALUES($1,$2,$3,$4,$5) \
          ON CONFLICT (account_id,slot_index,kind) DO UPDATE SET target=EXCLUDED.target, misses=EXCLUDED.misses",
@@ -685,7 +685,7 @@ pub(super) async fn save_pity(db: &mut PgConnection, account: i64, slot: i32, ki
 }
 
 /// Unlocked, unreserved count of one item.
-pub(super) async fn spendable_item(db: &mut PgConnection, account: i64, index: i64) -> Result<i64> {
+pub(super) async fn spendable_item(db: &mut DbConn, account: i64, index: i64) -> Result<i64> {
     let count: Option<i32> = crate::db::query_scalar(
         "SELECT count FROM items WHERE account_id=$1 AND item_index=$2 AND locked=0",
     )
@@ -698,7 +698,7 @@ pub(super) async fn spendable_item(db: &mut PgConnection, account: i64, index: i
 }
 
 /// Gold less any amount reserved by a pending battle entry.
-pub(super) async fn spendable_gold(db: &mut PgConnection, account: i64) -> Result<i64> {
+pub(super) async fn spendable_gold(db: &mut DbConn, account: i64) -> Result<i64> {
     let gold: i64 = crate::db::query_scalar("SELECT gold FROM user_info WHERE account_id=$1")
         .bind(account)
         .fetch_one(&mut *db)
@@ -708,7 +708,7 @@ pub(super) async fn spendable_gold(db: &mut PgConnection, account: i64) -> Resul
 }
 
 /// Free plus paid rubies, less any amount reserved by a pending battle entry.
-pub(super) async fn spendable_gem(db: &mut PgConnection, account: i64) -> Result<i64> {
+pub(super) async fn spendable_gem(db: &mut DbConn, account: i64) -> Result<i64> {
     let row = crate::db::query("SELECT gem,pay_gem FROM user_info WHERE account_id=$1")
         .bind(account)
         .fetch_one(&mut *db)
@@ -730,7 +730,7 @@ pub(super) async fn spendable_gem(db: &mut PgConnection, account: i64) -> Result
 /// (`sprk_target_pity`); the `REFORGE_PITY`th accumulated try rolls the target.
 #[allow(clippy::too_many_arguments)]
 async fn renew_until(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -869,7 +869,7 @@ async fn renew_until(
 /// each try costs the skill reroll material.
 #[allow(clippy::too_many_arguments)]
 async fn renew_skill_until(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -955,7 +955,7 @@ async fn renew_skill_until(
 }
 
 async fn renew(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,
@@ -1151,7 +1151,7 @@ async fn renew(
     Ok(out)
 }
 async fn confirm(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     account: i64,
     req: &Request,
     eq: EquipItemInfo,
@@ -1228,7 +1228,7 @@ async fn confirm(
     Ok(json!({"BaseResult":"Success","Result":"Success","ResultEquipItem":result}))
 }
 async fn enchant(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     req: &Request,

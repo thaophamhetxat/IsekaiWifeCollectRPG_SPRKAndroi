@@ -5,7 +5,7 @@ fn week() -> String {
     (d - chrono::Duration::days(d.weekday().num_days_from_monday() as i64)).to_string()
 }
 pub(super) async fn mail_reward(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     index: i64,
@@ -15,7 +15,7 @@ pub(super) async fn mail_reward(
 }
 /// Like mail_reward, with the reward's GuildPoint scaled by `guild_point_multiplier`.
 pub(super) async fn mail_reward_scaled(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     index: i64,
@@ -64,7 +64,7 @@ pub(super) async fn mail_reward_scaled(
     Ok(())
 }
 async fn attendance(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     g: i64,
@@ -194,7 +194,7 @@ async fn attendance(
     Ok(json!({"GuildAttendanceInfo":total,"GuildMemberAttendanceInfo":member}))
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     membership: (i64, i64),
@@ -462,7 +462,7 @@ pub(super) async fn execute(
                 previous.map(|v| n(v, "SuppressSpent")).unwrap_or(0) + n(next, "SuppressPoint");
             skills.push(json!({"GuildSkillIndex":id,"SkillIndex":id,"EffectSkillIndex":n(target,"SkillIndex"),"SkillLevel":level+1,"GuildSkillLevel":level+1,"ReqCount":0,"UpdatedTime":time(now()),"ActivitySpent":ap,"SuppressSpent":sp}));
             info["SkillInfos"] = json!(skills);
-            crate::db::query("UPDATE community_state SET data=sprk_json_set(data,'$.ReqGuildSkill',0) WHERE kind='guild_member' AND idx=$1 AND sprk_json_int(data,'$.ReqGuildSkill')=$2").bind(g).bind(id).execute(&mut *db).await?;
+            crate::db::query("UPDATE community_state SET data=json_set(data,'$.ReqGuildSkill',0) WHERE kind='guild_member' AND idx=$1 AND json_extract(data,'$.ReqGuildSkill')=$2").bind(g).bind(id).execute(&mut *db).await?;
             if id <= 6 {
                 info[format!("Skill{id}Level")] = json!(level + 1);
             }

@@ -85,8 +85,8 @@ pub(super) fn enter(s: &AppState, r: &Request, entry: &mut Value) -> Result<()> 
     Ok(())
 }
 
-pub(super) async fn rankers(db: &mut PgConnection, id: i64, season: i64) -> Result<Vec<Value>> {
-    let rows = crate::db::query("SELECT c.*,sprk_display_nick(a.account_id,a.nick) AS nick,u.avatar_hero_index FROM challenge_results c JOIN accounts a ON a.account_id=c.account JOIN user_info u ON u.account_id=c.account WHERE challenge=$1 AND season=$2 ORDER BY score DESC,battle_time,account")
+pub(super) async fn rankers(db: &mut DbConn, id: i64, season: i64) -> Result<Vec<Value>> {
+    let rows = crate::db::query("SELECT c.*,(CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,u.avatar_hero_index FROM challenge_results c JOIN accounts a ON a.account_id=c.account JOIN user_info u ON u.account_id=c.account WHERE challenge=$1 AND season=$2 ORDER BY score DESC,battle_time,account")
         .bind(id).bind(season).fetch_all(db).await?;
     Ok(rows.iter().enumerate().map(|(i,r)| json!({"Rank":i,"AccountId":r.get::<i64,_>("account"),
         "Nick":r.get::<String,_>("nick"),"AvatarHeroIndex":r.get::<i64,_>("avatar_hero_index"),
@@ -94,15 +94,15 @@ pub(super) async fn rankers(db: &mut PgConnection, id: i64, season: i64) -> Resu
         "CurrentScore":r.get::<i64,_>("current_score"),"CurrentBattleTime":r.get::<i64,_>("current_time")})).collect())
 }
 
-async fn mine(db: &mut PgConnection, a: i64, id: i64, season: i64) -> Result<Value> {
+async fn mine(db: &mut DbConn, a: i64, id: i64, season: i64) -> Result<Value> {
     if let Some(me) = rankers(db,id,season).await?.into_iter().find(|v| n(v,"AccountId")==a) { return Ok(me); }
-    let r = crate::db::query("SELECT sprk_display_nick(a.account_id,a.nick) AS nick,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE account_id=$1")
+    let r = crate::db::query("SELECT (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE account_id=$1")
         .bind(a).fetch_one(db).await?;
     Ok(json!({"Rank":-1,"AccountId":a,"Nick":r.get::<String,_>("nick"),"AvatarHeroIndex":r.get::<i64,_>("avatar_hero_index"),
         "Score":0,"CurrentScore":0,"BattleTime":0,"CurrentBattleTime":0}))
 }
 
-pub(super) async fn finish(db: &mut PgConnection, s: &AppState, a: i64, end: &Request,
+pub(super) async fn finish(db: &mut DbConn, s: &AppState, a: i64, end: &Request,
     entry: &Value, elapsed: i64, out: &mut Value) -> Result<()> {
     let id = n(entry,"ChallengeIndex");
     if id == 0 { return Ok(()); }
@@ -125,7 +125,7 @@ pub(super) async fn finish(db: &mut PgConnection, s: &AppState, a: i64, end: &Re
             let currency = hero::currency(db,a,"ChallengeRaidPoint",score).await?;
             dungeons::append_rewards(out,&json!({"CurrencyResults":[currency]}));
         }
-        crate::db::query("INSERT INTO challenge_results VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(season,challenge,account) DO UPDATE SET score=GREATEST(challenge_results.score,excluded.score),battle_time=CASE WHEN excluded.score>challenge_results.score OR (excluded.score=challenge_results.score AND excluded.battle_time<challenge_results.battle_time) THEN excluded.battle_time ELSE challenge_results.battle_time END,current_score=excluded.current_score,\"current_time\"=excluded.\"current_time\"")
+        crate::db::query("INSERT INTO challenge_results VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(season,challenge,account) DO UPDATE SET score=MAX(challenge_results.score,excluded.score),battle_time=CASE WHEN excluded.score>challenge_results.score OR (excluded.score=challenge_results.score AND excluded.battle_time<challenge_results.battle_time) THEN excluded.battle_time ELSE challenge_results.battle_time END,current_score=excluded.current_score,\"current_time\"=excluded.\"current_time\"")
             .bind(season).bind(id).bind(a).bind(score).bind(battle_time).bind(score).bind(battle_time).execute(&mut *db).await?;
         if let Some(team) = entry["ChallengeTeam"].as_array() {
             let mut team = team.clone();
@@ -146,7 +146,7 @@ pub(super) async fn finish(db: &mut PgConnection, s: &AppState, a: i64, end: &Re
     Ok(())
 }
 
-pub(super) async fn execute(db: &mut PgConnection, s: &AppState, a: i64, r: &Request, action: &str) -> Result<Value> {
+pub(super) async fn execute(db: &mut DbConn, s: &AppState, a: i64, r: &Request, action: &str) -> Result<Value> {
     settle(db,s,a).await?;
     let season = seasons::season(s).0;
     let id = int(r,"RaidIndex")?; // Native request uses ChallengeRaidIndex, not the underlying raid.
@@ -166,7 +166,7 @@ pub(super) async fn execute(db: &mut PgConnection, s: &AppState, a: i64, r: &Req
     Ok(out)
 }
 
-pub(super) async fn settle(db: &mut PgConnection, s: &AppState, a: i64) -> Result<()> {
+pub(super) async fn settle(db: &mut DbConn, s: &AppState, a: i64) -> Result<()> {
     let records: Vec<(i64,i64)> = crate::db::query_as("SELECT season,challenge FROM challenge_results WHERE account=$1 AND season<$2 AND NOT EXISTS(SELECT 1 FROM battle_reward_claims WHERE account=$3 AND kind='challenge_native_season' AND idx=challenge AND period=CAST(season AS TEXT))")
         .bind(a).bind(seasons::season(s).0).bind(a).fetch_all(&mut *db).await?;
     for (season,id) in records {

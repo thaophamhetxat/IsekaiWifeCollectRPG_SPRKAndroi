@@ -132,17 +132,16 @@ async fn overrides_open_and_close_festivals_until_they_lapse() {
     assert!(set_override(&mut db, &s, "halloween", "Sometimes", 1).await.is_err());
 }
 
-async fn points(s: &AppState, a: i64) -> (i64, i64, i64) {
-    let mut db = s.db.acquire().await.unwrap();
+async fn points(db: &mut DbConn, s: &AppState, a: i64) -> (i64, i64, i64) {
     let edp: i64 = crate::db::query_scalar("SELECT event_dungeon_point FROM user_info WHERE account_id=$1").bind(a).fetch_one(&mut *db).await.unwrap();
-    let tree = crate::api::heroes::currency(&mut db, a, "GrowWorldTreePoint", 0).await.unwrap();
+    let tree = crate::api::heroes::currency(&mut *db, a, "GrowWorldTreePoint", 0).await.unwrap();
     let material = s.tables.get_item_index("EVENTCRAFT_MATERIAL_1").unwrap() as i64;
-    let item: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count),0)::bigint FROM items WHERE account_id=$1 AND item_index=$2")
+    let item: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2")
         .bind(a).bind(material).fetch_one(&mut *db).await.unwrap();
     (edp, n(&tree, "NewValue"), item)
 }
 
-async fn seed(s: &AppState, a: i64, db: &mut PgConnection) {
+async fn seed(s: &AppState, a: i64, db: &mut DbConn) {
     crate::db::query("UPDATE user_info SET event_dungeon_point=500 WHERE account_id=$1").bind(a).execute(&mut *db).await.unwrap();
     let current = crate::api::heroes::currency(db, a, "GrowWorldTreePoint", 0).await.unwrap();
     crate::api::heroes::currency(db, a, "GrowWorldTreePoint", 300 - n(&current, "NewValue")).await.unwrap();
@@ -162,27 +161,27 @@ async fn festival_balances_expire_when_their_merged_run_ends() {
     seed(&s, a, &mut db).await;
     // First sight records the run without taking earlier balances.
     expire(&mut db, &s, a, &Calendar::at(&s, at("2026-11-07 12:00:00"), Value::Null)).await.unwrap();
-    assert_eq!(points(&s, a).await, (500, 300, 7));
+    assert_eq!(points(&mut db, &s, a).await, (500, 300, 7));
     // Halloween ended and Thanksgiving has not begun: points expire.
     expire(&mut db, &s, a, &Calendar::at(&s, at("2026-11-10 12:00:00"), Value::Null)).await.unwrap();
-    assert_eq!(points(&s, a).await, (0, 300, 7));
+    assert_eq!(points(&mut db, &s, a).await, (0, 300, 7));
     seed(&s, a, &mut db).await;
     // Thanksgiving, the World Tree and Christmas are one adjacent run for
     // EventDungeonPoint; the World Tree point lasts only through its tree.
     for t in ["2026-11-20 00:00:00", "2026-12-01 00:00:00", "2026-12-18 00:00:00"] {
         expire(&mut db, &s, a, &Calendar::at(&s, at(t), Value::Null)).await.unwrap();
-        assert_eq!(points(&s, a).await, (500, 300, 7), "{t}");
+        assert_eq!(points(&mut db, &s, a).await, (500, 300, 7), "{t}");
     }
     expire(&mut db, &s, a, &Calendar::at(&s, at("2026-12-21 00:00:00"), Value::Null)).await.unwrap();
-    assert_eq!(points(&s, a).await, (500, 0, 7));
+    assert_eq!(points(&mut db, &s, a).await, (500, 0, 7));
     // Ophelia's materials expire with the winter workshop, the points with Christmas.
     expire(&mut db, &s, a, &Calendar::at(&s, at("2027-01-08 00:00:00"), Value::Null)).await.unwrap();
-    assert_eq!(points(&s, a).await, (0, 0, 0));
+    assert_eq!(points(&mut db, &s, a).await, (0, 0, 0));
     // Gap-time balances wait for the next run's end, not its start.
     seed(&s, a, &mut db).await;
     expire(&mut db, &s, a, &Calendar::at(&s, at("2027-01-20 00:00:00"), Value::Null)).await.unwrap();
     expire(&mut db, &s, a, &Calendar::at(&s, at("2027-02-02 00:00:00"), Value::Null)).await.unwrap();
-    assert_eq!(points(&s, a).await, (500, 300, 7));
+    assert_eq!(points(&mut db, &s, a).await, (500, 300, 7));
 }
 
 #[tokio::test]
@@ -195,6 +194,7 @@ async fn closed_festivals_reject_battles_shops_and_bosses() {
     }
     assert!(require_chapter(&mut db, &s, a, 30044).await.is_err());
     require_chapter(&mut db, &s, a, 30031).await.unwrap();
+    drop(db);
     let form = |q: &str| Bytes::from(format!("SessionKey={}&{q}", u.user_info.session_key));
     let closed = shop::get_shop_list(State(s.clone()), form("ShopIndex=43")).await.unwrap().0;
     assert_ne!(closed["Result"], "Success");
@@ -202,18 +202,20 @@ async fn closed_festivals_reject_battles_shops_and_bosses() {
         form("")).await.unwrap();
     assert_eq!(bosses["EventWorldBossInfos"], json!([]), "{bosses}");
 
+    let mut db = s.db.acquire().await.unwrap();
     set_override(&mut db, &s, "halloween", "Open", 2).await.unwrap();
     require_chapter(&mut db, &s, a, 30044).await.unwrap();
+    drop(db);
     let listed = shop::get_shop_list(State(s.clone()), form("ShopIndex=43")).await.unwrap().0;
     assert_eq!(listed["Result"], "Success", "{listed}");
     let offer = listed["ShopItems"].as_array().unwrap().iter().find(|r| n(r, "PurchasableCount") > 0).unwrap().clone();
-    crate::db::query("UPDATE user_info SET event_dungeon_point=100000 WHERE account_id=$1").bind(a).execute(&mut *db).await.unwrap();
+    crate::db::query("UPDATE user_info SET event_dungeon_point=100000 WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
     let buy = format!("ShopIndex=43&ShopItemIndex={}&ShopItemPurchaseCount=1", n(&offer, "ListNo"));
     let bought = shop::buy_shop_item(State(s.clone()), form(&buy)).await.unwrap().0;
     assert_eq!(bought["Result"], "Success", "{bought}");
     // Purchase limits belong to this run of the festival.
     let period: String = crate::db::query_scalar("SELECT period FROM shop_purchase_ledger WHERE account_id=$1 AND shop_index=43")
-        .bind(a).fetch_one(&mut *db).await.unwrap();
+        .bind(a).fetch_one(&s.db).await.unwrap();
     assert_eq!(period, format!("festival:{}", chrono::Utc::now().timestamp() / DAY));
 }
 
@@ -251,6 +253,7 @@ async fn thanksgiving_defense_counts_kills_and_pays_ko_rewards() {
     let a = u.user_info.account_id;
     let mut db = s.db.acquire().await.unwrap();
     set_override(&mut db, &s, "thanksgiving", "Open", 2).await.unwrap();
+    drop(db);
     let form = |q: &str| Bytes::from(format!("SessionKey={}&{q}", u.user_info.session_key));
     let live = |path: &'static str, q: String| {
         let s = s.clone();
@@ -275,10 +278,10 @@ async fn thanksgiving_defense_counts_kills_and_pays_ko_rewards() {
 
     // Levels already paid today are not paid again; kills still add up.
     let mut out = json!({});
-    phase_step::finish(&mut db, &s, a, 30047, 1, 60, &mut out).await.unwrap();
+    phase_step::finish(&mut s.db.acquire().await.unwrap(), &s, a, 30047, 1, 60, &mut out).await.unwrap();
     assert_eq!(out, json!({}));
     assert_eq!(claim("General").await["Result"], "InvalidStep");
-    phase_step::finish(&mut db, &s, a, 30047, 1, 200, &mut out).await.unwrap();
+    phase_step::finish(&mut s.db.acquire().await.unwrap(), &s, a, 30047, 1, 200, &mut out).await.unwrap();
     assert!(out["ItemResults"].is_array());
     let state = info().await;
     assert_eq!((n(&state, "TotalCount"), n(&state, "DailyAchievementStep")), (380, 5));
@@ -291,9 +294,9 @@ async fn thanksgiving_defense_counts_kills_and_pays_ko_rewards() {
     assert_eq!(claim("Daily").await["Result"], "InvalidStep");
 
     // Outside the festival the count stays visible but milestones close.
-    set_override(&mut db, &s, "thanksgiving", "Closed", 2).await.unwrap();
+    set_override(&mut s.db.acquire().await.unwrap(), &s, "thanksgiving", "Closed", 2).await.unwrap();
     assert_eq!(n(&info().await, "TotalCount"), 380);
-    phase_step::finish(&mut db, &s, a, 30047, 1, 1000, &mut json!({})).await.unwrap();
+    phase_step::finish(&mut s.db.acquire().await.unwrap(), &s, a, 30047, 1, 1000, &mut json!({})).await.unwrap();
     assert_eq!(claim("General").await["Result"], "EventDungeonClosed");
     // One battle cannot report more than the cap.
     let r = crate::api::system::request::Request::parse(b"KillCounts=[\"9000\",\"x\",\"-5\"]").unwrap();
@@ -334,12 +337,12 @@ async fn lunar_new_year_mails_participation_gifts() {
     assert_eq!(items, format!("[{{\"ItemIndex\":{box2},\"ItemCount\":1}}]"));
 }
 
-async fn gift(s: &AppState, db: &mut PgConnection, a: i64, now: i64) {
+async fn gift(s: &AppState, db: &mut DbConn, a: i64, now: i64) {
     let cal = Calendar::at(s, now, Value::Null);
     gifts(db, s, a, &cal).await.unwrap();
 }
 
-async fn titles(db: &mut PgConnection, a: i64) -> Vec<String> {
+async fn titles(db: &mut DbConn, a: i64) -> Vec<String> {
     crate::db::query_scalar("SELECT title FROM mails WHERE account_id=$1 AND title LIKE '%New Year%' ORDER BY mail_id")
         .bind(a).fetch_all(db).await.unwrap()
 }
@@ -348,13 +351,12 @@ async fn titles(db: &mut PgConnection, a: i64) -> Vec<String> {
 async fn event_boss_score_info_reads_the_summed_score() {
     let (s, u) = setup("festival-boss-score").await;
     let a = u.user_info.account_id;
-    let mut db = s.db.acquire().await.unwrap();
     let season = crate::api::battle::execute_request(&s, "event_world_boss/get_event_world_boss_score_info",
         Bytes::from(format!("SessionKey={}&EventWorldBossIndex=8003", u.user_info.session_key))).await.unwrap();
     let season = n(&season["ScoreInfo"], "Season");
     for (day, score) in [("2026-11-25", 40), ("2026-11-26", 2)] {
         crate::db::query("INSERT INTO battle_scores(family,boss,season,account,day,score,battle_time) VALUES('event_world_boss',8003,$1,$2,$3,$4,10)")
-            .bind(season).bind(a).bind(day).bind(score as i64).execute(&mut *db).await.unwrap();
+            .bind(season).bind(a).bind(day).bind(score as i64).execute(&s.db).await.unwrap();
     }
     // SUM(score) is NUMERIC in PostgreSQL; the response must still read it.
     let info = crate::api::battle::execute_request(&s, "event_world_boss/get_event_world_boss_score_info",
@@ -365,7 +367,6 @@ async fn event_boss_score_info_reads_the_summed_score() {
 #[tokio::test]
 async fn gm_world_boss_override_replaces_the_rotation_until_reset() {
     let (s, u) = setup("festival-world-boss").await;
-    let mut db = s.db.acquire().await.unwrap();
     let info = |s: AppState| {
         let body = Bytes::from(format!("SessionKey={}", u.user_info.session_key));
         async move {
@@ -375,12 +376,12 @@ async fn gm_world_boss_override_replaces_the_rotation_until_reset() {
     };
     let rotation = info(s.clone()).await;
     let forced = if rotation == 4 { 5 } else { 4 };
-    let status = crate::api::battle::set_world_boss_override(&mut db, &s, Some(forced), 2).await.unwrap();
+    let status = crate::api::battle::set_world_boss_override(&mut s.db.acquire().await.unwrap(), &s, Some(forced), 2).await.unwrap();
     assert_eq!((n(&status, "Active"), n(&status, "Rotation")), (forced, rotation), "{status}");
     assert_eq!(info(s.clone()).await, forced);
     // Only global World Bosses can be forced.
-    assert!(crate::api::battle::set_world_boss_override(&mut db, &s, Some(1), 2).await.is_err());
-    crate::api::battle::set_world_boss_override(&mut db, &s, Some(0), 2).await.unwrap();
+    assert!(crate::api::battle::set_world_boss_override(&mut s.db.acquire().await.unwrap(), &s, Some(1), 2).await.is_err());
+    crate::api::battle::set_world_boss_override(&mut s.db.acquire().await.unwrap(), &s, Some(0), 2).await.unwrap();
     assert_eq!(info(s.clone()).await, rotation);
 }
 

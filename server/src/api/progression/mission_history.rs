@@ -30,7 +30,7 @@ pub(super) struct History {
 /// partial covering index stores it, so snapshots never re-parse each run's
 /// full battle record (several MB per active arena player).
 #[cfg(test)]
-pub(crate) const ARENA_MISSION_SUMMARY: &str = "jsonb_build_object('DuelType',COALESCE(sprk_json(data,'$.DuelType'),'0'::jsonb),'CompletedAt',sprk_json(data,'$.CompletedAt'),'End',jsonb_build_object('MatchResult',sprk_json(data,'$.End.MatchResult'),'BattleInfo',jsonb_build_object('SuccessiveWin',sprk_json(data,'$.End.BattleInfo.SuccessiveWin')),'BattleBanPickInfo',jsonb_build_object('SuccessiveWin',sprk_json(data,'$.End.BattleBanPickInfo.SuccessiveWin'))))::text";
+pub(crate) const ARENA_MISSION_SUMMARY: &str = "json_object('DuelType',COALESCE(json_extract(data,'$.DuelType'),0),'CompletedAt',json_extract(data,'$.CompletedAt'),'End',json_object('MatchResult',json(json_extract(data,'$.End.MatchResult')),'BattleInfo',json_object('SuccessiveWin',json_extract(data,'$.End.BattleInfo.SuccessiveWin')),'BattleBanPickInfo',json_object('SuccessiveWin',json_extract(data,'$.End.BattleBanPickInfo.SuccessiveWin'))))";
 
 
 
@@ -40,7 +40,7 @@ pub(crate) fn arena_history_query() -> &'static str {
 
 impl History {
     #[cfg(test)]
-    pub async fn load(db: &mut PgConnection, account: i64) -> Result<Self> {
+    pub async fn load(db: &mut DbConn, account: i64) -> Result<Self> {
         let mut out = Self::default();
         out.reload(db, account, super::state::part::ALL, None, None).await?;
         Ok(out)
@@ -51,7 +51,7 @@ impl History {
     /// `owned_equipment`: the account's equipment item indices when the caller
     /// just loaded them (HIST_EQUIP then needs no statement of its own).
     /// `fact_kinds`: with FACTS, the play record kinds to reload (None: all).
-    pub(super) async fn reload(&mut self, db: &mut PgConnection, account: i64, mask: u64, owned_equipment: Option<BTreeSet<i64>>,
+    pub(super) async fn reload(&mut self, db: &mut DbConn, account: i64, mask: u64, owned_equipment: Option<BTreeSet<i64>>,
         fact_kinds: Option<&BTreeSet<String>>) -> Result<u64> {
         use super::state::part::*;
         fn parse(raw: String) -> Result<Value> {
@@ -118,7 +118,7 @@ impl History {
             Some(kinds) => {
                 let list = serde_json::to_string(kinds).map_err(|e| ServerError::Internal(e.to_string()))?;
                 let mut facts: Vec<(String, i64, i64)> = before.facts.iter().filter(|(kind, ..)| !kinds.contains(kind)).cloned().collect();
-                facts.extend(crate::db::query_as::<(String, i64, i64)>("SELECT kind,idx,value FROM play_record_values WHERE account_id=$1 AND kind = ANY(ARRAY(SELECT jsonb_array_elements_text($2::jsonb)))")
+                facts.extend(crate::db::query_as::<(String, i64, i64)>("SELECT kind,idx,value FROM play_record_values WHERE account_id=$1 AND kind IN (SELECT value FROM json_each($2))")
                     .bind(account).bind(list).fetch_all(&mut *db).await?);
                 facts
             }
@@ -139,7 +139,7 @@ impl History {
         .await?;
         }
         if has(CONQUEST) {
-        out.conquest_entries = crate::db::query_scalar("SELECT COUNT(*) FROM community_state WHERE kind='guild_conquest_history' AND sprk_json_int(data,'$.AccountId')=$1")
+        out.conquest_entries = crate::db::query_scalar("SELECT COUNT(*) FROM community_state WHERE kind='guild_conquest_history' AND json_extract(data,'$.AccountId')=$1")
             .bind(account).fetch_one(&mut *db).await?;
         }
         if has(GUILD_DECKS) {
@@ -158,7 +158,7 @@ impl History {
         out.pet_hatches = n(&pet, "MiscValue");
         }
         if has(MONTHLY) {
-        out.monthly_stories = crate::db::query_scalar("SELECT COUNT(*) FROM extension_state WHERE account_id=$1 AND kind='monthly_hero' AND sprk_json_text(data,'$.CompletedTime') IS NOT NULL")
+        out.monthly_stories = crate::db::query_scalar("SELECT COUNT(*) FROM extension_state WHERE account_id=$1 AND kind='monthly_hero' AND json_extract(data,'$.CompletedTime') IS NOT NULL")
             .bind(account).fetch_one(&mut *db).await?;
         }
         if has(LINKED) {
@@ -727,7 +727,7 @@ impl View {
 /// Called only inside authenticated worker settlement, behind the existing
 /// run completion/retry guard. Client-supplied kill counts are never accepted.
 pub(crate) async fn worker_defeats(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     state: &AppState,
     account: i64,
     body: &Value,

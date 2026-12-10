@@ -7,15 +7,15 @@
 //! The triggers that maintain the revisions are in
 //! migrations/0009_response_revisions.sql.
 use crate::error::Result;
-use sqlx::PgConnection;
+use crate::database::DbConn;
 
-pub(crate) async fn get(db: &mut PgConnection, scope: &str, account: i64) -> Result<i64> {
+pub(crate) async fn get(db: &mut DbConn, scope: &str, account: i64) -> Result<i64> {
     Ok(crate::db::query_scalar("SELECT revision FROM response_revisions WHERE scope=$1 AND account=$2")
         .bind(scope).bind(account).fetch_optional(db).await?.unwrap_or(0))
 }
 
 /// The account's own progression revision and the global one it also depends on.
-pub(crate) async fn progression(db: &mut PgConnection, account: i64) -> Result<(i64, i64)> {
+pub(crate) async fn progression(db: &mut DbConn, account: i64) -> Result<(i64, i64)> {
     Ok(crate::db::query_as("SELECT COALESCE((SELECT revision FROM response_revisions WHERE scope='progression' AND account=$1),0),COALESCE((SELECT revision FROM response_revisions WHERE scope='progression' AND account=0),0)")
         .bind(account).fetch_one(db).await?)
 }

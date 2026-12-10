@@ -5,8 +5,8 @@ pub(crate) mod online;
 pub(crate) mod honor_rewards;
 #[path = "arena_daily_rewards.rs"]
 mod daily_rewards;
-pub(crate) async fn defense_heroes(db: &mut PgConnection, a: i64) -> Result<Vec<i64>> {
-    let saved: Option<String> = crate::db::query_scalar("SELECT data FROM arena_runs WHERE account=$1 AND kind=0 AND sprk_json_int(data,'$.DuelType') IS DISTINCT FROM 1 ORDER BY id DESC LIMIT 1")
+pub(crate) async fn defense_heroes(db: &mut DbConn, a: i64) -> Result<Vec<i64>> {
+    let saved: Option<String> = crate::db::query_scalar("SELECT data FROM arena_runs WHERE account=$1 AND kind=0 AND json_extract(data,'$.DuelType') IS NOT 1 ORDER BY id DESC LIMIT 1")
         .bind(a).fetch_optional(&mut *db).await?;
     if let Some(saved) = saved {
         let saved: Value = parse(&saved)?;
@@ -50,14 +50,14 @@ pub(super) fn season_info(s: &AppState, kind: i64) -> Value {
     .unwrap_or("Normal");
     json!({"Index":index,"Name":"Local arena season","Begin":time(start),"End":time(end),"Description":"","SeasonIndex":index,"ShowSeasonIndex":index,"ArenaType":name,"MatchSeasonType":"Regular","IsTakeReward":false,"PlayTimeBegin":"00:00:00","PlayTimeEnd":"23:59:59","LimitedHeroStar":0,"LimitedHeroLevel":0,"LimitedHeroCount":if kind==1{constant(s,"MatchingBanPickHeroCountMin",12)}else{4},"ActiveTier":true})
 }
-pub(crate) async fn match_tickets(db:&mut PgConnection,s:&AppState,a:i64,kind:i64,amount:i64)->Result<Value> {
+pub(crate) async fn match_tickets(db:&mut DbConn,s:&AppState,a:i64,kind:i64,amount:i64)->Result<Value> {
     if kind==1 {
         if amount>0 {crate::api::account::stamina::refund(db,s,a,13,amount).await}
         else {crate::api::battle::charge_key(db,s,a,13,-amount).await}
     } else {tickets(db,s,a,"Sword",amount).await}
 }
 pub(crate) async fn tickets(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     kind: &str,
@@ -137,14 +137,14 @@ pub(crate) async fn tickets(
         json!({"Type":kind,"AddValue":amount,"NewValue":value,"StaminaRechargeTime":time(now()),"NextRechargeRemainTime":0,"FullRechargeRemainTime":0,"RechargeCount":0,"IsHide":false}),
     )
 }
-pub(super) async fn owned(db: &mut PgConnection, a: i64, heroes: &[i64]) -> Result<()> {
+pub(super) async fn owned(db: &mut DbConn, a: i64, heroes: &[i64]) -> Result<()> {
     if heroes.is_empty() {
         return Err(rule("NoHeroes"));
     }
     // One query for the whole selection (Honor registers up to 200 Heroes):
     // every requested Hero must exist exactly once for this account.
     let counts: std::collections::HashMap<i64, i64> = crate::db::query_as(
-        "SELECT hero_index,count(*) FROM heroes WHERE account_id=$1 AND hero_index IN (SELECT sprk_json_ints($2)) GROUP BY hero_index",
+        "SELECT hero_index,count(*) FROM heroes WHERE account_id=$1 AND hero_index IN (SELECT value FROM json_each($2)) GROUP BY hero_index",
     )
     .bind(a)
     .bind(json!(heroes).to_string())
@@ -189,7 +189,7 @@ pub(super) async fn owned(db: &mut PgConnection, a: i64, heroes: &[i64]) -> Resu
     Ok(())
 }
 pub(super) async fn account(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     a: i64,
     heroes: &[i64],
     npc: bool,
@@ -199,7 +199,7 @@ pub(super) async fn account(
 /// `account`, reusing Hero snapshots the caller already built in this
 /// transaction (Honor validation snapshots the whole registered collection).
 async fn account_with(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     a: i64,
     heroes: &[i64],
     npc: bool,
@@ -220,7 +220,7 @@ async fn account_with(
 }
 /// A run's registered AccountInfo. Honor keeps it in `arena_snapshots` (the
 /// run JSON holds null); older rows and Victory keep it inline.
-pub(crate) async fn registered_account(db: &mut PgConnection, run: i64, data: &Value) -> Result<Value> {
+pub(crate) async fn registered_account(db: &mut DbConn, run: i64, data: &Value) -> Result<Value> {
     let inline = &data["Register"]["AccountInfo"];
     if !inline.is_null() { return Ok(inline.clone()); }
     let raw: Option<String> = crate::db::query_scalar("SELECT data FROM arena_snapshots WHERE run=$1")
@@ -230,12 +230,12 @@ pub(crate) async fn registered_account(db: &mut PgConnection, run: i64, data: &V
 /// The stored `wait_match` reply of a paired run. Honor stores it without the
 /// two registrations (AccountInfos is []); rebuild them from the snapshots,
 /// in pairing order (lower run id on the left).
-async fn stored_wait(db: &mut PgConnection, data: &Value) -> Result<Value> {
+async fn stored_wait(db: &mut DbConn, data: &Value) -> Result<Value> {
     let mut wait = data["Wait"].clone();
     let (Some(uid), Some(true)) = (data["OnlineMatchUid"].as_i64(), wait["MatchInfo"]["AccountInfos"].as_array().map(Vec::is_empty)) else {
         return Ok(wait);
     };
-    let rows: Vec<String> = crate::db::query_scalar("SELECT p.data FROM arena_runs r JOIN arena_snapshots p ON p.run=r.id WHERE sprk_json_int(r.data,'$.OnlineMatchUid')=$1 AND r.status IN ('waiting','battle') ORDER BY r.id")
+    let rows: Vec<String> = crate::db::query_scalar("SELECT p.data FROM arena_runs r JOIN arena_snapshots p ON p.run=r.id WHERE json_extract(r.data,'$.OnlineMatchUid')=$1 AND r.status IN ('waiting','battle') ORDER BY r.id")
         .bind(uid).fetch_all(&mut *db).await?;
     if rows.len() == 2 {
         let mut accounts = rows.iter().map(|raw| parse::<Value>(raw)).collect::<Result<Vec<_>>>()?;
@@ -264,7 +264,7 @@ pub(super) async fn prebuild(s: &AppState, a: i64, r: &Request, action: &str) ->
     }
     Ok(built)
 }
-async fn ensure_kind(db: &mut PgConnection, s: &AppState, a: i64, kind: i64) -> Result<()> {
+async fn ensure_kind(db: &mut DbConn, s: &AppState, a: i64, kind: i64) -> Result<()> {
     crate::db::query("INSERT INTO arena_scores(account,kind,season,score) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING")
         .bind(a)
         .bind(kind)
@@ -302,12 +302,12 @@ const RANKED_ORDER: &str = "ORDER BY score DESC,wins DESC,account";
 const RANKED_LIMIT: i64 = 10000;
 /// The whole leaderboard; the reference the paged/single-row helpers match.
 #[cfg(test)]
-async fn ranking_kind(db: &mut PgConnection, s: &AppState, season: i64, kind: i64) -> Result<Vec<Value>> {
+async fn ranking_kind(db: &mut DbConn, s: &AppState, season: i64, kind: i64) -> Result<Vec<Value>> {
     ranking_page(db, s, season, kind, 0, RANKED_LIMIT - 1).await
 }
 /// Zero-based, inclusive leaderboard rows `from..=to`, identical to the same
 /// slice of `ranking_kind` without building every other player's row.
-async fn ranking_page(db: &mut PgConnection, s: &AppState, season: i64, kind: i64, from: i64, to: i64) -> Result<Vec<Value>> {
+async fn ranking_page(db: &mut DbConn, s: &AppState, season: i64, kind: i64, from: i64, to: i64) -> Result<Vec<Value>> {
     let to = to.min(RANKED_LIMIT - 1);
     if from > to { return Ok(vec![]); }
     let rows: Vec<(i64,i64,i64,i64)> = crate::db::query_as(sqlx::AssertSqlSafe(format!("SELECT account,score,wins,losses FROM arena_scores WHERE kind=$1 AND season=$2 {RANKED_ORDER} LIMIT $3 OFFSET $4")))
@@ -319,7 +319,7 @@ async fn ranking_page(db: &mut PgConnection, s: &AppState, season: i64, kind: i6
     Ok(out)
 }
 #[allow(clippy::too_many_arguments)]
-async fn ranked_row(db: &mut PgConnection, s: &AppState, season: i64, kind: i64, rank: i64, account: i64, score: i64, wins: i64, losses: i64) -> Result<Value> {
+async fn ranked_row(db: &mut DbConn, s: &AppState, season: i64, kind: i64, rank: i64, account: i64, score: i64, wins: i64, losses: i64) -> Result<Value> {
     let mut u = user(db, account).await?;
     // Native Arena ranks are zero-based; table tiers and rewards are one-based.
     merge(
@@ -332,7 +332,7 @@ async fn ranked_row(db: &mut PgConnection, s: &AppState, season: i64, kind: i64,
 }
 /// One account's leaderboard row (as in `ranking_kind`), or None when it is
 /// not ranked. Counts the rows ahead of it instead of building the board.
-async fn ranked(db: &mut PgConnection, s: &AppState, season: i64, kind: i64, a: i64) -> Result<Option<Value>> {
+async fn ranked(db: &mut DbConn, s: &AppState, season: i64, kind: i64, a: i64) -> Result<Option<Value>> {
     let Some((score, wins, losses)) = crate::db::query_as::<(i64,i64,i64)>("SELECT score,wins,losses FROM arena_scores WHERE account=$1 AND kind=$2 AND season=$3")
         .bind(a).bind(kind).bind(season).fetch_optional(&mut *db).await? else { return Ok(None); };
     let rank: i64 = crate::db::query_scalar("SELECT count(*) FROM arena_scores WHERE kind=$1 AND season=$2 AND (score>$3 OR (score=$4 AND (wins>$5 OR (wins=$6 AND account<$7))))")
@@ -341,7 +341,7 @@ async fn ranked(db: &mut PgConnection, s: &AppState, season: i64, kind: i64, a: 
     Ok(Some(ranked_row(db, s, season, kind, rank, a, score, wins, losses).await?))
 }
 /// Number of ranked players (`ranking_kind(..).len()`).
-async fn ranked_count(db: &mut PgConnection, season: i64, kind: i64) -> Result<i64> {
+async fn ranked_count(db: &mut DbConn, season: i64, kind: i64) -> Result<i64> {
     let count: i64 = crate::db::query_scalar("SELECT count(*) FROM arena_scores WHERE kind=$1 AND season=$2")
         .bind(kind).bind(season).fetch_one(db).await?;
     Ok(count.min(RANKED_LIMIT))
@@ -352,7 +352,7 @@ async fn ranked_count(db: &mut PgConnection, season: i64, kind: i64) -> Result<i
 pub(crate) type RegisteredDeck = std::sync::Arc<Vec<(i64, Option<(Value, Value)>)>>;
 const REGISTERED_DECKS_KEPT: usize = 4096;
 
-async fn ranking_deck(db: &mut PgConnection, s: &AppState, account: i64, season: i64, kind: i64) -> Result<Value> {
+async fn ranking_deck(db: &mut DbConn, s: &AppState, account: i64, season: i64, kind: i64) -> Result<Value> {
     // Honor registration contains the eligible collection, not the final four.
     // Its draft persists the actual combat formation in Heroes before loading.
     // Never substitute another league/season, a friendly duel or a random team.
@@ -384,10 +384,10 @@ async fn ranking_deck(db: &mut PgConnection, s: &AppState, account: i64, season:
     Ok(json!(result))
 }
 /// Read a completed run's formation and its Heroes' registered Star/Level.
-async fn registered_deck(db: &mut PgConnection, run: i64) -> Result<Vec<(i64, Option<(Value, Value)>)>> {
+async fn registered_deck(db: &mut DbConn, run: i64) -> Result<Vec<(i64, Option<(Value, Value)>)>> {
     // Older Honor rows hold whole collections inline (~1.5 MB; newer ones use
     // arena_snapshots): extract only the formation's Heroes.
-    let heroes: Option<String> = crate::db::query_scalar("SELECT sprk_json_text(data,'$.Heroes') FROM arena_runs WHERE id=$1")
+    let heroes: Option<String> = crate::db::query_scalar("SELECT json_extract(data,'$.Heroes') FROM arena_runs WHERE id=$1")
         .bind(run).fetch_one(&mut *db).await?;
     let Some(heroes) = heroes else { return Ok(vec![]); };
     let heroes: Value = parse(&heroes)?;
@@ -397,10 +397,9 @@ async fn registered_deck(db: &mut PgConnection, run: i64) -> Result<Vec<(i64, Op
     if ids.is_empty() { return Ok(vec![]); }
     // One JSON array of the requested Heroes (null for a missing one), after a
     // leading null so indices start at 1. The document is parsed once.
-    let paths = (1..=ids.len()).map(|i| format!("d.doc #> sprk_json_path(${i})")).collect::<Vec<_>>().join(",");
+    let paths = (1..=ids.len()).map(|i| format!("json(json_extract(doc,${i}))")).collect::<Vec<_>>().join(",");
     let run_param = ids.len() + 1;
-    let sql = format!("SELECT jsonb_build_array(NULL::jsonb,{paths})::text FROM arena_runs r LEFT JOIN arena_snapshots p ON p.run=r.id, \
-        LATERAL (SELECT COALESCE(p.data,sprk_json_text(r.data,'$.Register.AccountInfo'),'{{}}')::jsonb AS doc) d WHERE r.id=${run_param}");
+    let sql = format!("SELECT json_array(NULL,{paths}) FROM (SELECT COALESCE(p.data,json_extract(r.data,'$.Register.AccountInfo'),'{{}}') AS doc FROM arena_runs r LEFT JOIN arena_snapshots p ON p.run=r.id WHERE r.id=${run_param})");
     let mut query = crate::db::query_scalar::<String>(sqlx::AssertSqlSafe(sql.as_str()));
     for id in &ids { query = query.bind(format!("$.HeroInfos.\"{id}\"")); }
     let registered: Value = parse(&query.bind(run).fetch_one(&mut *db).await?)?;
@@ -409,10 +408,10 @@ async fn registered_deck(db: &mut PgConnection, run: i64) -> Result<Vec<(i64, Op
         (id, (!hero.is_null()).then(|| (hero["Star"].clone(), hero["Level"].clone())))
     }).collect())
 }
-pub(super) async fn battle_info(db: &mut PgConnection, s: &AppState, a: i64) -> Result<Value> {
+pub(super) async fn battle_info(db: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
     battle_info_kind(db, s, a, 0).await
 }
-pub(super) async fn inspection_info(db: &mut PgConnection, s: &AppState, a: i64) -> Result<Value> {
+pub(super) async fn inspection_info(db: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
     // Inspecting another player must not enroll them in the current season.
     let season = season(s).0;
     let rank = ranked(db, s, season, 0, a).await?;
@@ -423,7 +422,7 @@ pub(super) async fn inspection_info(db: &mut PgConnection, s: &AppState, a: i64)
     out["SuccessiveWin"] = json!(n(&data,"SuccessiveWin"));
     Ok(out)
 }
-pub(crate) async fn battle_info_kind(db: &mut PgConnection, s: &AppState, a: i64, kind: i64) -> Result<Value> {
+pub(crate) async fn battle_info_kind(db: &mut DbConn, s: &AppState, a: i64, kind: i64) -> Result<Value> {
     ensure_kind(db, s, a, kind).await?;
     let rank = ranked(db, s, season(s).0, kind, a)
         .await?
@@ -441,14 +440,14 @@ pub(crate) async fn battle_info_kind(db: &mut PgConnection, s: &AppState, a: i64
     Ok(out)
 }
 /// Arena requests, with any Honor snapshots `prebuild` made on a reader.
-pub(super) async fn execute_prebuilt(db:&mut PgConnection,s:&AppState,a:i64,r:&Request,action:&str,prebuilt:std::collections::HashMap<i64,Value>)->Result<Value>{
+pub(super) async fn execute_prebuilt(db:&mut DbConn,s:&AppState,a:i64,r:&Request,action:&str,prebuilt:std::collections::HashMap<i64,Value>)->Result<Value>{
     execute_inner(db,s,a,r,action,false,prebuilt).await
 }
-pub(crate) async fn service_result(db:&mut PgConnection,s:&AppState,a:i64,r:&Request)->Result<Value>{
+pub(crate) async fn service_result(db:&mut DbConn,s:&AppState,a:i64,r:&Request)->Result<Value>{
     complete_match(db,s,a,r,true).await
 }
 async fn execute_inner(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -465,10 +464,10 @@ async fn execute_inner(
         // would JSON-parse every one of the account's runs (Honor rows are
         // ~1.5 MB each).
         let found=if uid==0 {
-            crate::db::query_scalar::<i64>("SELECT kind FROM arena_runs WHERE account=$1 AND (status IN ('waiting','battle') OR (status='canceled' AND sprk_json(data,'$.QueueCancelReason') IS NOT NULL)) ORDER BY id DESC LIMIT 1")
+            crate::db::query_scalar::<i64>("SELECT kind FROM arena_runs WHERE account=$1 AND (status IN ('waiting','battle') OR (status='canceled' AND json_extract(data,'$.QueueCancelReason') IS NOT NULL)) ORDER BY id DESC LIMIT 1")
                 .bind(a).fetch_optional(&mut *db).await?
         } else {
-            crate::db::query_scalar::<i64>("SELECT kind FROM arena_runs WHERE +account=$1 AND (id=$2 OR sprk_json_int(data,'$.OnlineMatchUid')=$3) ORDER BY id DESC LIMIT 1")
+            crate::db::query_scalar::<i64>("SELECT kind FROM arena_runs WHERE +account=$1 AND (id=$2 OR json_extract(data,'$.OnlineMatchUid')=$3) ORDER BY id DESC LIMIT 1")
                 .bind(a).bind(uid).bind(uid).fetch_optional(&mut *db).await?
         };
         found.unwrap_or(int(r,"ArenaType")?)
@@ -484,7 +483,7 @@ async fn execute_inner(
     }
     honor_rewards::settle(db, s, a).await?;
     ensure_kind(db, s, a, kind).await?;
-    crate::db::query("UPDATE arena_runs SET status='expired' WHERE account=$1 AND status IN ('waiting','battle') AND sprk_json_int(data,'$.OnlineMatchUid') IS NULL AND started<$2").bind(a).bind(now()-settings(s,"ArenaMatchExpirySeconds",900)).execute(&mut *db).await?;
+    crate::db::query("UPDATE arena_runs SET status='expired' WHERE account=$1 AND status IN ('waiting','battle') AND json_extract(data,'$.OnlineMatchUid') IS NULL AND started<$2").bind(a).bind(now()-settings(s,"ArenaMatchExpirySeconds",900)).execute(&mut *db).await?;
     let mut out = item::success();
     match action {
         "get_match_rank" => {
@@ -519,7 +518,7 @@ async fn execute_inner(
         }
         "get_server_group_ranker" => {
             let score: i64 = crate::db::query_scalar(
-                "SELECT COALESCE(SUM(score)::bigint,0) FROM arena_scores WHERE kind=$1 AND season=$2",
+                "SELECT COALESCE(SUM(score),0) FROM arena_scores WHERE kind=$1 AND season=$2",
             )
             .bind(kind)
             .bind(season(s).0)
@@ -640,10 +639,12 @@ async fn execute_inner(
             }
             crate::db::query("UPDATE arena_runs SET last_poll=$1 WHERE id=$2")
                 .bind(now()).bind(id).execute(&mut *db).await?;
-            if let Some(matched) = online::pair(db, s, a, id, &data).await? {
-                return Ok(matched);
+            if !s.offline_mode {
+                if let Some(matched) = online::pair(db, s, a, id, &data).await? {
+                    return Ok(matched);
+                }
             }
-            if kind==1 || n(&data,"DuelType")==1 || !flag(r, "PlayOfflineMatch")? {
+            if kind==1 || n(&data,"DuelType")==1 || (!s.offline_mode && !flag(r, "PlayOfflineMatch")?) {
                 out["Result"] = json!("WaitMore");
                 return Ok(out);
             }
@@ -679,7 +680,7 @@ async fn execute_inner(
         "get_match_result" => {
             let id = r.number("MatchUid", 0)?;
             let data: Option<String> = crate::db::query_scalar(
-                "SELECT data FROM arena_runs WHERE id IN (SELECT id FROM arena_runs WHERE id=$1 UNION SELECT id FROM arena_runs WHERE sprk_json_int(data,'$.OnlineMatchUid')=$2) AND +account=$3 AND status='complete' ORDER BY id DESC LIMIT 1",
+                "SELECT data FROM arena_runs WHERE id IN (SELECT id FROM arena_runs WHERE id=$1 UNION SELECT id FROM arena_runs WHERE json_extract(data,'$.OnlineMatchUid')=$2) AND +account=$3 AND status='complete' ORDER BY id DESC LIMIT 1",
             )
             .bind(id)
             .bind(id)
@@ -695,7 +696,7 @@ async fn execute_inner(
     Ok(out)
 }
 async fn rank_mail(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     rank: i64,
@@ -766,14 +767,14 @@ async fn rank_mail(
     crate::db::query("INSERT INTO mails(account_id,sender,title,content,reward_items,reward_currencies,expires_at) VALUES($1,'Arena',$2,$3,$4, $5,$6)").bind(a).bind(if daily{"Arena daily reward"}else{"Arena season reward"}).bind(format!("Rank {rank}, period {period}")).bind(json!(items).to_string()).bind(currencies.to_string()).bind(time(now()+72*3600)).execute(db).await?;
     Ok(())
 }
-pub(super) async fn pending(db: &mut PgConnection, s: &AppState, a: i64) -> Result<bool> {
+pub(super) async fn pending(db: &mut DbConn, s: &AppState, a: i64) -> Result<bool> {
     if honor_rewards::pending(db, s, a).await? || !daily_rewards::due(db, s, a, now()).await?.is_empty() {
         return Ok(true);
     }
     Ok(crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM arena_scores q WHERE account=$1 AND kind=0 AND season<$2 AND wins+losses>0 AND NOT EXISTS(SELECT 1 FROM community_claims c WHERE c.account=q.account AND c.kind='arena_season_reward' AND c.period=CAST(q.season AS TEXT)))")
         .bind(a).bind(season(s).0).fetch_one(db).await?)
 }
-pub(super) async fn settle(db: &mut PgConnection, s: &AppState, a: i64) -> Result<()> {
+pub(super) async fn settle(db: &mut DbConn, s: &AppState, a: i64) -> Result<()> {
     honor_rewards::settle(db, s, a).await?;
     for (day, rank) in daily_rewards::due(db, s, a, now()).await? {
         rank_mail(
@@ -797,7 +798,7 @@ pub(super) async fn settle(db: &mut PgConnection, s: &AppState, a: i64) -> Resul
     Ok(())
 }
 
-async fn complete_match(db:&mut PgConnection,s:&AppState,a:i64,r:&Request,trusted:bool)->Result<Value> {
+async fn complete_match(db:&mut DbConn,s:&AppState,a:i64,r:&Request,trusted:bool)->Result<Value> {
     let kind=int(r,"ArenaType")?;
     if !(0..=1).contains(&kind) {return Err(rule("ContentsDisabled"));}
     let mut out=item::success();

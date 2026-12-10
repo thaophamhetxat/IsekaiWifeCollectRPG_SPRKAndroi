@@ -30,7 +30,7 @@ pub(super) fn key(c: i64, d: i64) -> i64 {
     (c << 32) | d
 }
 pub(super) async fn progress(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     c: i64,
@@ -102,7 +102,7 @@ fn loaned_campaign_heroes(s: &AppState, d: &Value, r: &Request) -> Result<Vec<i6
 }
 
 pub(super) async fn validate_dispatch(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -111,7 +111,7 @@ pub(super) async fn validate_dispatch(
     validate_inner(db, s, a, r, heroes, false, true).await
 }
 
-pub(super) async fn require_story_join_unlock(db: &mut PgConnection, s: &AppState, a: i64, room: &Value) -> Result<()> {
+pub(super) async fn require_story_join_unlock(db: &mut DbConn, s: &AppState, a: i64, room: &Value) -> Result<()> {
     let c=n(room,"ChapterIndex");let di=n(room,"DungeonIndex");
     let ch=row(s,"CampaignChapter",&[("Index",c)])?;
     let d=row(s,"CampaignDungeon",&[("ChapterIndex",c),("DungeonIndex",di)])?;
@@ -139,7 +139,7 @@ pub(super) async fn require_story_join_unlock(db: &mut PgConnection, s: &AppStat
     Ok(())
 }
 async fn validate_inner(
-    db: &mut PgConnection, s: &AppState, a: i64, r: &Request, heroes: &[i64], service: bool, dispatch: bool,
+    db: &mut DbConn, s: &AppState, a: i64, r: &Request, heroes: &[i64], service: bool, dispatch: bool,
 ) -> Result<()> {
     let d = dungeon(s, r)?;
     let c = n(d, "ChapterIndex");
@@ -294,7 +294,7 @@ pub(super) fn selected_heroes(s: &AppState, r: &Request) -> Result<Vec<i64>> {
 }
 
 pub(super) async fn begin(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -308,19 +308,19 @@ pub(super) async fn begin(
 }
 
 pub(super) async fn begin_local(
-    db: &mut PgConnection, s: &AppState, a: i64, r: &Request, service: bool,
+    db: &mut DbConn, s: &AppState, a: i64, r: &Request, service: bool,
 ) -> Result<Value> {
     begin_local_inner(db, s, a, r, service, None).await
 }
 
 pub(super) async fn begin_party_member(
-    db: &mut PgConnection, s: &AppState, a: i64, r: &Request, use_stamina: bool,
+    db: &mut DbConn, s: &AppState, a: i64, r: &Request, use_stamina: bool,
 ) -> Result<Value> {
     begin_local_inner(db, s, a, r, true, Some(use_stamina)).await
 }
 
 async fn begin_local_inner(
-    db: &mut PgConnection, s: &AppState, a: i64, r: &Request, service: bool,
+    db: &mut DbConn, s: &AppState, a: i64, r: &Request, service: bool,
     party_use_stamina: Option<bool>,
 ) -> Result<Value> {
     if n(dungeon(s, r)?, "BattleType") == 36 {
@@ -446,7 +446,7 @@ pub(super) fn stamina_cost(d: &Value, diff: i64) -> i64 {
     }
 }
 pub(super) async fn visit(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -468,14 +468,14 @@ pub(super) async fn visit(
     put(db, a, "dungeon", key(c, di), &p).await?;
     Ok(json!({"DungeonInfo":p}))
 }
-pub(super) async fn end(db:&mut PgConnection,s:&AppState,a:i64,r:&Request)->Result<Value>{
+pub(super) async fn end(db:&mut DbConn,s:&AppState,a:i64,r:&Request)->Result<Value>{
     end_inner(db,s,a,r,false).await
 }
-pub(crate) async fn end_authoritative(db:&mut PgConnection,s:&AppState,a:i64,r:&Request)->Result<Value>{
+pub(crate) async fn end_authoritative(db:&mut DbConn,s:&AppState,a:i64,r:&Request)->Result<Value>{
     end_inner(db,s,a,r,true).await
 }
 async fn end_inner(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -630,7 +630,7 @@ pub(super) fn result_star(r: &Request, completed: bool) -> Result<i64> {
 }
 
 pub(super) async fn complete(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -643,7 +643,7 @@ pub(super) async fn complete(
 }
 
 pub(super) async fn complete_dispatch(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -662,7 +662,7 @@ pub(super) fn party_loot_enabled(entry: &Value) -> bool {
 }
 
 async fn complete_inner(
-    db: &mut PgConnection, s: &AppState, a: i64, r: &Request,
+    db: &mut DbConn, s: &AppState, a: i64, r: &Request,
     party: &[i64], star: i64, count: i64, grant_loot: bool, loot_percent: i64,
     reward_box: Option<&Value>,
 ) -> Result<Value> {
@@ -837,7 +837,7 @@ async fn complete_inner(
             .await?;
         }
     }
-    crate::db::query("INSERT INTO campaign_progress(account_id,chapter_id,dungeon_id,clear_count,best_star,is_unlocked,completed_time) VALUES($1,$2,$3,$4,$5,1,$6) ON CONFLICT(account_id,chapter_id,dungeon_id) DO UPDATE SET clear_count=campaign_progress.clear_count+excluded.clear_count,best_star=GREATEST(campaign_progress.best_star,excluded.best_star),completed_time=excluded.completed_time").bind(a).bind(c).bind(di).bind(count).bind(star).bind(time(now())).execute(&mut *db).await?;
+    crate::db::query("INSERT INTO campaign_progress(account_id,chapter_id,dungeon_id,clear_count,best_star,is_unlocked,completed_time) VALUES($1,$2,$3,$4,$5,1,$6) ON CONFLICT(account_id,chapter_id,dungeon_id) DO UPDATE SET clear_count=campaign_progress.clear_count+excluded.clear_count,best_star=MAX(campaign_progress.best_star,excluded.best_star),completed_time=excluded.completed_time").bind(a).bind(c).bind(di).bind(count).bind(star).bind(time(now())).execute(&mut *db).await?;
 
     let mut out = rewards(db, s, a, reward).await?;
     // Field raids reuse legacy story chapters, but their stage unlock is carried
@@ -878,7 +878,7 @@ fn validate_selection(s: &AppState, c: i64, d: i64, codes: &[String]) -> Result<
     Ok(())
 }
 async fn grant_selection(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     def: &Value,
@@ -913,7 +913,7 @@ async fn grant_selection(
     Ok(())
 }
 pub(super) async fn select_reward(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,

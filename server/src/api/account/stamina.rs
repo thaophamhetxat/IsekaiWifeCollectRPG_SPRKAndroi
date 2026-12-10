@@ -12,7 +12,7 @@ use crate::{
 };
 use axum::{body::Bytes, extract::State, Json};
 use serde_json::{json, Value};
-use sqlx::{PgConnection};
+use crate::database::DbConn;
 use crate::db::RowExt;
 fn kind(s: &AppState, v: &str) -> Result<i64> {
     s.tables
@@ -45,7 +45,7 @@ fn constant(s: &AppState, key: &str) -> Result<i64> {
         .filter(|v| *v > 0)
         .ok_or_else(|| rule("Fail"))
 }
-async fn counter(db: &mut PgConnection, a: i64, k: i64) -> Result<Value> {
+async fn counter(db: &mut DbConn, a: i64, k: i64) -> Result<Value> {
     let v = get(db, a, "stamina_recharges", k).await?;
     let days = super::recharge::reset_days(k);
     let day = super::recharge::period(chrono::Utc::now().date_naive(), days).to_string();
@@ -61,7 +61,7 @@ async fn counter(db: &mut PgConnection, a: i64, k: i64) -> Result<Value> {
 /// The client's displayed Chicken stamina maximum: the team-level maximum plus
 /// every owned hero's AddStamina bonus. Returns (cap, recharge interval).
 pub(crate) async fn chicken_cap(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     team_level: i64,
@@ -87,16 +87,16 @@ fn chicken_cap_of(s: &AppState, team_level: i64, ids: &[i32]) -> Result<(i64, i6
             .sum::<i64>();
     Ok((cap, n(team, "RechargeStaminaSec").max(1)))
 }
-pub(crate) async fn chicken(db: &mut PgConnection, s: &AppState, a: i64) -> Result<Value> {
+pub(crate) async fn chicken(db: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
     Ok(chicken_state(db, s, a).await?.result(0))
 }
 /// The stored Chicken balance after its recharge (`chicken` without the
 /// result), so a charge can report its new balance without reading it again.
 pub(crate) struct Chicken { pub added: i64, value: i64, anchor: i64, cap: i64, interval: i64, now: i64 }
-pub(crate) async fn chicken_state(db: &mut PgConnection, s: &AppState, a: i64) -> Result<Chicken> {
+pub(crate) async fn chicken_state(db: &mut DbConn, s: &AppState, a: i64) -> Result<Chicken> {
     // The balance, its level and the owned heroes (cap bonuses) in one read.
     let row = crate::db::query(
-        "SELECT stamina,stamina_recharge_time,team_level,COALESCE((SELECT json_agg(hero_index) FROM heroes WHERE account_id=$1),'[]')::text AS heroes FROM user_info WHERE account_id=$1",
+        "SELECT stamina,stamina_recharge_time,team_level,COALESCE((SELECT json_group_array(hero_index) FROM heroes WHERE account_id=$1),'[]') AS heroes FROM user_info WHERE account_id=$1",
     )
     .bind(a)
     .fetch_one(&mut *db)
@@ -146,7 +146,7 @@ impl Chicken {
     }
 }
 pub(crate) async fn snapshot(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     k: i64,
@@ -175,7 +175,7 @@ pub(crate) async fn login(s: &AppState, a: i64) -> Result<Value> {
 }
 /// The login balances inside the caller's transaction, which holds the
 /// account lock and has initialized the inventory.
-pub(crate) async fn login_in(tx: &mut PgConnection, s: &AppState, a: i64) -> Result<Value> {
+pub(crate) async fn login_in(tx: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
     let mut out = vec![];
     for k in (1..=30).filter(|k| !matches!(k, 3 | 4 | 7)) {
         out.push(snapshot(&mut *tx, s, a, k).await?);
@@ -209,17 +209,17 @@ pub(crate) async fn locked_logins(s: &AppState, a: i64) -> Result<(Value, Value,
 }
 
 pub(crate) async fn add(
-    db: &mut PgConnection, s: &AppState, a: i64, k: i64, amount: i64,
+    db: &mut DbConn, s: &AppState, a: i64, k: i64, amount: i64,
 ) -> Result<Value> {
     add_inner(db,s,a,k,amount,false).await
 }
 pub(crate) async fn refund(
-    db: &mut PgConnection,s:&AppState,a:i64,k:i64,amount:i64,
+    db: &mut DbConn,s:&AppState,a:i64,k:i64,amount:i64,
 ) -> Result<Value> {
     add_inner(db,s,a,k,amount,true).await
 }
 async fn add_inner(
-    db:&mut PgConnection,s:&AppState,a:i64,k:i64,amount:i64,allow_overflow:bool,
+    db:&mut DbConn,s:&AppState,a:i64,k:i64,amount:i64,allow_overflow:bool,
 ) -> Result<Value> {
     if amount <= 0 { return Err(rule("InvalidCost")); }
     let before = snapshot(db,s,a,k).await?;
@@ -235,7 +235,7 @@ async fn add_inner(
         2 | 20 => { community::tickets(db,s,a,name(s,k)?,amount).await?; }
         10 => { community::guild_ticket(db,s,a,amount).await?; }
         15 => {
-            crate::db::query("UPDATE community_state SET data=sprk_json_set(data,'$.Count',$1) WHERE owner=$2 AND kind='guild_conquest_keys' AND idx=0")
+            crate::db::query("UPDATE community_state SET data=json_set(data,'$.Count',$1) WHERE owner=$2 AND kind='guild_conquest_keys' AND idx=0")
                 .bind(new).bind(a).execute(&mut *db).await?;
         }
         1 | 11 | 13 => {
@@ -254,7 +254,7 @@ async fn add_inner(
     Ok(result)
 }
 pub(crate) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,

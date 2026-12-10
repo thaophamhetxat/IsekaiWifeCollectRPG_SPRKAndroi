@@ -54,7 +54,7 @@ impl RewardPolicy {
 }
 
 async fn grant_scaled_bundle(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     index: i64,
@@ -142,7 +142,7 @@ fn group_data<'a>(s: &'a AppState, r: &Request) -> Result<&'a Value> {
     )
 }
 pub(super) async fn opening(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -469,7 +469,7 @@ mod reward_tests {
     }
 }
 pub(super) async fn validate(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -506,7 +506,7 @@ pub(super) async fn validate(
     Ok(())
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -668,7 +668,7 @@ struct Settled {
 /// default shards from the remaining gauge, and the wave-scaled bundles.
 #[allow(clippy::too_many_arguments)]
 async fn settle_run(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     group: &Value,
@@ -777,7 +777,7 @@ pub(super) fn dispatch_result(s: &AppState, job: &Value, answer: &Value) -> Resu
 /// opening cost up front, except that today's paid, unused opening covers the
 /// first run. Runs that fill no shard return their opening at collection.
 pub(super) async fn start_dispatch(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -879,7 +879,7 @@ pub(super) async fn start_dispatch(
 /// or never ran: today's opening first, when the dispatch used it, and
 /// stamina for the rest.
 pub(super) async fn settle_dispatch(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     info: &mut Value,
@@ -950,7 +950,7 @@ pub(super) async fn settle_dispatch(
 }
 
 pub(super) async fn end(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,

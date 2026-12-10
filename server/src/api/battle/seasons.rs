@@ -1,7 +1,7 @@
 use super::*;
 use crate::models::item::ItemGrant;
 
-async fn world_boss_total(db:&mut PgConnection,id:i64,season:i64)->Result<i64> {
+async fn world_boss_total(db:&mut DbConn,id:i64,season:i64)->Result<i64> {
     // Keep individual scores exact; cap only the shared display total when
     // multiple players' best scores exceed the signed 64-bit wire format.
     let scores = crate::db::query_scalar::<i64>("SELECT MAX(score) FROM battle_scores WHERE family='world_boss' AND boss=$1 AND season=$2 GROUP BY account")
@@ -10,7 +10,7 @@ async fn world_boss_total(db:&mut PgConnection,id:i64,season:i64)->Result<i64> {
 }
 
 
-async fn participation_reward(db: &mut PgConnection, s: &AppState, a: i64, id: i64, damage: i64, reward: &mut Rewards) -> Result<()> {
+async fn participation_reward(db: &mut DbConn, s: &AppState, a: i64, id: i64, damage: i64, reward: &mut Rewards) -> Result<()> {
     let tier=s.tables.battle.rows("WorldBossScoreReward").iter().find(|r|
         n(r,"WorldBossIndex")==id && damage>=n(r,"MinScore") &&
         (n(r,"MaxScore")==0 || damage<=n(r,"MaxScore")))
@@ -90,7 +90,7 @@ fn source<'a>(s: &'a AppState, family: &str, id: i64) -> Result<&'a Value> {
 /// `Until` (`python server/gm.py world-boss`).
 const WORLD_BOSS_OVERRIDE: &str = "world_boss_override";
 
-async fn world_boss_override(db: &mut PgConnection, s: &AppState) -> Result<Option<i64>> {
+async fn world_boss_override(db: &mut DbConn, s: &AppState) -> Result<Option<i64>> {
     let v = get(db, 0, WORLD_BOSS_OVERRIDE, 0).await?;
     let id = n(&v, "Index");
     Ok((id > 0 && n(&v, "Until") > now() && source(s, "world_boss", id).is_ok_and(|d| d["IsGlobal"] == true)).then_some(id))
@@ -98,7 +98,7 @@ async fn world_boss_override(db: &mut PgConnection, s: &AppState) -> Result<Opti
 
 /// GM: force the global World Boss `index` for `hours`, or 0 to follow the
 /// rotation again. Returns the current boss and the global bosses to pick from.
-pub(crate) async fn set_world_boss_override(db: &mut PgConnection, s: &AppState, index: Option<i64>, hours: i64) -> Result<Value> {
+pub(crate) async fn set_world_boss_override(db: &mut DbConn, s: &AppState, index: Option<i64>, hours: i64) -> Result<Value> {
     if let Some(index) = index {
         if index == 0 {
             put(db, 0, WORLD_BOSS_OVERRIDE, 0, &json!({})).await?;
@@ -191,7 +191,7 @@ mod global_schedule_tests {
     }
 }
 
-async fn boss(db: &mut PgConnection, s: &AppState, family: &str, id: i64) -> Result<Value> {
+async fn boss(db: &mut DbConn, s: &AppState, family: &str, id: i64) -> Result<Value> {
     let def = source(s, family, id)?;
     if family == "event_world_boss" && def["IsOpen"] != true {
         return Err(rule("WorldBossNotActive"));
@@ -219,7 +219,7 @@ async fn boss(db: &mut PgConnection, s: &AppState, family: &str, id: i64) -> Res
     Ok(v)
 }
 pub(super) async fn validate(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -254,7 +254,7 @@ pub(super) async fn validate(
     Ok(())
 }
 pub(super) async fn enter(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -295,7 +295,7 @@ pub(super) async fn enter(
     Ok(())
 }
 async fn score(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     family: &str,
     id: i64,
     season: i64,
@@ -337,7 +337,7 @@ mod daily_best_tests {
         for (boss,season,account,date,damage) in [(3,1,7,"2030-01-02",80),(4,1,7,"2030-01-01",90),(3,2,7,"2030-01-01",95),(3,1,8,"2030-01-01",70)] {
             score(&mut c,"world_boss",boss,season,account,damage,20,date).await.unwrap();
         }
-        assert_eq!(crate::db::query_scalar::<i64>("SELECT SUM(score)::bigint FROM battle_scores WHERE family='world_boss' AND boss=3 AND season=1 AND account=7").fetch_one(&mut *c).await.unwrap(),280);
+        assert_eq!(crate::db::query_scalar::<i64>("SELECT SUM(score) FROM battle_scores WHERE family='world_boss' AND boss=3 AND season=1 AND account=7").fetch_one(&mut *c).await.unwrap(),280);
         for damage in [100,50] {score(&mut c,"event_world_boss",3,1,7,damage,20,"2030-01-01").await.unwrap();}
         assert_eq!(crate::db::query_scalar::<i64>("SELECT score FROM battle_scores WHERE family='event_world_boss'").fetch_one(&mut *c).await.unwrap(),150);
     }
@@ -424,7 +424,7 @@ fn native_world_boss_damage(end: &Request) -> Result<i64> {
 }
 
 pub(super) async fn finish(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -529,7 +529,7 @@ pub(super) async fn finish(
     Ok(())
 }
 async fn rankers(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     family: &str,
     id: i64,
     season: i64,
@@ -537,15 +537,15 @@ async fn rankers(
     // Daily bests remain available for participation/daily views. Weekly rank
     // uses one winning run, including that run's time, rather than their sum.
     let query=if family=="world_boss" {
-        "WITH best AS (SELECT account,score,battle_time,ROW_NUMBER() OVER (PARTITION BY account ORDER BY score DESC,day ASC) place FROM battle_scores WHERE family=$1 AND boss=$2 AND season=$3) SELECT b.account,b.score,b.battle_time,sprk_display_nick(a.account_id,a.nick) AS nick,u.avatar_hero_index FROM best b JOIN accounts a ON a.account_id=b.account JOIN user_info u ON u.account_id=b.account WHERE b.place=1 AND b.score>0 ORDER BY b.score DESC,b.account"
+        "WITH best AS (SELECT account,score,battle_time,ROW_NUMBER() OVER (PARTITION BY account ORDER BY score DESC,day ASC) place FROM battle_scores WHERE family=$1 AND boss=$2 AND season=$3) SELECT b.account,b.score,b.battle_time,(CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,u.avatar_hero_index FROM best b JOIN accounts a ON a.account_id=b.account JOIN user_info u ON u.account_id=b.account WHERE b.place=1 AND b.score>0 ORDER BY b.score DESC,b.account"
     } else {
-        "SELECT b.account,SUM(b.score)::bigint score,SUM(b.battle_time)::bigint battle_time,sprk_display_nick(a.account_id,a.nick) AS nick,u.avatar_hero_index FROM battle_scores b JOIN accounts a ON a.account_id=b.account JOIN user_info u ON u.account_id=b.account WHERE b.family=$1 AND b.boss=$2 AND b.season=$3 GROUP BY b.account,a.account_id,u.account_id HAVING SUM(b.score)::bigint>0 ORDER BY score DESC,b.account"
+        "SELECT b.account,SUM(b.score) score,SUM(b.battle_time) battle_time,(CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,u.avatar_hero_index FROM battle_scores b JOIN accounts a ON a.account_id=b.account JOIN user_info u ON u.account_id=b.account WHERE b.family=$1 AND b.boss=$2 AND b.season=$3 GROUP BY b.account,a.account_id,u.account_id HAVING SUM(b.score)>0 ORDER BY score DESC,b.account"
     };
     let rows=crate::db::query(query).bind(family).bind(id).bind(season).fetch_all(db).await?;
     Ok(rows.iter().enumerate().map(|(i,r)|json!({"Rank":i+1,"AccountId":r.get::<i64,_>("account"),"Nick":r.get::<String,_>("nick"),"Score":r.get::<i64,_>("score"),"CurrentScore":r.get::<i64,_>("score"),"BattleTime":r.get::<i64,_>("battle_time"),"CurrentBattleTime":r.get::<i64,_>("battle_time"),"AvatarHeroIndex":r.get::<i64,_>("avatar_hero_index"),"CountryCode":"","ServerGroup":"Local"})).collect())
 }
 pub(super) async fn execute(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -608,7 +608,7 @@ pub(super) async fn execute(
     }
     if action.contains("daily_score") || action.contains("score_info") {
         let aggregate=if family=="world_boss" {"MAX"} else {"SUM"};
-        let score:i64=crate::db::query_scalar(sqlx::AssertSqlSafe(format!("SELECT COALESCE({aggregate}(score),0)::bigint FROM battle_scores WHERE family=$1 AND boss=$2 AND season=$3 AND account=$4 AND ($5=0 OR day=$6)"))).bind(family).bind(id).bind(season).bind(a).bind(if action.contains("daily"){1}else{0}).bind(day()).fetch_one(&mut *db).await?;
+        let score:i64=crate::db::query_scalar(sqlx::AssertSqlSafe(format!("SELECT COALESCE({aggregate}(score),0) FROM battle_scores WHERE family=$1 AND boss=$2 AND season=$3 AND account=$4 AND ($5=0 OR day=$6)"))).bind(family).bind(id).bind(season).bind(a).bind(if action.contains("daily"){1}else{0}).bind(day()).fetch_one(&mut *db).await?;
         let participated=score>0 || (family=="world_boss" && crate::db::query_scalar::<bool>("SELECT EXISTS(SELECT 1 FROM battle_reward_claims WHERE account=$1 AND kind='world_boss_participation' AND idx=$2 AND period=$3)")
             .bind(a).bind(id).bind(format!("{season}:{}",day())).fetch_one(&mut *db).await?);
         out[if action.contains("daily") {
@@ -647,7 +647,7 @@ pub(super) async fn execute(
                 .find(|v| n(v, "AccountId") == a)
                 .unwrap_or(Value::Null);
             if family == "world_boss" && out["RankInfo"].is_null() {
-                let player = crate::db::query("SELECT sprk_display_nick(a.account_id,a.nick) AS nick,a.country_code,u.avatar_hero_index FROM accounts a JOIN user_info u ON u.account_id=a.account_id WHERE a.account_id=$1")
+                let player = crate::db::query("SELECT (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,a.country_code,u.avatar_hero_index FROM accounts a JOIN user_info u ON u.account_id=a.account_id WHERE a.account_id=$1")
                     .bind(a).fetch_one(&mut *db).await?;
                 out["RankInfo"] = json!({"Rank":-1,"AccountId":a,"Nick":player.get::<String,_>("nick"),
                     "Score":0,"AvatarHeroIndex":player.get::<i64,_>("avatar_hero_index"),
@@ -661,10 +661,10 @@ pub(super) async fn execute(
 
 // Settle closed daily/season records lazily into the existing persistent mailbox.
 // The ledger and mail are written in the same transaction, including after reconnect.
-pub(super) async fn settle(db: &mut PgConnection, s: &AppState, a: i64) -> Result<()> {
+pub(super) async fn settle(db: &mut DbConn, s: &AppState, a: i64) -> Result<()> {
     let legacy_bosses=json!(s.tables.battle.rows("WorldBoss").iter()
         .filter(|r|r["IsGlobal"]!=true).map(|r|n(r,"Index")).collect::<Vec<_>>()).to_string();
-    let records=crate::db::query("SELECT family,boss,season,day,score FROM battle_scores b WHERE account=$1 AND ((family='world_boss' AND boss IN (SELECT sprk_json_ints($2)) AND day<$3 AND NOT EXISTS(SELECT 1 FROM battle_reward_claims c WHERE c.account=b.account AND c.kind='world_boss_daily' AND c.idx=b.boss AND c.period=CAST(b.season AS TEXT)||':'||b.day)) OR (family IN ('world_boss','challenge') AND season<=$4 AND NOT EXISTS(SELECT 1 FROM battle_reward_claims c WHERE c.account=b.account AND c.kind=b.family||'_season' AND c.idx=b.boss AND c.period=CAST(b.season AS TEXT)))) ORDER BY season,day LIMIT 500").bind(a).bind(legacy_bosses).bind(day()).bind(world_boss_season(s).0.max(season(s).0)).fetch_all(&mut *db).await?;
+    let records=crate::db::query("SELECT family,boss,season,day,score FROM battle_scores b WHERE account=$1 AND ((family='world_boss' AND boss IN (SELECT value FROM json_each($2)) AND day<$3 AND NOT EXISTS(SELECT 1 FROM battle_reward_claims c WHERE c.account=b.account AND c.kind='world_boss_daily' AND c.idx=b.boss AND c.period=CAST(b.season AS TEXT)||':'||b.day)) OR (family IN ('world_boss','challenge') AND season<=$4 AND NOT EXISTS(SELECT 1 FROM battle_reward_claims c WHERE c.account=b.account AND c.kind=b.family||'_season' AND c.idx=b.boss AND c.period=CAST(b.season AS TEXT)))) ORDER BY season,day LIMIT 500").bind(a).bind(legacy_bosses).bind(day()).bind(world_boss_season(s).0.max(season(s).0)).fetch_all(&mut *db).await?;
     for record in records {
         let family: String = record.get("family");
         let id: i64 = record.get("boss");
@@ -752,7 +752,7 @@ pub(super) struct SeasonClaim<'a> {
 }
 
 pub(super) async fn deliver(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     identity: SeasonClaim<'_>,

@@ -678,7 +678,7 @@ fn retry_inbox(peer: &mut RetryPeer) -> (Vec<String>, Vec<Value>) {
 }
 
 async fn retry_holds(s: &AppState) -> Vec<(i64,i64)> {
-    crate::db::query_as("SELECT account,SUM(amount)::bigint FROM battle_entry_holds GROUP BY account ORDER BY account").fetch_all(&s.db).await.unwrap()
+    crate::db::query_as("SELECT account,SUM(amount) FROM battle_entry_holds GROUP BY account ORDER BY account").fetch_all(&s.db).await.unwrap()
 }
 
 #[tokio::test]

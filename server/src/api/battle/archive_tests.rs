@@ -50,7 +50,7 @@ async fn defeated_archive_monsters_are_recorded_returned_and_listed_at_login() {
     let won = battle(&s, &u, "Completed=true&Star=3&AliveHeroIndices=[1]").await;
     assert!(won.get("ReservedPlayerArchiveInfos").is_none(), "{won}");
 
-    let stored: Vec<(i64, i64)> = crate::db::query_as("SELECT archive_type::bigint,monster FROM monster_archive WHERE account_id=$1")
+    let stored: Vec<(i64, i64)> = crate::db::query_as("SELECT archive_type,monster FROM monster_archive WHERE account_id=$1")
         .bind(a).fetch_all(&s.db).await.unwrap();
     assert_eq!(stored, vec![(7, 21001)]);
     assert_eq!(without_time(&login_archive(&s).await), json!([monster_info(7, "21001")]));

@@ -1,57 +1,71 @@
-//! SQLite-compatible row decoding on PostgreSQL.
+//! SQLite row decoding & uniform bind wrapper.
 //!
-//! SQLite stores integers as one 64-bit type and sqlx's SQLite driver decodes
-//! them into any Rust integer or `bool`. sqlx's PostgreSQL driver is strict:
-//! `i32` only from `integer`, `bool` only from `boolean`, `i64` only from
-//! `bigint`. The game code decodes `bigint` columns into `i32`, `u8` and `bool`
-//! fields, and SQL integer literals (`SELECT 1`) arrive as `integer`.
-//!
-//! `query_scalar` / `query_as` here are drop-in replacements for the sqlx
-//! functions, and `RowExt` replaces `sqlx::Row::get` / `try_get`. They decode
-//! any integer type into any integer type (range-checked), integers into
-//! `bool` (non-zero) and `f64`, and JSON text into `serde_json::Value`.
+//! Preserves the `crate::db::{query, query_as, query_scalar, RowExt, Bind}` API
+//! across the server while targeting `sqlx::Sqlite`.
+
 use sqlx::{
-    postgres::{PgArguments, PgRow, PgValueRef},
-    ColumnIndex, Encode, Error, Executor, Postgres, Row, Type, TypeInfo, ValueRef,
+    sqlite::{SqliteArguments, SqliteQueryResult, SqliteRow, SqliteValueRef},
+    ColumnIndex, Encode, Error, Executor, Row, Sqlite, Type, TypeInfo, ValueRef,
 };
 use std::{fmt::Debug, marker::PhantomData};
 
 fn decode_error<I: Debug>(index: I, message: String) -> Error {
-    Error::ColumnDecode { index: format!("{index:?}"), source: message.into() }
+    Error::ColumnDecode {
+        index: format!("{index:?}"),
+        source: message.into(),
+    }
 }
 
-fn raw<I: ColumnIndex<PgRow> + Debug + Copy>(row: &PgRow, index: I) -> Result<Option<PgValueRef<'_>>, Error> {
+fn raw<I: ColumnIndex<SqliteRow> + Debug + Copy>(
+    row: &SqliteRow,
+    index: I,
+) -> Result<Option<SqliteValueRef<'_>>, Error> {
     let value = row.try_get_raw(index)?;
     Ok(if value.is_null() { None } else { Some(value) })
 }
 
-/// A Rust value decodable from one column with SQLite's leniency.
+/// A Rust value decodable from one SQLite column.
 pub(crate) trait Column: Sized {
-    fn column<I: ColumnIndex<PgRow> + Debug + Copy>(row: &PgRow, index: I) -> Result<Self, Error>;
+    fn column<I: ColumnIndex<SqliteRow> + Debug + Copy>(
+        row: &SqliteRow,
+        index: I,
+    ) -> Result<Self, Error>;
 }
 
-/// The column as a 64-bit integer, whatever its integer width.
-fn int<I: ColumnIndex<PgRow> + Debug + Copy>(row: &PgRow, index: I) -> Result<Option<i64>, Error> {
-    let Some(value) = raw(row, index)? else { return Ok(None) };
+/// The column as a 64-bit integer.
+fn int<I: ColumnIndex<SqliteRow> + Debug + Copy>(
+    row: &SqliteRow,
+    index: I,
+) -> Result<Option<i64>, Error> {
+    let Some(value) = raw(row, index)? else {
+        return Ok(None);
+    };
     let kind = value.type_info().name().to_owned();
     Ok(Some(match kind.as_str() {
-        "INT8" => Row::try_get::<i64, _>(row, index)?,
-        "INT4" => Row::try_get::<i32, _>(row, index)?.into(),
-        "INT2" => Row::try_get::<i16, _>(row, index)?.into(),
-        "BOOL" => Row::try_get::<bool, _>(row, index)?.into(),
-        other => return Err(decode_error(index, format!(
-            "expected an integer column, found {other} (cast it to bigint in SQL)"))),
+        "INTEGER" | "INT" | "INT4" | "INT8" | "BIGINT" | "NUMERIC" => {
+            Row::try_get::<i64, _>(row, index)?
+        }
+        "BOOLEAN" | "BOOL" => i64::from(Row::try_get::<bool, _>(row, index)?),
+        other => {
+            return Err(decode_error(
+                index,
+                format!("expected an integer column, found {other}"),
+            ))
+        }
     }))
 }
 
 fn required<T, I: Debug>(index: I, value: Option<T>) -> Result<T, Error> {
-    value.ok_or_else(|| Error::ColumnDecode { index: format!("{index:?}"), source: "unexpected NULL".into() })
+    value.ok_or_else(|| Error::ColumnDecode {
+        index: format!("{index:?}"),
+        source: "unexpected NULL".into(),
+    })
 }
 
 macro_rules! integer_column {
     ($($t:ty),*) => {$(
         impl Column for $t {
-            fn column<I: ColumnIndex<PgRow> + Debug + Copy>(row: &PgRow, index: I) -> Result<Self, Error> {
+            fn column<I: ColumnIndex<SqliteRow> + Debug + Copy>(row: &SqliteRow, index: I) -> Result<Self, Error> {
                 let value = required(index, int(row, index)?)?;
                 <$t>::try_from(value).map_err(|_| decode_error(index, format!("{value} is out of range for {}", stringify!($t))))
             }
@@ -61,59 +75,73 @@ macro_rules! integer_column {
 integer_column!(i64, i32, i16, i8, u64, u32, u16, u8, usize, isize);
 
 impl Column for bool {
-    fn column<I: ColumnIndex<PgRow> + Debug + Copy>(row: &PgRow, index: I) -> Result<Self, Error> {
+    fn column<I: ColumnIndex<SqliteRow> + Debug + Copy>(
+        row: &SqliteRow,
+        index: I,
+    ) -> Result<Self, Error> {
         Ok(required(index, int(row, index)?)? != 0)
     }
 }
 
 impl Column for f64 {
-    fn column<I: ColumnIndex<PgRow> + Debug + Copy>(row: &PgRow, index: I) -> Result<Self, Error> {
+    fn column<I: ColumnIndex<SqliteRow> + Debug + Copy>(
+        row: &SqliteRow,
+        index: I,
+    ) -> Result<Self, Error> {
         let value = required(index, raw(row, index)?)?;
         match value.type_info().name() {
-            "FLOAT8" => Row::try_get::<f64, _>(row, index),
-            "FLOAT4" => Row::try_get::<f32, _>(row, index).map(f64::from),
+            "REAL" | "FLOAT" | "DOUBLE" => Row::try_get::<f64, _>(row, index),
             _ => Ok(required(index, int(row, index)?)? as f64),
         }
     }
 }
 
 impl Column for f32 {
-    fn column<I: ColumnIndex<PgRow> + Debug + Copy>(row: &PgRow, index: I) -> Result<Self, Error> {
+    fn column<I: ColumnIndex<SqliteRow> + Debug + Copy>(
+        row: &SqliteRow,
+        index: I,
+    ) -> Result<Self, Error> {
         f64::column(row, index).map(|v| v as f32)
     }
 }
 
 impl Column for String {
-    fn column<I: ColumnIndex<PgRow> + Debug + Copy>(row: &PgRow, index: I) -> Result<Self, Error> {
-        let value = required(index, raw(row, index)?)?;
-        match value.type_info().name() {
-            "JSON" | "JSONB" => Row::try_get::<serde_json::Value, _>(row, index).map(|v| v.to_string()),
-            _ => Row::try_get::<String, _>(row, index),
-        }
+    fn column<I: ColumnIndex<SqliteRow> + Debug + Copy>(
+        row: &SqliteRow,
+        index: I,
+    ) -> Result<Self, Error> {
+        let _ = required(index, raw(row, index)?)?;
+        Row::try_get::<String, _>(row, index)
     }
 }
 
 impl Column for serde_json::Value {
-    fn column<I: ColumnIndex<PgRow> + Debug + Copy>(row: &PgRow, index: I) -> Result<Self, Error> {
-        let value = required(index, raw(row, index)?)?;
-        match value.type_info().name() {
-            "JSON" | "JSONB" => Row::try_get::<serde_json::Value, _>(row, index),
-            _ => {
-                let text = Row::try_get::<String, _>(row, index)?;
-                serde_json::from_str(&text).map_err(|e| decode_error(index, format!("invalid JSON: {e}")))
-            }
-        }
+    fn column<I: ColumnIndex<SqliteRow> + Debug + Copy>(
+        row: &SqliteRow,
+        index: I,
+    ) -> Result<Self, Error> {
+        let _ = required(index, raw(row, index)?)?;
+        let text = Row::try_get::<String, _>(row, index)?;
+        serde_json::from_str(&text)
+            .map_err(|e| decode_error(index, format!("invalid JSON: {e}")))
     }
 }
 
 impl Column for Vec<u8> {
-    fn column<I: ColumnIndex<PgRow> + Debug + Copy>(row: &PgRow, index: I) -> Result<Self, Error> {
+    fn column<I: ColumnIndex<SqliteRow> + Debug + Copy>(
+        row: &SqliteRow,
+        index: I,
+    ) -> Result<Self, Error> {
+        let _ = required(index, raw(row, index)?)?;
         Row::try_get::<Vec<u8>, _>(row, index)
     }
 }
 
 impl<T: Column> Column for Option<T> {
-    fn column<I: ColumnIndex<PgRow> + Debug + Copy>(row: &PgRow, index: I) -> Result<Self, Error> {
+    fn column<I: ColumnIndex<SqliteRow> + Debug + Copy>(
+        row: &SqliteRow,
+        index: I,
+    ) -> Result<Self, Error> {
         match raw(row, index)? {
             None => Ok(None),
             Some(_) => T::column(row, index).map(Some),
@@ -123,13 +151,13 @@ impl<T: Column> Column for Option<T> {
 
 /// A whole row decodable into a tuple, column by column.
 pub(crate) trait Columns: Sized {
-    fn columns(row: &PgRow) -> Result<Self, Error>;
+    fn columns(row: &SqliteRow) -> Result<Self, Error>;
 }
 
 macro_rules! tuple_columns {
     ($($t:ident $i:tt),+) => {
         impl<$($t: Column),+> Columns for ($($t,)+) {
-            fn columns(row: &PgRow) -> Result<Self, Error> {
+            fn columns(row: &SqliteRow) -> Result<Self, Error> {
                 Ok(($($t::column(row, $i as usize)?,)+))
             }
         }
@@ -155,98 +183,127 @@ tuple_columns!(A 0, B 1, C 2, D 3, E 4, F 5, G 6, H 7, J 8, K 9, L 10, M 11, N 1
 /// `row.get(..)` / `row.try_get(..)` with SQLite's leniency. Import this
 /// instead of `sqlx::Row`.
 pub(crate) trait RowExt {
-    fn get<T: Column, I: ColumnIndex<PgRow> + Debug + Copy>(&self, index: I) -> T;
-    fn try_get<T: Column, I: ColumnIndex<PgRow> + Debug + Copy>(&self, index: I) -> Result<T, Error>;
+    fn get<T: Column, I: ColumnIndex<SqliteRow> + Debug + Copy>(&self, index: I) -> T;
+    fn try_get<T: Column, I: ColumnIndex<SqliteRow> + Debug + Copy>(
+        &self,
+        index: I,
+    ) -> Result<T, Error>;
 }
 
-impl RowExt for PgRow {
+impl RowExt for SqliteRow {
     #[track_caller]
-    fn get<T: Column, I: ColumnIndex<PgRow> + Debug + Copy>(&self, index: I) -> T {
+    fn get<T: Column, I: ColumnIndex<SqliteRow> + Debug + Copy>(&self, index: I) -> T {
         T::column(self, index).unwrap_or_else(|e| panic!("{e}"))
     }
-    fn try_get<T: Column, I: ColumnIndex<PgRow> + Debug + Copy>(&self, index: I) -> Result<T, Error> {
+    fn try_get<T: Column, I: ColumnIndex<SqliteRow> + Debug + Copy>(
+        &self,
+        index: I,
+    ) -> Result<T, Error> {
         T::column(self, index)
     }
 }
 
 /// How a mapped query turns a row into `O`.
 pub(crate) trait Mapping<O> {
-    fn map(row: &PgRow) -> Result<O, Error>;
+    fn map(row: &SqliteRow) -> Result<O, Error>;
 }
 pub(crate) struct Scalar;
 pub(crate) struct Tuple;
 impl<O: Column> Mapping<O> for Scalar {
-    fn map(row: &PgRow) -> Result<O, Error> { O::column(row, 0usize) }
+    fn map(row: &SqliteRow) -> Result<O, Error> {
+        O::column(row, 0usize)
+    }
 }
 impl<O: Columns> Mapping<O> for Tuple {
-    fn map(row: &PgRow) -> Result<O, Error> { O::columns(row) }
+    fn map(row: &SqliteRow) -> Result<O, Error> {
+        O::columns(row)
+    }
 }
 
 /// A query whose rows are decoded with `M`. Mirrors the sqlx builder API.
 #[must_use = "query must be executed to affect database"]
 pub(crate) struct Mapped<O, M> {
-    inner: sqlx::query::Query<'static, Postgres, PgArguments>,
+    inner: sqlx::query::Query<'static, Sqlite, SqliteArguments>,
     _out: PhantomData<fn() -> (O, M)>,
 }
 
 /// Drop-in for `sqlx::query_scalar`: decodes the first column.
 pub(crate) fn query_scalar<O: Column>(sql: impl sqlx::SqlSafeStr) -> Mapped<O, Scalar> {
-    Mapped { inner: sqlx::query(sql), _out: PhantomData }
+    Mapped {
+        inner: sqlx::query(sql),
+        _out: PhantomData,
+    }
 }
 
 /// Drop-in for `sqlx::query_as` with tuple outputs.
 pub(crate) fn query_as<O: Columns>(sql: impl sqlx::SqlSafeStr) -> Mapped<O, Tuple> {
-    Mapped { inner: sqlx::query(sql), _out: PhantomData }
+    Mapped {
+        inner: sqlx::query(sql),
+        _out: PhantomData,
+    }
 }
 
 impl<O: Send + Unpin + 'static, M: Mapping<O>> Mapped<O, M> {
-    pub(crate) fn bind<'t, T: Bind<'t>>(mut self, value: T) -> Self {
+    pub(crate) fn bind<T: Bind>(mut self, value: T) -> Self {
         self.inner = self.inner.bind(value.into_bind());
         self
     }
 
     pub(crate) async fn fetch_all<'e, 'c: 'e, E>(self, executor: E) -> Result<Vec<O>, Error>
-    where E: 'e + Executor<'c, Database = Postgres> {
-        self.inner.try_map(|row: PgRow| M::map(&row)).fetch_all(executor).await
+    where
+        E: 'e + Executor<'c, Database = Sqlite>,
+    {
+        self.inner
+            .try_map(|row: SqliteRow| M::map(&row))
+            .fetch_all(executor)
+            .await
     }
 
     pub(crate) async fn fetch_one<'e, 'c: 'e, E>(self, executor: E) -> Result<O, Error>
-    where E: 'e + Executor<'c, Database = Postgres> {
-        self.inner.try_map(|row: PgRow| M::map(&row)).fetch_one(executor).await
+    where
+        E: 'e + Executor<'c, Database = Sqlite>,
+    {
+        self.inner
+            .try_map(|row: SqliteRow| M::map(&row))
+            .fetch_one(executor)
+            .await
     }
 
-    pub(crate) async fn fetch_optional<'e, 'c: 'e, E>(self, executor: E) -> Result<Option<O>, Error>
-    where E: 'e + Executor<'c, Database = Postgres> {
-        self.inner.try_map(|row: PgRow| M::map(&row)).fetch_optional(executor).await
+    pub(crate) async fn fetch_optional<'e, 'c: 'e, E>(
+        self,
+        executor: E,
+    ) -> Result<Option<O>, Error>
+    where
+        E: 'e + Executor<'c, Database = Sqlite>,
+    {
+        self.inner
+            .try_map(|row: SqliteRow| M::map(&row))
+            .fetch_optional(executor)
+            .await
     }
 }
 
-/// A value bound the way SQLite stored it. Every integer width and `bool`
-/// binds as `bigint` (SQLite had one integer type and stored booleans as
-/// 0/1), and JSON values bind as text. This also keeps one parameter type
-/// per SQL text: sqlx caches prepared statements by SQL, and two call sites
-/// binding `i32` and `i64` to the same statement would otherwise fail with
-/// "incorrect binary data format".
-pub(crate) trait Bind<'a> {
-    type Out: Encode<'a, Postgres> + Type<Postgres> + 'a;
+/// Owned value binding for SQLite so `Query` and `Mapped` remain `'static`.
+pub(crate) trait Bind {
+    type Out: Encode<'static, Sqlite> + Type<Sqlite> + 'static;
     fn into_bind(self) -> Self::Out;
 }
 
 macro_rules! bind_int {
     ($($t:ty),*) => {$(
-        impl<'a> Bind<'a> for $t {
+        impl Bind for $t {
             type Out = i64;
             fn into_bind(self) -> i64 { i64::try_from(self).unwrap_or(i64::MAX) }
         }
-        impl<'a> Bind<'a> for &'a $t {
+        impl Bind for &$t {
             type Out = i64;
             fn into_bind(self) -> i64 { i64::try_from(*self).unwrap_or(i64::MAX) }
         }
-        impl<'a> Bind<'a> for Option<$t> {
+        impl Bind for Option<$t> {
             type Out = Option<i64>;
             fn into_bind(self) -> Option<i64> { self.map(|v| i64::try_from(v).unwrap_or(i64::MAX)) }
         }
-        impl<'a> Bind<'a> for &'a Option<$t> {
+        impl Bind for &Option<$t> {
             type Out = Option<i64>;
             fn into_bind(self) -> Option<i64> { self.map(|v| i64::try_from(v).unwrap_or(i64::MAX)) }
         }
@@ -254,26 +311,32 @@ macro_rules! bind_int {
 }
 bind_int!(i64, i32, i16, i8, u64, u32, u16, u8, usize, isize);
 
-impl<'a> Bind<'a> for bool {
+impl Bind for bool {
     type Out = i64;
-    fn into_bind(self) -> i64 { i64::from(self) }
+    fn into_bind(self) -> i64 {
+        i64::from(self)
+    }
 }
-impl<'a> Bind<'a> for &'a bool {
+impl Bind for &bool {
     type Out = i64;
-    fn into_bind(self) -> i64 { i64::from(*self) }
+    fn into_bind(self) -> i64 {
+        i64::from(*self)
+    }
 }
-impl<'a> Bind<'a> for Option<bool> {
+impl Bind for Option<bool> {
     type Out = Option<i64>;
-    fn into_bind(self) -> Option<i64> { self.map(i64::from) }
+    fn into_bind(self) -> Option<i64> {
+        self.map(i64::from)
+    }
 }
 
 macro_rules! bind_float {
     ($($t:ty),*) => {$(
-        impl<'a> Bind<'a> for $t {
+        impl Bind for $t {
             type Out = f64;
             fn into_bind(self) -> f64 { f64::from(self) }
         }
-        impl<'a> Bind<'a> for &'a $t {
+        impl Bind for &$t {
             type Out = f64;
             fn into_bind(self) -> f64 { f64::from(*self) }
         }
@@ -281,74 +344,134 @@ macro_rules! bind_float {
 }
 bind_float!(f64, f32);
 
-macro_rules! bind_as_is {
-    ($($t:ty),*) => {$(
-        impl<'a> Bind<'a> for $t {
-            type Out = $t;
-            fn into_bind(self) -> $t { self }
-        }
-    )*};
-}
-bind_as_is!(String, Option<String>, &'a str, Option<&'a str>, Vec<u8>, Option<Vec<u8>>, &'a [u8]);
-
-impl<'a> Bind<'a> for &'a String {
-    type Out = &'a str;
-    fn into_bind(self) -> &'a str { self.as_str() }
-}
-impl<'a> Bind<'a> for &'a &'a str {
-    type Out = &'a str;
-    fn into_bind(self) -> &'a str { self }
-}
-impl<'a> Bind<'a> for &'a Option<String> {
-    type Out = Option<&'a str>;
-    fn into_bind(self) -> Option<&'a str> { self.as_deref() }
-}
-impl<'a> Bind<'a> for &'a Vec<u8> {
-    type Out = &'a [u8];
-    fn into_bind(self) -> &'a [u8] { self.as_slice() }
-}
-impl<'a> Bind<'a> for serde_json::Value {
+impl Bind for String {
     type Out = String;
-    fn into_bind(self) -> String { self.to_string() }
+    fn into_bind(self) -> String {
+        self
+    }
 }
-impl<'a> Bind<'a> for &'a serde_json::Value {
+impl Bind for Option<String> {
+    type Out = Option<String>;
+    fn into_bind(self) -> Option<String> {
+        self
+    }
+}
+impl Bind for &String {
     type Out = String;
-    fn into_bind(self) -> String { self.to_string() }
+    fn into_bind(self) -> String {
+        self.clone()
+    }
+}
+impl Bind for &Option<String> {
+    type Out = Option<String>;
+    fn into_bind(self) -> Option<String> {
+        self.clone()
+    }
+}
+impl Bind for &str {
+    type Out = String;
+    fn into_bind(self) -> String {
+        self.to_owned()
+    }
+}
+impl Bind for &&str {
+    type Out = String;
+    fn into_bind(self) -> String {
+        (*self).to_owned()
+    }
+}
+impl Bind for Option<&str> {
+    type Out = Option<String>;
+    fn into_bind(self) -> Option<String> {
+        self.map(str::to_owned)
+    }
+}
+impl Bind for Vec<u8> {
+    type Out = Vec<u8>;
+    fn into_bind(self) -> Vec<u8> {
+        self
+    }
+}
+impl Bind for Option<Vec<u8>> {
+    type Out = Option<Vec<u8>>;
+    fn into_bind(self) -> Option<Vec<u8>> {
+        self
+    }
+}
+impl Bind for &Vec<u8> {
+    type Out = Vec<u8>;
+    fn into_bind(self) -> Vec<u8> {
+        self.clone()
+    }
+}
+impl Bind for &[u8] {
+    type Out = Vec<u8>;
+    fn into_bind(self) -> Vec<u8> {
+        self.to_vec()
+    }
+}
+impl Bind for serde_json::Value {
+    type Out = String;
+    fn into_bind(self) -> String {
+        self.to_string()
+    }
+}
+impl Bind for &serde_json::Value {
+    type Out = String;
+    fn into_bind(self) -> String {
+        self.to_string()
+    }
 }
 
-/// Drop-in for `sqlx::query` with SQLite-compatible binds (see `Bind`).
+/// Drop-in for `sqlx::query` with SQLite binds.
 #[must_use = "query must be executed to affect database"]
 pub(crate) struct Query {
-    inner: sqlx::query::Query<'static, Postgres, PgArguments>,
+    inner: sqlx::query::Query<'static, Sqlite, SqliteArguments>,
 }
 
 pub(crate) fn query(sql: impl sqlx::SqlSafeStr) -> Query {
-    Query { inner: sqlx::query(sql) }
+    Query {
+        inner: sqlx::query(sql),
+    }
 }
 
 impl Query {
-    pub(crate) fn bind<'t, T: Bind<'t>>(mut self, value: T) -> Self {
+    pub(crate) fn bind<T: Bind>(mut self, value: T) -> Self {
         self.inner = self.inner.bind(value.into_bind());
         self
     }
 
-    pub(crate) async fn execute<'e, 'c: 'e, E>(self, executor: E) -> Result<sqlx::postgres::PgQueryResult, Error>
-    where E: 'e + Executor<'c, Database = Postgres> {
+    pub(crate) async fn execute<'e, 'c: 'e, E>(
+        self,
+        executor: E,
+    ) -> Result<SqliteQueryResult, Error>
+    where
+        E: 'e + Executor<'c, Database = Sqlite>,
+    {
         self.inner.execute(executor).await
     }
 
-    pub(crate) async fn fetch_all<'e, 'c: 'e, E>(self, executor: E) -> Result<Vec<PgRow>, Error>
-    where E: 'e + Executor<'c, Database = Postgres> {
+    pub(crate) async fn fetch_all<'e, 'c: 'e, E>(self, executor: E) -> Result<Vec<SqliteRow>, Error>
+    where
+        E: 'e + Executor<'c, Database = Sqlite>,
+    {
         self.inner.fetch_all(executor).await
     }
 
-    pub(crate) async fn fetch_one<'e, 'c: 'e, E>(self, executor: E) -> Result<PgRow, Error>
-    where E: 'e + Executor<'c, Database = Postgres> {
+    pub(crate) async fn fetch_one<'e, 'c: 'e, E>(self, executor: E) -> Result<SqliteRow, Error>
+    where
+        E: 'e + Executor<'c, Database = Sqlite>,
+    {
         self.inner.fetch_one(executor).await
     }
 
-    pub(crate) async fn fetch_optional<'e, 'c: 'e, E>(self, executor: E) -> Result<Option<PgRow>, Error>
-    where E: 'e + Executor<'c, Database = Postgres> {
+    pub(crate) async fn fetch_optional<'e, 'c: 'e, E>(
+        self,
+        executor: E,
+    ) -> Result<Option<SqliteRow>, Error>
+    where
+        E: 'e + Executor<'c, Database = Sqlite>,
+    {
         self.inner.fetch_optional(executor).await
     }
 }

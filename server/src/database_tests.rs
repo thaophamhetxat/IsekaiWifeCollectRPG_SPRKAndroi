@@ -12,7 +12,8 @@ async fn read_pool_serves_routed_reads_and_rejects_writes() {
     let s = AppState::new(db.clone(), crate::tables::test_tables()).with_reads(reads.clone());
 
     let error = crate::db::query("INSERT INTO global_mails(title) VALUES('x')").execute(&reads).await.unwrap_err();
-    assert!(error.to_string().contains("read-only"), "{error}");
+    let msg = error.to_string().to_ascii_lowercase();
+    assert!(msg.contains("readonly") || msg.contains("read-only"), "{error}");
 
     let login = api::account::user::test_login(State(s.clone()), Bytes::from_static(b"LoginId=reader-pool")).await.unwrap().0;
     let key = login.user_info.session_key.clone();
@@ -101,7 +102,7 @@ async fn read_pool_serves_routed_reads_and_rejects_writes() {
     crate::db::query("UPDATE progression_login SET last_day='2000-01-01' WHERE account_id=$1").bind(account).execute(&s.db).await.unwrap();
     api::progression::cache::get(&s, &key, account).await.unwrap();
     let day: String = crate::db::query_scalar("SELECT last_day FROM progression_login WHERE account_id=$1").bind(account).fetch_one(&s.db).await.unwrap();
-    let today: String = crate::db::query_scalar("SELECT sprk_date('now')").fetch_one(&s.db).await.unwrap();
+    let today: String = crate::db::query_scalar("SELECT date('now')").fetch_one(&s.db).await.unwrap();
     assert_eq!(day, today);
 
     reads.close().await;

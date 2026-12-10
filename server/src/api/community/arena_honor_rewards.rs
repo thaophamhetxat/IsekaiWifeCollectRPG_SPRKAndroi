@@ -7,7 +7,7 @@ const MONDAY: i64 = 4 * 86400;
 
 pub(super) fn week(at: i64) -> i64 { (at - MONDAY).div_euclid(WEEK) }
 
-pub(super) async fn record(db: &mut PgConnection, account: i64, info: &Value, at: i64) -> Result<()> {
+pub(super) async fn record(db: &mut DbConn, account: i64, info: &Value, at: i64) -> Result<()> {
     put(db, account, "honor_week", week(at), &json!({
         "Score":info["MatchScore"], "Wins":info["SeasonWin"], "Losses":info["SeasonLose"], "At":at
     })).await
@@ -19,7 +19,7 @@ fn reward(s: &AppState, rank: i64) -> Result<&Value> {
         .ok_or_else(|| rule("ItemDataNotFound"))
 }
 
-async fn send(db: &mut PgConnection, s: &AppState, account: i64, period: i64, rank: i64, weekly: bool) -> Result<()> {
+async fn send(db: &mut DbConn, s: &AppState, account: i64, period: i64, rank: i64, weekly: bool) -> Result<()> {
     let def = reward(s, rank)?;
     let bundle = n(def, if weekly {"WeeklyBoxReward"} else {"ShowRewardIndex"});
     let mut items = s.tables.arena_guild.find("HonorRewardBundle", &[("Index",bundle)])
@@ -51,17 +51,17 @@ async fn send(db: &mut PgConnection, s: &AppState, account: i64, period: i64, ra
 
 /// Whether settle() has anything to deliver. Read-only, so it can run on a
 /// reader connection before deciding to take the writer.
-pub(crate) async fn pending(db: &mut PgConnection, s: &AppState, account: i64) -> Result<bool> {
+pub(crate) async fn pending(db: &mut DbConn, s: &AppState, account: i64) -> Result<bool> {
     Ok(crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM community_state r WHERE owner=$1 AND kind='honor_week' AND idx<$2 AND NOT EXISTS(SELECT 1 FROM community_claims c WHERE c.account=r.owner AND c.kind='honor_weekly_reward' AND c.period=CAST(r.idx AS TEXT))) OR EXISTS(SELECT 1 FROM arena_scores r WHERE account=$3 AND kind=1 AND season<$4 AND wins+losses>0 AND NOT EXISTS(SELECT 1 FROM community_claims c WHERE c.account=r.account AND c.kind='honor_season_reward' AND c.period=CAST(r.season AS TEXT)))")
         .bind(account).bind(week(now())).bind(account).bind(season(s).0).fetch_one(&mut *db).await?)
 }
 
-pub(crate) async fn settle(db: &mut PgConnection, s: &AppState, account: i64) -> Result<()> {
+pub(crate) async fn settle(db: &mut DbConn, s: &AppState, account: i64) -> Result<()> {
     if !pending(db, s, account).await? {return Ok(());}
     // ROW_NUMBER freezes deterministic ties across all eligible participants;
     // there is no leaderboard pagination limit on reward settlement.
     let weeks: Vec<(i64,i64)> = crate::db::query_as(
-        "WITH ranks AS (SELECT idx,owner,ROW_NUMBER() OVER(PARTITION BY idx ORDER BY CAST(sprk_json_int(data,'$.Score') AS BIGINT) DESC,CAST(sprk_json_int(data,'$.Wins') AS BIGINT) DESC,owner) AS rank FROM community_state WHERE kind='honor_week' AND idx<$1) SELECT idx,rank FROM ranks r WHERE owner=$2 AND NOT EXISTS(SELECT 1 FROM community_claims c WHERE c.account=r.owner AND c.kind='honor_weekly_reward' AND c.period=CAST(r.idx AS TEXT)) ORDER BY idx LIMIT 100")
+        "WITH ranks AS (SELECT idx,owner,ROW_NUMBER() OVER(PARTITION BY idx ORDER BY CAST(json_extract(data,'$.Score') AS INTEGER) DESC,CAST(json_extract(data,'$.Wins') AS INTEGER) DESC,owner) AS rank FROM community_state WHERE kind='honor_week' AND idx<$1) SELECT idx,rank FROM ranks r WHERE owner=$2 AND NOT EXISTS(SELECT 1 FROM community_claims c WHERE c.account=r.owner AND c.kind='honor_weekly_reward' AND c.period=CAST(r.idx AS TEXT)) ORDER BY idx LIMIT 100")
         .bind(week(now())).bind(account).fetch_all(&mut *db).await?;
     for (period,rank) in weeks { send(db,s,account,period,rank,true).await?; }
     let seasons: Vec<(i64,i64)> = crate::db::query_as(

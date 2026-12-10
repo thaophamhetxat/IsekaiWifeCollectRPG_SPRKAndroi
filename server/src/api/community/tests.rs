@@ -465,8 +465,8 @@ async fn guild_member_list_shows_live_level_and_avatar_after_donating() {
 async fn guild_raid_placeholder_health_migrates_once_and_dead_boss_stays_dead() {
     let s=setup().await;let u=login(&s,"hp-migrate").await;let g=create(&s,&u,"Migrate",1).await;
     call(&s,&u,"guild_raid/get_guild_raid_list","").await;
-    crate::db::query("UPDATE community_state SET data=sprk_json_remove(sprk_json_set(data,'$.MonsterHp0',500000000),'$.HpSchema') WHERE owner=$1 AND kind='guild_raid' AND idx=6002").bind(g).execute(&s.db).await.unwrap();
-    crate::db::query("UPDATE community_state SET data=sprk_json_remove(sprk_json_set(sprk_json_set(data,'$.MonsterHp0',0),'$.IsOngoing',0),'$.HpSchema') WHERE owner=$1 AND kind='guild_raid' AND idx=6003").bind(g).execute(&s.db).await.unwrap();
+    crate::db::query("UPDATE community_state SET data=json_remove(json_set(data,'$.MonsterHp0',500000000),'$.HpSchema') WHERE owner=$1 AND kind='guild_raid' AND idx=6002").bind(g).execute(&s.db).await.unwrap();
+    crate::db::query("UPDATE community_state SET data=json_remove(json_set(json_set(data,'$.MonsterHp0',0),'$.IsOngoing',0),'$.HpSchema') WHERE owner=$1 AND kind='guild_raid' AND idx=6003").bind(g).execute(&s.db).await.unwrap();
     for _ in 0..2 {
         let v=call(&s,&u,"guild_raid/get_guild_raid_list","").await;
         let bosses=v["GuildRaidInfos"].as_array().unwrap();
@@ -497,7 +497,7 @@ async fn guild_booty_can_be_bought_from_both_native_shops_and_persists() {
         assert_ne!(call(&s,&u,"guild_raid/buy_guild_raid_booty_item",&args).await["Result"],"Success");
     }
     assert_eq!(call(&s,&u,"guild_raid/get_guild_raid_all_booty_items","").await["ItemInfos"],json!([]));
-    let qty:i64=crate::db::query_scalar("SELECT SUM(sprk_json_int(data,'$.ItemCount'))::bigint FROM community_state WHERE owner=$1 AND kind='guild_booty'").bind(g).fetch_one(&s.db).await.unwrap();
+    let qty:i64=crate::db::query_scalar("SELECT SUM(json_extract(data,'$.ItemCount')) FROM community_state WHERE owner=$1 AND kind='guild_booty'").bind(g).fetch_one(&s.db).await.unwrap();
     assert_eq!(qty,0);
 }
 

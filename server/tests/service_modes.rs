@@ -13,22 +13,18 @@ struct Server {
     port: u16,
 }
 
-/// Fresh, empty PostgreSQL database on SPRK_TEST_POSTGRES_URL. The server
-/// applies its own migrations at startup.
-fn empty_database() -> String {
-    use sqlx::{AssertSqlSafe, Connection};
-    let admin = std::env::var("SPRK_TEST_POSTGRES_URL").expect("SPRK_TEST_POSTGRES_URL (README: PostgreSQL)");
-    let name = format!("sprk_t_{}_modes_{}", std::process::id(), uuid::Uuid::new_v4().simple());
-    tokio::runtime::Runtime::new().unwrap().block_on(async {
-        let mut conn = sqlx::PgConnection::connect(&admin).await.unwrap();
-        sqlx::query(AssertSqlSafe(format!("CREATE DATABASE {name}"))).execute(&mut conn).await.unwrap();
-    });
-    let (base, _) = admin.rsplit_once('/').expect("SPRK_TEST_POSTGRES_URL names a database");
-    format!("{base}/{name}")
+/// Fresh SQLite database path for an isolated test server. The server
+/// creates the file and applies its own migrations at startup.
+fn empty_database(root: &std::path::Path) -> String {
+    root.join("kingsraid.db").to_string_lossy().into_owned()
 }
 
 impl Server {
     fn start(mode: &str) -> Self {
+        Self::start_with_env(mode, &[])
+    }
+
+    fn start_with_env(mode: &str, extra_env: &[(&str, &str)]) -> Self {
         let root =
             std::env::temp_dir().join(format!("sprk-service-modes-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(root.join("client-updates/stable")).unwrap();
@@ -39,7 +35,7 @@ impl Server {
         .unwrap();
         // Bind ephemeral chat/battle ports in game mode. Invalid addresses and
         // no database ensure updates mode truly bypasses game startup.
-        let database = (mode != "updates").then(empty_database);
+        let database = (mode != "updates").then(|| empty_database(&root));
         let reservation = TcpListener::bind("127.0.0.1:0").unwrap();
         let port = reservation.local_addr().unwrap().port();
         drop(reservation);
@@ -51,6 +47,8 @@ impl Server {
             .env_remove("DATABASE_MIGRATION_URL")
             .envs(database.map(|url| ("DATABASE_URL", url)))
             .envs((mode != "default").then_some(("SPRK_SERVICE_MODE", mode)))
+            .env_remove("SPRK_OFFLINE_MODE")
+            .envs(extra_env.iter().copied())
             .env("SPRK_UPDATES_DIR", root.join("client-updates"))
             .env("PORT", port.to_string())
             .env("SERVER_HOST", "play.example.test")
@@ -159,7 +157,7 @@ fn updates_mode_runs_without_a_database_tables_or_game_transports() {
 #[test]
 fn game_and_all_modes_expose_the_expected_endpoints() {
     for mode in ["default", "game", "all"] {
-        let server = Server::start(mode);
+        let server = Server::start_with_env(mode, &[("SPRK_OFFLINE_MODE", "0")]);
         assert!(server.get("/health").starts_with("HTTP/1.1 200"));
         assert!(server.get("/host.json").starts_with("HTTP/1.1 200"));
         assert!(server.get("/host.json").contains("https://play.example.test/cdn/"));
@@ -182,4 +180,15 @@ fn game_and_all_modes_expose_the_expected_endpoints() {
             "{mode}"
         );
     }
+}
+
+#[test]
+fn offline_mode_defaults_on_and_disables_coop_battle_ws() {
+    let server = Server::start("game");
+    assert!(server.get("/health").starts_with("HTTP/1.1 200"));
+    assert!(server.get("/host.json").starts_with("HTTP/1.1 200"));
+    let log = std::fs::read_to_string(server.root.join("server.log")).unwrap();
+    assert!(log.contains("Database initialized"), "{log}");
+    assert!(log.contains("Offline mode: TCP chat server disabled"), "{log}");
+    assert!(!log.contains("Message server listening"), "{log}");
 }

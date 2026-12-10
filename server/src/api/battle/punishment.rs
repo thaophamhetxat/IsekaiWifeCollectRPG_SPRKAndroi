@@ -81,7 +81,7 @@ pub(super) fn reward_definition<'a>(
 }
 
 pub(super) async fn grant(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     definition: &Value,
@@ -145,7 +145,7 @@ pub(super) async fn grant(
 }
 
 pub(super) async fn validate_shards(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -207,7 +207,7 @@ pub(super) async fn validate_shards(
 }
 
 pub(super) async fn prepare_shards(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     s: &AppState,
     a: i64,
     r: &Request,
@@ -227,7 +227,7 @@ pub(super) async fn prepare_shards(
 }
 
 pub(super) async fn settle_shards(
-    db: &mut PgConnection,
+    db: &mut DbConn,
     a: i64,
     entry: &mut Value,
     won: bool,
@@ -268,7 +268,7 @@ pub(super) fn opening_team_exp(s: &AppState, stamina: i64) -> Result<i64> {
 /// Score, Guild Coins, Darkness Corruption). Returns the award for the
 /// response, null when nothing was due.
 pub(super) async fn grant_clear_team_exp(
-    db: &mut PgConnection, s: &AppState, a: i64, gate: &mut Value, grant: &mut Rewards,
+    db: &mut DbConn, s: &AppState, a: i64, gate: &mut Value, grant: &mut Rewards,
 ) -> Result<Value> {
     // Openings saved before the stamina snapshot derive it from their EXP one.
     let stamina = if !gate["PendingClearStamina"].is_null() {
