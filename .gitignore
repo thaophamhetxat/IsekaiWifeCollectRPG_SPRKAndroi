@@ -1,0 +1,18 @@
+# Build output 11GB - khong push
+build/
+
+# Key ky APK - TUYET DOI KHONG PUSH
+signing/
+
+# File APK
+*.apk
+
+# Content lay tu APK co san + map tao ra
+bootstrap/content/
+
+# APK da build
+bootstrap/apk/base-apk/ 
+bootstrap/apk-data/ 
+*.log 
+bootstrap/probe-logcat*.txt 
+bootstrap/probe-screen.png 

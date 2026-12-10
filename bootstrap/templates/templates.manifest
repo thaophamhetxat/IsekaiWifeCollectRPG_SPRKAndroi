@@ -1,0 +1,13 @@
+ManifestFileVersion: 0
+UnityVersion: 6000.0.53f1
+CRC: 863649659
+HashAppended: 0
+AssetBundleManifest:
+  AssetBundleInfos:
+    Info_0:
+      Name: template_assets
+      Dependencies: {}
+    Info_1:
+      Name: template_scenes
+      Dependencies:
+        Dependency_0: template_assets

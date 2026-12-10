@@ -1,0 +1,49 @@
+ManifestFileVersion: 0
+UnityVersion: 6000.0.53f1
+CRC: 3294946276
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: f99ae8f5eb3758a821c09bc5178a2fc8
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 1eae6959fd9bff311a17650c4b4a5f15
+  IncrementalBuildHash:
+    serializedVersion: 2
+    Hash: 824bfb81cb17dbabf3c50428da4a39a6
+HashAppended: 0
+ClassTypes:
+- Class: 1
+  Script: {instanceID: 0}
+- Class: 4
+  Script: {instanceID: 0}
+- Class: 20
+  Script: {instanceID: 0}
+- Class: 21
+  Script: {instanceID: 0}
+- Class: 23
+  Script: {instanceID: 0}
+- Class: 28
+  Script: {instanceID: 0}
+- Class: 33
+  Script: {instanceID: 0}
+- Class: 48
+  Script: {instanceID: 0}
+- Class: 81
+  Script: {instanceID: 0}
+- Class: 89
+  Script: {instanceID: 0}
+- Class: 104
+  Script: {instanceID: 0}
+- Class: 108
+  Script: {instanceID: 0}
+- Class: 157
+  Script: {instanceID: 0}
+- Class: 196
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/SprkTemplate/Scene1.unity
+- Assets/SprkTemplate/Scene0.unity
+Dependencies:
+- F:/KingsRaidLocal/sprk-android/bootstrap/templates/template_assets
