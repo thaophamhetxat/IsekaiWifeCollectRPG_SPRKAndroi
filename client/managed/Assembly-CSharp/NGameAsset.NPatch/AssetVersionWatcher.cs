@@ -38,6 +38,10 @@ public static class AssetVersionWatcher
 	/// <summary>Called every lobby frame (LobbyManagement.ChainUpdate).</summary>
 	public static void Tick()
 	{
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			return;
+		}
 		float now = Time.realtimeSinceStartup;
 		bool resumed = lastTick > 0f && now - lastTick > ResumeGap;
 		lastTick = now;

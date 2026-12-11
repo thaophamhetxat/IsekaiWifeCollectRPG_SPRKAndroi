@@ -68,6 +68,10 @@ public class MasangLoginManager : GlobalAutoBehaviour<MasangLoginManager>
 
 	public void SetListener()
 	{
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			return;
+		}
 		count = 0;
 		mmf = MemoryMappedFile.CreateOrOpen("MySharedMemory", 4096L);
 		accessor = mmf.CreateViewAccessor(0L, 4096L);
@@ -506,6 +510,11 @@ public class MasangLoginManager : GlobalAutoBehaviour<MasangLoginManager>
 
 	public void CheckLinkedPlatform(ConnectedPlatformCallback callback)
 	{
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			callback?.Invoke(issuccess: true, new ConnectedData());
+			return;
+		}
 		_connectcallbak = callback;
 		StartCoroutine(StartCheckLinedPlatform());
 	}

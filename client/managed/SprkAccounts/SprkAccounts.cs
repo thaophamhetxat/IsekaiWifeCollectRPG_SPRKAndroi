@@ -413,6 +413,10 @@ public sealed class SprkAccounts : MonoBehaviour
 
 	public static string ResolveHostUrl(string original)
 	{
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			return "http://127.0.0.1:8080/host.json";
+		}
 		string environmentVariable = Environment.GetEnvironmentVariable("SPRK_HOST_URL");
 		if (string.IsNullOrEmpty(environmentVariable))
 		{
@@ -427,6 +431,12 @@ public sealed class SprkAccounts : MonoBehaviour
 
 	public static void Open(LoginSelect view, LoginSelect.Listener callback, LoginMethodType ignored, AppServerInfo[] choices, string lastServer)
 	{
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			string srvName = (choices != null && choices.Length > 0 && choices[0] != null) ? choices[0].Name : "Offline";
+			view.StartCoroutine(OpenAndroidAutoLoginCoroutine(view, callback, srvName));
+			return;
+		}
 		view.Open();
 		switchingAccount = false;
 		SprkAccounts sprkAccounts = view.GetComponent<SprkAccounts>();
@@ -737,6 +747,186 @@ public sealed class SprkAccounts : MonoBehaviour
 			}
 		}
 		SprkLoginSettings.CleanSettings(view);
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			SprkOfflineDataSettings.Setup(view);
+		}
+	}
+
+	private const string OfflineAutoLoginDomainKey = "SPRK_OFFLINE_AUTO_LOGIN";
+
+	private static IEnumerator OpenAndroidAutoLoginCoroutine(LoginSelect view, LoginSelect.Listener callback, string serverName)
+	{
+		if (Application.platform != RuntimePlatform.Android)
+		{
+			yield break;
+		}
+		bool ok = false;
+		yield return AutoLoginAndroidAccount1(delegate(bool success, string id, string ticket)
+		{
+			ok = success;
+		});
+		if (ok)
+		{
+			callback?.OnSelect(view, LoginMethodType.Guest, serverName, UserSelect: true);
+		}
+	}
+
+	/// <summary>
+	/// Tự động xác thực `AccountID = 1` trên APK Offline Android (`http://127.0.0.1:8080`),
+	/// dùng vé phiên một lần trong RAM do `SprkOfflineBoot` cấp trước khi mở server Rust
+	/// (không lưu mật khẩu hay token cứng trong mã nguồn).
+	/// </summary>
+	public static IEnumerator AutoLoginAndroidAccount1(Action<bool, string, string> done)
+	{
+		if (Application.platform != RuntimePlatform.Android)
+		{
+			done?.Invoke(arg1: false, null, null);
+			yield break;
+		}
+		const string authBase = "http://127.0.0.1:8080/api/auth/";
+		string raw = AppDomain.CurrentDomain.GetData(OfflineAutoLoginDomainKey) as string;
+
+		string loginId = null;
+		string accessToken = null;
+		string refreshToken = null;
+
+		if (!string.IsNullOrEmpty(raw) && raw != "REGISTER_ACCOUNT_1")
+		{
+			string[] parts = raw.Split('|');
+			if (parts.Length >= 4)
+			{
+				loginId = parts[1];
+				accessToken = parts[2];
+				refreshToken = parts[3];
+			}
+		}
+
+		// Trường hợp DB khởi tạo rỗng chưa có dòng nào trong `accounts`: đăng ký tự động tài khoản đầu tiên (`AccountID = 1`).
+		if (string.IsNullOrEmpty(accessToken))
+		{
+			byte[] rndBytes = new byte[16];
+			using (RandomNumberGenerator rng = RandomNumberGenerator.Create())
+			{
+				rng.GetBytes(rndBytes);
+			}
+			StringBuilder passBuilder = new StringBuilder(36);
+			passBuilder.Append(" Kr1_");
+			foreach (byte b in rndBytes)
+			{
+				passBuilder.Append(b.ToString("x2"));
+			}
+			string regBody = JsonUtility.ToJson(new Request
+			{
+				username = "offline_acc1",
+				password = passBuilder.ToString().Trim()
+			});
+			using UnityWebRequest regReq = new UnityWebRequest(authBase + "register", "POST");
+			regReq.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(regBody));
+			regReq.downloadHandler = new DownloadHandlerBuffer();
+			regReq.timeout = 15;
+			regReq.SetRequestHeader("Content-Type", "application/json");
+			yield return regReq.SendWebRequest();
+			TokenReply regReply = null;
+			try
+			{
+				regReply = JsonUtility.FromJson<TokenReply>(regReq.downloadHandler.text);
+			}
+			catch (Exception)
+			{
+			}
+			if (regReq.result == UnityWebRequest.Result.Success && regReply != null && regReply.status == "success" && regReply.data != null)
+			{
+				loginId = regReply.data.id;
+				accessToken = regReply.data.access_token;
+				refreshToken = regReply.data.refresh_token;
+				AppDomain.CurrentDomain.SetData(OfflineAutoLoginDomainKey, $"1|{loginId}|{accessToken}|{refreshToken}");
+			}
+		}
+
+		if (string.IsNullOrEmpty(accessToken))
+		{
+			done?.Invoke(arg1: false, null, null);
+			yield break;
+		}
+
+		// Gọi `/api/auth/token/verify` để đổi vé `game` dùng một lần cho `/user/login`
+		SessionReply sessionReply = null;
+		bool verified = false;
+		for (int attempt = 0; attempt < 2; attempt++)
+		{
+			using (UnityWebRequest verifyReq = new UnityWebRequest(authBase + "token/verify", "POST"))
+			{
+				verifyReq.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes("{}"));
+				verifyReq.downloadHandler = new DownloadHandlerBuffer();
+				verifyReq.timeout = 15;
+				verifyReq.SetRequestHeader("Content-Type", "application/json");
+				verifyReq.SetRequestHeader("Authorization", "Bearer " + accessToken);
+				yield return verifyReq.SendWebRequest();
+				try
+				{
+					sessionReply = JsonUtility.FromJson<SessionReply>(verifyReq.downloadHandler.text);
+				}
+				catch (Exception)
+				{
+					sessionReply = null;
+				}
+				if (verifyReq.result == UnityWebRequest.Result.Success && sessionReply != null && sessionReply.status == "success" && sessionReply.data != null && !string.IsNullOrEmpty(sessionReply.data.session))
+				{
+					verified = true;
+					break;
+				}
+			}
+
+			// Nếu accessToken hết hạn khi treo app lâu: tự động xoay qua refreshToken trong RAM
+			if (attempt == 0 && !string.IsNullOrEmpty(refreshToken))
+			{
+				using UnityWebRequest refReq = new UnityWebRequest(authBase + "refresh-token", "POST");
+				refReq.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes("{}"));
+				refReq.downloadHandler = new DownloadHandlerBuffer();
+				refReq.timeout = 15;
+				refReq.SetRequestHeader("Content-Type", "application/json");
+				refReq.SetRequestHeader("Authorization", "Bearer " + refreshToken);
+				yield return refReq.SendWebRequest();
+				TokenReply refReply = null;
+				try
+				{
+					refReply = JsonUtility.FromJson<TokenReply>(refReq.downloadHandler.text);
+				}
+				catch (Exception)
+				{
+				}
+				if (refReq.result == UnityWebRequest.Result.Success && refReply != null && refReply.status == "success" && refReply.data != null)
+				{
+					loginId = refReply.data.id;
+					accessToken = refReply.data.access_token;
+					refreshToken = refReply.data.refresh_token;
+					AppDomain.CurrentDomain.SetData(OfflineAutoLoginDomainKey, $"1|{loginId}|{accessToken}|{refreshToken}");
+				}
+			}
+		}
+
+		if (!verified || sessionReply == null || sessionReply.data == null)
+		{
+			done?.Invoke(arg1: false, null, null);
+			yield break;
+		}
+
+		pending = new LoginSuccData
+		{
+			id = sessionReply.data.id,
+			sessionid = sessionReply.data.session
+		};
+		pendingTokens = new GetTokenData
+		{
+			id = sessionReply.data.id,
+			access_token = accessToken,
+			refresh_token = refreshToken,
+			expires_in = "3600"
+		};
+		LoginData.LastAccessToken = accessToken;
+		LoginData.LastRefreshToken = refreshToken;
+		done?.Invoke(arg1: true, sessionReply.data.id, sessionReply.data.session);
 	}
 
 	private static void ArrangeAccountButtons(GameOptionWindow view)

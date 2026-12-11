@@ -40,6 +40,17 @@ public class QueryMarketInfo
 
 	public void Query(Action onComplete)
 	{
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			NeedUpgrade = false;
+			IsDone = true;
+			Response = new NShared.QueryMarketUrl.Response
+			{
+				BaseResult = BaseResultType.Disabled
+			};
+			Vespa_System_Action_Extension_Method.fire(onComplete);
+			return;
+		}
 		if (!SprkNetworkPerformance.AnswerMarketQuery(this, onComplete))
 		{
 			Action onComplete2 = onComplete;
@@ -65,6 +76,10 @@ public class QueryMarketInfo
 
 	public bool Verify()
 	{
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			return true;
+		}
 		if (!IsDone)
 		{
 			return false;

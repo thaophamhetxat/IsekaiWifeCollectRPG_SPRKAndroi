@@ -838,6 +838,10 @@ public class PatchDownloader : GlobalAutoBehaviour<PatchDownloader>, DownloadHan
 
 	public static string GetDownloadedAssetPath(string persistentDataPath, string subPath)
 	{
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			return SprkAndroidDataPath.ResolveAssetPath(subPath);
+		}
 		string text = String_Extension_Method.CombinePath(persistentDataPath, "Documents");
 		return String_Extension_Method.CombinePath(String_Extension_Method.CombinePath(rhs: DefinePlatform.PlatformName, This: String_Extension_Method.CombinePath(text, "Patch")), subPath).Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
 	}
@@ -963,6 +967,78 @@ public class PatchDownloader : GlobalAutoBehaviour<PatchDownloader>, DownloadHan
 	{
 		string localPatchJsonPath = GetDownloadedAssetPath(UnityCache.persistentDataPath, "/PatchInfo/patch.json");
 		string localLastBuildVersionPath = GetDownloadedAssetPath(UnityCache.persistentDataPath, "/PatchInfo/LastBuildVersion.txt");
+		// APK Offline trên Android (Stage H — Việc 2 & Bài học F3):
+		// Bỏ qua bước kiểm tra phiên bản từ CDN mạng ngoài (luôn coi dữ liệu local trên máy đã là bản mới nhất)
+		// và tuyệt đối không bao giờ tải `/cdn/` rỗng ghi đè `PatchInfo/LastBuildVersion.txt`, `PatchInfo/patch.json`, `patch.bjs`.
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			string offlineCdnRoot = (!String_Extension_Method.IsNullOrEmpty(cdnUrl) && cdnUrl.IndexOf("/cdn/", StringComparison.Ordinal) < 0)
+				? (cdnUrl.EndsWith("/") ? cdnUrl : (cdnUrl + "/"))
+				: "http://127.0.0.1:8080/updates/assets/Android/";
+			int offlineVer = 1;
+			if (File.Exists(localLastBuildVersionPath))
+			{
+				offlineVer = System.Math.Max(1, Vespa_String_Extension_Method.TOINT(File.ReadAllText(localLastBuildVersionPath), 1));
+			}
+			string candidateJson = File.Exists(localPatchJsonPath)
+				? localPatchJsonPath
+				: GetDownloadedAssetPath(UnityCache.persistentDataPath, "patch.json");
+			PatchInfo offlineParsed = null;
+			if (File.Exists(candidateJson))
+			{
+				bool offlineDone = false;
+				SingletonUpdater<ThreadManager>.instance.Enqueue((Action)delegate
+				{
+					try
+					{
+						string raw = File.ReadAllText(candidateJson);
+						if (!string.IsNullOrWhiteSpace(raw) && raw.IndexOf("\"Archives\":[]", StringComparison.Ordinal) < 0)
+						{
+							offlineParsed = JsonMarshaler.Parse<PatchInfo>(raw);
+						}
+					}
+					catch (Exception ex)
+					{
+						VespaDebug.LogWarning("[PatchDownloader] Offline patch.json parse warning: " + ex.Message);
+					}
+				}, (Action)delegate
+				{
+					offlineDone = true;
+				});
+				while (!offlineDone)
+				{
+					yield return null;
+				}
+			}
+			PatchInfo localRecord = SceneAutoBehaviour<LocalPatchInfoWriter>.instance.GetLocalPatchInfo();
+			if (offlineParsed == null)
+			{
+				offlineParsed = localRecord ?? new PatchInfo { Archives = new List<ArchiveInfo>() };
+			}
+			remotePatchVersion = offlineVer;
+			PatchData offlineData = new PatchData
+			{
+				Version = offlineVer,
+				PatchInfo = new PatchInfoData(offlineParsed),
+				LocalPatchInfo = new PatchInfoData(localRecord ?? offlineParsed),
+				RootUrl = offlineCdnRoot,
+			};
+			// Đánh dấu mọi file đã có sẵn trên đĩa trong thư mục Data Setting là đã cài đặt để không tải mạng.
+			bool adoptedDone = false;
+			SingletonUpdater<ThreadManager>.instance.Enqueue((Action)delegate
+			{
+				AdoptInstalledFiles(offlineData.PatchInfo, offlineData.LocalPatchInfo);
+			}, (Action)delegate
+			{
+				adoptedDone = true;
+			});
+			while (!adoptedDone)
+			{
+				yield return null;
+			}
+			Vespa_System_Action_Extension_Method.fire(onComplete, offlineData, EDownloadResponse.OK);
+			yield break;
+		}
 		int localLastBuildVersion = -1;
 		if (File.Exists(localPatchJsonPath) || File.Exists(localLastBuildVersionPath))
 		{

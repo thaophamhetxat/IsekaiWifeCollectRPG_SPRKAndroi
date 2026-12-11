@@ -114,11 +114,25 @@ public class SprkBootstrap : MonoBehaviour
         overlay = index.Contains("debug:overlay");
         probes = index.Contains("debug:probes");
 
-        // Server: the game reads SPRK_HOST_URL (SprkLauncher sets it on Windows). Chosen here,
-        // before any game code runs. "server:local" (written by the dev scripts) skips the
-        // picker and uses the local server through adb reverse.
-        string host = ServerPicker.LocalUrl, hostName = ServerPicker.LocalName, updateUrl = null;
-        if (!index.Contains("server:local"))
+        // Luồng khởi động APK Offline (Stage H — Việc 1):
+        //   1. Giải nén lần đầu `kingsraid.db` + `config/` + `tables/` ra `persistentDataPath`
+        //      (lần mở sau đã có DB người chơi thì giữ nguyên, không copy đè — LUẬT CỨNG 6).
+        //   2. Gọi FFI `start_server(db_path, config_dir)` khởi chạy server Rust ở `127.0.0.1:8080`.
+        //      Nếu mã trả về != 0 thì hiển thị màn hình lỗi và DỪNG ngay, không vào game.
+        //   3. Trỏ cứng `SPRK_HOST_URL` về `http://127.0.0.1:8080/host.json`.
+        string host = SprkOfflineBoot.LocalHostJsonUrl, hostName = "Offline", updateUrl = null;
+        if (Application.platform == RuntimePlatform.Android)
+        {
+            yield return SprkOfflineBoot.BootCoroutine(msg => loading = msg, (m, f) => Log(m, f));
+            if (SprkOfflineBoot.Failed)
+            {
+                loading = null;
+                overlay = true;
+                Log("DỪNG KHỞI ĐỘNG: Server nội bộ chưa sẵn sàng — " + SprkOfflineBoot.FailureMessage, true);
+                yield break;
+            }
+        }
+        else if (!index.Contains("server:local"))
         {
             picker = new ServerPicker();
             Log("waiting for server picker");
@@ -491,6 +505,13 @@ public class SprkBootstrap : MonoBehaviour
 
     ServerPicker picker;
     SprkUpdater updater;
+
+    // Khi thoát game trên Android: gọi `stop_server()` để dừng sạch HTTP server `127.0.0.1:8080`,
+    // checkpoint SQLite WAL về file `kingsraid.db` và giải phóng Tokio runtime trên luồng nền.
+    void OnApplicationQuit()
+    {
+        SprkOfflineBoot.StopEmbeddedServer((m, f) => Log(m, f));
+    }
 
     void OnGUI()
     {

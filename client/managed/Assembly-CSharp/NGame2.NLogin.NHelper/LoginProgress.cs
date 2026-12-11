@@ -107,6 +107,11 @@ public class LoginProgress
 	private void Run()
 	{
 		Status = EStatus.Progressing;
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			ServerAddress = "127.0.0.1:8080";
+			UseHttps = false;
+		}
 		SingletonUpdater<WebServiceManager>.instance.Requester.AesKey = null;
 		// SPRK: ServerAddress has no scheme (StateBase_LoginGameServer strips it); without one the
 		// requester falls back to http://, which Android refuses for remote hosts.
@@ -295,7 +300,10 @@ public class LoginProgress
 		}
 		else
 		{
-			SingletonUpdater<WebServiceManager>.instance.Requester.SetHost(LoginResponse.StickyHost);
+			string stickyHost = (Application.platform == RuntimePlatform.Android)
+				? "http://127.0.0.1:8080/"
+				: LoginResponse.StickyHost;
+			SingletonUpdater<WebServiceManager>.instance.Requester.SetHost(stickyHost);
 			GlobalAutoBehaviour<AccountManager>.instance.SetUniqueUserString(LoginResponse.UserInfo);
 			SingletonUpdater<WebServiceManager>.instance.Requester.SessionKey = LoginResponse.UserInfo.SessionKey;
 			LoginData.LastLoginMethod = LoginMethod;

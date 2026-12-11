@@ -37,6 +37,15 @@ public static class BundleHelper
 			text = String_Extension_Method.CombinePath(text, folder);
 		}
 		text = String_Extension_Method.CombinePath(text, fileName);
+		if (UnityEngine.Application.platform == UnityEngine.RuntimePlatform.Android)
+		{
+			string androidPath = SprkAndroidDataPath.ResolveAssetPath(text);
+			if (checkExist && !SingletonAuto<AssetFileManager>.instance.DownloadedExist(text) && !File.Exists(androidPath))
+			{
+				return string.Empty;
+			}
+			return androidPath;
+		}
 		if (checkExist && !SingletonAuto<AssetFileManager>.instance.DownloadedExist(text))
 		{
 			return string.Empty;

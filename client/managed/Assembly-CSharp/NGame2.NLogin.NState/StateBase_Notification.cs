@@ -32,6 +32,10 @@ public class StateBase_Notification : StateBase
 
 	public override IEnumerator coRun()
 	{
+		if (UnityEngine.Application.platform == UnityEngine.RuntimePlatform.Android)
+		{
+			yield break;
+		}
 		_ = SingletonAuto<NotificationManager>.instance;
 		if (Helper.IsNewDevice() && !String_Extension_Method.IsNullOrEmpty(SingletonUpdater<LoginManager>.instance.CountryCode))
 		{

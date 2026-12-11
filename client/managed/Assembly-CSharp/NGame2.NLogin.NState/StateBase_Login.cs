@@ -67,7 +67,14 @@ public class StateBase_Login : StateBase
 		{
 			if (!String_Extension_Method.IsNullOrEmpty(_loginUserId.id) && _loginMethod != LoginMethodType.None && !String_Extension_Method.IsNullOrEmpty(_loginVerification) && !String_Extension_Method.IsNullOrEmpty(_loginid))
 			{
-				StateOwner.SetNextState(new StateBase_LoginGameServer(_loginid, _loginMethod, _loginVerification));
+				if (UnityEngine.Application.platform == UnityEngine.RuntimePlatform.Android && _loginUserId.accountId > 0)
+				{
+					StateOwner.SetNextState(new StateBase_LoginGameServer(new LoginUserId(_loginid, string.Empty, _loginUserId.accountId), _loginMethod, _loginVerification));
+				}
+				else
+				{
+					StateOwner.SetNextState(new StateBase_LoginGameServer(_loginid, _loginMethod, _loginVerification));
+				}
 			}
 			else
 			{
@@ -114,6 +121,32 @@ public class StateBase_Login : StateBase
 
 	public override IEnumerator coRun()
 	{
+		if (UnityEngine.Application.platform == UnityEngine.RuntimePlatform.Android)
+		{
+			AppServerInfo[] servers = SingletonUpdater<LoginManager>.instance.Host.Server;
+			if (servers != null && servers.Length > 0 && servers[0] != null)
+			{
+				SingletonUpdater<LoginManager>.instance.SetServerName(servers[0].Name);
+			}
+			bool autoOk = false;
+			string autoLoginId = string.Empty;
+			string autoGameTicket = string.Empty;
+			yield return SprkAccounts.AutoLoginAndroidAccount1(delegate(bool ok, string id, string ticket)
+			{
+				autoOk = ok;
+				autoLoginId = id ?? string.Empty;
+				autoGameTicket = ticket ?? string.Empty;
+			});
+			if (autoOk && !String_Extension_Method.IsNullOrEmpty(autoLoginId) && !String_Extension_Method.IsNullOrEmpty(autoGameTicket))
+			{
+				_loginid = autoLoginId;
+				_loginVerification = autoGameTicket;
+				_loginUserId = new LoginUserId(autoLoginId, string.Empty, 1L);
+				_loginMethod = LoginMethodType.Guest;
+				_loginState = LoginState.Login;
+				yield break;
+			}
+		}
 		_ = string.Empty;
 		string forcedAccountId = SingletonUpdater<LoginManager>.instance.ForcedAccountId;
 		if (!String_Extension_Method.IsNullOrEmpty(forcedAccountId))

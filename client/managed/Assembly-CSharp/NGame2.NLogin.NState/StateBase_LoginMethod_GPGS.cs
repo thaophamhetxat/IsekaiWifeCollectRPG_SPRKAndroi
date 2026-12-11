@@ -68,6 +68,30 @@ public class StateBase_LoginMethod_GPGS : StateBase
 
 	public override IEnumerator coRun()
 	{
+		if (UnityEngine.Application.platform == UnityEngine.RuntimePlatform.Android)
+		{
+			// Tắt Google Play Games SDK trên APK Offline Android; chuyển thẳng sang auto-login AccountID = 1.
+			bool ok = false;
+			string autoId = null;
+			string autoTicket = null;
+			yield return SprkAccounts.AutoLoginAndroidAccount1(delegate(bool success, string id, string ticket)
+			{
+				ok = success;
+				autoId = id;
+				autoTicket = ticket;
+			});
+			if (ok && !string.IsNullOrEmpty(autoId) && !string.IsNullOrEmpty(autoTicket))
+			{
+				_loginId = autoId;
+				_loginVerificationInfo = autoTicket;
+				_loginSuccessState = LoginSuccessState.Success;
+			}
+			else
+			{
+				_loginSuccessState = LoginSuccessState.Failed;
+			}
+			yield break;
+		}
 		WaitingPopup.Open(this);
 		bool isloginfinish = false;
 		GlobalAutoBehaviour<MasangLoginManager>.instance.GoogleLogin(delegate(bool issuccess, LoginSuccData data)

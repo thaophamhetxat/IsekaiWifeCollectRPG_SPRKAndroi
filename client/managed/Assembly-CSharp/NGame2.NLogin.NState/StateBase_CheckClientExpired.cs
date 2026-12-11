@@ -29,6 +29,10 @@ public class StateBase_CheckClientExpired : StateBase
 
 	public override IEnumerator coRun()
 	{
+		if (UnityEngine.Application.platform == UnityEngine.RuntimePlatform.Android)
+		{
+			yield break;
+		}
 		int remainSecond = 0;
 		if (StateBase.ClientConfig.GetRemainExpireSecond(out remainSecond) && remainSecond <= 0)
 		{

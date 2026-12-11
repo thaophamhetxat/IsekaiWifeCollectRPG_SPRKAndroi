@@ -172,6 +172,10 @@ public static class UnityCache
 
 	public static string GetDownloadedAssetPath(string subPath)
 	{
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			return SprkAndroidDataPath.ResolveAssetPath(subPath);
+		}
 		string text = String_Extension_Method.CombinePath(persistentDataPath, "Documents");
 		return String_Extension_Method.CombinePath(String_Extension_Method.CombinePath(rhs: DefinePlatform.PlatformName, This: String_Extension_Method.CombinePath(text, "Patch")), subPath).Replace('/', Path.DirectorySeparatorChar).Replace('\\', Path.DirectorySeparatorChar);
 	}

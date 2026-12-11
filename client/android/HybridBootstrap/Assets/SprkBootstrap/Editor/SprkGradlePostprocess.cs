@@ -16,6 +16,7 @@ public class SprkGradlePostprocess : IPostGenerateGradleAndroidProject
     public void OnPostGenerateGradleAndroidProject(string unityLibrary)
     {
         MakeProfileable(unityLibrary);
+        EnsureCleartextTraffic(unityLibrary);
         string project = Path.GetDirectoryName(Application.dataPath);
         KeepGameStartupForBootstrap(unityLibrary, project);
         string repo = Path.GetFullPath(Path.Combine(project, "..", "..", ".."));
@@ -85,5 +86,27 @@ public class SprkGradlePostprocess : IPostGenerateGradleAndroidProject
         }
         File.WriteAllText(manifest, xml);
         Debug.Log("[SprkGradlePostprocess] profileable by shell");
+    }
+
+    // Ensure `android:usesCleartextTraffic="true"` stays on <application> in the final
+    // merged Gradle manifest so Android allows loopback HTTP traffic to 127.0.0.1:8080.
+    static void EnsureCleartextTraffic(string unityLibrary)
+    {
+        string manifest = Path.Combine(unityLibrary, "src", "main", "AndroidManifest.xml");
+        if (!File.Exists(manifest)) return;
+        string xml = File.ReadAllText(manifest);
+        if (xml.Contains("android:usesCleartextTraffic=\"true\"")) return;
+        if (xml.Contains("android:usesCleartextTraffic=\"false\""))
+        {
+            xml = xml.Replace("android:usesCleartextTraffic=\"false\"", "android:usesCleartextTraffic=\"true\"");
+        }
+        else
+        {
+            int app = xml.IndexOf("<application", System.StringComparison.Ordinal);
+            if (app < 0) return;
+            xml = xml.Insert(app + "<application".Length, " android:usesCleartextTraffic=\"true\"");
+        }
+        File.WriteAllText(manifest, xml);
+        Debug.Log("[SprkGradlePostprocess] enabled android:usesCleartextTraffic=\"true\"");
     }
 }

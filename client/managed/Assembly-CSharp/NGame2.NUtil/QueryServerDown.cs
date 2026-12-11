@@ -21,6 +21,13 @@ public class QueryServerDown
 
 	private IEnumerator coQuery(string url, Action onComplete)
 	{
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			ResultMessage = null;
+			IsDone = true;
+			Vespa_System_Action_Extension_Method.fire(onComplete);
+			yield break;
+		}
 		if (string.IsNullOrEmpty(url))
 		{
 			IsDone = true;
@@ -120,6 +127,10 @@ public class QueryServerDown
 
 	public bool Verify()
 	{
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			return true;
+		}
 		return String_Extension_Method.IsNullOrEmpty(ResultMessage);
 	}
 }

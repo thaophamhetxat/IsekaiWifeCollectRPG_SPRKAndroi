@@ -36,6 +36,10 @@ public class StateBase_QueryHost : StateBase
 		{
 			queryHost = SingletonUpdater<LoginManager>.instance.PatchQueryHost.Value;
 		}
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			queryHost = "http://127.0.0.1:8080/host.json";
+		}
 		if (String_Extension_Method.IsNullOrEmpty(queryHost))
 		{
 			yield return new WaitQuitError("Query host is not assigned");
@@ -78,6 +82,23 @@ public class StateBase_QueryHost : StateBase
 		if (__Extension_Method_ICollection__.COUNT(hostData.Server) == 0)
 		{
 			yield return new WaitQuitError("No available server");
+		}
+		if (Application.platform == RuntimePlatform.Android)
+		{
+			foreach (NShared.AppServerInfo srv in hostData.Server)
+			{
+				if (srv != null)
+				{
+					srv.Host = "127.0.0.1:8080";
+					srv.Https = false;
+					srv.LoginServer = "http://127.0.0.1:8080/";
+				}
+			}
+			// Bài học F3: bảo đảm CdnProxyUrl trên Android luôn trỏ tới `/updates/assets/Android/` nội bộ, không bao giờ là `/cdn/` rỗng.
+			if (versionInfo != null && (string.IsNullOrEmpty(versionInfo.CdnProxyUrl) || versionInfo.CdnProxyUrl.Contains("/cdn/")))
+			{
+				versionInfo.CdnProxyUrl = "http://127.0.0.1:8080/updates/assets/Android/";
+			}
 		}
 		SingletonUpdater<LoginManager>.instance.SetHostAndVersion(hostData, versionInfo);
 	}

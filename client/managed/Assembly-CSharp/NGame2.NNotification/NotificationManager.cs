@@ -79,7 +79,14 @@ public class NotificationManager : SingletonAuto<NotificationManager>, IUserObse
 
 	public void StartManager()
 	{
-		VespaCoroutine.StartGlobal(coUpdateRemoteNotification(), "(coUpdateRemoteNotification)");
+		if (Application.platform != RuntimePlatform.Android)
+		{
+			VespaCoroutine.StartGlobal(coUpdateRemoteNotification(), "(coUpdateRemoteNotification)");
+		}
+		else
+		{
+			RemoteNotificationRegistered = true;
+		}
 		VespaCoroutine.StartGlobal(coUpdateLocalNotification(), "(coUpdateLocalNotification)");
 	}
 

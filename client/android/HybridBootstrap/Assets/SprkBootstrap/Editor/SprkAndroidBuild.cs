@@ -90,6 +90,8 @@ public static class SprkAndroidBuild
         PlayerSettings.stripEngineCode = false;
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
+        // Allow HTTP loopback requests to embedded local server http://127.0.0.1:8080 on Android.
+        PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
         // Landscape on either side, following the device's auto-rotate setting.
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
         PlayerSettings.allowedAutorotateToLandscapeLeft = true;
