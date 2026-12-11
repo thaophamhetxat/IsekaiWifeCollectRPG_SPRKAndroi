@@ -36,7 +36,7 @@ where
     tokio::spawn(REQUEST_PATH.scope(Arc::from(label), work))
 }
 
-fn database_url() -> String {
+pub(crate) fn database_url() -> String {
     if let Ok(path) = std::env::var("SPRK_DB_PATH") {
         let trimmed = path.trim();
         if !trimmed.is_empty() {
@@ -55,26 +55,42 @@ fn database_url() -> String {
     "kingsraid.db".to_owned()
 }
 
+pub(crate) fn read_database_url() -> String {
+    std::env::var("DATABASE_READ_URL")
+        .ok()
+        .filter(|u| {
+            let t = u.trim();
+            !t.is_empty() && !t.starts_with("postgres://") && !t.starts_with("postgresql://")
+        })
+        .unwrap_or_else(database_url)
+}
+
 /// Open the SQLite database, run pending SQLite migrations, and return the
 /// single-writer pool (`max_connections = 1`).
+#[allow(dead_code)]
 pub async fn init_database() -> anyhow::Result<DbPool> {
     let url = database_url();
-    let pool = crate::sqlite::connect(&url).await?;
+    init_database_at(&url).await
+}
+
+/// Open the SQLite database at an explicit path/URL and run pending migrations.
+pub async fn init_database_at(url: &str) -> anyhow::Result<DbPool> {
+    let pool = crate::sqlite::connect(url).await?;
     crate::sqlite::migrate(&pool).await?;
     tracing::info!(db = %url, "Database initialized successfully (SQLite)");
     Ok(pool)
 }
 
 /// Read-only pool for `AppState.reads` (`max_connections = 4`, WAL concurrent reads).
+#[allow(dead_code)]
 pub(crate) async fn open_read_pool() -> anyhow::Result<DbPool> {
-    let url = std::env::var("DATABASE_READ_URL")
-        .ok()
-        .filter(|u| {
-            let t = u.trim();
-            !t.is_empty() && !t.starts_with("postgres://") && !t.starts_with("postgresql://")
-        })
-        .unwrap_or_else(database_url);
-    Ok(crate::sqlite::connect_read(&url).await?)
+    let url = read_database_url();
+    open_read_pool_at(&url).await
+}
+
+/// Read-only pool opened on an explicit SQLite file path/URL.
+pub(crate) async fn open_read_pool_at(url: &str) -> anyhow::Result<DbPool> {
+    Ok(crate::sqlite::connect_read(url).await?)
 }
 
 /// Connections per test writer pool (SQLite single-writer).

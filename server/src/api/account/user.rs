@@ -679,9 +679,13 @@ pub async fn login(
         server_private_ip: "127.0.0.1".to_string(),
         server_port: 8080,
         admin_level: 0,
-        sticky_host: format!("{}://{}/",
-            if std::env::var("SERVER_HTTPS").as_deref() == Ok("true") { "https" } else { "http" },
-            std::env::var("SERVER_HOST").unwrap_or_else(|_| "127.0.0.1:8080".into())),
+        sticky_host: if let Some(ov) = state.host_overrides.as_deref() {
+            ov.sticky_host()
+        } else {
+            format!("{}://{}/",
+                if std::env::var("SERVER_HTTPS").as_deref() == Ok("true") { "https" } else { "http" },
+                std::env::var("SERVER_HOST").unwrap_or_else(|_| "127.0.0.1:8080".into()))
+        },
         alternative_host: None,
         is_new_user,
         server_local_time: state.server_time_str(),

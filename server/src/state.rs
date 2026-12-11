@@ -53,6 +53,28 @@ pub struct AppState {
     /// disables online Chat broadcast, Friendly Duel, Co-op rooms / `/ws/battle`,
     /// routes Arena straight to bot fallback, and slows mail notification polling.
     pub offline_mode: bool,
+    /// Optional per-instance host/CDN configuration loaded from `server-offline.json`
+    /// when running embedded via Android FFI (`start_server`), avoiding process-wide
+    /// `setenv` mutation inside the host Unity/Android VM.
+    pub(crate) host_overrides: Option<Arc<HostInfoOverrides>>,
+}
+
+/// Per-instance host and asset CDN configuration used by `/host.json` and `/user/login`
+/// when running embedded via FFI (`start_server`).
+#[derive(Clone, Debug)]
+pub struct HostInfoOverrides {
+    pub server_host: String,
+    pub server_https: bool,
+    pub server_name: String,
+    pub login_server: Option<String>,
+    pub assets_cdn_url: Option<String>,
+}
+
+impl HostInfoOverrides {
+    pub fn sticky_host(&self) -> String {
+        let scheme = if self.server_https { "https" } else { "http" };
+        format!("{scheme}://{}/", self.server_host)
+    }
 }
 
 /// Read `SPRK_OFFLINE_MODE` from the environment (defaults to `true` for the
@@ -84,12 +106,19 @@ impl AppState {
             server_start_time: chrono::Utc::now(),
             tables: Arc::new(tables),
             offline_mode: false,
+            host_overrides: None,
         }
     }
 
     /// Enable or disable Offline mode (`SPRK_OFFLINE_MODE`).
     pub(crate) fn with_offline_mode(mut self, offline_mode: bool) -> Self {
         self.offline_mode = offline_mode;
+        self
+    }
+
+    /// Attach explicit host/CDN overrides (used by embedded FFI startup).
+    pub(crate) fn with_host_overrides(mut self, overrides: Option<HostInfoOverrides>) -> Self {
+        self.host_overrides = overrides.map(Arc::new);
         self
     }
 

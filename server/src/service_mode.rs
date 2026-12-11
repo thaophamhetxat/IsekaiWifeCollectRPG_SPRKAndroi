@@ -15,7 +15,7 @@ impl ServiceMode {
         }
     }
 
-    fn parse(value: &str) -> anyhow::Result<Self> {
+    pub(crate) fn parse(value: &str) -> anyhow::Result<Self> {
         match value.trim().to_ascii_lowercase().as_str() {
             "game" => Ok(Self::Game),
             "updates" => Ok(Self::Updates),

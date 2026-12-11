@@ -6,6 +6,15 @@ rust-version = "1.94"
 description = "Private compatibility server for sprk"
 authors = ["Private Server Project"]
 
+[lib]
+name = "kr_server"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "sprk-server"
+path = "src/main.rs"
+
 [dependencies]
 # Web framework
 axum = { version = "0.8", features = ["macros", "form", "ws"] }

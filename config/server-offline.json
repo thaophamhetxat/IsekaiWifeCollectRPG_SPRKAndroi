@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "bind_host": "127.0.0.1",
+  "port": 8080,
+  "server_host": "127.0.0.1:8080",
+  "server_https": false,
+  "server_name": "Offline",
+  "login_server": "http://127.0.0.1:8080/",
+  "service_mode": "game",
+  "offline_mode": true,
+  "tables_dir": "tables",
+  "assets_cdn_url": "http://127.0.0.1:8080/updates/assets/",
+  "cdn_proxy_url": {
+    "Android": "http://127.0.0.1:8080/updates/assets/Android/",
+    "StandaloneWindows": "http://127.0.0.1:8080/updates/assets/StandaloneWindows/",
+    "iOS": "http://127.0.0.1:8080/updates/assets/iOS/"
+  }
+}
