@@ -187,3 +187,28 @@ removes such copies and only writes the dev index (start scene, `server:local`).
   from its asset store. There is no CI build of the APK yet.
 - Remote servers must serve `host.json` over HTTPS (plain HTTP only works for loopback),
   so a phone away from the PC needs an HTTPS server.
+
+## Offline APK: copying the data folder to a phone
+
+The offline APK (embedded `libkr_server.so`, no server) reads game data from
+`/sdcard/Android/data/com.sprk.hybridprobe/files/sprk-client/`: the Android asset set
+(`../sprk-android/build/`, without `.sprk-android.json`) plus `TableData/`, `TableJit/`,
+`LocalizationJit/` taken from a `build_client_release.py --check-only` tree (they are not
+in `build/`, and the offline boot downloads nothing), and `PatchInfo/patch.json` (the
+published Android asset version) with `PatchInfo/LastBuildVersion.txt`.
+
+- Do not copy into `Android/data` with Windows Explorer (MTP): folders created that way
+  belong to the media provider, and the game cannot enter them. Explorer is also far too
+  slow for ~33,000 files (about 23 hours against minutes with adb).
+- Install the APK first, then `adb push` each folder (`adb push --sync` resumes after a
+  disconnect).
+- On a real phone, `adb push` creates folders owned by `shell` with mode `2770`, which the
+  app's own user cannot traverse (BlueStacks does not enforce this). After every push run
+  `adb shell chmod -R a+rwX /sdcard/Android/data/com.sprk.hybridprobe/files/sprk-client`
+  (the game also writes there: `patch.bjs` and `PatchInfo/`).
+  If `sprk-client/` itself was created by MTP, rename it, `mkdir` a new one from
+  `adb shell`, `mv` the contents across and `rmdir` the old one before the `chmod`.
+- Symptoms of the permission problem: `DirectoryNotFoundException` for files that exist
+  (for example `LoginPresentation/catalog.json`), or, with read-only access,
+  `UnauthorizedAccessException` on `sprk-client/patch.bjs` and the Title screen stuck on
+  "Start Parallel Download" after the download reports complete.

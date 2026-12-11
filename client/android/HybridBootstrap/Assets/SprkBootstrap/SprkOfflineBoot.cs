@@ -443,11 +443,31 @@ public static class SprkOfflineBoot
             // Bài học F3: luôn trỏ về `/updates/assets/` nội bộ, tuyệt đối không để trống rơi về `/cdn/`.
             cfg.assets_cdn_url = "http://127.0.0.1:8080/updates/assets/";
             cfg.local_patch_dir = resolvedPatchDir ?? string.Empty;
-            File.WriteAllText(configFile, JsonUtility.ToJson(cfg, prettyPrint: true), Encoding.UTF8);
+            // Không BOM: serde_json của server Rust từ chối BOM UTF-8 → start_server trả -2 (Stage I).
+            File.WriteAllText(configFile, JsonUtility.ToJson(cfg, prettyPrint: true), new UTF8Encoding(false));
         }
         catch (Exception e)
         {
             log("warn: could not update local_patch_dir in server-offline.json: " + e.Message, false);
+        }
+    }
+
+    private static void InsertTicket(AndroidJavaObject db, string tokenHash, string loginId, string kind, long expiresAt)
+    {
+        using var stmt = db.Call<AndroidJavaObject>(
+            "compileStatement",
+            "INSERT INTO auth_tickets(token_hash, login_id, kind, expires_at) VALUES (?, ?, ?, ?)");
+        try
+        {
+            stmt.Call("bindString", 1, tokenHash);
+            stmt.Call("bindString", 2, loginId);
+            stmt.Call("bindString", 3, kind);
+            stmt.Call("bindLong", 4, expiresAt);
+            stmt.Call<long>("executeInsert");
+        }
+        finally
+        {
+            stmt.Call("close");
         }
     }
 
@@ -489,15 +509,16 @@ public static class SprkOfflineBoot
                 long accessExp = now + 86400L;
                 long refreshExp = now + 30L * 86400L;
 
-                db.Call("execSQL", "DELETE FROM auth_tickets WHERE expires_at <= ?", new object[] { now });
-                db.Call(
-                    "execSQL",
-                    "INSERT INTO auth_tickets(token_hash, login_id, kind, expires_at) VALUES (?, ?, 'access', ?)",
-                    new object[] { Sha256Hex(accessToken), loginId, accessExp });
-                db.Call(
-                    "execSQL",
-                    "INSERT INTO auth_tickets(token_hash, login_id, kind, expires_at) VALUES (?, ?, 'refresh', ?)",
-                    new object[] { Sha256Hex(refreshToken), loginId, refreshExp });
+                // JNI không chuyển được `object[]` của C# sang `Object[]` của Java ("Unknown signature
+                // for type 'System.Object'"), nên dùng SQLiteStatement với bindString/bindLong có kiểu rõ ràng.
+                using (var del = db.Call<AndroidJavaObject>("compileStatement", "DELETE FROM auth_tickets WHERE expires_at <= ?"))
+                {
+                    del.Call("bindLong", 1, now);
+                    del.Call<int>("executeUpdateDelete");
+                    del.Call("close");
+                }
+                InsertTicket(db, Sha256Hex(accessToken), loginId, "access", accessExp);
+                InsertTicket(db, Sha256Hex(refreshToken), loginId, "refresh", refreshExp);
 
                 // Lưu trong RAM của tiến trình hiện tại, không bao giờ ghi token ra đĩa hay log.
                 AppDomain.CurrentDomain.SetData(AutoLoginDomainKey, $"1|{loginId}|{accessToken}|{refreshToken}");

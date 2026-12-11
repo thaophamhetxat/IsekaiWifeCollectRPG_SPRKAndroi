@@ -296,7 +296,8 @@ public static class SprkAndroidDataPath
 				?? new OfflineServerConfigMirror();
 			cfg.local_patch_dir = resolvedPatchRoot ?? string.Empty;
 			cfg.assets_cdn_url = "http://127.0.0.1:8080/updates/assets/";
-			File.WriteAllText(cfgFile, JsonUtility.ToJson(cfg, prettyPrint: true), Encoding.UTF8);
+			// Không BOM: serde_json của server Rust từ chối BOM UTF-8 → start_server trả -2 (Stage I).
+			File.WriteAllText(cfgFile, JsonUtility.ToJson(cfg, prettyPrint: true), new UTF8Encoding(false));
 		}
 		catch (Exception ex)
 		{

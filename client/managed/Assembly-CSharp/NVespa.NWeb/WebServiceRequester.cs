@@ -204,6 +204,22 @@ public class WebServiceRequester : SingletonUpdater<WebServiceRequester>
 		return RequestInternal(SprkAccounts.SecureHost(Host), request, flag, onResponse);
 	}
 
+	private static bool IsLoopbackHost(string host)
+	{
+		string h = host.Trim();
+		int scheme = h.IndexOf("://", StringComparison.Ordinal);
+		if (scheme >= 0)
+		{
+			h = h.Substring(scheme + 3);
+		}
+		int end = h.IndexOfAny(new char[] { ':', '/' });
+		if (end >= 0)
+		{
+			h = h.Substring(0, end);
+		}
+		return h == "127.0.0.1" || string.Equals(h, "localhost", StringComparison.OrdinalIgnoreCase);
+	}
+
 	private WebServiceRequest RequestInternal<TRequest, TResponse>(string host, TRequest request, WebRequestFlag flag, Action<TResponse> onResponse = null, bool isPriority = false) where TRequest : Request, IServiceRequest where TResponse : Response, new()
 	{
 		string serviceName = request.ServiceName;
@@ -221,7 +237,9 @@ public class WebServiceRequester : SingletonUpdater<WebServiceRequester>
 			});
 			return null;
 		}
-		if ((Application.internetReachability & (NetworkReachability)3) == 0)
+		// APK offline (Stage I): server Rust nội bộ chạy ở 127.0.0.1 nên vẫn gọi được khi
+		// máy ở chế độ máy bay; chỉ kiểm tra mạng với host không phải loopback. Client PC giữ nguyên.
+		if ((Application.internetReachability & (NetworkReachability)3) == 0 && !(Application.platform == RuntimePlatform.Android && IsLoopbackHost(host)))
 		{
 			VespaDebug.LogError("Not connected to internet");
 			Vespa_System_Action_Extension_Method.fire(onResponse, new TResponse
