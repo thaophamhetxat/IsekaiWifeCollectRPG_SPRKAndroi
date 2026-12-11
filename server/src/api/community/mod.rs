@@ -19,6 +19,7 @@ use crate::database::DbConn;
 use crate::db::RowExt;
 use std::collections::BTreeSet;
 pub(crate) mod arena;
+pub(crate) mod bots;
 pub(crate) mod duel;
 pub mod chat;
 pub mod friend;

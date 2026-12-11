@@ -445,6 +445,8 @@ async fn game_router_with_config(config: &ServerConfig) -> anyhow::Result<(Route
         });
     } else {
         tracing::info!("Offline mode: TCP chat server disabled");
+        // F4.2: offline players meet bots in Arena, guilds and boss rankings.
+        api::community::bots::spawn(state.clone());
     }
     // Keep loopback 127.0.0.1 battle worker listener alive even in offline mode
     // so local PvE Dispatch simulation (`BATTLE_WORKER_EXECUTABLE`) keeps working;

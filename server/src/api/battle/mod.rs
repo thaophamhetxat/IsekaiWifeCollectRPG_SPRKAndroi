@@ -590,3 +590,4 @@ pub(crate) use dungeons::set_event_ticket_chapter;
 
 pub(crate) use campaign::end_authoritative;
 pub(crate) use seasons::set_world_boss_override;
+pub(crate) use seasons::{bot_world_boss_score, world_boss_target};

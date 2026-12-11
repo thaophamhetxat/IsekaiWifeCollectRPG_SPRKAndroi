@@ -294,6 +294,23 @@ pub(super) async fn enter(
     }
     Ok(())
 }
+/// SPRK offline bots: the active global World Boss, its season and the best
+/// daily score of `a` there (0 if none), for scaling bot scores to the player.
+pub(crate) async fn world_boss_target(db: &mut DbConn, s: &AppState, a: i64) -> Result<(i64, i64, i64)> {
+    let id = match world_boss_override(db, s).await? {
+        Some(id) => id,
+        None => active_world_boss(s, world_boss_season(s).0)?,
+    };
+    let season = boss_season(s, "world_boss", id)?.0;
+    let best: Option<i64> = crate::db::query_scalar("SELECT MAX(score) FROM battle_scores WHERE family='world_boss' AND boss=$1 AND season=$2 AND account=$3")
+        .bind(id).bind(season).bind(a).fetch_one(&mut *db).await?;
+    Ok((id, season, best.unwrap_or(0)))
+}
+/// SPRK offline bots: record a bot's World Boss attempt in the same daily
+/// ledger as a player's (best of the day is kept).
+pub(crate) async fn bot_world_boss_score(db: &mut DbConn, id: i64, season: i64, a: i64, damage: i64, seconds: i64) -> Result<()> {
+    score(db, "world_boss", id, season, a, damage, seconds, &day()).await
+}
 async fn score(
     db: &mut DbConn,
     family: &str,

@@ -32,6 +32,24 @@ pub(crate) fn events(s: &AppState) -> Vec<Value> {
     result
 }
 
+/// SPRK offline bots: the active Challenge Raid, its season and the best score
+/// of `a` (0 if none), or None when no raid is active.
+pub(crate) async fn bot_target(db: &mut DbConn, s: &AppState, a: i64) -> Result<Option<(i64, i64, i64)>> {
+    let season = seasons::season(s).0;
+    let Ok(def) = definition(s, season) else { return Ok(None); };
+    let id = n(def, "Index");
+    let best: Option<i64> = crate::db::query_scalar("SELECT MAX(score) FROM challenge_results WHERE season=$1 AND challenge=$2 AND account=$3")
+        .bind(season).bind(id).bind(a).fetch_one(&mut *db).await?;
+    Ok(Some((id, season, best.unwrap_or(0))))
+}
+/// SPRK offline bots: record a bot clear in the same ranking table and with
+/// the same best-score rule as `finish`.
+pub(crate) async fn bot_record(db: &mut DbConn, id: i64, season: i64, a: i64, score: i64, battle_time: i64) -> Result<()> {
+    crate::db::query("INSERT INTO challenge_results VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(season,challenge,account) DO UPDATE SET score=MAX(challenge_results.score,excluded.score),battle_time=CASE WHEN excluded.score>challenge_results.score OR (excluded.score=challenge_results.score AND excluded.battle_time<challenge_results.battle_time) THEN excluded.battle_time ELSE challenge_results.battle_time END,current_score=excluded.current_score,\"current_time\"=excluded.\"current_time\"")
+        .bind(season).bind(id).bind(a).bind(score).bind(battle_time).bind(score).bind(battle_time).execute(&mut *db).await?;
+    Ok(())
+}
+
 pub(super) fn require_active(s: &AppState, raid: &Value) -> Result<i64> {
     let def = definition(s, seasons::season(s).0)?;
     if n(def,"RaidIndex") != n(raid,"Index") || !matches!(n(raid,"Type"),7|9) {

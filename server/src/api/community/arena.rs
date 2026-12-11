@@ -21,6 +21,14 @@ pub(crate) async fn defense_heroes(db: &mut DbConn, a: i64) -> Result<Vec<i64>> 
     Ok(crate::db::query_scalar("SELECT hero_index FROM heroes WHERE account_id=$1 ORDER BY RANDOM() LIMIT 4")
         .bind(a).fetch_all(db).await?)
 }
+/// A player's latest formation in a league: Victory's defense team, or the
+/// four Heroes of the newest completed Honor run.
+pub(super) async fn defense_heroes_kind(db: &mut DbConn, a: i64, kind: i64) -> Result<Vec<i64>> {
+    if kind == 0 { return defense_heroes(db, a).await; }
+    let raw: Option<String> = crate::db::query_scalar("SELECT json_extract(data,'$.Heroes') FROM arena_runs WHERE account=$1 AND kind=$2 AND status='complete' AND squad=1 ORDER BY id DESC LIMIT 1")
+        .bind(a).bind(kind).fetch_optional(&mut *db).await?.flatten();
+    Ok(raw.map(|v| parse::<Vec<i64>>(&v)).transpose()?.unwrap_or_default())
+}
 pub(crate) fn season(s: &AppState) -> (i64, i64, i64) {
     season_at(s, now())
 }
@@ -644,11 +652,19 @@ async fn execute_inner(
                     return Ok(matched);
                 }
             }
+            // SPRK offline: Honor has no opponents to draft against, so the
+            // client asks for a bot like Victory does (see MatchManager).
+            if kind==1 && s.offline_mode && n(&data,"DuelType")!=1 && flag(r, "PlayOfflineMatch")? {
+                return honor_offline(db, s, a, id, data).await;
+            }
             if kind==1 || n(&data,"DuelType")==1 || (!s.offline_mode && !flag(r, "PlayOfflineMatch")?) {
                 out["Result"] = json!("WaitMore");
                 return Ok(out);
             }
-            let selected:Option<i64>=crate::db::query_scalar("SELECT account_id FROM heroes WHERE account_id!=$1 GROUP BY account_id ORDER BY RANDOM() LIMIT 1").bind(a).fetch_optional(&mut *db).await?;
+            let selected = match super::bots::opponent(db, s, a, 0).await? {
+                Some(bot) => Some(bot),
+                None => crate::db::query_scalar("SELECT account_id FROM heroes WHERE account_id!=$1 GROUP BY account_id ORDER BY RANDOM() LIMIT 1").bind(a).fetch_optional(&mut *db).await?,
+            };
             let opponent = selected.unwrap_or(a);
             let heroes=defense_heroes(db,opponent).await?;
             out["Result"] = json!("WaitMore");
@@ -798,15 +814,97 @@ pub(super) async fn settle(db: &mut DbConn, s: &AppState, a: i64) -> Result<()> 
     Ok(())
 }
 
+/// The four Heroes an offline Honor match fields from a registered collection:
+/// highest Star, then Level, then lowest index. SprkOfflineHonor (client)
+/// applies the same order to the same registration snapshot.
+pub(crate) fn offline_honor_deck(registered: &Value, collection: &[i64]) -> Vec<i64> {
+    let mut heroes: Vec<(i64, i64, i64)> = collection.iter().map(|id| {
+        let h = &registered["HeroInfos"][id.to_string()];
+        (n(h, "Star"), n(h, "Level"), *id)
+    }).collect();
+    heroes.sort_by(|x, y| y.0.cmp(&x.0).then(y.1.cmp(&x.1)).then(x.2.cmp(&y.2)));
+    heroes.into_iter().take(4).map(|h| h.2).collect()
+}
+/// SPRK offline Honor: match the waiting registration with a bot (its latest
+/// Honor formation), like Victory's offline match. The player fights with
+/// `offline_honor_deck`; the result is settled by `complete_match`.
+async fn honor_offline(db: &mut DbConn, s: &AppState, a: i64, id: i64, mut data: Value) -> Result<Value> {
+    let kind = 1;
+    if n(&match_tickets(db, s, a, kind, 0).await?, "NewValue") < 1 {
+        return Err(rule("NotEnoughSword"));
+    }
+    let collection: Vec<i64> = serde_json::from_value(data["Heroes"].clone()).map_err(|_| rule("InvalidHero"))?;
+    let registered = registered_account(db, id, &data).await?;
+    let deck = offline_honor_deck(&registered, &collection);
+    if deck.is_empty() { return Err(rule("NoHeroes")); }
+    let opponent = match super::bots::opponent(db, s, a, kind).await? {
+        Some(bot) => bot,
+        None => crate::db::query_scalar::<i64>("SELECT account_id FROM heroes WHERE account_id!=$1 GROUP BY account_id HAVING count(*)>=4 ORDER BY RANDOM() LIMIT 1")
+            .bind(a).fetch_optional(&mut *db).await?.unwrap_or(a),
+    };
+    let formation: Vec<i64> = {
+        let deck = ranking_deck(db, s, opponent, season(s).0, kind).await?;
+        deck.as_array().into_iter().flatten().filter_map(|h| h["Index"].as_i64()).collect()
+    };
+    let heroes = if formation.is_empty() { defense_heroes(db, opponent).await? } else { formation };
+    let mut out = item::success();
+    out["Result"] = json!("WaitMore");
+    let mut npc = account(db, opponent, &heroes, true).await?;
+    if opponent == a { npc["UserInfo"]["AccountId"] = json!(-a); }
+    npc["ArenaType"] = json!("BanPick");
+    let opponent_battle = battle_info_kind(db, s, opponent, kind).await?;
+    npc["TierIndex"] = opponent_battle["TierIndex"].clone();
+    npc["BattleInfo"] = opponent_battle;
+    out["MatchedNpcInfo"] = npc;
+    out["ChapterIndex"] = json!(1000);
+    out["DungeonIndex"] = json!(2);
+    out["SwordResult"] = match_tickets(db, s, a, kind, -1).await?;
+    out["BattleInfo"] = battle_info_kind(db, s, a, kind).await?;
+    data["Wait"] = out.clone();
+    data["Opponent"] = json!(opponent);
+    data["OfflineHonorDeck"] = json!(deck);
+    data["Started"] = json!(now());
+    crate::db::query("UPDATE arena_runs SET status='battle',data=$1 WHERE id=$2")
+        .bind(data.to_string()).bind(id).execute(db).await?;
+    Ok(out)
+}
+/// SPRK bots: register a bot's team for the day through the normal
+/// `register_match` (Victory: `deck`; Honor: the whole `heroes` collection),
+/// then file the run as complete with `deck` as its formation, which is what
+/// rankings and offline opponents read.
+pub(super) async fn bot_register(db: &mut DbConn, s: &AppState, a: i64, kind: i64, heroes: &[i64], deck: &[i64]) -> Result<()> {
+    if kind == 1 && n(&match_tickets(db, s, a, kind, 0).await?, "NewValue") < 1 {
+        match_tickets(db, s, a, kind, 1).await?;
+    }
+    let registered = if kind == 1 { heroes } else { deck };
+    let mut fields = std::collections::HashMap::new();
+    fields.insert("ArenaType".to_owned(), kind.to_string());
+    fields.insert("DuelType".to_owned(), "0".to_owned());
+    fields.insert("HeroIndices".to_owned(), json!(registered).to_string());
+    fields.insert("LeaderHeroIndex".to_owned(), deck.first().copied().unwrap_or(0).to_string());
+    execute_inner(db, s, a, &Request(fields), "register_match", false, Default::default()).await?;
+    let (id, raw): (i64, String) = crate::db::query_as("SELECT id,data FROM arena_runs WHERE account=$1 AND kind=$2 AND status='waiting' ORDER BY id DESC LIMIT 1")
+        .bind(a).bind(kind).fetch_one(&mut *db).await?;
+    let mut data: Value = parse(&raw)?;
+    data["Heroes"] = json!(deck);
+    data["BotDeck"] = json!(true);
+    data["CompletedAt"] = json!(now());
+    crate::db::query("UPDATE arena_runs SET status='complete',data=$1 WHERE id=$2")
+        .bind(data.to_string()).bind(id).execute(db).await?;
+    Ok(())
+}
 async fn complete_match(db:&mut DbConn,s:&AppState,a:i64,r:&Request,trusted:bool)->Result<Value> {
-    let kind=int(r,"ArenaType")?;
-    if !(0..=1).contains(&kind) {return Err(rule("ContentsDisabled"));}
+    let requested=int(r,"ArenaType")?;
+    if !(0..=1).contains(&requested) {return Err(rule("ContentsDisabled"));}
     let mut out=item::success();
     let run = crate::db::query("SELECT * FROM arena_runs WHERE account=$1 AND status='battle'")
         .bind(a)
         .fetch_optional(&mut *db)
         .await?
         .ok_or_else(|| rule("MatchingAborted"))?;
+    // The native offline result request carries no ArenaType: take it from
+    // the run (Victory runs were already 0; offline Honor runs are 1).
+    let kind = if r.text("ArenaType").is_empty() { run.get::<i64,_>("kind") } else { requested };
     let id = run.get::<i64, _>("id");
     if run.get::<i64,_>("kind")!=kind {return Err(rule("MatchingAborted"));}
     let mut data: Value = parse(&run.get::<String, _>("data"))?;
@@ -881,9 +979,16 @@ async fn complete_match(db:&mut DbConn,s:&AppState,a:i64,r:&Request,trusted:bool
     out["MatchResult"] = json!({"MatchUid":online.unwrap_or(id),"ArenaType":if kind==1{"BanPick"}else{"Normal"},"Win":win==1,"GiveUp":give_up,"Canceled":false,"GainedMatchScore":delta,"NewMatchScore":score,"NewTierIndex":current["TierIndex"],"NewTierRank":current["Rank"],"NewTotalRank":current["Rank"],"PrevTierIndex":previous["TierIndex"],"PrevTierRank":previous["Rank"],"PrevTotalRank":previous["Rank"],"ItemResults":[],"HeroExpResults":[],"SwordResult":match_tickets(db,s,a,kind,0).await?,"CurrencyResults":[currency]});
     out[if kind==1{"BattleBanPickInfo"}else{"BattleInfo"}] = current;
     if data["OnlineMatchUid"].is_null() {
+        // Honor keeps its registration in arena_snapshots (inline is null).
+        let mine = if kind==1 { registered_account(db,id,&data).await? } else { data["Register"]["AccountInfo"].clone() };
         crate::api::services::records::arena_history(db,s,a,kind,
-            &[data["Register"]["AccountInfo"].clone(),data["Wait"]["MatchedNpcInfo"].clone()],
+            &[mine,data["Wait"]["MatchedNpcInfo"].clone()],
             &[a],win==1,int(r,"PlayTime")?.saturating_mul(1000),r.text("BattleLogs")).await?;
+    }
+    // Offline Honor fought with four Heroes of the registered collection:
+    // keep those four as the run's formation (rankings, defense).
+    if data["OfflineHonorDeck"].is_array() {
+        data["Heroes"] = data["OfflineHonorDeck"].clone();
     }
     data["End"] = out.clone();
     data["CompletedAt"] = json!(now());

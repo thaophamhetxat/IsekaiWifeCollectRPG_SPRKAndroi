@@ -262,6 +262,8 @@ public class MatchManager : SingletonUpdater<MatchManager>
 			}
 			else
 			{
+				// SPRK offline: keep the Honor registration for an offline bot match.
+				_myOfflineMatchInfo_PvpNormal = accountInfo;
 				SprkHonorDuel.OpenHonorWaiting(SceneAutoBehaviour<MatchManagement>.instance);
 			}
 		}
@@ -398,7 +400,7 @@ public class MatchManager : SingletonUpdater<MatchManager>
 		}
 		_lastRequestWaitMatchTime = 9999999f;
 		bool playOfflineMatch = false;
-		if (ArenaType == MatchArenaType.Normal && DuelType == MatchDuelType.Arena && !_offlineArenaRequested && (!_lastRequest_Pvp.Value.IsRematch || _lastRequest_Pvp.Value.OpponentIsNpc) && ((_lastRequest_Pvp.Value.IsRematch && _lastRequest_Pvp.Value.OpponentIsNpc) || time - _registerMatchTime > ContentsDefine.MatchArena.WaitingTime_for_RequestOfflineMatch + _pausedTime))
+		if ((ArenaType == MatchArenaType.Normal || ArenaType == MatchArenaType.BanPick) && DuelType == MatchDuelType.Arena && !_offlineArenaRequested && (!_lastRequest_Pvp.Value.IsRematch || _lastRequest_Pvp.Value.OpponentIsNpc) && ((_lastRequest_Pvp.Value.IsRematch && _lastRequest_Pvp.Value.OpponentIsNpc) || time - _registerMatchTime > ContentsDefine.MatchArena.WaitingTime_for_RequestOfflineMatch + _pausedTime))
 		{
 			_offlineArenaRequested = true;
 			playOfflineMatch = true;
@@ -435,7 +437,21 @@ public class MatchManager : SingletonUpdater<MatchManager>
 			{
 				if (playOfflineMatch)
 				{
-					if (response.MatchedNpcInfo != null)
+					if (response.MatchedNpcInfo != null && ArenaType == MatchArenaType.BanPick)
+					{
+						// SPRK offline Honor: an offline server matches a bot
+						// instead of a draft; fight with the best four registered Heroes.
+						GlobalAutoBehaviour<AccountManager>.instance.UserManager.Apply(response.SwordResult);
+						int[] deck = SprkOfflineHonorDeck(_myOfflineMatchInfo_PvpNormal, _lastRequest_Pvp.Value.HeroIndices);
+						CloseMatchWaiting();
+						InitVsLoadingPlayer(_myOfflineMatchInfo_PvpNormal, isLeft: true, isOnline: true);
+						StartOfflineArena_Pvp(_myOfflineMatchInfo_PvpNormal, response.MatchedNpcInfo, deck, deck[0], response.ChapterIndex, response.DungeonIndex);
+					}
+					else if (ArenaType == MatchArenaType.BanPick)
+					{
+						// An online server has no bot: keep waiting for a player.
+					}
+					else if (response.MatchedNpcInfo != null)
 					{
 						GlobalAutoBehaviour<AccountManager>.instance.UserManager.Apply(response.SwordResult);
 						StartOfflineArena_Pvp(_myOfflineMatchInfo_PvpNormal, response.MatchedNpcInfo, _lastRequest_Pvp.Value.HeroIndices, _lastRequest_Pvp.Value.LeaderHeroIndex, response.ChapterIndex, response.DungeonIndex);
@@ -660,6 +676,35 @@ public class MatchManager : SingletonUpdater<MatchManager>
 				VespaCoroutine.Start(coOfflineToOnline_PvpNormal(offlineToOnlineInfo_PvpNormal));
 			}
 		}
+	}
+
+	/// <summary>SPRK offline Honor: the four registered Heroes with the highest
+	/// Star, then Level, then lowest index (the server's offline_honor_deck).</summary>
+	private static int[] SprkOfflineHonorDeck(MatchedAccountInfo registered, int[] collection)
+	{
+		List<int> heroes = new List<int>(collection);
+		Func<int, CachedHeroInfo> info = delegate(int index)
+		{
+			CachedHeroInfo value = null;
+			if (registered != null && registered.HeroInfos != null)
+			{
+				registered.HeroInfos.TryGetValue(index, out value);
+			}
+			return value;
+		};
+		heroes.Sort(delegate(int x, int y)
+		{
+			CachedHeroInfo a = info(x);
+			CachedHeroInfo b = info(y);
+			int star = (b?.Star ?? 0).CompareTo(a?.Star ?? 0);
+			if (star != 0)
+			{
+				return star;
+			}
+			int level = (b?.Level ?? 0).CompareTo(a?.Level ?? 0);
+			return (level != 0) ? level : x.CompareTo(y);
+		});
+		return heroes.GetRange(0, System.Math.Min(4, heroes.Count)).ToArray();
 	}
 
 	public void StartOfflineArena_Pvp(MatchedAccountInfo myMatchInfo, MatchedAccountInfo matchedNpcInfo, int[] heroIndices, int leaderHeroIndex, int chapterIndex, int dungeonIndex)
