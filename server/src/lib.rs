@@ -1,4 +1,5 @@
 mod api;
+mod clock;
 mod crypto;
 mod currency;
 mod database;
@@ -69,6 +70,9 @@ pub struct ServerConfig {
     pub offline_mode: bool,
     pub ephemeral_battle_port: bool,
     pub allow_external_worker: bool,
+    /// Hours the game clock runs ahead of UTC (see `clock`): 7 puts the daily
+    /// reset at midnight in Vietnam.
+    pub utc_offset_hours: i64,
     pub host_overrides: Option<HostInfoOverrides>,
     pub local_patch_candidates: Vec<PathBuf>,
 }
@@ -87,6 +91,7 @@ struct OfflineConfigFile {
     tables_dir: Option<String>,
     assets_cdn_url: Option<String>,
     local_patch_dir: Option<String>,
+    utc_offset_hours: Option<i64>,
 }
 
 impl ServerConfig {
@@ -127,6 +132,7 @@ impl ServerConfig {
             offline_mode,
             ephemeral_battle_port: false,
             allow_external_worker: true,
+            utc_offset_hours: clock::offset_hours_from_env(),
             host_overrides: None,
             local_patch_candidates,
         })
@@ -202,6 +208,7 @@ impl ServerConfig {
             offline_mode,
             ephemeral_battle_port: true,
             allow_external_worker: false,
+            utc_offset_hours: parsed.utc_offset_hours.unwrap_or(0),
             host_overrides: Some(HostInfoOverrides {
                 server_host,
                 server_https,
@@ -399,6 +406,8 @@ fn http_router(router: Router) -> Router {
 // initialize a database, chat/battle listeners, or a native worker.
 async fn game_router_with_config(config: &ServerConfig) -> anyhow::Result<(Router, AppState)> {
     websocket::validate_config()?;
+    clock::set_offset_hours(config.utc_offset_hours);
+    tracing::info!(utc_offset_hours = config.utc_offset_hours, now = %clock::now(), "Game clock");
     // Initialize database
     let db = database::init_database_at(&config.db_path).await?;
 
@@ -427,8 +436,10 @@ async fn game_router_with_config(config: &ServerConfig) -> anyhow::Result<(Route
     let state = AppState::new(db, tables)
         .with_reads(reads)
         .with_offline_mode(offline_mode)
+        .with_battle_worker(config.allow_external_worker)
         .with_host_overrides(config.host_overrides.clone());
     api::community::mail::start_notifications(state.clone());
+    api::battle::adopt_worker_dispatches(&state).await?;
     api::battle::cooperative::start_dispatch_preparation(state.clone());
     api::system::cheat::start_admin(state.clone()).await?;
     api::battle::cooperative::recover_orphaned(&state).await?;
@@ -614,6 +625,12 @@ pub(crate) fn game_routes(state: AppState) -> Router {
         .route("/user/change_nick", post(api::account::nickname::change))
         .route("/user/query_nick", post(api::account::nickname::query))
         // SPRK custom profile pictures
+        .route("/sprk/assistant/get", post(api::assistant::get))
+        .route("/sprk/assistant/save", post(api::assistant::save))
+        .route("/sprk/assistant/run", post(api::assistant::run))
+        .route("/sprk/solo/info", post(api::community::solo::info))
+        .route("/sprk/solo/match", post(api::community::solo::start))
+        .route("/sprk/solo/result", post(api::community::solo::result))
         .route("/sprk/profile_image/get", post(api::account::profile_image::get))
         .route("/sprk/profile_image/list", post(api::account::profile_image::list))
         .route("/sprk/profile_image/set", post(api::account::profile_image::set))

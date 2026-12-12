@@ -111,7 +111,7 @@ pub(super) fn contribution_day(s: &AppState) -> String {
 pub(super) fn activity_week(s: &AppState) -> String {
     use chrono::Datelike;
     let reset_dow = constant(s, "GuildMemberAccActivityPointResetDOW", 6).rem_euclid(7);
-    let day = (chrono::Utc::now()
+    let day = (crate::clock::now()
         - chrono::Duration::hours(constant(s, "GuildContributeResetHour", 3)))
     .date_naive();
     let back = (day.weekday().num_days_from_sunday() as i64 - reset_dow).rem_euclid(7);

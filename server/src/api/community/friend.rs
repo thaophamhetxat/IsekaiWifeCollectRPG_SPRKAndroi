@@ -137,7 +137,7 @@ pub(crate) fn online(state: &AppState, account: i64) -> bool {
     state.chat.online(account)
         || state.sessions.iter().any(|s| {
             s.account_id == account
-                && s.last_activity > chrono::Utc::now() - chrono::Duration::minutes(2)
+                && s.last_activity > crate::clock::now() - chrono::Duration::minutes(2)
         })
 }
 
@@ -462,7 +462,7 @@ async fn remove(state: AppState, body: Bytes) -> Result<Json<Value>> {
         },
         json!({}),
     );
-    let reset = (chrono::Utc::now().date_naive() + chrono::Duration::days(1))
+    let reset = (crate::clock::now().date_naive() + chrono::Duration::days(1))
         .format("%Y-%m-%d 00:00:00")
         .to_string();
     Ok(Json(

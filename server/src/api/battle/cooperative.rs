@@ -12,7 +12,7 @@ mod arena;
 #[path = "cooperative_honor.rs"]
 mod honor;
 #[path = "cooperative_dispatch.rs"]
-mod dispatch_worker;
+pub(super) mod dispatch_worker;
 #[path = "cooperative_retry.rs"]
 mod retry;
 pub(crate) use dispatch_worker::start as start_dispatch_preparation;

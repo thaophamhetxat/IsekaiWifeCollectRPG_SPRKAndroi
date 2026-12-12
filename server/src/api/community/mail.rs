@@ -112,7 +112,7 @@ fn mail_info(row: &DbRow) -> Result<Value> {
     let remain = opens
         .as_deref()
         .and_then(|s| chrono::NaiveDateTime::parse_from_str(s, "%Y-%m-%d %H:%M:%S").ok())
-        .map(|v| (v.and_utc() - chrono::Utc::now()).num_seconds().max(0))
+        .map(|v| (v.and_utc() - crate::clock::now()).num_seconds().max(0))
         .unwrap_or(0);
     let equipment: Vec<EquipItemInfo> = attachments(row, "reward_equipment")?;
     let mut items: Vec<MailItemInfo> = attachments(row, "reward_items")?;
@@ -506,4 +506,35 @@ mod claim_until_full_tests {
         assert_eq!(crate::db::query_scalar::<i64>("SELECT gold FROM user_info WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap(), before + 7);
         assert_eq!(crate::db::query_scalar::<i64>("SELECT COUNT(*) FROM mails WHERE account_id=$1 AND is_received=0").bind(a).fetch_one(&s.db).await.unwrap(), 1);
     }
+}
+
+/// SPRK assistant: deliver pending global mail (its own transaction; call
+/// before opening the assistant's).
+pub(crate) async fn assistant_deliver(state: &AppState, account: i64) -> Result<()> {
+    deliver_globals(state, account).await
+}
+
+/// SPRK assistant: receive every open mail with the same per-mail rule as the
+/// inbox's claim-until-full. A mail that cannot be received (full bag) is
+/// kept and counted. Returns (received, kept, receipts).
+pub(crate) async fn assistant_receive(db: &mut DbConn, state: &AppState, account: i64) -> Result<(i64, i64, Vec<Value>)> {
+    let (mut kept, mut results) = (0, vec![]);
+    let rows = crate::db::query("SELECT * FROM mails WHERE account_id=$1 AND is_received=0 AND (expires_at IS NULL OR expires_at='' OR datetime(expires_at)>datetime('now')) AND (opens_at IS NULL OR opens_at='' OR datetime(opens_at)<=datetime('now')) ORDER BY mail_id DESC LIMIT 1000")
+        .bind(account).fetch_all(&mut *db).await?;
+    for row in rows {
+        crate::db::query("SAVEPOINT sprk_assistant_mail").execute(&mut *db).await?;
+        match claim(db, state, account, &row).await {
+            Ok(result) => {
+                crate::db::query("RELEASE SAVEPOINT sprk_assistant_mail").execute(&mut *db).await?;
+                results.push(result);
+            }
+            Err(ServerError::InvalidRequest(_)) => {
+                crate::db::query("ROLLBACK TO SAVEPOINT sprk_assistant_mail").execute(&mut *db).await?;
+                crate::db::query("RELEASE SAVEPOINT sprk_assistant_mail").execute(&mut *db).await?;
+                kept += 1;
+            }
+            Err(e) => return Err(e),
+        }
+    }
+    Ok((results.len() as i64, kept, results))
 }

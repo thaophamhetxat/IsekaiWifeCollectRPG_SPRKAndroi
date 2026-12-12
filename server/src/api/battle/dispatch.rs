@@ -1,5 +1,9 @@
 use super::*;
+use super::cooperative::dispatch_worker::{extrapolate, SAMPLE_FIGHTS};
 use std::collections::BTreeMap;
+
+/// `InternalErrorMessage` of a karma dispatch refused without a battle worker.
+pub(super) const KARMA_NEEDS_WORKER: &str = "SprkKarmaNeedsBattleWorker";
 
 fn dispatch_raid<'a>(s: &'a AppState, d: &Value) -> Result<Option<&'a Value>> {
     let kind = match n(d, "BattleType") {
@@ -72,7 +76,7 @@ fn advance(info: &mut Value, stamp: i64) {
     // worker was delayed or restarted, refresh an expired estimate rather than
     // displaying 0m 0s while more battles are still awaiting simulation.
     let prepared = info["SimulationResults"].as_array().map_or(0, Vec::len) as i64;
-    if n(info, "SimulationVersion") == 2
+    if n(info, "SimulationVersion") >= 1
         && !matches!(info["State"].as_str(), Some("Complete" | "Cancel"))
         && prepared < n(info, "RepeatCount") && stamp >= n(info, "FinishTimestamp")
     {
@@ -114,7 +118,7 @@ fn advance(info: &mut Value, stamp: i64) {
         "Battle"
     });
 }
-async fn simulation_result(db: &mut DbConn, a: i64, r: &Request) -> Result<Value> {
+async fn simulation_result(db: &mut DbConn, s: &AppState, a: i64, r: &Request) -> Result<Value> {
     let slot = int(r, "SlotIndex")?;
     let mut info = get(db, a, "dispatch", slot).await?;
     if n(&info, "SimulationVersion") != 1
@@ -156,6 +160,15 @@ async fn simulation_result(db: &mut DbConn, a: i64, r: &Request) -> Result<Value
         }
     }
     if previous.is_none_or(|old| outcomes.len() > old.len()) {
+        // As the battle worker does: after enough fights, draw the rest from them.
+        let (mut results, mut times, repeats) = (results, times, n(&info, "RepeatCount") as usize);
+        if !s.battle_worker && progressive && (SAMPLE_FIGHTS..repeats).contains(&outcomes.len()) {
+            info["SampledFights"] = json!(outcomes.len());
+            let all = extrapolate(results.as_array().cloned().unwrap_or_default(), repeats, r.text("SimulationJobId"));
+            times = all.iter().map(|v| n(v, "TimeMs")).collect();
+            results = json!(all);
+        }
+        let outcomes: Vec<i64> = results.as_array().into_iter().flatten().map(|v| n(v, "Outcome")).collect();
         let total: i64 = times.iter().sum();
         // Progressive clients start the clock at dispatch entry, rather than
         // restarting it after every upload or after all repeats are simulated.
@@ -216,7 +229,7 @@ pub(super) async fn execute(
     }
     if action == "complete_calculate_dispatch_result" {
         if !r.text("SimulationJobId").is_empty() {
-            return simulation_result(db, a, r).await;
+            return simulation_result(db, s, a, r).await;
         }
         let next = snapshot(db, a)
             .await?
@@ -233,6 +246,11 @@ pub(super) async fn execute(
         let mut request = Request(parameters);
         let d = campaign::dungeon(s, &request)?;
         if let Some(group) = super::karma::dispatch_group(s, d) {
+            if !s.battle_worker {
+                // Only the battle worker drives karma levels and card picks;
+                // the client shows its own message for this code.
+                return Err(rule(KARMA_NEEDS_WORKER));
+            }
             return super::karma::start_dispatch(db, s, a, r, group).await;
         }
         // Native dispatch requests identify the dungeon, but omit raid fields.
@@ -313,7 +331,7 @@ pub(super) async fn execute(
         let finish = now() + settings(s, "DispatchSecondsPerBattle", 60).max(1) * count;
         request.0.remove("SessionKey");
         let mut info = json!({"SlotIndex":slot,"ChapterIndex":n(d,"ChapterIndex"),"DungeonIndex":n(d,"DungeonIndex"),"Difficulty":diff,"DeckIndex":int(r,"DeckIndex")?,"RepeatCount":count,"HeroIndices":json!(party).to_string(),"BeginTime":time(now()),"CompleteTime":time(finish),"ClientResult":null,"ClientResultTimeMs":0,"ServerResult":null,"State":"Battle","WinCount":0,"LoseCount":0,"StaminaDiscountRate":discount,"FinishTimestamp":finish,"StartTimestamp":now(),"Cost":cost,"CostType":n(d,"ReqStaminaType"),"Request":request.0});
-        info["SimulationVersion"] = json!(2);
+        info["SimulationVersion"] = json!(if s.battle_worker { 2 } else { 1 });
         if !skill_rules.is_empty() {
             info["SkillRules"] = Value::Object(skill_rules);
         }

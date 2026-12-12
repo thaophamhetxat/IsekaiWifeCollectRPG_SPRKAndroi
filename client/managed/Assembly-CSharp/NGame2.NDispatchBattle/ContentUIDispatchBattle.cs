@@ -547,6 +547,10 @@ public class ContentUIDispatchBattle : BaseWindow, HeroPortraitComponent.Listene
 			{
 				DispatchHelper.SendRQCancelDispatch(_curInfo.SlotIndex, delegate(WCL_DispatchBattleInfo info)
 				{
+					if (info == null)
+					{
+						return;
+					}
 					OpenPopupResult(info);
 					ChangeState(ProgressUIState.Idle);
 					UpdateUI();
@@ -960,7 +964,8 @@ public class ContentUIDispatchBattle : BaseWindow, HeroPortraitComponent.Listene
 		case ProgressUIState.Prepare:
 			UIHelper.EnableGameObject(StateObjPrepare, enable: true);
 			UIHelper.EnableGameObject(StateObjBattle, enable: false);
-			UIHelper.EnableButton(ButtonCancel, enable: false, grayscaleIfDisable: true);
+			// SPRK: the server cancels and refunds a preparing dispatch too.
+			UIHelper.EnableButton(ButtonCancel, enable: true, grayscaleIfDisable: true);
 			UIHelper.EnableGameObject(stateUIIdle, enable: false);
 			UIHelper.EnableGameObject(stateUIProgressing, enable: true);
 			DispatchInfoListUpdater.Inst.ClearInfo();

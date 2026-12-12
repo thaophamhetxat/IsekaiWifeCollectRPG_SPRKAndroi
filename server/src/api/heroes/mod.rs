@@ -521,7 +521,7 @@ pub(crate) async fn execute(
         }
         tutorial::team_exp(db, state, account, rewards.team_exp_to_add, &mut rewards).await?;
         let mut extra = details(db, account, index).await?;
-        extra["CreatedTime"] = json!(chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string());
+        extra["CreatedTime"] = json!(crate::clock::now().format("%Y-%m-%d %H:%M:%S").to_string());
         save_details(db, account, index, &extra).await?;
         out["CurrencyResults"] = json!(currencies);
         out["HeroResult"] = json!({"HeroInfo":info(db,account,index).await?,"TeamExpResult":rewards.team_exp.first(),"StaminaResult":null,"HeroFriendlyInfo":null});

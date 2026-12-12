@@ -97,7 +97,7 @@ async fn play_records_login_streaks_use_calendar_days_and_login_is_idempotent() 
     let (s,u)=setup().await;let a=u.user_info.account_id;
     crate::db::query("DELETE FROM progression_metrics WHERE account_id=$1 AND kind='LoginDaily'").bind(a).execute(&s.db).await.unwrap();
     for offset in [0,1,2,5,6,7,8] {
-        let date=(chrono::Utc::now().date_naive()-chrono::Duration::days(offset)).to_string();
+        let date=(crate::clock::now().date_naive()-chrono::Duration::days(offset)).to_string();
         crate::db::query("INSERT INTO progression_metrics(account_id,day,kind,value) VALUES($1,$2,'LoginDaily',1)").bind(a).bind(date).execute(&s.db).await.unwrap();
     }
     let login=relogin(&s).await;
@@ -113,7 +113,7 @@ async fn play_records_login_streaks_use_calendar_days_and_login_is_idempotent() 
 #[tokio::test]
 async fn old_metric_days_fold_into_history_without_changing_any_snapshot() {
     let (s,u)=setup().await;let a=u.user_info.account_id;
-    let day=|offset:i64|(chrono::Utc::now().date_naive()-chrono::Duration::days(offset)).to_string();
+    let day=|offset:i64|(crate::clock::now().date_naive()-chrono::Duration::days(offset)).to_string();
     let rows=[(day(100),"ClearDungeon",1,1,3),(day(95),"ClearDungeon",1,1,4),(day(120),"ClearDungeon",2,5,1),
         (METRIC_HISTORY_DAY.to_owned(),"ClearDungeon",1,1,2),(day(100),"AddItem",5,0,7),(day(10),"ClearDungeon",1,1,6),
         (day(100),"LoginDaily",0,0,1),(day(99),"LoginDaily",0,0,1),(day(91),"AddItem",5,0,8)];
@@ -1480,10 +1480,10 @@ async fn world_boss_guideline_notifies_on_valid_entry_without_a_kill_or_duplicat
 
 #[tokio::test]
 async fn battle_missions_filter_modes_and_respect_daily_and_weekly_periods() {
-    use chrono::{Duration,Utc};
+    use chrono::Duration;
     let (s,u)=setup().await;
     let a=u.user_info.account_id;
-    let today=Utc::now().date_naive();
+    let today=crate::clock::now().date_naive();
     let yesterday=(today-Duration::days(1)).to_string();
     let old=(today-Duration::days(8)).to_string();
     for (day,kind,chapter,dungeon,value) in [

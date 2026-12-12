@@ -17,6 +17,18 @@ pub(crate) fn test_tables() -> GameTables {
         .clone()
 }
 
+/// Without festival and weekend reward bonuses, so tests of exact battle
+/// rewards hold on every day of the year.
+#[cfg(test)]
+pub(crate) fn test_tables_without_event_bonuses() -> GameTables {
+    let mut tables = test_tables();
+    let live = std::sync::Arc::make_mut(&mut tables.live);
+    for festival in live.rules["Festivals"]["Events"].as_array_mut().expect("festival events") {
+        festival.as_object_mut().unwrap().remove("Bonuses");
+    }
+    tables
+}
+
 use std::fs::File;
 use std::io::BufReader;
 use std::path::Path;

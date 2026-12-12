@@ -40,7 +40,7 @@ async fn slot_result(db: &mut DbConn, account: i64, slot: i64) -> Result<Value> 
         .fetch_one(db)
         .await?;
     Ok(
-        json!({"SlotIndex":slot,"CraftIndex":r.get::<i32,_>("craft_index"),"ItemIndex":r.get::<i32,_>("item_index"),"ItemCount":r.get::<i32,_>("item_count"),"RemainTime":(r.get::<i64,_>("complete_time")-chrono::Utc::now().timestamp()).max(0)}),
+        json!({"SlotIndex":slot,"CraftIndex":r.get::<i32,_>("craft_index"),"ItemIndex":r.get::<i32,_>("item_index"),"ItemCount":r.get::<i32,_>("item_count"),"RemainTime":(r.get::<i64,_>("complete_time")-crate::clock::now().timestamp()).max(0)}),
     )
 }
 async fn clear(db: &mut DbConn, account: i64, slot: i64) -> Result<()> {

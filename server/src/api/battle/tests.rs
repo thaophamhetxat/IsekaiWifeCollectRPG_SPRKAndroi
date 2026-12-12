@@ -2,10 +2,10 @@ use crate::models::item::ItemGrant;
 use super::*;
 use crate::api::account::user;
 pub(super) async fn setup() -> (AppState, Value) {
-    setup_with_tables(crate::tables::test_tables()).await
+    setup_with_tables(crate::tables::test_tables_without_event_bonuses()).await
 }
 async fn setup_active_world_boss() -> (AppState, Value) {
-    let mut tables = crate::tables::test_tables();
+    let mut tables = crate::tables::test_tables_without_event_bonuses();
     let rules = &mut std::sync::Arc::make_mut(&mut tables.battle).rules;
     // Combat/reward tests need an active scoring period even on the weekly
     // rest day. Keep the epoch safely inside the six-day window, including
@@ -584,7 +584,7 @@ async fn shakmeh_recovery_is_shared_by_login_stamina_refresh_and_battle_charging
     let def = s.tables.services.find("Stamina", &[("StaminaType", 26)]).unwrap();
     assert_eq!(def["ResetCount"], json!([3]));
     assert_eq!(def["MaxCountValue"], "60");
-    let old_day = (chrono::Utc::now().date_naive() - chrono::Duration::days(2)).to_string();
+    let old_day = (crate::clock::now().date_naive() - chrono::Duration::days(2)).to_string();
     let mut db = s.db.acquire().await.unwrap();
     put(&mut db, a, "key", 26, &json!({"Day":old_day,"Count":9,"RechargeCount":0})).await.unwrap();
     let refresh = crate::api::account::stamina::snapshot(&mut db, &s, a, 26).await.unwrap();
@@ -3601,7 +3601,7 @@ async fn world_boss_daily_score_uses_utc_ledger_and_ignores_old_timezone_snapsho
     let a=account(&u);
     let info=call(&s,&u,"world_boss/get_world_boss_info","").await;
     let boss=&info["WorldBossInfos"][0];let id=n(boss,"Index");let season=n(boss,"Season");
-    let today=chrono::Utc::now().date_naive();
+    let today=crate::clock::now().date_naive();
     crate::db::query("INSERT INTO battle_scores(family,boss,season,account,day,score) VALUES('world_boss',$1,$2,$3,$4,123)")
         .bind(id).bind(season).bind(a).bind(today.to_string()).execute(&s.db).await.unwrap();
     put(&mut s.db.acquire().await.unwrap(),a,"world_boss_daily_score",id,&json!({"Day":(today+chrono::Duration::days(1)).to_string(),"Season":season,"Score":999})).await.unwrap();
@@ -3653,7 +3653,7 @@ async fn world_boss_unlimited_attempts_keep_daily_best_and_reward_first_attempt_
     assert_eq!(progress,4,"Lower and tied runs still complete missions; retries must not count twice");
     // Moving yesterday's settled ledger/claim out of today's UTC period restores
     // exactly one reward and a fresh daily best while retaining the weekly best.
-    let yesterday=(chrono::Utc::now().date_naive()-chrono::Duration::days(1)).to_string();
+    let yesterday=(crate::clock::now().date_naive()-chrono::Duration::days(1)).to_string();
     crate::db::query("UPDATE battle_scores SET day=$1 WHERE family='world_boss' AND account=$2").bind(&yesterday).bind(a).execute(&s.db).await.unwrap();
     let season=n(&info["WorldBossInfos"][0],"Season");
     crate::db::query("UPDATE battle_reward_claims SET period=$1 WHERE account=$2 AND kind='world_boss_participation'").bind(format!("{season}:{yesterday}")).bind(a).execute(&s.db).await.unwrap();

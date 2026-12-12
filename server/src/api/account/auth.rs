@@ -13,7 +13,7 @@ static PASSWORD_WORK: Lazy<Semaphore> = Lazy::new(|| Semaphore::new(4));
 const ACCESS_SECONDS: i64 = 3600;
 const REFRESH_SECONDS: i64 = 30 * 86400;
 
-fn now() -> i64 { chrono::Utc::now().timestamp() }
+fn now() -> i64 { crate::clock::now().timestamp() }
 pub(crate) fn digest(value: &str) -> String { hex::encode(Sha256::digest(value.as_bytes())) }
 fn secret() -> String { format!("{}{}", uuid::Uuid::new_v4().simple(), uuid::Uuid::new_v4().simple()) }
 fn denied() -> ServerError { ServerError::Authentication("Invalid or expired credentials. Please log in again.".into()) }

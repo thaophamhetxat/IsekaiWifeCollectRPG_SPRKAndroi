@@ -13,6 +13,7 @@
 //! `daily` runs once when the server starts and again whenever the UTC day
 //! changes. A bot catches up at most `MAX_CATCH_UP_DAYS` of PvP at once.
 use super::*;
+use super::bot_gear;
 
 const MAX_CATCH_UP_DAYS: i64 = 7;
 const PVP_ROUNDS_PER_DAY: usize = 3;
@@ -25,7 +26,7 @@ const NICK_HEAD: [&str; 20] = ["Kael", "Mira", "Dorn", "Lysa", "Vex", "Tora", "R
 const NICK_TAIL: [&str; 16] = ["blade", "frost", "wind", "fang", "storm", "light", "shade", "heart", "flare", "dawn", "veil", "thorn", "crest", "song", "rune", "spark"];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum Tier { Weak, Medium, Strong, Elite }
+pub(super) enum Tier { Weak, Medium, Strong, Elite }
 impl Tier {
     fn parse(v: &str) -> Tier {
         match v { "medium" => Tier::Medium, "strong" => Tier::Strong, "elite" => Tier::Elite, _ => Tier::Weak }
@@ -69,9 +70,9 @@ impl Tier {
 }
 
 /// splitmix64: deterministic per bot and day, so a day's teams are stable.
-struct Rng(u64);
+pub(super) struct Rng(u64);
 impl Rng {
-    fn new(a: i64, day: i64, salt: u64) -> Self {
+    pub(super) fn new(a: i64, day: i64, salt: u64) -> Self {
         Rng((a as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (day as u64).wrapping_mul(0xBF58_476D_1CE4_E5B9) ^ salt)
     }
     fn next(&mut self) -> u64 {
@@ -81,7 +82,7 @@ impl Rng {
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
         z ^ (z >> 31)
     }
-    fn below(&mut self, n: usize) -> usize { if n == 0 { 0 } else { (self.next() % n as u64) as usize } }
+    pub(super) fn below(&mut self, n: usize) -> usize { if n == 0 { 0 } else { (self.next() % n as u64) as usize } }
     fn unit(&mut self) -> f64 { (self.next() >> 11) as f64 / (1u64 << 53) as f64 }
     fn shuffle<T>(&mut self, v: &mut [T]) {
         for i in (1..v.len()).rev() { let j = self.below(i + 1); v.swap(i, j); }
@@ -102,7 +103,7 @@ fn catalog() -> Result<Catalog> {
 }
 use std::collections::HashMap;
 
-struct Bot { account: i64, slot: i64, tier: Tier, guild_slot: i64, pool: Vec<i64>, born: i64, last: i64 }
+pub(super) struct Bot { pub(super) account: i64, slot: i64, pub(super) tier: Tier, guild_slot: i64, pub(super) pool: Vec<i64>, pub(super) born: i64, last: i64 }
 async fn bots(db: &mut DbConn) -> Result<Vec<Bot>> {
     let rows: Vec<(i64, i64, String, i64, String, i64, i64)> = crate::db::query_as("SELECT account_id,slot,tier,guild_slot,pool,born_day,last_day FROM bot_accounts ORDER BY slot")
         .fetch_all(&mut *db).await?;
@@ -157,7 +158,6 @@ pub(crate) async fn daily(s: &AppState) -> Result<usize> {
         tx.commit().await?;
     }
     let due: Vec<&Bot> = list.iter().filter(|b| b.last < day).collect();
-    if due.is_empty() { return Ok(0); }
     for bot in &due {
         let mut tx = crate::database::begin(&s.db).await?;
         crate::postgres::lock_arena_queue(&mut tx).await?;
@@ -165,11 +165,23 @@ pub(crate) async fn daily(s: &AppState) -> Result<usize> {
         rotate(&mut tx, s, bot, day).await?;
         tx.commit().await?;
     }
+    // Gear after growth: once a day, and again when GEAR_VERSION changes
+    // (an upgraded phone database gets its bots dressed on the first start).
+    let gear = bot_gear::Gear::load(s);
+    for bot in list.iter().filter(|b| !b.pool.is_empty()) {
+        let mut tx = crate::database::begin(&s.db).await?;
+        let mark = get(&mut tx, bot.account, "bot_gear", 0).await?;
+        if n(&mark, "Day") >= day && n(&mark, "Version") >= bot_gear::GEAR_VERSION { continue; }
+        bot_gear::equip(&mut tx, s, &gear, bot, day).await?;
+        put(&mut tx, bot.account, "bot_gear", 0, &json!({"Day": day, "Version": bot_gear::GEAR_VERSION})).await?;
+        tx.commit().await?;
+    }
+    if due.is_empty() { return Ok(0); }
     let mut tx = crate::database::begin(&s.db).await?;
     crate::postgres::lock_arena_queue(&mut tx).await?;
     let days = due.iter().map(|b| if b.last == 0 { 1 } else { (day - b.last).clamp(1, MAX_CATCH_UP_DAYS) }).max().unwrap_or(1);
-    pvp(&mut tx, s, &list, day, days).await?;
-    bosses(&mut tx, s, &list, account, day).await?;
+    pvp(&mut tx, s, &gear, &list, day, days).await?;
+    bosses(&mut tx, s, &gear, &list, account, day).await?;
     crate::db::query("UPDATE bot_accounts SET last_day=$1 WHERE last_day<$2").bind(day).bind(day).execute(&mut *tx).await?;
     tx.commit().await?;
     Ok(due.len())
@@ -291,21 +303,26 @@ async fn rotate(db: &mut DbConn, s: &AppState, bot: &Bot, day: i64) -> Result<()
     Ok(())
 }
 
-fn power(rows: &[(i64, i64, i64)]) -> f64 {
-    rows.iter().map(|(level, star, transcend)| (*level as f64) * (*star + 2 * *transcend) as f64).sum::<f64>().max(1.0)
+/// Team strength: level × (star + 2·transcendence), raised by worn gear.
+fn power(rows: &[(i64, i64, i64, f64)]) -> f64 {
+    rows.iter().map(|(level, star, transcend, gear)| (*level as f64) * (*star + 2 * *transcend) as f64 * (1.0 + gear / 60.0)).sum::<f64>().max(1.0)
 }
 
-async fn team_power(db: &mut DbConn, a: i64, kind: i64) -> Result<f64> {
+async fn team_power(db: &mut DbConn, gear: &bot_gear::Gear, a: i64, kind: i64) -> Result<f64> {
     let deck = arena::defense_heroes_kind(db, a, kind).await?;
-    let rows: Vec<(i64, i64, i64)> = crate::db::query_as("SELECT level,star,transcend FROM heroes WHERE account_id=$1 AND hero_index IN (SELECT value FROM json_each($2))")
+    let rows: Vec<(i64, i64, i64, i64)> = crate::db::query_as("SELECT hero_index,level,star,transcend FROM heroes WHERE account_id=$1 AND hero_index IN (SELECT value FROM json_each($2))")
         .bind(a).bind(json!(deck).to_string()).fetch_all(&mut *db).await?;
-    Ok(power(&rows))
+    let mut out = vec![];
+    for (hero, level, star, transcend) in rows {
+        out.push((level, star, transcend, bot_gear::hero_score(db, gear, a, hero).await?));
+    }
+    Ok(power(&out))
 }
 
 /// Bots fight each other: PVP_ROUNDS_PER_DAY matches per bot and day for
 /// Victory and Honor, won with probability p²/(p²+q²) by team power, scored
 /// like a player's match. One update per bot and league.
-async fn pvp(db: &mut DbConn, s: &AppState, list: &[Bot], day: i64, days: i64) -> Result<()> {
+async fn pvp(db: &mut DbConn, s: &AppState, gear: &bot_gear::Gear, list: &[Bot], day: i64, days: i64) -> Result<()> {
     let season = arena::season(s).0;
     let (win, loss) = (settings(s, "ArenaWinScore", 20), settings(s, "ArenaLossScore", 10));
     for kind in [0, 1] {
@@ -313,7 +330,7 @@ async fn pvp(db: &mut DbConn, s: &AppState, list: &[Bot], day: i64, days: i64) -
         for bot in list.iter().filter(|b| !b.pool.is_empty()) {
             let exists: bool = crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM arena_scores WHERE account=$1 AND kind=$2 AND season=$3)")
                 .bind(bot.account).bind(kind).bind(season).fetch_one(&mut *db).await?;
-            if exists { players.push((bot.account, team_power(db, bot.account, kind).await?)); }
+            if exists { players.push((bot.account, team_power(db, gear, bot.account, kind).await?)); }
         }
         let mut tally: HashMap<i64, (i64, i64, i64)> = HashMap::new();
         for d in 0..days {
@@ -339,12 +356,12 @@ async fn pvp(db: &mut DbConn, s: &AppState, list: &[Bot], day: i64, days: i64) -
 
 /// World Boss and Challenge Raid: one result per bot and day, scaled to the
 /// player's best this season (or to team power before the player has one).
-async fn bosses(db: &mut DbConn, s: &AppState, list: &[Bot], player: i64, day: i64) -> Result<()> {
+async fn bosses(db: &mut DbConn, s: &AppState, gear: &bot_gear::Gear, list: &[Bot], player: i64, day: i64) -> Result<()> {
     let boss = crate::api::battle::world_boss_target(db, s, player).await.ok();
     let raid = crate::api::battle::challenge::bot_target(db, s, player).await.ok().flatten();
     for bot in list.iter().filter(|b| !b.pool.is_empty()) {
         let mut rng = Rng::new(bot.account, day, 0xB055);
-        let power = team_power(db, bot.account, 0).await?;
+        let power = team_power(db, gear, bot.account, 0).await?;
         let jitter = 0.85 + rng.unit() * 0.3;
         if let Some((id, season, best)) = boss {
             let base = if best > 0 { best as f64 * bot.tier.boss() } else { power * 2500.0 };

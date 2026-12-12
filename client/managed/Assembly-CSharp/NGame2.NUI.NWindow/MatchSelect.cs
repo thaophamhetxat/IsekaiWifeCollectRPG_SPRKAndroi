@@ -64,6 +64,7 @@ public class MatchSelect : BaseWindow
 		InitArenaButtonStatus();
 		InitOrdealArena();
 		SprkArenaPractice.AddCard(this);
+		SprkArenaSolo.AddCard(this);
 	}
 
 	private void InitBanPickButton()
@@ -179,5 +180,6 @@ public class MatchSelect : BaseWindow
 	public void SetArena(int[] nslotList)
 	{
 		SprkArenaPractice.SetSlots(this, nslotList);
+		SprkArenaSolo.AddCard(this);
 	}
 }

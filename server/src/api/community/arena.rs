@@ -81,13 +81,13 @@ pub(crate) async fn tickets(
             .ok_or_else(||rule("InvalidStaminaType"))?;
         let overrides = &s.tables.battle.rules["EntryRechargeOverrides"][kind];
         let (mut saved, mut result) = crate::api::account::recharge::at(
-            &v, def, overrides, current, chrono::Utc::now(), (-amount).max(0))?;
+            &v, def, overrides, current, crate::clock::now(), (-amount).max(0))?;
         if amount > 0 {
             let value = n(&saved,"Count").checked_add(amount)
                 .ok_or_else(||rule("MaxStamina"))?;
             saved["Count"] = json!(value);
             let added = n(&result,"AddValue") + amount;
-            let refreshed = crate::api::account::recharge::at(&saved,def,overrides,value,chrono::Utc::now(),0)?;
+            let refreshed = crate::api::account::recharge::at(&saved,def,overrides,value,crate::clock::now(),0)?;
             saved = refreshed.0; result = refreshed.1;
             result["AddValue"] = json!(added);
         }

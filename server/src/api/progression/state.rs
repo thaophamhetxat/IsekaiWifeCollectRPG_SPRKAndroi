@@ -1,5 +1,5 @@
 use super::*;
-use chrono::{Datelike, Duration, Utc};
+use chrono::{Datelike, Duration};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
@@ -79,7 +79,7 @@ pub(super) fn daily_hot_time(row: &Value) -> bool {
 }
 
 pub(super) fn period(row: &Value) -> String {
-    let d = Utc::now().date_naive();
+    let d = crate::clock::now().date_naive();
     if row["DailyReset"] == true || matches!(n(row, "Type"), 2 | 3) {
         return d.to_string();
     }
@@ -1089,7 +1089,7 @@ impl View {
             .find(|v| n(v, "Step") == last + 1)
             .unwrap_or(row);
         let (value, _) = self.achievement(state, current);
-        json!({"AchievementIndex":id,"LastStep":last,"Achievement":value,"ClearTeamLevel":self.level(),"UpdatedTime":format!("{} 00:00:00",Utc::now().date_naive())})
+        json!({"AchievementIndex":id,"LastStep":last,"Achievement":value,"ClearTeamLevel":self.level(),"UpdatedTime":format!("{} 00:00:00",crate::clock::now().date_naive())})
     }
     #[cfg(test)]
     pub fn subquest_infos(&self, state: &AppState) -> Vec<Value> {

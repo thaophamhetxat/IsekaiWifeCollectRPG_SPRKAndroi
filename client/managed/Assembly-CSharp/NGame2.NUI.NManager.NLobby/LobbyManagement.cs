@@ -1032,6 +1032,7 @@ public class LobbyManagement : BaseManagement<LobbyManagement>, LobbyTopmostMenu
 	{
 		base.ChainUpdate();
 		CheckNewMailArrived();
+		SprkAssistant.LobbyTick(this);
 		NGameAsset.NPatch.AssetVersionWatcher.Tick();
 		RefreshRightAwayProductInfo();
 		GuildManager.RequestGuildInfo();

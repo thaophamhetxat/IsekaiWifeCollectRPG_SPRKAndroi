@@ -5,7 +5,7 @@ use axum::{body::Bytes, extract::{OriginalUri, State}};
 
 async fn setup() -> (AppState, user::LoginResponse) {
     let db = crate::database::test_pool().await;
-    let s = AppState::new(db, crate::tables::test_tables());
+    let s = AppState::new(db, crate::tables::test_tables_without_event_bonuses());
     let u = user::test_login(State(s.clone()), Bytes::from_static(b"LoginId=episode-test"))
         .await.unwrap().0;
     crate::db::query("UPDATE user_info SET gold=100000000,gem=100000,stamina=1000000")
@@ -157,7 +157,7 @@ async fn episodes_battles_charge_stamina_award_tokens_once_and_allow_farming() {
     let end="ChapterIndex=30036&DungeonIndex=1&DungeonDifficulty=0&Completed=true&Star=3&AliveHeroIndices=[84,85]";
     let before:i64=crate::db::query_scalar("SELECT stamina FROM user_info WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap();
     assert_eq!(battle(&s,&u,"begin_campaign",entry).await["Result"],"Success");
-    crate::db::query("UPDATE battle_runs SET started=$1 WHERE account=$2").bind(chrono::Utc::now().timestamp()-60).bind(a).execute(&s.db).await.unwrap();
+    crate::db::query("UPDATE battle_runs SET started=$1 WHERE account=$2").bind(crate::clock::now().timestamp()-60).bind(a).execute(&s.db).await.unwrap();
     let r=battle(&s,&u,"end_campaign",end).await;
     assert_eq!(r["Result"],"Success","{r}");
     assert_eq!(r["ItemResults"][0]["ItemIndex"],47023);assert_eq!(r["ItemResults"][0]["AddCount"],50);
@@ -172,7 +172,7 @@ async fn episodes_battles_charge_stamina_award_tokens_once_and_allow_farming() {
     for win in [false,true,true] {
         let entry="ChapterIndex=30036&DungeonIndex=12&DungeonDifficulty=0&HeroIndices=[1]";
         assert_eq!(battle(&s,&u,"begin_campaign",entry).await["Result"],"Success");
-        crate::db::query("UPDATE battle_runs SET started=$1 WHERE account=$2").bind(chrono::Utc::now().timestamp()-60).bind(a).execute(&s.db).await.unwrap();
+        crate::db::query("UPDATE battle_runs SET started=$1 WHERE account=$2").bind(crate::clock::now().timestamp()-60).bind(a).execute(&s.db).await.unwrap();
         let r=battle(&s,&u,"end_campaign",&format!("ChapterIndex=30036&DungeonIndex=12&DungeonDifficulty=0&Completed={win}&Star={}&AliveHeroIndices=[1]",if win {3}else{0})).await;
         assert_eq!(r["Result"],"Success","{r}");
         if win {assert_eq!(r["ItemResults"][0]["AddCount"],1000);}
@@ -209,7 +209,7 @@ async fn rebel_clause_special_three_accepts_archived_loaned_party_and_preserves_
     assert_eq!(saved["LoanedHeroIndices"],json!(borrowed));
     assert_eq!(saved["DeckSnapshot"],json!([]));
     crate::db::query("UPDATE battle_runs SET started=$1 WHERE account=$2")
-        .bind(chrono::Utc::now().timestamp()-60).bind(a).execute(&s.db).await.unwrap();
+        .bind(crate::clock::now().timestamp()-60).bind(a).execute(&s.db).await.unwrap();
     let args=format!("ChapterIndex=30039&DungeonIndex=13&DungeonDifficulty=0&Completed=true&Star=3&AliveHeroIndices={}",json!(borrowed));
     let done=battle(&s,&u,"end_campaign",&args).await;
     assert_eq!(done["Result"],"Success","{done}");

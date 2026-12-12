@@ -53,6 +53,9 @@ pub struct AppState {
     /// disables online Chat broadcast, Friendly Duel, Co-op rooms / `/ws/battle`,
     /// routes Arena straight to bot fallback, and slows mail notification polling.
     pub offline_mode: bool,
+    /// Whether a native battle worker can connect to simulate dispatches. The
+    /// embedded phone server has none: its own client simulates them instead.
+    pub(crate) battle_worker: bool,
     /// Optional per-instance host/CDN configuration loaded from `server-offline.json`
     /// when running embedded via Android FFI (`start_server`), avoiding process-wide
     /// `setenv` mutation inside the host Unity/Android VM.
@@ -103,9 +106,10 @@ impl AppState {
             hero_equipment_lookup: Arc::new(std::sync::Mutex::new(Default::default())),
             registered_decks: Arc::new(std::sync::Mutex::new(Default::default())),
             last_stages: Arc::new(std::sync::Mutex::new(Default::default())),
-            server_start_time: chrono::Utc::now(),
+            server_start_time: crate::clock::now(),
             tables: Arc::new(tables),
             offline_mode: false,
+            battle_worker: true,
             host_overrides: None,
         }
     }
@@ -113,6 +117,12 @@ impl AppState {
     /// Enable or disable Offline mode (`SPRK_OFFLINE_MODE`).
     pub(crate) fn with_offline_mode(mut self, offline_mode: bool) -> Self {
         self.offline_mode = offline_mode;
+        self
+    }
+
+    /// Without a battle worker the client simulates dispatches.
+    pub(crate) fn with_battle_worker(mut self, battle_worker: bool) -> Self {
+        self.battle_worker = battle_worker;
         self
     }
 
@@ -145,7 +155,7 @@ impl AppState {
     /// session working until it is no longer used.
     pub(crate) fn create_device_session(&self, session_key: String, account_id: i64, aes_key: String, device_id: String) {
         self.sessions.retain(|_, s| s.account_id != account_id || s.device_id == device_id);
-        let now = chrono::Utc::now();
+        let now = crate::clock::now();
         let session = SessionInfo {
             account_id,
             delivered_sub_quests: Arc::new(std::sync::Mutex::new(std::collections::BTreeMap::new())),
@@ -165,7 +175,7 @@ impl AppState {
     /// Update session activity
     pub fn touch_session(&self, session_key: &str) {
         if let Some(mut session) = self.sessions.get_mut(session_key) {
-            session.last_activity = chrono::Utc::now();
+            session.last_activity = crate::clock::now();
         }
     }
 
@@ -176,22 +186,22 @@ impl AppState {
 
     /// Get current server time as string
     pub fn server_time_str(&self) -> String {
-        chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string()
+        crate::clock::now().format("%Y-%m-%d %H:%M:%S").to_string()
     }
 
     /// Get current server time as Unix timestamp (seconds)
     pub fn server_time(&self) -> i64 {
-        chrono::Utc::now().timestamp()
+        crate::clock::now().timestamp()
     }
 
     /// Get current server date as string (YYYY-MM-DD)
     pub fn server_date(&self) -> String {
-        chrono::Utc::now().format("%Y-%m-%d").to_string()
+        crate::clock::now().format("%Y-%m-%d").to_string()
     }
 
     /// Get current server UTC time as string
     pub fn server_utc_time_str(&self) -> String {
-        chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string()
+        crate::clock::now().format("%Y-%m-%d %H:%M:%S").to_string()
     }
 
 }

@@ -240,7 +240,7 @@ async fn mission_history_arena_ignores_queue_cancel_and_other_accounts() {
     let (s, u) = setup().await;
     let a = u.user_info.account_id;
     let mut db = s.db.acquire().await.unwrap();
-    let at = chrono::Utc::now().timestamp();
+    let at = crate::clock::now().timestamp();
     for (account, kind, status, cancel, win, started) in [
         (a, 0, "waiting", false, true, at),
         (a, 0, "complete", true, true, at),

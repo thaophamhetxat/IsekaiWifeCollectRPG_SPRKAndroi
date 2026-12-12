@@ -49,7 +49,7 @@ async fn tutorial_completion_and_retry_refresh_stamina_clock() {
     let (s,u)=setup().await;let a=u.user_info.account_id;
     for _ in 0..2 {
         crate::db::query("UPDATE user_info SET stamina=0,stamina_recharge_time=$1 WHERE account_id=$2")
-            .bind(chrono::Utc::now().timestamp()).bind(a).execute(&s.db).await.unwrap();
+            .bind(crate::clock::now().timestamp()).bind(a).execute(&s.db).await.unwrap();
         let out=complete(&s,&u.user_info.session_key,10001).await;
         let timer=&out["StaminaResultInfos"][0];
         assert_eq!(timer["Type"],"Chicken");

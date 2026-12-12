@@ -14,7 +14,11 @@ async fn player_rows(s: &AppState, a: i64) -> String {
     let scores: Vec<(i64, i64, i64, i64)> = crate::db::query_as("SELECT kind,score,wins,losses FROM arena_scores WHERE account=$1 ORDER BY kind")
         .bind(a).fetch_all(&s.db).await.unwrap();
     let costumes: i64 = crate::db::query_scalar("SELECT count(*) FROM costumes WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap();
-    format!("{heroes:?}{user:?}{scores:?}{costumes}")
+    let gear: Vec<(i64, i64, i64, i64)> = crate::db::query_as("SELECT slot_index,item_index,star,level FROM equip_items WHERE account_id=$1 ORDER BY slot_index")
+        .bind(a).fetch_all(&s.db).await.unwrap();
+    let worn: Vec<(i64, i64, i64, i64, i64)> = crate::db::query_as("SELECT hero_index,equip_item_slot_index_1,equip_item_slot_index_2,equip_item_slot_index_3,equip_item_slot_index_4 FROM heroes WHERE account_id=$1 ORDER BY hero_index")
+        .bind(a).fetch_all(&s.db).await.unwrap();
+    format!("{heroes:?}{user:?}{scores:?}{costumes}{gear:?}{worn:?}")
 }
 
 async fn player(s: &AppState, name: &str, heroes: i64, level: i64) -> (Value, i64) {
@@ -130,6 +134,86 @@ async fn bots_grow_rotate_teams_and_play_on_a_new_day() {
     assert_eq!(player_rows(&s, a).await, before);
 }
 
+/// Every equipped bot piece: (account, tier, hero, hero level, part, item, star).
+async fn bot_gear_rows(s: &AppState) -> Vec<(i64, String, i64, i64, i64, i64, i64)> {
+    let mut out = vec![];
+    for part in 1..=4 {
+        let rows: Vec<(i64, String, i64, i64, i64, i64)> = crate::db::query_as(sqlx::AssertSqlSafe(format!(
+            "SELECT h.account_id,b.tier,h.hero_index,h.level,e.item_index,e.star FROM heroes h JOIN bot_accounts b ON b.account_id=h.account_id \
+             JOIN equip_items e ON e.account_id=h.account_id AND e.slot_index=h.equip_item_slot_index_{part}")))
+            .fetch_all(&s.db).await.unwrap();
+        out.extend(rows.into_iter().map(|(a, t, h, l, i, st)| (a, t, h, l, part, i, st)));
+    }
+    out.sort();
+    out
+}
+
+#[tokio::test]
+async fn bots_wear_class_gear_by_tier_without_duplicates() {
+    let s = setup().await;
+    let (_, a) = player(&s, "bots-gear", 6, 50).await;
+    let before = player_rows(&s, a).await;
+    daily(&s).await.unwrap();
+    assert_eq!(player_rows(&s, a).await, before, "bot gear changed the player's data");
+
+    // Four pieces on every pool Hero, and no loose bot equipment.
+    let worn = bot_gear_rows(&s).await;
+    let pool = scalar(&s, "SELECT sum(json_array_length(pool)) FROM bot_accounts").await;
+    assert_eq!(worn.len() as i64, pool * 4);
+    assert_eq!(scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pool * 4);
+
+    // Right class, wearable at the Hero's level; unique weapons on their own Hero.
+    for (_, tier, hero, level, part, item, _) in &worn {
+        let row = s.tables.extensions.rows("EquipItem").iter().find(|r| n(r, "ItemIndex") == *item).unwrap();
+        assert_eq!(n(row, "PartType"), *part, "item {item}");
+        let creatures: Vec<i64> = row["CreatureIndex"].as_array().into_iter().flatten().filter_map(Value::as_i64).collect();
+        if creatures.is_empty() {
+            let class = n(&s.tables.hero_shop.heroes[&(*hero as i32)], "TagType");
+            assert!(row["TagType"].as_array().unwrap().contains(&json!(class)), "item {item} not for class {class}");
+            assert!(n(row, "ReqLevel") <= *level, "item {item} needs {} > {level}", n(row, "ReqLevel"));
+        } else {
+            assert!(creatures.contains(hero) && matches!(tier.as_str(), "strong" | "elite"), "unique {item} on {hero} ({tier})");
+        }
+    }
+
+    // Stronger tiers wear clearly better gear; elite gear is fully awakened.
+    let gear = bot_gear::Gear::load(&s);
+    let mut by_tier: HashMap<&str, (f64, usize)> = HashMap::new();
+    for (_, tier, _, _, _, item, star) in &worn {
+        let e = by_tier.entry(tier.as_str()).or_default();
+        e.0 += gear.score(*item, *star);
+        e.1 += 1;
+    }
+    let avg = |t: &str| by_tier[t].0 / by_tier[t].1 as f64;
+    assert!(avg("weak") < avg("medium") && avg("medium") < avg("strong") && avg("strong") < avg("elite"),
+        "weak {} medium {} strong {} elite {}", avg("weak"), avg("medium"), avg("strong"), avg("elite"));
+    assert!(avg("elite") > 2.0 * avg("weak"));
+    assert!(worn.iter().filter(|w| w.1 == "elite").all(|w| w.6 == 5));
+
+    // Running again the same day (or a forced re-check) changes nothing.
+    assert_eq!(daily(&s).await.unwrap(), 0);
+    let mut db = s.db.acquire().await.unwrap();
+    for account in 900_001..=900_080 { put(&mut db, account, "bot_gear", 0, &json!({"Day": 0, "Version": 0})).await.unwrap(); }
+    drop(db);
+    daily(&s).await.unwrap();
+    assert_eq!(bot_gear_rows(&s).await, worn, "a re-check replaced gear");
+    assert_eq!(scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pool * 4);
+
+    // Twenty days later: better gear, old pieces gone, never more pieces.
+    let day = today();
+    crate::db::query("UPDATE bot_accounts SET born_day=$1,last_day=$2").bind(day - 20).bind(day - 1).execute(&s.db).await.unwrap();
+    let mut db = s.db.acquire().await.unwrap();
+    for account in 900_001..=900_080 { put(&mut db, account, "bot_gear", 0, &json!({"Day": day - 1, "Version": bot_gear::GEAR_VERSION})).await.unwrap(); }
+    drop(db);
+    daily(&s).await.unwrap();
+    let later = bot_gear_rows(&s).await;
+    let total = |rows: &[(i64, String, i64, i64, i64, i64, i64)]| rows.iter().map(|w| gear.score(w.5, w.6)).sum::<f64>();
+    assert!(total(&later) > total(&worn), "gear did not improve");
+    assert_eq!(later.len() as i64, pool * 4);
+    assert_eq!(scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pool * 4);
+    assert_eq!(player_rows(&s, a).await, before);
+}
+
 #[tokio::test]
 async fn offline_arena_and_honor_match_bots_near_the_player() {
     let s = setup().await.with_offline_mode(true);
@@ -202,8 +286,9 @@ async fn upgrade_copy_of_existing_database() {
         let pool = crate::sqlite::connect(&url).await.unwrap();
         let rows: Vec<(i64, String)> = crate::db::query_as(read("SELECT account_id,nick FROM accounts ORDER BY account_id")).fetch_all(&pool).await.unwrap();
         let heroes: Vec<(i64, i64, i64, i64)> = crate::db::query_as(read("SELECT account_id,hero_index,level,star FROM heroes ORDER BY account_id,hero_index")).fetch_all(&pool).await.unwrap();
+        let gear: Vec<(i64, i64, i64, i64, i64)> = crate::db::query_as(read("SELECT slot_index,account_id,item_index,star,level FROM equip_items ORDER BY slot_index")).fetch_all(&pool).await.unwrap();
         pool.close().await;
-        format!("{rows:?}{heroes:?}")
+        format!("{rows:?}{heroes:?}{gear:?}")
     };
     let db = crate::database::init_database_at(&url).await.unwrap();
     let s = AppState::new(db, crate::tables::test_tables()).with_offline_mode(true);
@@ -216,6 +301,9 @@ async fn upgrade_copy_of_existing_database() {
     println!("next day: {} bots in {:?}", daily(&s).await.unwrap(), start.elapsed());
     let rows: Vec<(i64, String)> = crate::db::query_as("SELECT account_id,nick FROM accounts WHERE account_id<900001 ORDER BY account_id").fetch_all(&s.db).await.unwrap();
     let heroes: Vec<(i64, i64, i64, i64)> = crate::db::query_as("SELECT account_id,hero_index,level,star FROM heroes WHERE account_id<900001 ORDER BY account_id,hero_index").fetch_all(&s.db).await.unwrap();
-    assert_eq!(format!("{rows:?}{heroes:?}"), before, "player rows changed");
-    println!("player rows unchanged: {} accounts, {} heroes", rows.len(), heroes.len());
+    let gear: Vec<(i64, i64, i64, i64, i64)> = crate::db::query_as("SELECT slot_index,account_id,item_index,star,level FROM equip_items WHERE account_id<900001 ORDER BY slot_index").fetch_all(&s.db).await.unwrap();
+    assert_eq!(format!("{rows:?}{heroes:?}{gear:?}"), before, "player rows changed");
+    println!("player rows unchanged: {} accounts, {} heroes, {} equipment", rows.len(), heroes.len(), gear.len());
+    let tiers: Vec<(String, i64, i64, f64)> = crate::db::query_as("SELECT b.tier, COUNT(DISTINCT b.account_id), COUNT(e.slot_index), AVG(e.star) FROM bot_accounts b LEFT JOIN equip_items e ON e.account_id=b.account_id GROUP BY b.tier ORDER BY b.tier").fetch_all(&s.db).await.unwrap();
+    println!("bot gear by tier (tier, bots, pieces, avg star): {tiers:?}");
 }

@@ -216,7 +216,7 @@ async fn closed_festivals_reject_battles_shops_and_bosses() {
     // Purchase limits belong to this run of the festival.
     let period: String = crate::db::query_scalar("SELECT period FROM shop_purchase_ledger WHERE account_id=$1 AND shop_index=43")
         .bind(a).fetch_one(&s.db).await.unwrap();
-    assert_eq!(period, format!("festival:{}", chrono::Utc::now().timestamp() / DAY));
+    assert_eq!(period, format!("festival:{}", crate::clock::now().timestamp() / DAY));
 }
 
 #[tokio::test]

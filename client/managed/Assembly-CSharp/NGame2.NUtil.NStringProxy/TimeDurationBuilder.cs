@@ -1,6 +1,8 @@
 using System;
 using System.Globalization;
+using NGame2.NAccount;
 using NVespa;
+using NVespa.NSingleton;
 
 namespace NGame2.NUtil.NStringProxy;
 
@@ -37,7 +39,8 @@ public class TimeDurationBuilder : IBuilder
 	public static string GetLocalHourString(int hour, int minute)
 	{
 		DateTime now = DateTime.Now;
-		DateTime utcNow = DateTime.UtcNow;
+		// SPRK: hours come in the server's clock, which may run ahead of real UTC.
+		DateTime utcNow = GlobalAutoBehaviour<AccountManager>.isValidInstance ? GlobalAutoBehaviour<AccountManager>.instance.GetCurrentServerUTCTime() : DateTime.UtcNow;
 		TimeSpan timeSpan = now - utcNow;
 		int year = DateTime.Now.Year;
 		int month = DateTime.Now.Month;

@@ -36,7 +36,7 @@ async fn godking_recharge_accepts_free_paid_and_large_ruby_balances() {
     for (free,paid) in [(1000_i64,0_i64),(0,1000),(3_000_000_000,0),(500,500)] {
         crate::db::query("UPDATE user_info SET gem=$1,pay_gem=$2 WHERE account_id=$3").bind(free).bind(paid).bind(a).execute(&s.db).await.unwrap();
         crate::db::query("DELETE FROM extension_state WHERE account_id=$1 AND kind='stamina_recharges'").bind(a).execute(&s.db).await.unwrap();
-        crate::api::battle::put(&mut s.db.acquire().await.unwrap(),a,"key",21,&json!({"Count":0,"Day":chrono::Utc::now().format("%Y-%m-%d").to_string()})).await.unwrap();
+        crate::api::battle::put(&mut s.db.acquire().await.unwrap(),a,"key",21,&json!({"Count":0,"Day":crate::clock::now().format("%Y-%m-%d").to_string()})).await.unwrap();
         let out=call(&s,&u,"user/recharge_stamina","StaminaType=GodkingTrialKey").await;
         ok(&out);
         assert_eq!(out["CurrencyResult"]["AddValue"],-1000);
@@ -82,7 +82,7 @@ const ENTRY: &str = "ChapterIndex=1&DungeonIndex=1&DungeonDifficulty=1&HeroIndic
 async fn every_automatic_entry_currency_publishes_a_future_timer_when_depleted() {
     let (s,u)=setup().await;
     let a=aid(&u);
-    let now=chrono::Utc::now();
+    let now=crate::clock::now();
     let mut db=s.db.acquire().await.unwrap();
     crate::db::query("UPDATE user_info SET stamina=0,stamina_recharge_time=$1,sword=0,sword2=0,guild_raid_ticket=0,world_boss_ticket=0 WHERE account_id=$2")
         .bind(now.timestamp()).bind(a).execute(&mut *db).await.unwrap();
@@ -122,7 +122,7 @@ async fn every_automatic_entry_currency_publishes_a_future_timer_when_depleted()
 async fn arcdim_ruby_recharge_limits_reset_weekly_and_preserve_the_countdown() {
     let (s,u)=setup().await;
     let a=aid(&u);
-    let today=chrono::Utc::now().date_naive();
+    let today=crate::clock::now().date_naive();
     let monday=crate::api::account::recharge::period(today,7);
     let mut db=s.db.acquire().await.unwrap();
     crate::api::battle::put(&mut db,a,"key",29,&json!({"Day":today.to_string(),"Count":0})).await.unwrap();

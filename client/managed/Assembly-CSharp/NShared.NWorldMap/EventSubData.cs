@@ -38,7 +38,9 @@ public class EventSubData : ITimerEvent
 		{
 			return int.MaxValue;
 		}
-		return Math.Max((int)(OccuredTime.AddSeconds(Duration) - DateTime.UtcNow).TotalSeconds, 0);
+		// SPRK: the server's clock may run ahead of real UTC.
+		DateTime now = NVespa.NSingleton.GlobalAutoBehaviour<NGame2.NAccount.AccountManager>.isValidInstance ? NVespa.NSingleton.GlobalAutoBehaviour<NGame2.NAccount.AccountManager>.instance.GetCurrentServerUTCTime() : DateTime.UtcNow;
+		return Math.Max((int)(OccuredTime.AddSeconds(Duration) - now).TotalSeconds, 0);
 	}
 
 	bool ITimerEvent.IsExpired()

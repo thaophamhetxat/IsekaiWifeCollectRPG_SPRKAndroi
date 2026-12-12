@@ -181,7 +181,7 @@ pub async fn request_new_friendly_hero(
     // The native Inn polls SelectedTime against the daily reset. Returning an
     // expired timestamp as Success makes it reopen the scene on every poll,
     // continually restarting the black transition before it can finish.
-    let today = Utc::now().date_naive();
+    let today = crate::clock::now().date_naive();
     let expired = friendly_info.selected_time.as_deref()
         .and_then(|time| chrono::NaiveDateTime::parse_from_str(time, "%Y-%m-%d %H:%M:%S").ok())
         .is_none_or(|time| time.date() < today);
@@ -654,7 +654,7 @@ pub async fn hero_inn_reset_time(
         .ok_or(ServerError::SessionExpired)?;
 
     // Calculate reset times (daily reset at midnight UTC)
-    let now = Utc::now();
+    let now = crate::clock::now();
     let last_reset = now.date_naive().and_hms_opt(0, 0, 0).unwrap();
     let next_reset = (now + Duration::days(1)).date_naive().and_hms_opt(0, 0, 0).unwrap();
 
@@ -756,7 +756,7 @@ pub async fn request_hero_inn_roulette(
         .unwrap_or(1);
 
     // Get today's date for spin tracking
-    let today = Utc::now().format("%Y-%m-%d").to_string();
+    let today = crate::clock::now().format("%Y-%m-%d").to_string();
 
     // Calculate max spins: 1 base + number of owned heroes visiting the inn
     // Get the selected heroes in the inn
@@ -872,7 +872,7 @@ async fn spin_roulette(state:AppState,req:GiveRewardHeroInnRouletteRequest,winni
     crate::postgres::lock_account(&mut *tx, account_id).await?;
 
     // Get today's date for spin tracking
-    let today = Utc::now().format("%Y-%m-%d").to_string();
+    let today = crate::clock::now().format("%Y-%m-%d").to_string();
 
     // Calculate max spins: 1 base + number of owned heroes visiting the inn
     let friendly_row = crate::db::query("SELECT selected_hero_indices FROM hero_friendly_info WHERE account_id = $1")

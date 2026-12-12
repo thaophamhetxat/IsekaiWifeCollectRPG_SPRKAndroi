@@ -230,6 +230,7 @@ public class MailInfoContainer : SingletonAuto<MailInfoContainer>
 		{
 			return true;
 		}
-		return DateTime.UtcNow.CompareTo(o_dateTime) < 0;
+		// SPRK: the server's clock may run ahead of real UTC (offline daily reset at local midnight).
+		return GlobalAutoBehaviour<AccountManager>.instance.GetCurrentServerUTCTime().CompareTo(o_dateTime) < 0;
 	}
 }

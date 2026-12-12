@@ -1,7 +1,7 @@
 use super::*;
 use chrono::Datelike;
 fn week() -> String {
-    let d = chrono::Utc::now().date_naive();
+    let d = crate::clock::now().date_naive();
     (d - chrono::Duration::days(d.weekday().num_days_from_monday() as i64)).to_string()
 }
 pub(super) async fn mail_reward(
@@ -86,7 +86,7 @@ async fn attendance(
         member["Successive"] = json!(step);
         member["AttendanceVersion"] = json!(2);
     }
-    let today = chrono::Utc::now().date_naive();
+    let today = crate::clock::now().date_naive();
     let date = |v: &Value| v.as_str().and_then(|text| text.get(..10))
         .and_then(|text| chrono::NaiveDate::parse_from_str(text, "%Y-%m-%d").ok());
     let mut start = date(&member["AttendanceCycleStart"]);

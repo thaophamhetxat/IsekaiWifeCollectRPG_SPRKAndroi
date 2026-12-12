@@ -13,7 +13,7 @@ pub(super) struct Pending {
 const CONCURRENCY: usize = 4;
 /// Fights simulated natively per dispatch. Longer dispatches draw their
 /// remaining fights from these samples; shorter ones simulate every fight.
-const SAMPLE_FIGHTS: usize = 20;
+pub(in crate::api::battle) const SAMPLE_FIGHTS: usize = 20;
 
 /// Continuous, fair scheduling. Each pending job runs its own task that
 /// prepares one repeat per slot turn and immediately queues for the next.
@@ -227,7 +227,7 @@ async fn save(
 /// Fill a dispatch to `repeats` fights by drawing whole (outcome, time) pairs
 /// from the natively simulated ones. Deterministic per job, so the result does
 /// not depend on retries or restarts. Fights are revealed by the usual clock.
-fn extrapolate(mut results: Vec<Value>, repeats: usize, seed: &str) -> Vec<Value> {
+pub(in crate::api::battle) fn extrapolate(mut results: Vec<Value>, repeats: usize, seed: &str) -> Vec<Value> {
     let samples = results.len();
     if samples == 0 {
         return results;

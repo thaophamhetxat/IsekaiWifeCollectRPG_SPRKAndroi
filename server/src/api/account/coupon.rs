@@ -43,7 +43,7 @@ pub async fn use_coupon(State(s): State<AppState>, body: Bytes) -> Result<Json<V
     };
     if coupon
         .expires_at
-        .is_some_and(|t| t <= chrono::Utc::now().timestamp())
+        .is_some_and(|t| t <= crate::clock::now().timestamp())
     {
         return Ok(response("CouponExpired"));
     }

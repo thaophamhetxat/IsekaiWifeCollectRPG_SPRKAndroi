@@ -137,3 +137,54 @@ pub(super) async fn execute(
     }
     Ok(out)
 }
+
+/// SPRK assistant: claim today's reward of every local attendance calendar,
+/// plus one reward for each of `missed` earlier days (at most 7) the player
+/// was away. Rewards advance in the native counter order, so a streak never
+/// breaks; a calendar already claimed today still gets its missed days.
+/// Mail-delivered and finished one-time calendars are skipped.
+/// Returns (rewards claimed, of which catch-up days, reward response).
+pub(crate) async fn assistant_claim(
+    db: &mut DbConn,
+    state: &AppState,
+    account: i64,
+    missed: i64,
+) -> Result<(i64, i64, Value)> {
+    let view = View::load(db, account).await?;
+    let today = state.server_date();
+    let mut rewards = Rewards::default();
+    let (mut claims, mut caught_up) = (0, 0);
+    for c in calendars(state, &view) {
+        let Some(days) = c["Reward"].as_array().filter(|d| !d.is_empty()) else { continue };
+        let mailed = n(&c, "SendMail") != 0
+            || days.iter().any(|d| d["Reward"].as_array().is_none_or(|e| e.is_empty() || e.iter().any(|r| r["SendMail"] == true)));
+        if mailed {
+            continue;
+        }
+        let id = n(&c, "Index");
+        let row: Option<(i64, String)> = crate::db::query_as("SELECT claims,last_day FROM attendance_calendar_state WHERE account_id=$1 AND idx=$2")
+            .bind(account).bind(id).fetch_optional(&mut *db).await?;
+        let (mut count, last) = row.unwrap_or((0, String::new()));
+        let today_claim = i64::from(last != today);
+        let mut want = missed.clamp(0, 7) + today_claim;
+        if n(&c, "Repeatable") == 0 {
+            want = want.min(days.len() as i64 - count).max(0);
+        }
+        if want == 0 {
+            continue;
+        }
+        for _ in 0..want {
+            let entries = days[count as usize % days.len()]["Reward"].as_array().ok_or_else(|| rule("InvalidRewardData"))?;
+            for r in entries {
+                db_reward(db, state, account, r, &mut rewards).await?;
+            }
+            count += 1;
+        }
+        claims += want;
+        caught_up += (want - today_claim).max(0);
+        crate::db::query("INSERT INTO attendance_calendar_state(account_id,idx,claims,last_day,completed_time) VALUES($1,$2,$3,date('now'),datetime('now')) ON CONFLICT(account_id,idx) DO UPDATE SET claims=excluded.claims,last_day=excluded.last_day,completed_time=excluded.completed_time")
+            .bind(account).bind(id).bind(count).execute(&mut *db).await?;
+    }
+    let result = item::reward_response(db, state, account, rewards).await?;
+    Ok((claims, caught_up, result))
+}

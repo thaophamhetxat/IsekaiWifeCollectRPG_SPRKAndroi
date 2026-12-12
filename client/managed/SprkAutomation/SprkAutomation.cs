@@ -665,6 +665,34 @@ public sealed class SprkAutomation : MonoBehaviour
 				Write(reply);
 				return;
 			}
+			if (command.action == "arena-solo-probe")
+			{
+				string soloProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");
+				if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Login" || string.IsNullOrEmpty(soloProfile) || !soloProfile.StartsWith("assistant-") && !soloProfile.StartsWith("arena-solo-"))
+				{
+					throw new InvalidOperationException("Solo fixture requires isolated Login and an arena-solo profile");
+				}
+				string soloResult = (string)Assembly.Load("SprkArenaSolo").GetType("SprkArenaSoloProbe").GetMethod("Run")
+					.Invoke(null, null);
+				reply = Snapshot(command.id);
+				reply.materials.Add(soloResult);
+				Write(reply);
+				return;
+			}
+			if (command.action == "assistant-probe")
+			{
+				string assistantProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");
+				if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Login" || string.IsNullOrEmpty(assistantProfile) || !assistantProfile.StartsWith("assistant-"))
+				{
+					throw new InvalidOperationException("Assistant fixture requires isolated Login and assistant profile");
+				}
+				string assistantResult = (string)Assembly.Load("SprkAssistant").GetType("SprkAssistantProbe").GetMethod("Run")
+					.Invoke(null, new object[1] { command.text });
+				reply = Snapshot(command.id);
+				reply.materials.Add(assistantResult);
+				Write(reply);
+				return;
+			}
 			if (command.action == "hero-skip-probe")
 			{
 				string heroSkipProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");

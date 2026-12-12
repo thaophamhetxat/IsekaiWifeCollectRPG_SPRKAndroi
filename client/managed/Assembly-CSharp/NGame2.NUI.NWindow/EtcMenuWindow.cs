@@ -80,6 +80,7 @@ public class EtcMenuWindow : BaseWindow
 		SetupGoogleButton();
 		SetupAttendanceLabel();
 		SetEnableClassBuff();
+		SprkAssistant.AttachMenu(this);
 		RepositionGrid();
 	}
 

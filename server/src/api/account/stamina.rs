@@ -48,7 +48,7 @@ fn constant(s: &AppState, key: &str) -> Result<i64> {
 async fn counter(db: &mut DbConn, a: i64, k: i64) -> Result<Value> {
     let v = get(db, a, "stamina_recharges", k).await?;
     let days = super::recharge::reset_days(k);
-    let day = super::recharge::period(chrono::Utc::now().date_naive(), days).to_string();
+    let day = super::recharge::period(crate::clock::now().date_naive(), days).to_string();
     let previous = v["Day"].as_str()
         .and_then(|v| chrono::NaiveDate::parse_from_str(v,"%Y-%m-%d").ok())
         .map(|v| super::recharge::period(v,days).to_string());

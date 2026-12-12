@@ -185,6 +185,10 @@ public sealed class SprkDispatch : MonoBehaviour
 		{
 			MessagePopup.OpenError(response.BaseResult);
 		}
+		else if (response.InternalErrorMessage == "SprkKarmaNeedsBattleWorker")
+		{
+			MessagePopup.OpenInform("Dispatch raid Karma không chạy được khi chơi offline. Sư Huynh hãy vào đánh trực tiếp.");
+		}
 		else if (response.Result == NShared.StartDispatch.ResultType.Fail)
 		{
 			MessagePopup.Open(SprkText.Get("Dispatch"), SprkText.Get("Unable to start dispatch. Check the stage requirements, selected Heroes and available Stamina, then try again."));
@@ -469,7 +473,8 @@ public sealed class SprkDispatch : MonoBehaviour
 				yield break;
 			}
 			LastStatus = "Simulating run " + (count + 1) + " of " + job.RepeatCount;
-			float deadline = Time.realtimeSinceStartup + 90f;
+			// A phone simulates a fight much slower than a PC.
+			float deadline = Time.realtimeSinceStartup + 300f;
 			while (!active.IsBattleEnd)
 			{
 				if (!Ready() || Account().UserInfo.AccountId != owner || Session() != jobSession || Time.realtimeSinceStartup > deadline)

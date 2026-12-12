@@ -1198,7 +1198,7 @@ public class BattlePartySetting : BaseWindow, IBattlePartySetting, HeroPortraitC
 
 	protected virtual int GetMaxPartyMemberPerPlayer()
 	{
-		return 4;
+		return SprkArenaSolo.MaxPartyMembers(4);
 	}
 
 	protected int GetPartyMemberSlotCount()
@@ -1875,7 +1875,7 @@ public class BattlePartySetting : BaseWindow, IBattlePartySetting, HeroPortraitC
 					int num = _currentSquard.GetMainSquardTotalHeroIndexList().Count();
 					int num2 = __Extension_Method_ICollection__.COUNT(_currentSquard.GetSubSquardTotalHeroIndexList());
 					int num3 = GlobalAutoBehaviour<AccountManager>.instance.HeroManager.Count();
-					if (num + num2 < GetSquardTotalSlotCount() && num3 >= GetSquardTotalSlotCount())
+					if (num + num2 < GetSquardTotalSlotCount() && num3 >= GetSquardTotalSlotCount() && !SprkArenaSolo.SkipFullPartyCheck())
 					{
 						OpenInsufficientPartyHeroesPopup(extraOption);
 						return;

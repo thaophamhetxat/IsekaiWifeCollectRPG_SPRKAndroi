@@ -145,7 +145,7 @@ fn merge(out: &mut Value, v: Value) {
     }
 }
 fn now() -> i64 {
-    chrono::Utc::now().timestamp()
+    crate::clock::now().timestamp()
 }
 fn time(t: i64) -> String {
     chrono::DateTime::from_timestamp(t, 0)

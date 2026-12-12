@@ -8,6 +8,7 @@
   "login_server": "http://127.0.0.1:8080/",
   "service_mode": "game",
   "offline_mode": true,
+  "utc_offset_hours": 7,
   "tables_dir": "tables",
   "assets_cdn_url": "http://127.0.0.1:8080/updates/assets/",
   "cdn_proxy_url": {

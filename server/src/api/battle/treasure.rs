@@ -35,7 +35,7 @@ pub(super) fn max(s: &AppState) -> Result<i64> {
 }
 
 pub(super) async fn info(db: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
-    info_at(db, s, a, Utc::now().date_naive()).await
+    info_at(db, s, a, crate::clock::now().date_naive()).await
 }
 
 async fn info_at(

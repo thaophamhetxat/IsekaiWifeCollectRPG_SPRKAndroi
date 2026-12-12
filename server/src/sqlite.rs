@@ -55,6 +55,11 @@ pub(crate) fn connect_options(url: &str, read_only: bool) -> Result<SqliteConnec
             .pragma("cache_size", "-32000")
             .pragma("temp_store", "MEMORY")
     };
+    // SQL's 'now' must be the game clock too.
+    let opts = match crate::clock::sqlite_vfs() {
+        Some(vfs) => opts.vfs(vfs),
+        None => opts,
+    };
     Ok(opts)
 }
 

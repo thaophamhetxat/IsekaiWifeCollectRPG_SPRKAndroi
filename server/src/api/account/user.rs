@@ -396,6 +396,11 @@ pub async fn login(
         crate::api::festivals::gifts(&mut db, &state, account_id, &calendar).await?;
         calendar.events()
     };
+    // SPRK assistant: the ticked daily chores (and days away) run before the
+    // login snapshot, so the client starts with their rewards. Never blocks a login.
+    if let Err(e) = crate::api::assistant::run_for(&state, account_id, crate::api::assistant::today()).await {
+        tracing::warn!(error = %e, "SPRK assistant: login run failed");
+    }
 
     // Fetch user info
     let user_info_row = crate::db::query(
@@ -706,7 +711,7 @@ pub async fn login(
             inventory_extend: inventory_settings.get("inventory_extend"),
             chest_extend: inventory_settings.get("chest_extend"),
             daily_acc_friendship_point: crate::db::query_scalar("SELECT points FROM friend_daily WHERE account_id=$1 AND day=$2").bind(account_id).bind(state.server_date()).fetch_optional(&state.db).await?.unwrap_or(0),
-            daily_acc_friendship_point_reset_time: (chrono::Utc::now().date_naive()+chrono::Duration::days(1)).format("%Y-%m-%d 00:00:00").to_string(),
+            daily_acc_friendship_point_reset_time: (crate::clock::now().date_naive()+chrono::Duration::days(1)).format("%Y-%m-%d 00:00:00").to_string(),
             nick_change_count: 0,
             inventory_expand_count: 0,
             last_login_time: state.server_time_str(),
@@ -763,7 +768,7 @@ pub async fn login(
         login_daily_infos: progression["LoginDailyInfos"].as_array().cloned().unwrap_or_default(),
         player_archive_infos,
         player_currency_infos: battle["PlayerCurrencyInfos"].as_array().cloned().unwrap_or_default(),
-        guild_point_info: serde_json::json!({"GuildPoint":community["GuildPoint"],"DailyAccGuildPoint":community["DailyAccGuildPoint"].as_i64().unwrap_or(0),"DailyAccGuildPointResetTime":(chrono::Utc::now().date_naive()+chrono::Duration::days(1)).format("%Y-%m-%d 00:00:00").to_string()}),
+        guild_point_info: serde_json::json!({"GuildPoint":community["GuildPoint"],"DailyAccGuildPoint":community["DailyAccGuildPoint"].as_i64().unwrap_or(0),"DailyAccGuildPointResetTime":(crate::clock::now().date_naive()+chrono::Duration::days(1)).format("%Y-%m-%d 00:00:00").to_string()}),
         newbie_mission_infos: progression["NewbieMissionInfos"].as_array().cloned().unwrap_or_default(),
         free_equip_gacha_infos: free_gacha.as_array().cloned().unwrap_or_default(),
         equip_gacha_infos: gacha.as_array().cloned().unwrap_or_default(),
@@ -933,7 +938,7 @@ pub(crate) async fn test_login(state: State<AppState>, body: Bytes) -> Result<Js
     let id = req.login_id.unwrap_or_default();
     let ticket = uuid::Uuid::new_v4().to_string();
     crate::db::query("INSERT INTO auth_tickets VALUES ($1, $2, 'game', $3)")
-        .bind(super::auth::digest(&ticket)).bind(id).bind(chrono::Utc::now().timestamp()+300)
+        .bind(super::auth::digest(&ticket)).bind(id).bind(crate::clock::now().timestamp()+300)
         .execute(&state.0.db).await?;
     login(state, Bytes::from(format!("{form}&LoginVerificationInfo={ticket}"))).await
 }

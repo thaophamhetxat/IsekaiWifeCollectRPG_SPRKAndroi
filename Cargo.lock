@@ -2003,6 +2003,7 @@ dependencies = [
  "flate2",
  "futures-util",
  "hex",
+ "libsqlite3-sys",
  "lz4_flex",
  "mimalloc",
  "once_cell",

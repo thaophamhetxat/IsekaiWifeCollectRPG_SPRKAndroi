@@ -117,6 +117,8 @@ public static class SprkOfflineBoot
         public string login_server = "http://127.0.0.1:8080/";
         public string service_mode = "game";
         public bool offline_mode = true;
+        // Giờ game = UTC + 7: sang ngày mới lúc 00:00 giờ Việt Nam.
+        public int utc_offset_hours = 7;
         public string tables_dir = "tables";
         public string assets_cdn_url = "http://127.0.0.1:8080/updates/assets/";
         public string local_patch_dir = "";

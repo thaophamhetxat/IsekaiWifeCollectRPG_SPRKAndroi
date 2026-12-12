@@ -146,7 +146,7 @@ pub(super) async fn charge_reserved(
                 }
             }
         }
-        let (info, result) = tower_key_at(&info, def, Utc::now(), cost)?;
+        let (info, result) = tower_key_at(&info, def, crate::clock::now(), cost)?;
         if info != stored { put(db, a, "key", kind, &info).await?; }
         return Ok(result);
     }
@@ -156,7 +156,7 @@ pub(super) async fn charge_reserved(
         let def = s.tables.services.find("Stamina", &[("StaminaType", kind)])
             .ok_or_else(|| rule("InvalidStaminaType"))?;
         let stored = get(db, a, "key", kind).await?;
-        let (info, result) = shakmeh_key_at(&stored, def, Utc::now(), cost)?;
+        let (info, result) = shakmeh_key_at(&stored, def, crate::clock::now(), cost)?;
         if info != stored { put(db, a, "key", kind, &info).await?; }
         return Ok(result);
     }
@@ -164,7 +164,7 @@ pub(super) async fn charge_reserved(
         let overrides = &s.tables.battle.rules["EntryRechargeOverrides"][name];
         let initial = overrides["GrantCount"].as_i64()
             .or_else(|| def["ResetCount"].as_array().and_then(|v|v.get(
-                if v.len()==7 { Utc::now().weekday().num_days_from_sunday() as usize } else { 0 }
+                if v.len()==7 { crate::clock::now().weekday().num_days_from_sunday() as usize } else { 0 }
             )).and_then(Value::as_i64))
             .or_else(|| s.tables.battle.rules["DungeonKeyDailyDefaults"][name].as_i64()).unwrap_or(0);
         let slot = key_slot(db, a, kind).await?;
@@ -178,7 +178,7 @@ pub(super) async fn charge_reserved(
             if initial_record { info = json!({"Day":day()}); }
             info["Count"] = json!(if initial_record {count.max(initial)}else{count});
         }
-        let (info, result) = crate::api::account::recharge::at(&info, def, overrides, initial, Utc::now(), cost)?;
+        let (info, result) = crate::api::account::recharge::at(&info, def, overrides, initial, crate::clock::now(), cost)?;
         if info != stored {
             if let Some(column) = column {
                 crate::db::query(sqlx::AssertSqlSafe(format!("UPDATE user_info SET {column}=$1 WHERE account_id=$2")))
@@ -192,7 +192,7 @@ pub(super) async fn charge_reserved(
         let initial=s.tables.battle.rules["DungeonKeyDailyDefaults"][name].as_i64().unwrap_or(0);
         let def=json!({"AttributeName":name,"UpdateType":2,"ResetCount":[initial],"MaxCountValue":initial.to_string()});
         let stored=get(db,a,"key",kind).await?;
-        let (info,result)=crate::api::account::recharge::at(&stored,&def,&Value::Null,initial,Utc::now(),cost)?;
+        let (info,result)=crate::api::account::recharge::at(&stored,&def,&Value::Null,initial,crate::clock::now(),cost)?;
         if info!=stored { put(db,a,"key",kind,&info).await?; }
         return Ok(result);
     }
@@ -489,7 +489,7 @@ pub(super) async fn key_snapshot(db: &mut DbConn, s: &AppState, a: i64) -> Resul
     Ok(json!(out))
 }
 fn period(r: &Value) -> String {
-    let date = Utc::now().date_naive();
+    let date = crate::clock::now().date_naive();
     if r["DailyReset"] == true {
         return date.to_string();
     }
@@ -912,7 +912,7 @@ pub(super) async fn validate_inner(
         super::treasure::validate(db, s, a, d).await?;
     }
     if let Some(dow) = s.tables.battle.find("DOWDungeon", &[("DungeonIndex", c)]) {
-        let today = Utc::now().weekday().number_from_monday();
+        let today = crate::clock::now().weekday().number_from_monday();
         if !dow["OpenDOWs"]
             .as_array()
             .is_some_and(|v| v.contains(&json!(today)))
@@ -1565,7 +1565,7 @@ pub(super) async fn execute(
             put(db, a, "maze_step", 0, &state).await?;
         }
         "get_dow_dungeon_info" => {
-            let date = Utc::now().date_naive();
+            let date = crate::clock::now().date_naive();
             let dow = date.weekday().number_from_monday();
             out["DOWDungeonInfos"]=json!(s.tables.battle.rows("DOWDungeon").iter().filter(|v|v["OpenDOWs"].as_array().is_some_and(|x|x.contains(&json!(dow)))).map(|v|json!({"DungeonIndex":n(v,"DungeonIndex"),"Diff":0,"StartTime":format!("{date} 00:00:00"),"EndTime":format!("{} 00:00:00",date+Duration::days(1))})).collect::<Vec<_>>());
             let k = charge(db, s, a, 5, 0).await?;

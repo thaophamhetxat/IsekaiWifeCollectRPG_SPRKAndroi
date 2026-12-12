@@ -1,3 +1,5 @@
+use super::dispatch::{ensure_available, KARMA_NEEDS_WORKER};
+use super::cooperative::dispatch_worker::SAMPLE_FIGHTS;
 use super::tests::{account, call, setup};
 use super::*;
 async fn fixture(deferred: bool) -> (AppState, Value) {
@@ -842,4 +844,96 @@ async fn settled_dispatches_store_no_settlement_reply_and_migration_drops_old_on
     assert_eq!(get(&mut db, a, "dispatch", 2).await.unwrap(), json!({"SlotIndex":2,"State":"Cancel"}));
     // A running job keeps its inline snapshot until its next preparation moves it.
     assert_eq!(get(&mut db, a, "dispatch", 3).await.unwrap()["SimulationSnapshot"], json!({"A":1}));
+}
+
+const PHONE_START: &str = "ChapterIndex=1&DungeonIndex=1&Difficulty=1&HeroIndices=[1]&DeckIndex=1";
+async fn heroes_free(s: &AppState, a: i64) -> bool {
+    ensure_available(&mut s.db.acquire().await.unwrap(), a, &[1], None).await.is_ok()
+}
+async fn saved(s: &AppState, a: i64, slot: i64) -> Value {
+    get(&mut s.db.acquire().await.unwrap(), a, "dispatch", slot).await.unwrap()
+}
+
+#[tokio::test]
+async fn phone_dispatch_is_simulated_by_the_client_and_drawn_from_its_samples() {
+    let (s, u) = fixture(true).await;
+    let (s, a) = (s.with_battle_worker(false), account(&u));
+    crate::db::query("UPDATE user_info SET stamina=10000 WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
+    let out = call(&s, &u, "dispatch/start_dispatch", &format!("{PHONE_START}&RepeatCount=200")).await;
+    assert_eq!(out["Result"], "Success", "{out}");
+    let job = &out["DispatchBattleInfo"];
+    let slot = n(job, "SlotIndex");
+    // Version 1 is what makes SprkDispatch simulate the job itself.
+    assert_eq!((job["SimulationVersion"].clone(), job["State"].clone()), (json!(1), json!("Simulation")));
+    // One fight per upload: 3 losses in 20.
+    let outcomes: Vec<i64> = (0..SAMPLE_FIGHTS).map(|i| i64::from(i % 7 != 0)).collect();
+    for done in [1, 19, SAMPLE_FIGHTS] {
+        let args = format!("{}&Progressive=true", report(job, &outcomes[..done]));
+        let v = call(&s, &u, "dispatch/complete_calculate_dispatch_result", &args).await;
+        assert_eq!(v["Result"], "Success", "{v}");
+        let expected = if done < SAMPLE_FIGHTS { done } else { 200 };
+        assert_eq!(saved(&s, a, slot).await["SimulationResults"].as_array().unwrap().len(), expected);
+    }
+    let prepared = saved(&s, a, slot).await;
+    assert_eq!(prepared["SampledFights"], SAMPLE_FIGHTS as i64);
+    let drawn: Vec<i64> = prepared["SimulationResults"].as_array().unwrap().iter().map(|v| n(v, "Outcome")).collect();
+    assert_eq!(drawn[..SAMPLE_FIGHTS], outcomes[..], "the simulated fights were replaced");
+    let wins: i64 = drawn.iter().sum();
+    assert!((1..200).contains(&wins), "every fight was given the same result");
+    // A lost reply is retried without changing anything.
+    let args = format!("{}&Progressive=true", report(job, &outcomes));
+    assert_eq!(call(&s, &u, "dispatch/complete_calculate_dispatch_result", &args).await["Result"], "Success");
+    assert_eq!(saved(&s, a, slot).await["SimulationResults"], prepared["SimulationResults"]);
+    // Rounds are still revealed by the clock: not collectable early.
+    assert_ne!(call(&s, &u, "dispatch/request_complete_dispatch", &format!("SlotIndex={slot}")).await["Result"], "Success");
+    finish_now(&s, &u, slot).await;
+    let done = call(&s, &u, "dispatch/request_complete_dispatch", &format!("SlotIndex={slot}")).await;
+    assert_eq!(done["Result"], "Success", "{done}");
+    assert_eq!(n(&done["DispatchBattleInfo"], "WinCount"), wins);
+    assert!(heroes_free(&s, a).await);
+}
+
+#[tokio::test]
+async fn phone_start_hands_waiting_dispatches_to_the_client_and_cancel_refunds_them() {
+    let (s, u) = fixture(true).await;
+    let a = account(&u);
+    let before = stamina(&s, &u).await;
+    let out = call(&s, &u, "dispatch/start_dispatch", &format!("{PHONE_START}&RepeatCount=30")).await;
+    assert_eq!(out["DispatchBattleInfo"]["SimulationVersion"], 2);
+    let slot = n(&out["DispatchBattleInfo"], "SlotIndex");
+    // A karma job cannot run in the client: it keeps waiting for a cancel.
+    let mut karma = out["DispatchBattleInfo"].clone();
+    karma["Karma"] = json!({"GroupIndex": 1});
+    karma["SlotIndex"] = json!(99);
+    put(&mut s.db.acquire().await.unwrap(), a, "dispatch", 99, &karma).await.unwrap();
+    assert_eq!(super::adopt_worker_dispatches(&s).await.unwrap(), 0, "a server with a worker changed its jobs");
+    let s = s.with_battle_worker(false);
+    assert_eq!(super::adopt_worker_dispatches(&s).await.unwrap(), 1);
+    assert_eq!(super::adopt_worker_dispatches(&s).await.unwrap(), 0);
+    assert_eq!(saved(&s, a, 99).await["SimulationVersion"], 2);
+    let job = saved(&s, a, slot).await;
+    assert_eq!(job["SimulationVersion"], 1);
+    let v = call(&s, &u, "dispatch/complete_calculate_dispatch_result", &format!("{}&Progressive=true", report(&job, &[1]))).await;
+    assert_eq!(v["Result"], "Success", "{v}");
+    put(&mut s.db.acquire().await.unwrap(), a, "dispatch", 99, &json!({"SlotIndex":99,"State":"Cancel"})).await.unwrap();
+    // Nothing revealed yet: everything is refunded, once.
+    assert_eq!(call(&s, &u, "dispatch/cancel_dispatch", &format!("SlotIndex={slot}")).await["Result"], "Success");
+    assert_eq!(stamina(&s, &u).await, before);
+    assert_ne!(call(&s, &u, "dispatch/cancel_dispatch", &format!("SlotIndex={slot}")).await["Result"], "Success");
+    assert_eq!(stamina(&s, &u).await, before);
+    assert!(heroes_free(&s, a).await);
+}
+
+#[tokio::test]
+async fn phone_refuses_karma_dispatch_without_charging() {
+    let (s, u) = setup().await;
+    let a = account(&u);
+    crate::db::query("UPDATE heroes SET level=100").execute(&s.db).await.unwrap();
+    crate::db::query("UPDATE user_info SET stamina=500000").execute(&s.db).await.unwrap();
+    let s = s.with_battle_worker(false);
+    let before = stamina(&s, &u).await;
+    let out = call(&s, &u, "dispatch/start_dispatch", "ChapterIndex=70101&DungeonIndex=1&Difficulty=0&DeckIndex=1&HeroIndices=[1]&FlaskItemIndex=0&RepeatCount=1").await;
+    assert_eq!((out["Result"].clone(), out["InternalErrorMessage"].clone()), (json!("Fail"), json!(KARMA_NEEDS_WORKER)), "{out}");
+    assert_eq!(stamina(&s, &u).await, before);
+    assert!(heroes_free(&s, a).await);
 }

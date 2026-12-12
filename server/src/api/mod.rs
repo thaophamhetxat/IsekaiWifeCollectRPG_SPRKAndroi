@@ -1,6 +1,7 @@
 //! API services grouped by feature. HTTP route registration lives in `main.rs`
 //! and the feature modules that provide their own `routes()` function.
 pub mod account;
+pub mod assistant;
 pub mod battle;
 pub mod community;
 pub mod extensions;

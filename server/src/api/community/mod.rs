@@ -20,6 +20,8 @@ use crate::db::RowExt;
 use std::collections::BTreeSet;
 pub(crate) mod arena;
 pub(crate) mod bots;
+mod bot_gear;
+pub(crate) mod solo;
 pub(crate) mod duel;
 pub mod chat;
 pub mod friend;
@@ -330,7 +332,7 @@ fn ids(r: &Request, k: &str, max: usize) -> Result<Vec<i64>> {
     Ok(ids)
 }
 fn now() -> i64 {
-    chrono::Utc::now().timestamp()
+    crate::clock::now().timestamp()
 }
 fn time(v: i64) -> String {
     chrono::DateTime::from_timestamp(v, 0)
@@ -339,7 +341,7 @@ fn time(v: i64) -> String {
         .to_string()
 }
 fn day() -> String {
-    chrono::Utc::now().format("%Y-%m-%d").to_string()
+    crate::clock::now().format("%Y-%m-%d").to_string()
 }
 fn settings(s: &AppState, k: &str, default: i64) -> i64 {
     s.tables.arena_guild.rules[k].as_i64().unwrap_or(default)
@@ -507,12 +509,12 @@ pub(crate) async fn guild_ticket(
         .ok_or_else(||rule("InvalidStaminaType"))?;
     let overrides = &s.tables.battle.rules["EntryRechargeOverrides"]["GuildRaidTicket"];
     let (mut saved,mut result) = crate::api::account::recharge::at(
-        &info,def,overrides,current,chrono::Utc::now(),(-amount).max(0))?;
+        &info,def,overrides,current,crate::clock::now(),(-amount).max(0))?;
     if amount>0 {
         saved["Count"] = json!(n(&saved,"Count").checked_add(amount)
             .ok_or_else(||rule("MaxStamina"))?);
         let added=n(&result,"AddValue")+amount;
-        let refreshed=crate::api::account::recharge::at(&saved,def,overrides,current,chrono::Utc::now(),0)?;
+        let refreshed=crate::api::account::recharge::at(&saved,def,overrides,current,crate::clock::now(),0)?;
         saved=refreshed.0; result=refreshed.1; result["AddValue"]=json!(added);
     }
     // Reading the balance writes only when the recharge changed it.
@@ -554,3 +556,20 @@ pub(crate) use arena::tickets;
 pub(crate) use arena::RegisteredDeck;
 
 pub(crate) use arena::service_result as service_match_result;
+
+/// SPRK assistant: today's guild check-in through the native
+/// `set_guild_attendance` (its daily reward arrives by mail), then the
+/// milestone rewards of `send_guild_attendance_reward`. None when the player
+/// has no guild; Err(AlreadyReceived-like) when already checked in today.
+pub(crate) async fn assistant_guild_checkin(db: &mut DbConn, s: &AppState, a: i64) -> Result<Option<Value>> {
+    if guild::membership(db, a).await.is_err() {
+        return Ok(None);
+    }
+    let empty = Request(std::collections::HashMap::new());
+    let out = guild::execute(db, s, a, &empty, "set_guild_attendance").await?;
+    match guild::execute(db, s, a, &empty, "send_guild_attendance_reward").await {
+        Ok(_) | Err(ServerError::InvalidRequest(_)) => {}
+        Err(e) => return Err(e),
+    }
+    Ok(Some(out))
+}

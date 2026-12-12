@@ -165,7 +165,7 @@ impl<'a> Calendar<'a> {
 
     pub async fn load(db: &mut DbConn, s: &'a AppState) -> Result<Self> {
         let overrides = get(db, 0, OVERRIDE_KIND, 0).await?;
-        Ok(Self::at(s, chrono::Utc::now().timestamp(), overrides))
+        Ok(Self::at(s, crate::clock::now().timestamp(), overrides))
     }
 
     fn enabled(&self) -> bool {

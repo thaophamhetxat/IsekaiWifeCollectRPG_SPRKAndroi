@@ -120,7 +120,7 @@ pub(crate) async fn execute_request(
     }
 }
 fn now() -> i64 {
-    chrono::Utc::now().timestamp()
+    crate::clock::now().timestamp()
 }
 fn setting(s: &AppState, key: &str, default: i64) -> i64 {
     s.tables.services.rules[key].as_i64().unwrap_or(default)

@@ -13,7 +13,7 @@ async fn guild_member_activity_tracks_checkins_and_long_lived_sessions() {
     let session=u["UserInfo"]["SessionKey"].as_str().unwrap();
     // Simulate a client that logged in days ago and stayed connected.
     crate::db::query("UPDATE accounts SET last_login='2020-01-01 00:00:00',last_logout='2020-01-02 00:00:00' WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
-    if let Some(mut entry)=s.sessions.get_mut(session) {entry.last_activity=chrono::Utc::now()-chrono::Duration::days(4);}
+    if let Some(mut entry)=s.sessions.get_mut(session) {entry.last_activity=crate::clock::now()-chrono::Duration::days(4);}
     let checked=call(&s,&u,"guild/set_guild_attendance","").await;
     assert_eq!(checked["Result"],"Success","{checked}");
     // Even without an in-memory session, persisted check-in must repair the
@@ -29,7 +29,7 @@ async fn guild_member_activity_tracks_checkins_and_long_lived_sessions() {
     crate::db::query("DELETE FROM community_state WHERE owner=$1 AND kind='attendance' AND idx=$2").bind(a).bind(g).execute(&mut *db).await.unwrap();
     assert_eq!(guild::member(&mut db,&s,a).await.unwrap()["LastLoginTime"],"2020-01-02 00:00:00");
     s.sessions.insert(removed.0,removed.1);
-    let activity=chrono::Utc::now();s.sessions.get_mut(session).unwrap().last_activity=activity;
+    let activity=crate::clock::now();s.sessions.get_mut(session).unwrap().last_activity=activity;
     assert_eq!(guild::member(&mut db,&s,a).await.unwrap()["LastLoginTime"],activity.format("%Y-%m-%d %H:%M:%S").to_string());
 }
 
@@ -69,7 +69,7 @@ async fn guild_attendance_personal_card_rolls_over_without_losing_streak_or_rewa
     let a = n(&u["UserInfo"], "AccountId");
     let g = create(&s, &u, "AttendRoll", 1).await;
     let mut member = call(&s, &u, "guild/get_guild_attendance", "").await["GuildMemberAttendanceInfo"].clone();
-    let today = chrono::Utc::now().date_naive();
+    let today = crate::clock::now().date_naive();
     let yesterday = (today - chrono::Duration::days(1)).to_string();
     member["AttendanceCycleStart"] = json!((today - chrono::Duration::days(6)).to_string());
     member["LastDay"] = json!(yesterday);
@@ -120,7 +120,7 @@ async fn guild_attendance_missed_day_resets_streak_and_legacy_empty_card_starts_
     let mut member = call(&s, &u, "guild/get_guild_attendance", "").await["GuildMemberAttendanceInfo"].clone();
     assert_eq!(member["AttendanceCycleStart"], day());
     assert!(member["UpdatedTime"].is_string());
-    let today = chrono::Utc::now().date_naive();
+    let today = crate::clock::now().date_naive();
     member["AttendanceCycleStart"] = json!((today - chrono::Duration::days(2)).to_string());
     member["LastDay"] = member["AttendanceCycleStart"].clone();
     member["UpdatedTime"] = json!(format!("{} 12:00:00", member["LastDay"].as_str().unwrap()));
@@ -173,7 +173,7 @@ async fn spent_stamina_earns_guild_and_weekly_member_activity() {
     let coins=&award["GuildPointResult"];
     assert_eq!(coins["AddValue"],12,"{award}");assert_eq!(coins["AddDailyAccValue"],12);assert_eq!(coins["NewDailyAccValue"],12);
     assert_eq!(daily_guild_point(&mut db,a).await.unwrap(),12);
-    let today=chrono::Utc::now().format("%Y-%m-%d").to_string();
+    let today=crate::clock::now().format("%Y-%m-%d").to_string();
     put(&mut db,a,"guild_point_daily",0,&json!({"Day":today,"Acc":1195})).await.unwrap();
     let capped=crate::api::battle::charge_key(&mut db,&s,a,1,10).await.unwrap();
     assert_eq!(capped["EclipsePointAward"]["GuildPointResult"]["AddValue"],5,"master cap is 1200");

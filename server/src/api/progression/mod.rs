@@ -32,6 +32,7 @@ mod mission_rule_tests;
 #[cfg(test)]
 mod mission_history_tests;
 use state::{period, View};
+pub(crate) use attendance::assistant_claim as assistant_attendance;
 
 macro_rules! endpoints {($($name:ident),*)=>{$(pub async fn $name(State(state):State<AppState>,body:Bytes)->Result<Json<Value>>{handle(state,body,stringify!($name)).await})*};}
 endpoints!(
@@ -92,6 +93,16 @@ pub(crate) async fn login(state: &AppState, account: i64) -> Result<Value> {
     let out = snapshot(&mut tx, state, account).await?;
     tx.commit().await?;
     Ok(out)
+}
+/// SPRK assistant: count today's login before its tasks run, so the first run
+/// of a day can claim the login missions (`login` counts it only afterwards).
+pub(crate) async fn assistant_touch_login(state: &AppState, account: i64) -> Result<()> {
+    let mut tx = crate::database::begin(&state.db).await?;
+    crate::postgres::lock_account(&mut *tx, account).await?;
+    item::init(&mut tx, state, account).await?;
+    touch_day(&mut tx, account).await?;
+    tx.commit().await?;
+    Ok(())
 }
 /// Read-only: whether `touch_day` would write nothing (today is already counted).
 async fn touch_day(db: &mut DbConn, account: i64) -> Result<()> {
@@ -476,7 +487,7 @@ async fn execute(
         let id = req.number("MonthlyHeroIndex", 0)?;
         let row = state.tables.battle.find("MonthlyHero", &[("Index", id)]).ok_or_else(|| rule("Fail"))?;
         let opened = row["OpenDate"].as_str().and_then(|v| chrono::NaiveDateTime::parse_from_str(v,"%Y-%m-%d %H:%M:%S").ok())
-            .is_some_and(|v|v.and_utc() <= chrono::Utc::now());
+            .is_some_and(|v|v.and_utc() <= crate::clock::now());
         if !opened {return Err(rule("Fail"));}
         // The native request is the receipt after watching the story. There is
         // no battle or purchase prerequisite; the calendar date gates access.
@@ -878,4 +889,55 @@ async fn world_reward(
     Ok(
         json!({"BaseResult":"Success","Result":"Success","CurrencyResults":r["CurrencyResults"],"ItemResults":r["ItemResults"],"EquipItemInfos":r["EquipItemResults"],"ExpResult":r["ExpResultInfos"].get(0),"WorldMapEventInfos":[],"RemovedWorldMapEventInfos":removed,"WorldMapEventTimeInfos":[]}),
     )
+}
+
+/// SPRK assistant: claim every completed mission reward of `kind` (2 daily,
+/// 5 weekly) through the native `reward_achievement` rule, one at a time so a
+/// rejected claim leaves the others. Returns (claims, completed missions whose
+/// reward could not be claimed, reward responses).
+pub(crate) async fn assistant_missions(db: &mut DbConn, state: &AppState, account: i64, kind: i64) -> Result<(i64, i64, Vec<Value>)> {
+    let table = &state.tables.progression;
+    let (mut claims, mut left, mut results) = (0, 0, vec![]);
+    // Several passes: a multi-step mission may unlock its next step.
+    for _ in 0..8 {
+        let view = View::load(db, account).await?;
+        let mut progress = false;
+        left = 0;
+        let mut seen = BTreeSet::new();
+        for row in table.achievements.iter().filter(|r| n(r, "Type") == kind) {
+            let id = n(row, "Index");
+            if !seen.insert(id) {
+                continue;
+            }
+            let last = view.last("achievement", id, &period(row));
+            let Some(next) = table.achievements.iter().find(|r| n(r, "Index") == id && n(r, "Step") == last + 1) else { continue };
+            let (value, target) = view.achievement(state, next);
+            if value < target {
+                continue;
+            }
+            let request = Request(std::collections::HashMap::from([
+                ("AchievementIndices".to_owned(), format!("[{id}]")),
+                ("Steps".to_owned(), format!("[{last}]")),
+            ]));
+            crate::db::query("SAVEPOINT sprk_assistant_mission").execute(&mut *db).await?;
+            match execute(db, state, account, &request, "reward_achievement").await {
+                Ok(v) => {
+                    crate::db::query("RELEASE SAVEPOINT sprk_assistant_mission").execute(&mut *db).await?;
+                    claims += 1;
+                    progress = true;
+                    results.push(v);
+                }
+                Err(ServerError::InvalidRequest(_)) => {
+                    crate::db::query("ROLLBACK TO SAVEPOINT sprk_assistant_mission").execute(&mut *db).await?;
+                    left += 1;
+                    crate::db::query("RELEASE SAVEPOINT sprk_assistant_mission").execute(&mut *db).await?;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        if !progress {
+            break;
+        }
+    }
+    Ok((claims, left, results))
 }

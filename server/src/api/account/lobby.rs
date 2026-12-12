@@ -360,7 +360,7 @@ async fn enter_lobby_inner(state: AppState, req: EnterLobbyRequest, compact: boo
         None=>crate::api::live::shop_snapshot(&state,account_id).await?,
     };
     if let serde_json::Value::Object(fields)=shop{for(k,v)in fields{battle[k]=v;}}
-    let (remain_day_second, remain_week_second, remain_month_second) = reset_countdowns(Utc::now());
+    let (remain_day_second, remain_week_second, remain_month_second) = reset_countdowns(crate::clock::now());
     Ok(Json(EnterLobbyResponse {
         battle,
         login_daily_count: progression["LoginDailyCount"].as_i64().unwrap_or(0),

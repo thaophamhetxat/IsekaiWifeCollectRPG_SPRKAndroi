@@ -27,7 +27,7 @@ pub(crate) async fn activate(db: &mut DbConn, s: &AppState, percent: i64, count:
 pub(crate) async fn bonus(db: &mut DbConn, s: &AppState) -> Result<i64> {
     let period = crate::api::community::arena::season(s).0;
     let percent: Option<i64> = crate::db::query_scalar("SELECT CAST(json_extract(data,'$.GoldPercent') AS INTEGER) FROM community_state WHERE owner=0 AND kind='honor_item_buff' AND idx=$1 AND CAST(json_extract(data,'$.Expires') AS INTEGER)>$2")
-        .bind(period).bind(chrono::Utc::now().timestamp()).fetch_optional(db).await?;
+        .bind(period).bind(crate::clock::now().timestamp()).fetch_optional(db).await?;
     Ok(percent.unwrap_or(0))
 }
 

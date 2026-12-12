@@ -388,6 +388,11 @@ public class OfflineArenaContext : SingletonAuto<OfflineArenaContext>, OfflinePl
 		TeamType teamType = TeamType.Left;
 		TeamType winner = winTeamType;
 		bool win = winner == teamType;
+		if (SprkArenaSolo.Active)
+		{
+			SprkArenaSolo.Finish(win, ReturnToLobby);
+			return;
+		}
 		int[] aliveCreatureIndices = battleInstance.CreatureContainer.GetAliveCreatureIndices(teamType);
 		int playTime = (int)(battleInstance.GlobalTimer.GetCurrentTimeMs() / 1000);
 		List<ResultCreatureInfo> creatureInfos = (win ? BattleInstanceIntegrityChecker.GetCreatureInfoList(battleInstance) : null);

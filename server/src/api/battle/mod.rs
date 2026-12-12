@@ -219,7 +219,11 @@ fn rejected(s:&AppState,path:&str,a:i64,code:String)->Value {
     }
     let supported=s.tables.battle.contracts.get(path).and_then(|v|v["Results"].as_array())
         .is_some_and(|values|values.contains(&json!(code)));
-    json!({"BaseResult":"Success","Result":if supported{code}else{"Fail".into()}})
+    let mut out = json!({"BaseResult":"Success","Result":if supported{code.clone()}else{"Fail".into()}});
+    if code == dispatch::KARMA_NEEDS_WORKER {
+        out["InternalErrorMessage"] = json!(code);
+    }
+    out
 }
 fn response(s: &AppState, path: &str) -> Value {
     let mut out = item::success();
@@ -302,7 +306,7 @@ fn settings(s: &AppState, key: &str, default: i64) -> i64 {
     s.tables.battle.rules[key].as_i64().unwrap_or(default)
 }
 fn now() -> i64 {
-    chrono::Utc::now().timestamp()
+    crate::clock::now().timestamp()
 }
 fn time(t: i64) -> String {
     chrono::DateTime::from_timestamp(t, 0)
@@ -311,7 +315,7 @@ fn time(t: i64) -> String {
         .to_string()
 }
 fn day() -> String {
-    chrono::Utc::now().format("%Y-%m-%d").to_string()
+    crate::clock::now().format("%Y-%m-%d").to_string()
 }
 pub(crate) async fn get(db: &mut DbConn, a: i64, kind: &str, idx: i64) -> Result<Value> {
     use crate::api::system::prefetch;
@@ -591,3 +595,69 @@ pub(crate) use dungeons::set_event_ticket_chapter;
 pub(crate) use campaign::end_authoritative;
 pub(crate) use seasons::set_world_boss_override;
 pub(crate) use seasons::{bot_world_boss_score, world_boss_target};
+
+/// Without a battle worker (the phone server), hand dispatches still waiting
+/// for one to the client's own simulator; they would otherwise wait forever.
+/// Karma raids need a worker and can only be cancelled.
+pub(crate) async fn adopt_worker_dispatches(s: &AppState) -> Result<u64> {
+    if s.battle_worker {
+        return Ok(0);
+    }
+    let adopted = crate::db::query(sqlx::AssertSqlSafe(format!(
+        "UPDATE battle_state SET data=json_set(data,'$.SimulationVersion',1,'$.ProgressiveResults',json('true')) \
+         WHERE {PENDING_DISPATCH_SIMULATION} AND json_extract(data,'$.SimulationVersion')=2 AND json_type(data,'$.Karma') IS NOT 'object'"
+    ))).execute(&s.db).await?.rows_affected();
+    if adopted > 0 {
+        tracing::info!(adopted, "Dispatches without a battle worker handed to the client");
+    }
+    Ok(adopted)
+}
+
+/// SPRK assistant: collect every finished dispatch through the native claim,
+/// then, with `resend`, start the same run again (same stage, Heroes and
+/// repeat count; it costs stamina like the player's own start). Returns
+/// (collected, resent, claim responses, reasons a run was not resent).
+pub(crate) async fn assistant_dispatch(db: &mut DbConn, s: &AppState, a: i64, resend: bool) -> Result<(i64, i64, Vec<Value>, Vec<String>)> {
+    let (mut collected, mut resent, mut results, mut notes) = (0, 0, vec![], vec![]);
+    for job in dispatch::snapshot(db, a).await? {
+        if job["State"] != "ReadyToComplete" {
+            continue;
+        }
+        let slot = n(&job, "SlotIndex");
+        let claim = Request(std::collections::HashMap::from([("SlotIndex".to_owned(), slot.to_string())]));
+        crate::db::query("SAVEPOINT sprk_assistant_dispatch").execute(&mut *db).await?;
+        match dispatch::execute(db, s, a, &claim, "complete_dispatch").await {
+            Ok(v) => {
+                crate::db::query("RELEASE SAVEPOINT sprk_assistant_dispatch").execute(&mut *db).await?;
+                collected += 1;
+                results.push(v);
+            }
+            Err(ServerError::InvalidRequest(code)) => {
+                crate::db::query("ROLLBACK TO SAVEPOINT sprk_assistant_dispatch").execute(&mut *db).await?;
+                crate::db::query("RELEASE SAVEPOINT sprk_assistant_dispatch").execute(&mut *db).await?;
+                notes.push(format!("slot {slot}: {code}"));
+                continue;
+            }
+            Err(e) => return Err(e),
+        }
+        if !resend {
+            continue;
+        }
+        let Some(fields) = job["Request"].as_object() else { continue };
+        let fields = fields.iter().map(|(k, v)| (k.clone(), v.as_str().map(str::to_owned).unwrap_or_else(|| v.to_string()))).collect();
+        crate::db::query("SAVEPOINT sprk_assistant_dispatch").execute(&mut *db).await?;
+        match dispatch::execute(db, s, a, &Request(fields), "start_dispatch").await {
+            Ok(_) => {
+                crate::db::query("RELEASE SAVEPOINT sprk_assistant_dispatch").execute(&mut *db).await?;
+                resent += 1;
+            }
+            Err(ServerError::InvalidRequest(code)) => {
+                crate::db::query("ROLLBACK TO SAVEPOINT sprk_assistant_dispatch").execute(&mut *db).await?;
+                crate::db::query("RELEASE SAVEPOINT sprk_assistant_dispatch").execute(&mut *db).await?;
+                notes.push(code);
+            }
+            Err(e) => return Err(e),
+        }
+    }
+    Ok((collected, resent, results, notes))
+}

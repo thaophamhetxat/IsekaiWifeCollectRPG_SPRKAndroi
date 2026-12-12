@@ -407,3 +407,69 @@ pub async fn unavailable_product(
     Request::parse(&body)?.account(&state)?;
     Ok(Json(json!({"BaseResult":"Success","Result":"Fail"})))
 }
+
+/// Gold shops the SPRK assistant may buy from: the merchant, skill books,
+/// soul stones and runes (not the Goblin's equipment).
+pub(crate) const ASSISTANT_GOLD_SHOPS: [i32; 4] = [1, 7, 8, 9];
+
+/// SPRK assistant: buy the unsold items (never equipment) of the safe gold
+/// shops through the native purchase, cheapest first, while the day's spend
+/// stays within `budget` and at least `reserve` gold is left.
+/// Returns (gold spent, purchases as {ShopIndex, ItemIndex, Count, Price}).
+pub(crate) async fn assistant_gold_shop(db: &mut DbConn, state: &AppState, account: i64, budget: i64, reserve: i64) -> Result<(i64, Vec<Value>)> {
+    item::init(db, state, account).await?;
+    let (mut spent, mut bought) = (0, vec![]);
+    for shop in ASSISTANT_GOLD_SHOPS {
+        let Some(info) = state.tables.hero_shop.shops.get(&shop) else { continue };
+        if n(info, "BuyCostType") != 1 || n(info, "EventOnly") != 0 {
+            continue;
+        }
+        let list = Request(std::collections::HashMap::from([("ShopIndex".to_owned(), shop.to_string())]));
+        let listed = execute(db, state, account, &list, "get_shop_list").await?;
+        let mut offers = vec![];
+        for row in listed["ShopItems"].as_array().into_iter().flatten() {
+            if n(row, "Sold") != 0 {
+                continue;
+            }
+            let item_id = n(row, "ItemIndex").max(0) as i32;
+            let item_id = if item_id > 0 { item_id } else {
+                state.tables.hero_shop.items.iter().find(|(_, v)| v["Code"] == row["ItemCode"]).map(|(k, _)| *k).unwrap_or(0)
+            };
+            if !state.tables.items.reward_item(item_id).is_some_and(|m| m.kind == "Item") {
+                continue;
+            }
+            let Some(meta) = state.tables.hero_shop.items.get(&item_id) else { continue };
+            let price = n(meta, "BuyGold") * n(row, "Count").max(1);
+            if price > 0 {
+                offers.push((price, n(row, "ListNo"), item_id, n(row, "Count")));
+            }
+        }
+        offers.sort();
+        for (price, list_no, item_id, count) in offers {
+            let gold: i64 = crate::db::query_scalar("SELECT gold FROM user_info WHERE account_id=$1").bind(account).fetch_one(&mut *db).await?;
+            if spent + price > budget || gold - price < reserve {
+                continue;
+            }
+            let buy = Request(std::collections::HashMap::from([
+                ("ShopIndex".to_owned(), shop.to_string()),
+                ("ListNo".to_owned(), list_no.to_string()),
+                ("ShopItemPurchaseCount".to_owned(), "1".to_owned()),
+            ]));
+            crate::db::query("SAVEPOINT sprk_assistant_shop").execute(&mut *db).await?;
+            match execute(db, state, account, &buy, "buy_shop_item").await {
+                Ok(_) => {
+                    crate::db::query("RELEASE SAVEPOINT sprk_assistant_shop").execute(&mut *db).await?;
+                    let after: i64 = crate::db::query_scalar("SELECT gold FROM user_info WHERE account_id=$1").bind(account).fetch_one(&mut *db).await?;
+                    spent += gold - after;
+                    bought.push(json!({"ShopIndex": shop, "ItemIndex": item_id, "Count": count, "Price": gold - after}));
+                }
+                Err(ServerError::InvalidRequest(_)) => {
+                    crate::db::query("ROLLBACK TO SAVEPOINT sprk_assistant_shop").execute(&mut *db).await?;
+                    crate::db::query("RELEASE SAVEPOINT sprk_assistant_shop").execute(&mut *db).await?;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+    }
+    Ok((spent, bought))
+}

@@ -30,6 +30,8 @@ serde_urlencoded = "0.7"
 
 # Database
 sqlx = { version = "0.9", features = ["runtime-tokio", "sqlite", "chrono"] }
+# The SQLite sqlx links; src/clock.rs registers the game clock with it.
+libsqlite3-sys = { version = "0.37", default-features = false }
 
 # Cryptography
 base64 = "0.23"

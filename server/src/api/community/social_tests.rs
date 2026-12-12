@@ -1353,7 +1353,7 @@ async fn raid_invites_presence_groups_private_join_and_sender_validation() {
     let saved: Option<String> = crate::db::query_scalar("SELECT last_logout FROM accounts WHERE account_id=$1")
         .bind(b.user_info.account_id).fetch_one(&state.db).await.unwrap();
     let saved = chrono::NaiveDateTime::parse_from_str(&saved.expect("disconnect timestamp persisted"), "%Y-%m-%d %H:%M:%S").unwrap();
-    assert!((chrono::Utc::now().naive_utc() - saved).num_seconds().abs() < 5);
+    assert!((crate::clock::now().naive_utc() - saved).num_seconds().abs() < 5);
     server.abort();
 }
 #[tokio::test]

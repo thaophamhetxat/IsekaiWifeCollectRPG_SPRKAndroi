@@ -362,7 +362,7 @@ async fn archived_arena_shops_restore_catalog_prices_and_purchase_receipts() {
 
 async fn setup() -> (AppState, user::LoginResponse) {
     let pool = crate::database::test_pool().await;
-    let state = AppState::new(pool, crate::tables::test_tables());
+    let state = AppState::new(pool, crate::tables::test_tables_without_event_bonuses());
     let user = login(&state).await;
     crate::db::query("UPDATE user_info SET gold=100000000,gem=100000").execute(&state.db).await.unwrap();
     (state, user)
@@ -411,7 +411,7 @@ async fn gold_64_bit_spending_preserves_reserved_entry_costs() {
     let (s,u)=setup().await;let a=u.user_info.account_id;
     let mut c=s.db.acquire().await.unwrap();let balance=7_782_963_002_i64;
     crate::db::query("UPDATE user_info SET gold=$1 WHERE account_id=$2").bind(balance).bind(a).execute(&mut *c).await.unwrap();
-    crate::db::query("INSERT INTO battle_entry_holds VALUES($1,'gold-test','Currency',3,$2,$3)").bind(a).bind(balance-100).bind(chrono::Utc::now().timestamp()+1000).execute(&mut *c).await.unwrap();
+    crate::db::query("INSERT INTO battle_entry_holds VALUES($1,'gold-test','Currency',3,$2,$3)").bind(a).bind(balance-100).bind(crate::clock::now().timestamp()+1000).execute(&mut *c).await.unwrap();
     assert!(item::money(&mut c,a,"Gold",-101).await.is_err());
     assert_eq!(item::money(&mut c,a,"Gold",-100).await.unwrap()["NewValue"],balance-100);
     assert!(item::money(&mut c,a,"Gold",-1).await.is_err());
@@ -787,7 +787,7 @@ async fn tower_cubes_share_recovered_entries_and_preserve_the_recharge_timer() {
     assert_eq!(cube["ActionValue"], 5);
     put(&state, &u, id, 3).await;
     let account = u.user_info.account_id;
-    let anchor = chrono::Utc::now().timestamp() - 7200 - 1800;
+    let anchor = crate::clock::now().timestamp() - 7200 - 1800;
     let mut db = state.db.acquire().await.unwrap();
     crate::api::battle::put(&mut db, account, "key", 9,
         &json!({"Count":0,"RechargeTime":anchor,"RechargeCount":0})).await.unwrap();
@@ -823,7 +823,7 @@ async fn tower_cubes_allow_overflow_and_failed_uses_preserve_items_and_entries()
     assert_eq!(state.tables.services.find("Stamina", &[("StaminaType", 9)]).unwrap()["AllowOverflow"], true);
     put(&state, &u, id, 2).await;
     let account = u.user_info.account_id;
-    let initial = json!({"Count":79,"RechargeTime":chrono::Utc::now().timestamp(),"RechargeCount":0});
+    let initial = json!({"Count":79,"RechargeTime":crate::clock::now().timestamp(),"RechargeCount":0});
     let mut db = state.db.acquire().await.unwrap();
     crate::api::battle::put(&mut db, account, "key", 9, &initial).await.unwrap();
     drop(db);
