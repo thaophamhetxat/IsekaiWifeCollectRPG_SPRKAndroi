@@ -1,11 +1,11 @@
-//! SPRK offline bots (F4.2). Eighty accounts (ids 900001-900080, planned by
-//! migration 0003, created here) stand in for other players when the server runs offline:
-//! Arena/Honor opponents, eight guilds (A open to join, B-H Guild Arena
-//! rivals), and World Boss / Challenge Raid rankers.
+//! SPRK offline bots (F4.2, F6). 99 accounts (ids 900001-900099, planned by
+//! migrations 0003 and 0004, created here) stand in for other players when the
+//! server runs offline, so the player and the bots make a top 100: Arena/Honor
+//! opponents, World Boss / Challenge Raid rankers, four living guilds
+//! (`bot_guilds`) and community-event contributors (`bot_events`).
 //!
 //! Everything goes through the server's own code: Heroes are recruited with
-//! `recruit_at`, costumes pass `check_costume`, guilds are created and joined
-//! with the guild requests, Arena teams are registered with `register_match`,
+//! `recruit_at`, costumes pass `check_costume`, Arena teams are registered with `register_match`,
 //! Guild Arena decks with `set_guild_arena_deck`, boss scores through the
 //! ranking ledgers. Only bot rows are written; player accounts are read to
 //! scale the bots and are never changed.
@@ -13,7 +13,7 @@
 //! `daily` runs once when the server starts and again whenever the UTC day
 //! changes. A bot catches up at most `MAX_CATCH_UP_DAYS` of PvP at once.
 use super::*;
-use super::bot_gear;
+use super::{bot_events, bot_gear, bot_guilds};
 
 const MAX_CATCH_UP_DAYS: i64 = 7;
 const PVP_ROUNDS_PER_DAY: usize = 3;
@@ -21,7 +21,6 @@ const MAX_LEVEL: i64 = 100;
 /// Heroes and costumes verified against table data and the Android bundles
 /// (server/scripts/bots/build_bot_catalog.py).
 const CATALOG: &str = include_str!("../../../tables/BotCatalog.json");
-const GUILD_NAMES: [&str; 8] = ["Aurora", "Ironveil", "Ashen Crown", "Silverwing", "Duskblade", "Stormhold", "Emberfall", "Frostmere"];
 const NICK_HEAD: [&str; 20] = ["Kael", "Mira", "Dorn", "Lysa", "Vex", "Tora", "Ryn", "Sela", "Brak", "Isol", "Zeph", "Nara", "Galen", "Ivy", "Orik", "Faye", "Juno", "Taro", "Elow", "Quin"];
 const NICK_TAIL: [&str; 16] = ["blade", "frost", "wind", "fang", "storm", "light", "shade", "heart", "flare", "dawn", "veil", "thorn", "crest", "song", "rune", "spark"];
 
@@ -83,7 +82,7 @@ impl Rng {
         z ^ (z >> 31)
     }
     pub(super) fn below(&mut self, n: usize) -> usize { if n == 0 { 0 } else { (self.next() % n as u64) as usize } }
-    fn unit(&mut self) -> f64 { (self.next() >> 11) as f64 / (1u64 << 53) as f64 }
+    pub(super) fn unit(&mut self) -> f64 { (self.next() >> 11) as f64 / (1u64 << 53) as f64 }
     fn shuffle<T>(&mut self, v: &mut [T]) {
         for i in (1..v.len()).rev() { let j = self.below(i + 1); v.swap(i, j); }
     }
@@ -103,8 +102,8 @@ fn catalog() -> Result<Catalog> {
 }
 use std::collections::HashMap;
 
-pub(super) struct Bot { pub(super) account: i64, slot: i64, pub(super) tier: Tier, guild_slot: i64, pub(super) pool: Vec<i64>, pub(super) born: i64, last: i64 }
-async fn bots(db: &mut DbConn) -> Result<Vec<Bot>> {
+pub(super) struct Bot { pub(super) account: i64, pub(super) slot: i64, pub(super) tier: Tier, pub(super) guild_slot: i64, pub(super) pool: Vec<i64>, pub(super) born: i64, last: i64 }
+pub(super) async fn bots(db: &mut DbConn) -> Result<Vec<Bot>> {
     let rows: Vec<(i64, i64, String, i64, String, i64, i64)> = crate::db::query_as("SELECT account_id,slot,tier,guild_slot,pool,born_day,last_day FROM bot_accounts ORDER BY slot")
         .fetch_all(&mut *db).await?;
     rows.into_iter().map(|(account, slot, tier, guild_slot, pool, born, last)| Ok(Bot {
@@ -123,7 +122,7 @@ async fn player(db: &mut DbConn) -> Result<(i64, i64, i64)> {
     Ok((best.unwrap_or(1).max(1), team.max(1), account))
 }
 
-fn today() -> i64 { now() / 86400 }
+pub(super) fn today() -> i64 { now() / 86400 }
 
 /// Seed new bots, then run the day's update once per UTC day. Errors are
 /// logged by the caller; a failed bot is retried on the next run.
@@ -131,7 +130,7 @@ pub(crate) async fn daily(s: &AppState) -> Result<usize> {
     let catalog = catalog()?;
     let day = today();
     {
-        // Accounts for the planned bots (migration 0003). Bots never log in.
+        // Accounts for the planned bots (the migrations). Bots never log in.
         let mut tx = crate::database::begin(&s.db).await?;
         let plan: Vec<(i64, i64)> = crate::db::query_as("SELECT account_id,slot FROM bot_accounts WHERE account_id NOT IN (SELECT account_id FROM accounts) ORDER BY slot")
             .fetch_all(&mut *tx).await?;
@@ -152,12 +151,14 @@ pub(crate) async fn daily(s: &AppState) -> Result<usize> {
         tx.commit().await?;
     }
     let list = { let mut db = s.db.acquire().await?; bots(&mut db).await? };
-    {
+    let moved = {
         let mut tx = crate::database::begin(&s.db).await?;
-        guilds(&mut tx, s, &list).await?;
+        let moved = bot_guilds::settle(&mut tx, s, &list).await?;
         tx.commit().await?;
-    }
-    let due: Vec<&Bot> = list.iter().filter(|b| b.last < day).collect();
+        moved
+    };
+    // Today's bots; one that only changed guild registers its decks again.
+    let due: Vec<&Bot> = list.iter().filter(|b| b.last < day || moved.contains(&b.account)).collect();
     for bot in &due {
         let mut tx = crate::database::begin(&s.db).await?;
         crate::postgres::lock_arena_queue(&mut tx).await?;
@@ -176,18 +177,31 @@ pub(crate) async fn daily(s: &AppState) -> Result<usize> {
         put(&mut tx, bot.account, "bot_gear", 0, &json!({"Day": day, "Version": bot_gear::GEAR_VERSION})).await?;
         tx.commit().await?;
     }
+    let due: Vec<&Bot> = due.into_iter().filter(|b| b.last < day).collect();
     if due.is_empty() { return Ok(0); }
     let mut tx = crate::database::begin(&s.db).await?;
     crate::postgres::lock_arena_queue(&mut tx).await?;
+    catch_up_scores(&mut tx, s, &list, day).await?;
     let days = due.iter().map(|b| if b.last == 0 { 1 } else { (day - b.last).clamp(1, MAX_CATCH_UP_DAYS) }).max().unwrap_or(1);
-    pvp(&mut tx, s, &gear, &list, day, days).await?;
-    bosses(&mut tx, s, &gear, &list, account, day).await?;
+    pvp(&mut tx, s, &gear, &due, day, days).await?;
+    bosses(&mut tx, s, &gear, &due, account, day).await?;
     crate::db::query("UPDATE bot_accounts SET last_day=$1 WHERE last_day<$2").bind(day).bind(day).execute(&mut *tx).await?;
     tx.commit().await?;
     Ok(due.len())
 }
 
-/// Run `daily` at start and whenever the UTC day changes (an hourly check).
+/// What the bots do between daily updates: guild events and duties, and
+/// community events. Both do nothing once the day's work is done.
+async fn tick(s: &AppState) -> Result<()> {
+    let list = { let mut db = s.db.acquire().await?; bots(&mut db).await? };
+    let played = bot_guilds::run(s, &list, today()).await?;
+    let points = bot_events::run(s, &list, today()).await?;
+    if played > 0 || points > 0 { tracing::info!(played, points, "SPRK bots: guild duties and event contributions"); }
+    Ok(())
+}
+
+/// Run `daily` at start and whenever the UTC day changes, then `tick` (an
+/// hourly check).
 pub(crate) fn spawn(s: AppState) {
     tokio::spawn(async move {
         let mut done = -1;
@@ -198,15 +212,17 @@ pub(crate) fn spawn(s: AppState) {
                     Err(e) => tracing::warn!(error = %e, "SPRK bots: daily update failed"),
                 }
             }
+            if let Err(e) = tick(&s).await { tracing::warn!(error = %e, "SPRK bots: hourly tick failed"); }
             tokio::time::sleep(std::time::Duration::from_secs(3600)).await;
         }
     });
 }
 
 fn nick(slot: i64) -> String {
-    // (7·slot mod 20, 11·slot mod 16) is unique for 80 consecutive slots.
+    // (7·slot mod 20, 11·slot mod 16) is unique for 80 consecutive slots and
+    // always has head ≡ tail (mod 4); each further 80 shift the tail by one.
     let head = NICK_HEAD[(slot * 7).rem_euclid(20) as usize];
-    let tail = NICK_TAIL[(slot * 11).rem_euclid(16) as usize];
+    let tail = NICK_TAIL[(slot * 11 + (slot - 1) / 80).rem_euclid(16) as usize];
     format!("{head}{tail}")
 }
 
@@ -277,7 +293,7 @@ async fn grow(db: &mut DbConn, s: &AppState, catalog: &Catalog, bot: &Bot, playe
 
 /// The day's teams: Victory and Honor formations and Guild Arena decks are
 /// drawn from the bot's pool, so they change every day.
-async fn rotate(db: &mut DbConn, s: &AppState, bot: &Bot, day: i64) -> Result<()> {
+pub(super) async fn rotate(db: &mut DbConn, s: &AppState, bot: &Bot, day: i64) -> Result<()> {
     let mut rng = Rng::new(bot.account, day, 0x7EA);
     let mut order = bot.pool.clone();
     rng.shuffle(&mut order);
@@ -310,6 +326,10 @@ fn power(rows: &[(i64, i64, i64, f64)]) -> f64 {
 
 async fn team_power(db: &mut DbConn, gear: &bot_gear::Gear, a: i64, kind: i64) -> Result<f64> {
     let deck = arena::defense_heroes_kind(db, a, kind).await?;
+    heroes_power(db, gear, a, &deck).await
+}
+
+pub(super) async fn heroes_power(db: &mut DbConn, gear: &bot_gear::Gear, a: i64, deck: &[i64]) -> Result<f64> {
     let rows: Vec<(i64, i64, i64, i64)> = crate::db::query_as("SELECT hero_index,level,star,transcend FROM heroes WHERE account_id=$1 AND hero_index IN (SELECT value FROM json_each($2))")
         .bind(a).bind(json!(deck).to_string()).fetch_all(&mut *db).await?;
     let mut out = vec![];
@@ -319,10 +339,32 @@ async fn team_power(db: &mut DbConn, gear: &bot_gear::Gear, a: i64, kind: i64) -
     Ok(power(&out))
 }
 
+/// A bot that arrives mid-season gets the record of a member who played it
+/// from the start: as many matches as the other bots have, won at its tier's
+/// rate. New seasons start everyone, player and bots, at the same score.
+async fn catch_up_scores(db: &mut DbConn, s: &AppState, list: &[Bot], day: i64) -> Result<()> {
+    let season = arena::season(s).0;
+    let (win, loss) = (settings(s, "ArenaWinScore", 20), settings(s, "ArenaLossScore", 10));
+    let veterans: Vec<i64> = list.iter().filter(|b| b.last > 0).map(|b| b.account).collect();
+    for kind in [0, 1] {
+        let games: Option<f64> = crate::db::query_scalar("SELECT AVG(CAST(wins+losses AS REAL)) FROM arena_scores WHERE kind=$1 AND season=$2 AND account IN (SELECT value FROM json_each($3))")
+            .bind(kind).bind(season).bind(json!(veterans).to_string()).fetch_one(&mut *db).await?;
+        let games = games.unwrap_or(0.0).round() as i64;
+        for bot in list.iter().filter(|b| b.last == 0 && games > 0) {
+            let mut rng = Rng::new(bot.account, day, 0x5C0 + kind as u64);
+            let rate = match bot.tier { Tier::Weak => 0.3, Tier::Medium => 0.48, Tier::Strong => 0.62, Tier::Elite => 0.8 };
+            let wins = (0..games).filter(|_| rng.unit() < rate).count() as i64;
+            crate::db::query("UPDATE arena_scores SET score=MAX(0,score+$1),wins=$2,losses=$3 WHERE account=$4 AND kind=$5 AND season=$6 AND wins+losses=0")
+                .bind(wins * win - (games - wins) * loss).bind(wins).bind(games - wins).bind(bot.account).bind(kind).bind(season).execute(&mut *db).await?;
+        }
+    }
+    Ok(())
+}
+
 /// Bots fight each other: PVP_ROUNDS_PER_DAY matches per bot and day for
 /// Victory and Honor, won with probability p²/(p²+q²) by team power, scored
 /// like a player's match. One update per bot and league.
-async fn pvp(db: &mut DbConn, s: &AppState, gear: &bot_gear::Gear, list: &[Bot], day: i64, days: i64) -> Result<()> {
+async fn pvp(db: &mut DbConn, s: &AppState, gear: &bot_gear::Gear, list: &[&Bot], day: i64, days: i64) -> Result<()> {
     let season = arena::season(s).0;
     let (win, loss) = (settings(s, "ArenaWinScore", 20), settings(s, "ArenaLossScore", 10));
     for kind in [0, 1] {
@@ -356,7 +398,7 @@ async fn pvp(db: &mut DbConn, s: &AppState, gear: &bot_gear::Gear, list: &[Bot],
 
 /// World Boss and Challenge Raid: one result per bot and day, scaled to the
 /// player's best this season (or to team power before the player has one).
-async fn bosses(db: &mut DbConn, s: &AppState, gear: &bot_gear::Gear, list: &[Bot], player: i64, day: i64) -> Result<()> {
+async fn bosses(db: &mut DbConn, s: &AppState, gear: &bot_gear::Gear, list: &[&Bot], player: i64, day: i64) -> Result<()> {
     let boss = crate::api::battle::world_boss_target(db, s, player).await.ok();
     let raid = crate::api::battle::challenge::bot_target(db, s, player).await.ok().flatten();
     for bot in list.iter().filter(|b| !b.pool.is_empty()) {
@@ -373,55 +415,6 @@ async fn bosses(db: &mut DbConn, s: &AppState, gear: &bot_gear::Gear, list: &[Bo
             let millis = 120_000 + rng.below(480_000) as i64;
             crate::api::battle::challenge::bot_record(db, id, season, bot.account, (base * jitter).max(1.0) as i64, millis).await?;
         }
-    }
-    Ok(())
-}
-
-/// Eight guilds, created once by their strongest bot. Guild A (slot 0) is
-/// open (JoinWay 1); B-H take requests only and enter Guild Arena by
-/// auto-apply. Their ids are kept in community_state (owner 0, 'bot_guild').
-async fn guilds(db: &mut DbConn, s: &AppState, list: &[Bot]) -> Result<()> {
-    for (slot, name) in GUILD_NAMES.iter().enumerate() {
-        let slot = slot as i64;
-        let stored = get(db, 0, "bot_guild", slot).await?;
-        let known = n(&stored, "GuildId");
-        if known > 0 && crate::db::query_scalar::<bool>("SELECT EXISTS(SELECT 1 FROM guilds WHERE guild_id=$1)").bind(known).fetch_one(&mut *db).await? {
-            continue;
-        }
-        let mut members: Vec<&Bot> = list.iter().filter(|b| b.guild_slot == slot && !b.pool.is_empty()).collect();
-        members.sort_by_key(|b| std::cmp::Reverse(b.slot));
-        let Some(master) = members.first() else { continue };
-        if guild::membership(db, master.account).await.is_ok() { continue; }
-        hero::currency(db, master.account, "Gold", constant(s, "GuildCreateGold", 3_000_000)).await?;
-        let mut taken = 0;
-        let g = loop {
-            let title = if taken == 0 { name.to_string() } else { format!("{name}{taken}") };
-            let request = Request(HashMap::from([
-                ("name".to_owned(), title), ("logo".to_owned(), ((slot % 10) + 1).to_string()),
-                ("logoBackground".to_owned(), (slot % 9 + 1).to_string()), ("joinWay".to_owned(), "1".to_owned()),
-                ("reqTeamLevel".to_owned(), "1".to_owned()), ("countryCode".to_owned(), "VESPA".to_owned()),
-            ]));
-            match guild::execute(db, s, master.account, &request, "create_guild").await {
-                Ok(v) => break n(&v, "GuildId"),
-                Err(ServerError::InvalidRequest(code)) if code == "AlreadyExistName" && taken < 9 => taken += 1,
-                Err(e) => return Err(e),
-            }
-        };
-        for m in members.iter().skip(1) {
-            if guild::membership(db, m.account).await.is_ok() { continue; }
-            guild::execute(db, s, m.account, &Request(HashMap::from([("GuildId".to_owned(), g.to_string())])), "request_join_guild").await?;
-        }
-        warfare::execute(db, s, master.account, &Request(HashMap::from([("IsApply".to_owned(), "1".to_owned())])), "guild_arena/auto_apply_guild_arena").await?;
-        if slot > 0 {
-            let info = guild::state(db, s, g).await?;
-            let request = Request(HashMap::from([
-                ("Logo".to_owned(), n(&info, "Logo").to_string()), ("Back".to_owned(), n(&info, "Back").to_string()),
-                ("JoinWay".to_owned(), "2".to_owned()), ("TeamLevel".to_owned(), "1".to_owned()),
-                ("CountryCode".to_owned(), "VESPA".to_owned()), ("Flag".to_owned(), n(&info, "Flag").to_string()),
-            ]));
-            guild::execute(db, s, master.account, &request, "apply_guild_setting_change").await?;
-        }
-        put(db, 0, "bot_guild", slot, &json!({"GuildId": g})).await?;
     }
     Ok(())
 }

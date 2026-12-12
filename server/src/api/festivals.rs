@@ -254,6 +254,17 @@ impl<'a> Calendar<'a> {
     pub fn world_tree(&self) -> Option<i64> {
         self.active().iter().find(|o| o.def["WorldTree"] == true).map(Occurrence::season)
     }
+    /// Open runs whose steps count the whole server's points
+    /// (`event_step`, stored per run in `event_group`). Bots contribute to
+    /// every run listed here when the server is offline. A GM override can
+    /// overlap the scheduled run: only the first counts, as in `world_tree`.
+    pub fn group_events(&self) -> Vec<Occurrence<'a>> {
+        let mut runs: Vec<Occurrence<'a>> = vec![];
+        for o in self.active() {
+            if o.def["WorldTree"] == true && !runs.iter().any(|r| r.key() == o.key()) { runs.push(o); }
+        }
+        runs
+    }
     /// Open event bosses. `RotateBosses` runs one retained definition per year.
     pub fn bosses(&self) -> Vec<i64> {
         let mut out = vec![];

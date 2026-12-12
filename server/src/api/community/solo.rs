@@ -1,5 +1,5 @@
 //! SPRK Solo 1v1 (Arena select card "Solo 1v1"): one of the player's Heroes
-//! against the strongest Hero of one of the 80 bots, fought on the device like
+//! against the strongest Hero of one of the 99 bots, fought on the device like
 //! an offline Victory match.
 //!
 //! `/sprk/solo/match` picks the opponent and remembers the pending match;

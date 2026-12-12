@@ -53,6 +53,15 @@ async fn handle(
         .await
         .map(Json)
 }
+/// SPRK offline bots: one World Tree contribution of a bot, which is given the
+/// points it hands in (after last year's leftovers expire, not before).
+pub(crate) async fn bot_event_contribution(db: &mut DbConn, s: &AppState, bot: i64) -> Result<()> {
+    let calendar = crate::api::festivals::Calendar::load(db, s).await?;
+    crate::api::festivals::expire(db, s, bot, &calendar).await?;
+    hero::currency(db, bot, "GrowWorldTreePoint", n(&s.tables.live.rules["Events"], "Contribution")).await?;
+    events::execute(db, s, bot, &Request(Default::default()), "put_event_step").await?;
+    Ok(())
+}
 pub(crate) async fn execute_request(s: &AppState, path: &str, body: Bytes) -> Result<Value> {
     // Unity's WWWForm repeats array keys. Preserve every hero selection and
     // pet placement slot rather than retaining only the final element.

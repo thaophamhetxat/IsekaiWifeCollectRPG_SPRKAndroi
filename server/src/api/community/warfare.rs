@@ -48,6 +48,10 @@ fn session(s: &AppState) -> Value {
     let apply = (start + settings(s, "GuildApplyDays", 2).max(0) * 86400).min(end);
     json!({"SessionIndex":index,"SeasonIndex":index,"SessionNumber":1,"BeginTime":time(start),"EndTime":time(end),"ApplyEndTime":time(apply),"BattleBeginTime":time(apply),"BattleEndTime":time(end),"State":if now()<apply{"Apply"}else{"Battle"},"IsFirstSession":1,"IsLastSession":1,"ApplyEndedTime":if now()>=apply{json!(time(apply))}else{Value::Null},"SessionRewardedTime":null,"CompletedRewardedTime":null})
 }
+/// Whether Guild War attacks are open now.
+pub(super) fn in_battle(s: &AppState) -> bool {
+    session(s)["State"] == "Battle"
+}
 fn valid_session(s: &AppState, r: &Request, key: &str) -> Result<()> {
     let value = r.number(key, arena::season(s).0)?;
     if value != 0 && value != arena::season(s).0 {
@@ -68,7 +72,7 @@ async fn member_info(db: &mut DbConn, s: &AppState, a: i64) -> Result<Value> {
     v["CountryCode"] = json!("US");
     Ok(v)
 }
-async fn registration(
+pub(super) async fn registration(
     db: &mut DbConn,
     s: &AppState,
     g: i64,
@@ -94,7 +98,7 @@ async fn registration(
     put(db, g, kind, index, &v).await?;
     Ok(v)
 }
-async fn pair(db: &mut DbConn, s: &AppState, g: i64) -> Result<i64> {
+pub(super) async fn pair(db: &mut DbConn, s: &AppState, g: i64) -> Result<i64> {
     if session(s)["State"] != "Battle" {
         return Err(rule("GuildArenaNotBattleState"));
     }

@@ -87,6 +87,8 @@ pub(super) fn calendar_for_test(epoch:i64)->Vec<(i64,&'static str)> {
         let stamp=epoch+delta;let session=Session::at(stamp);(session.index,session.state(stamp))
     }).collect()
 }
+/// Whether Conquest attacks are open now.
+pub(super) fn in_battle(s: &AppState) -> bool { current(s).state(stamp(s)) == "Battle" }
 pub(super) fn session_index(s: &AppState) -> i64 { current(s).index }
 fn boss(s: &AppState, level: i64) -> Result<&Value> {
     row(s,"GuildSuppressBoss", &[("Level",level)])
@@ -124,7 +126,7 @@ async fn apply(db: &mut DbConn, g: i64, session: Session, value: &mut Value) -> 
     value["Members"]=json!(members);
     put(db,g,"guild_conquest",session.index,value).await
 }
-async fn plays(db: &mut DbConn, s: &AppState, g: i64, session: i64) -> Result<Vec<Value>> {
+pub(super) async fn plays(db: &mut DbConn, s: &AppState, g: i64, session: i64) -> Result<Vec<Value>> {
     let mut result=vec![];
     for level in 1..=3 {
         let key=session*10+level;

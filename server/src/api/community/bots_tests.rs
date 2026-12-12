@@ -33,20 +33,20 @@ async fn player(s: &AppState, name: &str, heroes: i64, level: i64) -> (Value, i6
 }
 
 #[tokio::test]
-async fn daily_seeds_eighty_bots_guilds_and_rankings_without_touching_the_player() {
+async fn daily_seeds_ninety_nine_bots_guilds_and_rankings_without_touching_the_player() {
     let s = setup().await;
     let (_, a) = player(&s, "bots-player", 6, 50).await;
     let before = player_rows(&s, a).await;
-    assert_eq!(daily(&s).await.unwrap(), 80);
+    assert_eq!(daily(&s).await.unwrap(), 99);
     assert_eq!(player_rows(&s, a).await, before, "bots changed the player's data");
 
-    // Tiers 25/30/20/5, pools 12/13/14/16, unique nicknames.
-    for (tier, count, pool) in [("weak", 25, 12), ("medium", 30, 13), ("strong", 20, 14), ("elite", 5, 16)] {
+    // Tiers 29/35/26/9, pools 12/13/14/16, unique nicknames.
+    for (tier, count, pool) in [("weak", 29, 12), ("medium", 35, 13), ("strong", 26, 14), ("elite", 9, 16)] {
         let rows: Vec<String> = crate::db::query_scalar("SELECT pool FROM bot_accounts WHERE tier=$1").bind(tier).fetch_all(&s.db).await.unwrap();
         assert_eq!(rows.len(), count, "{tier}");
         assert!(rows.iter().all(|p| parse::<Vec<i64>>(p).unwrap().len() == pool), "{tier} pool");
     }
-    assert_eq!(scalar(&s, "SELECT count(DISTINCT nick) FROM accounts WHERE account_id BETWEEN 900001 AND 900080").await, 80);
+    assert_eq!(scalar(&s, "SELECT count(DISTINCT nick) FROM accounts WHERE account_id BETWEEN 900001 AND 900099").await, 99);
     assert_eq!(scalar(&s, "SELECT count(*) FROM heroes h JOIN bot_accounts b ON b.account_id=h.account_id").await,
         scalar(&s, "SELECT sum(json_array_length(pool)) FROM bot_accounts").await);
 
@@ -72,26 +72,23 @@ async fn daily_seeds_eighty_bots_guilds_and_rankings_without_touching_the_player
     }
     assert!(dressed > 300, "only {dressed} dressed Heroes");
 
-    // Eight guilds of ten; A is open, B-H take requests and auto-apply.
-    let guilds: Vec<(i64, String)> = crate::db::query_as("SELECT guild_id,name FROM guilds ORDER BY guild_id").fetch_all(&s.db).await.unwrap();
-    assert_eq!(guilds.len(), 8);
-    let mut db = s.db.acquire().await.unwrap();
-    for (i, (g, _)) in guilds.iter().enumerate() {
-        let info = guild::state(&mut db, &s, *g).await.unwrap();
-        assert_eq!(n(&info, "CurMember"), 10);
-        assert_eq!(n(&info, "JoinWay"), if i == 0 { 1 } else { 2 });
-        assert_eq!(n(&info, "AutoApply"), 1);
-    }
-    drop(db);
-    assert_eq!(scalar(&s, "SELECT count(DISTINCT account) FROM guild_arena_decks").await, 80);
+    // Guilds: see bot_guilds_tests.
+    assert_eq!(scalar(&s, "SELECT count(DISTINCT account) FROM guild_arena_decks").await, 99);
 
     // Every bot has today's Victory and Honor formations and a played record.
     for kind in [0, 1] {
-        assert_eq!(scalar(&s, &format!("SELECT count(DISTINCT account) FROM arena_runs WHERE kind={kind} AND status='complete' AND squad=1 AND account>=900001")).await, 80);
-        assert_eq!(scalar(&s, &format!("SELECT count(*) FROM arena_scores WHERE kind={kind} AND account>=900001 AND wins+losses>0")).await, 80);
+        assert_eq!(scalar(&s, &format!("SELECT count(DISTINCT account) FROM arena_runs WHERE kind={kind} AND status='complete' AND squad=1 AND account>=900001")).await, 99);
+        assert_eq!(scalar(&s, &format!("SELECT count(*) FROM arena_scores WHERE kind={kind} AND account>=900001 AND wins+losses>0")).await, 99);
     }
     assert!(scalar(&s, "SELECT count(DISTINCT score) FROM arena_scores WHERE kind=0 AND account>=900001").await > 3);
-    assert_eq!(scalar(&s, "SELECT count(DISTINCT account) FROM battle_scores WHERE family='world_boss' AND account>=900001").await, 80);
+    assert_eq!(scalar(&s, "SELECT count(DISTINCT account) FROM battle_scores WHERE family='world_boss' AND account>=900001").await, 99);
+
+    // Bots and player fill the top 100 of every board, and the player can climb.
+    assert_eq!(scalar(&s, "SELECT count(DISTINCT account) FROM challenge_results WHERE account>=900001").await, 99);
+    for kind in [0, 1] {
+        assert!(scalar(&s, &format!("SELECT count(*) FROM arena_scores WHERE kind={kind} AND score<1000 AND account>=900001")).await > 0);
+        assert!(scalar(&s, &format!("SELECT count(*) FROM arena_scores WHERE kind={kind} AND score>1000 AND account>=900001")).await > 0);
+    }
 
     // Same day again: nothing to do, nothing written.
     let runs = scalar(&s, "SELECT count(*) FROM arena_runs").await;
@@ -114,7 +111,7 @@ async fn bots_grow_rotate_teams_and_play_on_a_new_day() {
     // Pretend the bots were made ten days ago and last updated yesterday.
     let day = today();
     crate::db::query("UPDATE bot_accounts SET born_day=$1,last_day=$2").bind(day - 10).bind(day - 1).execute(&s.db).await.unwrap();
-    assert_eq!(daily(&s).await.unwrap(), 80);
+    assert_eq!(daily(&s).await.unwrap(), 99);
     assert!(scalar(&s, "SELECT sum(level) FROM heroes WHERE account_id>=900001").await > levels);
     assert!(scalar(&s, "SELECT sum(transcend) FROM heroes WHERE account_id>=900001").await > transcend);
     assert!(scalar(&s, "SELECT sum(wins+losses) FROM arena_scores WHERE account>=900001").await > games);
@@ -128,7 +125,7 @@ async fn bots_grow_rotate_teams_and_play_on_a_new_day() {
     let rotated: Vec<String> = crate::db::query_scalar("SELECT json_extract(data,'$.Heroes') FROM (SELECT account,data,ROW_NUMBER() OVER (PARTITION BY account ORDER BY id DESC) r FROM arena_runs WHERE kind=0 AND status='complete' AND account>=900001) WHERE r=1 ORDER BY account")
         .fetch_all(&s.db).await.unwrap();
     let changed = rotated.iter().zip(&decks).filter(|(x, y)| x != y).count();
-    assert!(changed > 60, "only {changed} of 80 bots changed their Victory team");
+    assert!(changed > 75, "only {changed} of 99 bots changed their Victory team");
     // Levels never exceed 100 and never go down; the player is untouched.
     assert!(scalar(&s, "SELECT max(level) FROM heroes WHERE account_id>=900001").await <= 100);
     assert_eq!(player_rows(&s, a).await, before);
@@ -193,7 +190,7 @@ async fn bots_wear_class_gear_by_tier_without_duplicates() {
     // Running again the same day (or a forced re-check) changes nothing.
     assert_eq!(daily(&s).await.unwrap(), 0);
     let mut db = s.db.acquire().await.unwrap();
-    for account in 900_001..=900_080 { put(&mut db, account, "bot_gear", 0, &json!({"Day": 0, "Version": 0})).await.unwrap(); }
+    for account in 900_001..=900_099 { put(&mut db, account, "bot_gear", 0, &json!({"Day": 0, "Version": 0})).await.unwrap(); }
     drop(db);
     daily(&s).await.unwrap();
     assert_eq!(bot_gear_rows(&s).await, worn, "a re-check replaced gear");
@@ -203,7 +200,7 @@ async fn bots_wear_class_gear_by_tier_without_duplicates() {
     let day = today();
     crate::db::query("UPDATE bot_accounts SET born_day=$1,last_day=$2").bind(day - 20).bind(day - 1).execute(&s.db).await.unwrap();
     let mut db = s.db.acquire().await.unwrap();
-    for account in 900_001..=900_080 { put(&mut db, account, "bot_gear", 0, &json!({"Day": day - 1, "Version": bot_gear::GEAR_VERSION})).await.unwrap(); }
+    for account in 900_001..=900_099 { put(&mut db, account, "bot_gear", 0, &json!({"Day": day - 1, "Version": bot_gear::GEAR_VERSION})).await.unwrap(); }
     drop(db);
     daily(&s).await.unwrap();
     let later = bot_gear_rows(&s).await;
@@ -225,7 +222,7 @@ async fn offline_arena_and_honor_match_bots_near_the_player() {
     assert_eq!(call(&s, &u, "match/register_match", entry).await["Result"], "Success");
     let wait = call(&s, &u, "match/wait_match", "PlayOfflineMatch=true").await;
     let bot = n(&wait["MatchedNpcInfo"]["UserInfo"], "AccountId");
-    assert!((900_001..=900_080).contains(&bot), "{wait}");
+    assert!((900_001..=900_099).contains(&bot), "{wait}");
     assert_eq!(wait["MatchedNpcInfo"]["HeroInfos"].as_object().unwrap().len(), 4);
     let won = call(&s, &u, "match/set_offline_match_result", "Win=1&PlayTime=30&AliveHeroIndices=[1]").await;
     assert_eq!(won["Result"], "Success", "{won}");
@@ -241,7 +238,7 @@ async fn offline_arena_and_honor_match_bots_near_the_player() {
     let wait = call(&s, &u, "match/wait_match", "PlayOfflineMatch=true").await;
     assert_eq!(wait["Result"], "WaitMore", "{wait}");
     let bot = n(&wait["MatchedNpcInfo"]["UserInfo"], "AccountId");
-    assert!((900_001..=900_080).contains(&bot), "{wait}");
+    assert!((900_001..=900_099).contains(&bot), "{wait}");
     assert_eq!(wait["MatchedNpcInfo"]["ArenaType"], "BanPick");
     assert_eq!(wait["SwordResult"]["AddValue"], -1, "{wait}");
     // Same stats: the four lowest indices.
@@ -279,31 +276,29 @@ fn offline_honor_deck_prefers_star_then_level_then_index() {
 #[tokio::test]
 #[ignore]
 async fn upgrade_copy_of_existing_database() {
+    use crate::api::community::bot_guilds::tests::owned_rows;
     let Ok(path) = std::env::var("SPRK_BOTS_UPGRADE_DB") else { return };
-    let url = format!("sqlite://{}", path.replace('\\', "/"));
-    let read = |sql: &'static str| sql;
-    let before = {
-        let pool = crate::sqlite::connect(&url).await.unwrap();
-        let rows: Vec<(i64, String)> = crate::db::query_as(read("SELECT account_id,nick FROM accounts ORDER BY account_id")).fetch_all(&pool).await.unwrap();
-        let heroes: Vec<(i64, i64, i64, i64)> = crate::db::query_as(read("SELECT account_id,hero_index,level,star FROM heroes ORDER BY account_id,hero_index")).fetch_all(&pool).await.unwrap();
-        let gear: Vec<(i64, i64, i64, i64, i64)> = crate::db::query_as(read("SELECT slot_index,account_id,item_index,star,level FROM equip_items ORDER BY slot_index")).fetch_all(&pool).await.unwrap();
-        pool.close().await;
-        format!("{rows:?}{heroes:?}{gear:?}")
-    };
-    let db = crate::database::init_database_at(&url).await.unwrap();
+    let db = crate::database::init_database_at(&format!("sqlite://{}", path.replace('\\', "/"))).await.unwrap();
     let s = AppState::new(db, crate::tables::test_tables()).with_offline_mode(true);
-    let start = std::time::Instant::now();
-    println!("first run: {} bots in {:?}", daily(&s).await.unwrap(), start.elapsed());
-    let start = std::time::Instant::now();
-    println!("same day: {} bots in {:?}", daily(&s).await.unwrap(), start.elapsed());
-    crate::db::query("UPDATE bot_accounts SET last_day=last_day-1").execute(&s.db).await.unwrap();
-    let start = std::time::Instant::now();
-    println!("next day: {} bots in {:?}", daily(&s).await.unwrap(), start.elapsed());
-    let rows: Vec<(i64, String)> = crate::db::query_as("SELECT account_id,nick FROM accounts WHERE account_id<900001 ORDER BY account_id").fetch_all(&s.db).await.unwrap();
-    let heroes: Vec<(i64, i64, i64, i64)> = crate::db::query_as("SELECT account_id,hero_index,level,star FROM heroes WHERE account_id<900001 ORDER BY account_id,hero_index").fetch_all(&s.db).await.unwrap();
-    let gear: Vec<(i64, i64, i64, i64, i64)> = crate::db::query_as("SELECT slot_index,account_id,item_index,star,level FROM equip_items WHERE account_id<900001 ORDER BY slot_index").fetch_all(&s.db).await.unwrap();
-    assert_eq!(format!("{rows:?}{heroes:?}{gear:?}"), before, "player rows changed");
-    println!("player rows unchanged: {} accounts, {} heroes, {} equipment", rows.len(), heroes.len(), gear.len());
-    let tiers: Vec<(String, i64, i64, f64)> = crate::db::query_as("SELECT b.tier, COUNT(DISTINCT b.account_id), COUNT(e.slot_index), AVG(e.star) FROM bot_accounts b LEFT JOIN equip_items e ON e.account_id=b.account_id GROUP BY b.tier ORDER BY b.tier").fetch_all(&s.db).await.unwrap();
-    println!("bot gear by tier (tier, bots, pieces, avg star): {tiers:?}");
+    let players: Vec<i64> = crate::db::query_scalar("SELECT a.account_id FROM accounts a JOIN user_info USING(account_id) WHERE a.account_id NOT IN (SELECT account_id FROM bot_accounts)").fetch_all(&s.db).await.unwrap();
+    let mut before = vec![];
+    for a in &players { before.push(owned_rows(&s, *a).await); }
+    for name in ["first run", "same day"] {
+        let start = std::time::Instant::now();
+        let updated = daily(&s).await.unwrap();
+        let grown = start.elapsed();
+        tick(&s).await.unwrap();
+        println!("{name}: {updated} bots, daily {grown:?}, with guild duties {:?}", start.elapsed());
+    }
+    for (a, rows) in players.iter().zip(&before) { assert_eq!(&owned_rows(&s, *a).await, rows, "player {a} changed"); }
+    println!("unchanged players: {players:?}");
+    for sql in ["SELECT name||' L'||level||' '||member_count||'/'||max_members||' exp '||exp FROM guilds ORDER BY guild_id",
+        "SELECT kind||' s'||season||' guild '||guild_id||' '||SUM(score) FROM guild_battle_scores GROUP BY kind,season,guild_id",
+        "SELECT 'event_group '||idx||' '||data FROM extension_state WHERE kind='event_group'",
+        "SELECT 'arena '||kind||' s'||season||' '||count(*)||' ranked '||min(score)||'..'||max(score) FROM arena_scores GROUP BY kind,season",
+        "SELECT 'new bot '||a.nick||' '||b.tier||' '||group_concat(q.kind||':'||q.score) FROM bot_accounts b JOIN accounts a USING(account_id) JOIN arena_scores q ON q.account=b.account_id WHERE b.slot>80 GROUP BY b.slot",
+        "SELECT 'player mail '||title||' '||count(*) FROM mails WHERE account_id<900001 GROUP BY title",
+        "SELECT 'bot gear '||b.tier||' '||count(e.slot_index) FROM bot_accounts b JOIN equip_items e USING(account_id) GROUP BY b.tier"] {
+        for line in crate::db::query_scalar::<String>(sqlx::AssertSqlSafe(sql)).fetch_all(&s.db).await.unwrap() { println!("{line}"); }
+    }
 }
