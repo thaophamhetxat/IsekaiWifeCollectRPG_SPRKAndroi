@@ -212,6 +212,7 @@ public class MapNode : LinkFactoryComponent, NVespa.NPrefab2.InitOnCreate, UICam
 			UIHelper.EnableGameObject(NodeDisableData.ShakmehNode, enable: false);
 		}
 		FactoryBase.SafeReleaseComponent(ref _decoratorComponent);
+		SprkHome.RemoveSign(this);
 	}
 
 	public void Open(int layer, int dungeonIndex, CampaignNodeData nodeData, Vector3 position, Vector3 nodeScale, Action<MapNode> onTouchNode, Action<MapNode, Vector2> onDragNode, Action<MapNode> onDragStartNode, Action<MapNode> onDragEndNode, Action<MapNode> onLongTouchNode)
@@ -309,6 +310,7 @@ public class MapNode : LinkFactoryComponent, NVespa.NPrefab2.InitOnCreate, UICam
 		}
 		UpdateNodeState();
 		UpdateShakmehNodeState();
+		SprkHome.AddSign(this);
 	}
 
 	public Vector3 GetPosition()

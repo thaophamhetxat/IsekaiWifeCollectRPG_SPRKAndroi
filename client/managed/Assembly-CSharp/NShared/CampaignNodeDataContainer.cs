@@ -68,6 +68,11 @@ public class CampaignNodeDataContainer : JitDataContainerDefault<ChapterDungeonK
 
 	public CampaignNodeData GetData(int chapterIndex, int dungeonIndex)
 	{
+		// SPRK: the Nhà node exists in code only.
+		if (SprkHomeNode.Is(chapterIndex, dungeonIndex))
+		{
+			return SprkHomeNode.Data;
+		}
 		return GetData(new ChapterDungeonKey2(chapterIndex, dungeonIndex));
 	}
 
@@ -88,7 +93,7 @@ public class CampaignNodeDataContainer : JitDataContainerDefault<ChapterDungeonK
 
 	public IList<CampaignNodeData> GetAllChapterData(int chapterIndex)
 	{
-		return _sortedLists_by_ChapterIndex.GetOrDefault(chapterIndex, _emptyList);
+		return SprkHomeNode.Merge(chapterIndex, _sortedLists_by_ChapterIndex.GetOrDefault(chapterIndex, _emptyList));
 	}
 
 	public HashSet<int> GetPrevDungeonIndices(int chapterIndex, int dungeonIndex)

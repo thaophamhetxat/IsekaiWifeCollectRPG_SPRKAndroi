@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="Rooms/*.jpg" LogicalName="SprkHome.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

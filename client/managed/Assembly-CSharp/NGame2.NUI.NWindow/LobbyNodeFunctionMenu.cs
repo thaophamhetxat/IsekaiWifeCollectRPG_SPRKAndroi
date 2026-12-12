@@ -589,6 +589,10 @@ public class LobbyNodeFunctionMenu : BaseWindow, IUserObserver<SoulWeaponNoticeI
 		{
 			return null;
 		}
+		if (SprkHomeNode.Is(nodeData))
+		{
+			return SprkHome.MainButton(this);
+		}
 		Helper.FunctionStateData functionState = Helper.GetFunctionState(nodeData, containsDisableMsg: false);
 		if (functionState.Type == NShared.NodeFunctionType.None)
 		{

@@ -679,6 +679,20 @@ public sealed class SprkAutomation : MonoBehaviour
 				Write(reply);
 				return;
 			}
+			if (command.action == "home-probe")
+			{
+				string homeProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");
+				if (string.IsNullOrEmpty(homeProfile) || !homeProfile.StartsWith("home-"))
+				{
+					throw new InvalidOperationException("Home fixture requires a home profile");
+				}
+				string homeResult = (string)Assembly.Load("SprkHome").GetType("SprkHomeProbe").GetMethod("Run")
+					.Invoke(null, new object[1] { command.text });
+				reply = Snapshot(command.id);
+				reply.materials.Add(homeResult);
+				Write(reply);
+				return;
+			}
 			if (command.action == "assistant-probe")
 			{
 				string assistantProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");

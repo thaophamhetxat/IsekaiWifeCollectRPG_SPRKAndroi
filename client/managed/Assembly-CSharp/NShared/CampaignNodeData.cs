@@ -215,6 +215,10 @@ public class CampaignNodeData : IDataKeySelector<ChapterDungeonKey2>
 
 	private string BuildLocalize_Name()
 	{
+		if (SprkHomeNode.Is(this))
+		{
+			return SprkHomeNode.Name;
+		}
 		CampaignChapterData data = GameRoot.Instance.CampaignChapterDataContainer.GetData(ChapterIndex);
 		string text = ((data != null) ? data.GetChapterName() : string.Empty);
 		if (Code == null || Code.Length == 0)

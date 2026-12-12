@@ -1719,6 +1719,12 @@ public class LobbyManagement : BaseManagement<LobbyManagement>, LobbyTopmostMenu
 	{
 		int chapterIndex = NGame2.NAccount.UserCampaignManager.ChapterIndex;
 		int linkedDungeonIndex = NGame2.NAccount.UserCampaignManager.LinkedDungeonIndex;
+		if (SprkHomeNode.Is(chapterIndex, linkedDungeonIndex))
+		{
+			SprkHome.OpenRoom();
+			Vespa_System_Action_Extension_Method.fire(after);
+			return;
+		}
 		NGame2.NAccount.Helper.FunctionStateData functionState = NGame2.NAccount.Helper.GetFunctionState(chapterIndex, linkedDungeonIndex, containsDisableText: true);
 		if (functionState.State != NGame2.NAccount.Helper.FunctionStateData.EFunctionState.Enabled)
 		{

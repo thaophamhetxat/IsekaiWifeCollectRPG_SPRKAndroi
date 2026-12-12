@@ -152,7 +152,8 @@ public class AvatarController
 		}
 		if (userInput)
 		{
-			SceneAutoBehaviour<LobbyManagement>.instance.SetOnPlayerMoveEnd(null);
+			// SPRK: tapping Nhà runs there and opens the room on arrival.
+			SceneAutoBehaviour<LobbyManagement>.instance.SetOnPlayerMoveEnd(SprkHomeNode.Is(node.NodeData) ? SprkHome.OpenRoom : null);
 		}
 		return BeginMoveTo(node.DungeonIndex, userInput);
 	}
