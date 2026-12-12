@@ -1721,7 +1721,7 @@ public class LobbyManagement : BaseManagement<LobbyManagement>, LobbyTopmostMenu
 		int linkedDungeonIndex = NGame2.NAccount.UserCampaignManager.LinkedDungeonIndex;
 		if (SprkHomeNode.Is(chapterIndex, linkedDungeonIndex))
 		{
-			SprkHome.OpenRoom();
+			SprkHome.Open(linkedDungeonIndex);
 			Vespa_System_Action_Extension_Method.fire(after);
 			return;
 		}

@@ -22,6 +22,7 @@ impl ItemTable {
         let mut reward_items: HashMap<i32, super::tutorial::TutorialItem> = serde_json::from_reader(BufReader::new(File::open(metadata_path)?))?;
         let rules=super::costume_tickets::rules(path.as_ref())?;
         reward_items.insert(rules["LightTicketItemIndex"].as_i64().unwrap() as i32,serde_json::from_value(serde_json::json!({"Kind":"Item"}))?);
+        super::wedding_rings::rewards(&mut reward_items)?;
         let file = File::open(path)?;
         let reader = BufReader::new(file);
         let code_to_index: HashMap<String, i32> = serde_json::from_reader(reader)?;

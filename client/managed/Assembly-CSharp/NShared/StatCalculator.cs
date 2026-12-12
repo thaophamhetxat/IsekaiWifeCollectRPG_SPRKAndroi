@@ -186,6 +186,7 @@ public class StatCalculator
 		}
 		heroStat.GetStat(StatType.AttackSpeed);
 		heroStat.MultStat(StatType.AttackSpeed, GameRoot.Instance.ConstantDataContainer.GetValueInt("BaseAttackSpeedRatio", 850) - 1000);
+		SprkMarriage.AddBuff(cachedHeroInfo, heroStat, filteredTypes);
 		return heroStat;
 	}
 

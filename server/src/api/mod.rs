@@ -9,6 +9,7 @@ pub(crate) mod episodes;
 pub(crate) mod festivals;
 pub mod heroes;
 pub mod home;
+pub mod wedding;
 pub mod inventory;
 pub mod progression;
 pub mod system;

@@ -740,6 +740,18 @@ public class CachedHeroInfo : HeroInfo
 		}
 	}
 
+	public override int SprkMarried
+	{
+		get
+		{
+			return _heroInfo.SprkMarried;
+		}
+		set
+		{
+			_heroInfo.SprkMarried = value;
+		}
+	}
+
 	public int BookmarkPriority { get; set; }
 
 	public PunishmentRuneOptionInfo[] PunishmentRuneOptionInfos { get; set; }

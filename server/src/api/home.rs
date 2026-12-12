@@ -7,7 +7,8 @@
 //! Records are `extension_state` kind `sprk_home` (no schema change): idx 0 =
 //! `{"HeroIndex": n}`, idx = a Hero's index = `{"Point", "Day", "Greeted",
 //! "Talks", "Gifts"}`. The last three are that `Day`'s and count as zero on any
-//! other day. The day is the game clock's, so it changes at 00:00 in Vietnam
+//! other day. `wedding.rs` adds `Fiancee` to the first and `Married` and
+//! `MarriedDay` to a wife's. The day is the game clock's, so it changes at 00:00 in Vietnam
 //! where `utc_offset_hours` is 7 (the offline game).
 use crate::api::{inventory::item::n, system::request::Request};
 use crate::database::DbConn;
@@ -17,8 +18,8 @@ use axum::{body::Bytes, extract::State, Json};
 use serde_json::{json, Value};
 use std::sync::OnceLock;
 
-const KIND: &str = "sprk_home";
-const MAX_POINT: i64 = 10_000;
+pub(super) const KIND: &str = "sprk_home";
+pub(super) const MAX_POINT: i64 = 10_000;
 const GREET_POINT: i64 = 10;
 /// A question's first choice is the one the Hero likes.
 const TALK_POINTS: [i64; 2] = [10, 5];
@@ -63,6 +64,10 @@ fn level(point: i64, married: bool) -> usize {
 /// friendship is a courtship that ends in marriage, so Heroes under 18 stay out,
 /// and so do those of a child's height whatever age their legend gives them.
 fn may_live_here(hero: i64) -> bool {
+    allowed().contains(&hero)
+}
+
+pub(crate) fn allowed() -> &'static [i64] {
     static ALLOWED: OnceLock<Vec<i64>> = OnceLock::new();
     ALLOWED.get_or_init(|| {
         let heroes: Vec<Value> = serde_json::from_str(include_str!("../../tables/HomeHeroes.json")).expect("HomeHeroes.json");
@@ -70,27 +75,27 @@ fn may_live_here(hero: i64) -> bool {
             .filter(|h| h["Gender"] == "FEMALE" && (n(h, "Age") == 0 || n(h, "Age") >= 18) && n(h, "Height") >= 155)
             .map(|h| n(h, "HeroIndex"))
             .collect()
-    }).contains(&hero)
+    })
 }
 
 /// The account's Heroes who may live here, in the order the room lists them.
-async fn residents(db: &mut DbConn, a: i64) -> Result<Vec<i64>> {
+pub(super) async fn residents(db: &mut DbConn, a: i64) -> Result<Vec<i64>> {
     let owned: Vec<i64> = crate::db::query_scalar("SELECT hero_index FROM heroes WHERE account_id=$1 ORDER BY star DESC,level DESC,hero_index")
         .bind(a).fetch_all(db).await?;
     Ok(owned.into_iter().filter(|h| may_live_here(*h)).collect())
 }
 
-fn today() -> i64 {
+pub(super) fn today() -> i64 {
     crate::clock::now().timestamp().div_euclid(86400)
 }
 
-struct Friendship {
+pub(super) struct Friendship {
     hero: i64,
-    state: Value,
+    pub(super) state: Value,
 }
 
 impl Friendship {
-    async fn load(db: &mut DbConn, a: i64, hero: i64, day: i64) -> Result<Self> {
+    pub(super) async fn load(db: &mut DbConn, a: i64, hero: i64, day: i64) -> Result<Self> {
         let mut state = crate::api::extensions::get(db, a, KIND, hero).await?;
         if !state.is_object() {
             state = json!({"Point": 0});
@@ -103,10 +108,10 @@ impl Friendship {
         }
         Ok(Self { hero, state })
     }
-    async fn save(&self, db: &mut DbConn, a: i64) -> Result<()> {
+    pub(super) async fn save(&self, db: &mut DbConn, a: i64) -> Result<()> {
         crate::api::extensions::put(db, a, KIND, self.hero, &self.state).await
     }
-    fn point(&self) -> i64 {
+    pub(super) fn point(&self) -> i64 {
         n(&self.state, "Point")
     }
     fn greeted(&self) -> bool {
@@ -118,9 +123,18 @@ impl Friendship {
     fn gifts_left(&self) -> i64 {
         (GIFTS_PER_DAY - n(&self.state, "Gifts")).max(0)
     }
-    /// The wedding is a later feature; nothing sets `Married` yet.
+    pub(super) fn married(&self) -> bool {
+        self.state["Married"] == true
+    }
     fn level(&self) -> usize {
-        level(self.point(), self.state["Married"] == true)
+        level(self.point(), self.married())
+    }
+    /// "Lv.19 — Vị hôn thê"
+    pub(super) fn level_text(&self) -> String {
+        match self.level() {
+            0 => "Lv.0".into(),
+            l => format!("Lv.{l} — {}", LEVELS[l - 1].1),
+        }
     }
     /// Returns what was really added: the points stop at the maximum.
     fn add(&mut self, points: i64) -> i64 {

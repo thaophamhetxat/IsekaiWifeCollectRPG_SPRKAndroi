@@ -54,7 +54,7 @@ public static class SprkHomeProbe
 		{
 			// "hour:<0-23>" stands in for the device's clock; -1 returns to it.
 			SprkHomeBackground.TestHour = int.Parse(mode.Substring(5));
-			SprkHomeBackground shown = SceneAutoBehaviour<SprkHomeManagement>.instance.Window().Background;
+			SprkHomeBackground shown = SceneAutoBehaviour<SprkHomeManagement>.instance.Window<SprkHomeWindow>().Background;
 			shown.CheckClockNow();
 			shown.Update();
 			return shown.Shown ?? "closed";
@@ -62,26 +62,88 @@ public static class SprkHomeProbe
 		if (mode == "touch")
 		{
 			// What UICamera sends when the Hero is tapped, and what she answers.
-			SprkHomeWindow window = SceneAutoBehaviour<SprkHomeManagement>.instance.Window();
+			SprkHomeWindow window = SceneAutoBehaviour<SprkHomeManagement>.instance.Window<SprkHomeWindow>();
 			UICamera.Notify(window.transform.GetComponentInChildren<UIEventTrigger>().gameObject, UICamera.ENotifyType.OnClick, null);
 			return window.HeroChatLabel.text;
 		}
 		if (mode == "back")
 		{
-			SceneAutoBehaviour<SprkHomeManagement>.instance.Window().OnSystemBackButton();
+			SceneAutoBehaviour<SprkHomeManagement>.instance.Window<SprkHomeWindow>().OnSystemBackButton();
 			return "back";
 		}
 		if (mode.StartsWith("clock:"))
 		{
 			// Like "hour:", but the room has to notice it by itself at the next minute.
 			SprkHomeBackground.TestHour = int.Parse(mode.Substring(6));
-			return SceneAutoBehaviour<SprkHomeManagement>.instance.Window().Background.Shown ?? "closed";
+			return SceneAutoBehaviour<SprkHomeManagement>.instance.Window<SprkHomeWindow>().Background.Shown ?? "closed";
+		}
+		if (mode.StartsWith("wedding-hour:"))
+		{
+			// "hour:" for the hall and the ceremony room.
+			SprkHomeBackground.TestHour = int.Parse(mode.Substring(13));
+			SprkHomeBackground shown = SceneAutoBehaviour<SprkHomeManagement>.instance.Window<SprkWeddingWindow>().Background;
+			shown.CheckClockNow();
+			shown.Update();
+			return shown.Shown ?? "closed";
+		}
+		if (mode.StartsWith("cameras:"))
+		{
+			// "cameras:<name part>": every camera's range, then the layer and place of the matching renderers.
+			StringBuilder sb = new StringBuilder();
+			foreach (Camera camera in Resources.FindObjectsOfTypeAll<Camera>())
+			{
+				sb.AppendLine(camera.name + " on=" + camera.isActiveAndEnabled + " depth=" + camera.depth + " near=" + camera.nearClipPlane + " far=" + camera.farClipPlane + " size=" + camera.orthographicSize + " mask=" + camera.cullingMask + " z=" + camera.transform.position.z);
+			}
+			foreach (Renderer renderer in Resources.FindObjectsOfTypeAll<Renderer>())
+			{
+				if (renderer.gameObject.scene.IsValid() && renderer.name.Contains(mode.Substring(8)))
+				{
+					sb.AppendLine(renderer.name + " layer=" + renderer.gameObject.layer + " " + renderer.bounds + " queue=" + renderer.sharedMaterial?.renderQueue + " visible=" + renderer.isVisible);
+				}
+			}
+			File.WriteAllText(Output("live.txt"), sb.ToString());
+			return "cameras written";
+		}
+		if (mode.StartsWith("stats:"))
+		{
+			// "stats:<hero>": an owned Hero's finished stats, now and as if not married.
+			NShared.CachedHeroInfo hero = GlobalAutoBehaviour<NGame2.NAccount.AccountManager>.instance.GetHeroInfo(int.Parse(mode.Substring(6)));
+			int married = hero.SprkMarried;
+			string now = Stats(hero);
+			hero.SprkMarried = 0;
+			string single = Stats(hero);
+			hero.SprkMarried = married;
+			return "married=" + married + " now: " + now + " | single: " + single;
+		}
+		if (mode.StartsWith("wedding-priest:"))
+		{
+			// Another Hero as the priest, from the next visit on.
+			SprkWeddingWindow.PriestHero = int.Parse(mode.Substring(15));
+			return "priest";
+		}
+		if (mode == "wedding-next")
+		{
+			// What UICamera sends when the dialogue box is tapped; "speaker: line".
+			SprkWeddingWindow window = SceneAutoBehaviour<SprkHomeManagement>.instance.Window<SprkWeddingWindow>();
+			UICamera.Notify(window.HeroChatLabel.transform.parent.GetComponentInChildren<UIEventTrigger>().gameObject, UICamera.ENotifyType.OnClick, null);
+			return window.Talk;
+		}
+		if (mode == "wedding-back")
+		{
+			SceneAutoBehaviour<SprkHomeManagement>.instance.Window<SprkWeddingWindow>().OnSystemBackButton();
+			return "back";
 		}
 		if (mode.StartsWith("atlas:"))
 		{
 			return Atlas(mode.Substring(6));
 		}
 		throw new Exception("Unknown mode " + mode);
+	}
+
+	private static string Stats(NShared.CachedHeroInfo hero)
+	{
+		NShared.StatData stats = NShared.StatCalculator.GetEquippedHeroStat(hero);
+		return string.Join(" ", new NShared.StatType[5] { NShared.StatType.PhysicalAttack, NShared.StatType.MagicalAttack, NShared.StatType.MaxHp, NShared.StatType.PhysicalDefense, NShared.StatType.MagicalDefense }.Select((NShared.StatType type) => type + "=" + stats.GetStat(type)).ToArray());
 	}
 
 	private static string Output(string name)

@@ -140,6 +140,10 @@ public class HeroInfo : IAccountAttrKey<int>
 
 	public virtual int ApplyRunePage { get; set; }
 
+	/// <summary>SPRK: 1 when this account's Hero is married (server api/wedding.rs); see SprkMarriage.</summary>
+	[NonDbSchema]
+	public virtual int SprkMarried { get; set; }
+
 	[NonDbSchema]
 	public HeroRunePageInfo[] HeroRunePageInfos { get; set; }
 

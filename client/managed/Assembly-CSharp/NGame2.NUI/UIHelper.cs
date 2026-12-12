@@ -1377,6 +1377,10 @@ public static class UIHelper
 		{
 			return string.Empty;
 		}
+		if (SprkWeddingRing.IsCode(itemCode, out _))
+		{
+			return SprkWeddingRing.IconPath;
+		}
 		string text = itemCode.Replace('.', '/');
 		return "Icon/Item/" + text;
 	}

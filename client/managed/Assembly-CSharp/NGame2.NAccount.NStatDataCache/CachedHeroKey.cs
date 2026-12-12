@@ -53,9 +53,12 @@ public struct CachedHeroKey
 
 	public RuneStatKey[] RunePage { get; private set; }
 
+	public int SprkMarried { get; private set; }
+
 	public CachedHeroKey(CachedHeroInfo info, StatCalculator.HeroStatCalculationFlag calculationFlag)
 	{
 		CalculationFlag = calculationFlag;
+		SprkMarried = info.SprkMarried;
 		bool flag = (calculationFlag & StatCalculator.HeroStatCalculationFlag.Equip) == StatCalculator.HeroStatCalculationFlag.Equip;
 		bool flag2 = (calculationFlag & StatCalculator.HeroStatCalculationFlag.EquipOption) == StatCalculator.HeroStatCalculationFlag.EquipOption;
 		Hero = new HeroKey(info);
@@ -98,7 +101,7 @@ public struct CachedHeroKey
 
 	public static bool IsEquals(CachedHeroKey x, CachedHeroKey y)
 	{
-		if (x.CalculationFlag != y.CalculationFlag)
+		if (x.CalculationFlag != y.CalculationFlag || x.SprkMarried != y.SprkMarried)
 		{
 			return false;
 		}

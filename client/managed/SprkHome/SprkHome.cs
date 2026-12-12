@@ -17,9 +17,10 @@ using UnityEngine;
 using UnityEngine.Networking;
 
 /// <summary>
-/// Nhà: the player's own room. This class holds what the lobby calls (the Nhà
-/// node's sign and button on Orvel's map, opening the room) and the saved Hero
-/// (server /sprk/home/*). <see cref="SprkHomeWindow"/> is the room itself.
+/// Nhà: the player's own room. This class holds what the lobby calls (the sign and
+/// button of Orvel's Nhà and Lễ đường nodes, opening them) and the saved Hero
+/// (server /sprk/home/*). <see cref="SprkHomeWindow"/> is the room itself;
+/// <see cref="SprkWedding"/> is Lễ đường.
 /// </summary>
 public static class SprkHome
 {
@@ -57,7 +58,7 @@ public static class SprkHome
 		label.text = text;
 	}
 
-	/// <summary>MapNode.Open: the Nhà node gets the name scroll of Orvel's buildings.</summary>
+	/// <summary>MapNode.Open: the Nhà and Lễ đường nodes get the name scroll of Orvel's buildings.</summary>
 	public static void AddSign(MapNode node)
 	{
 		RemoveSign(node);
@@ -85,7 +86,7 @@ public static class SprkHome
 		UILabel label = NGUITools.AddChild<UILabel>(root);
 		label.overflowMethod = UILabel.Overflow.ResizeFreely;
 		label.depth = scroll.depth + 1;
-		Caption(label, SprkHomeNode.Name, 36);
+		Caption(label, SprkHomeNode.Name(node.NodeData.DungeonIndex), 36);
 	}
 
 	public static void RemoveSign(MapNode node)
@@ -97,14 +98,14 @@ public static class SprkHome
 		}
 	}
 
-	/// <summary>LobbyNodeFunctionMenu: the round button shown while standing at Nhà,
-	/// a copy of the guild house's one.</summary>
-	public static LobbyNodeFunctionMenu.DungeonButton MainButton(LobbyNodeFunctionMenu menu)
+	/// <summary>LobbyNodeFunctionMenu: the round button shown while standing at Nhà or
+	/// Lễ đường, a copy of the guild house's one.</summary>
+	public static LobbyNodeFunctionMenu.DungeonButton MainButton(LobbyNodeFunctionMenu menu, CampaignNodeData node)
 	{
 		LobbyNodeFunctionMenu.DungeonButton template = null;
 		foreach (LobbyNodeFunctionMenu.DungeonButton button in menu.DungeonButtons)
 		{
-			if (button.ButtonName == "SprkHome")
+			if (button.ButtonName == node.FunctionButton)
 			{
 				return button;
 			}
@@ -118,12 +119,12 @@ public static class SprkHome
 			return null;
 		}
 		GameObject go = UnityEngine.Object.Instantiate(template.ButtonGo, template.ButtonGo.transform.parent, worldPositionStays: false);
-		go.name = "Button_SprkHome";
+		go.name = "Button_" + node.FunctionButton;
 		go.SetActive(value: false);
-		Caption(go.GetComponentInChildren<UILabel>(includeInactive: true), SprkHomeNode.Name);
+		Caption(go.GetComponentInChildren<UILabel>(includeInactive: true), SprkHomeNode.Name(node.DungeonIndex));
 		LobbyNodeFunctionMenu.DungeonButton home = new LobbyNodeFunctionMenu.DungeonButton
 		{
-			ButtonName = "SprkHome",
+			ButtonName = node.FunctionButton,
 			Type = NodeFunctionType.WebView,
 			ButtonGo = go,
 			ButtonWidget = go.GetComponent<UIWidget>()
@@ -152,9 +153,14 @@ public static class SprkHome
 		}
 	}
 
-	/// <summary>Opens the room with the Hero at home.</summary>
-	public static void OpenRoom()
+	/// <summary>Opens the place at this node of Orvel.</summary>
+	public static void Open(int dungeon)
 	{
+		if (dungeon == SprkHomeNode.WeddingDungeon)
+		{
+			SprkWedding.OpenHall();
+			return;
+		}
 		if (opening || SceneAutoBehaviour<SprkHomeManagement>.instance.IsOpenedAny())
 		{
 			return;
@@ -163,7 +169,7 @@ public static class SprkHome
 		Call("get", "", delegate(SprkHomeState state)
 		{
 			opening = false;
-			SprkHomeWindow window = SceneAutoBehaviour<SprkHomeManagement>.instance.Window();
+			SprkHomeWindow window = SceneAutoBehaviour<SprkHomeManagement>.instance.Window<SprkHomeWindow>();
 			if (window != null)
 			{
 				window.Enter(state);
@@ -183,34 +189,48 @@ public static class SprkHome
 	/// <summary>POST /sprk/home/{action}.</summary>
 	internal static void Call(string action, string fields, Action<SprkHomeState> onSuccess, Action<string> onFail)
 	{
+		Post("home/" + action, "SprkHome", fields, delegate(IDictionary reply)
+		{
+			onSuccess(new SprkHomeState(reply));
+		}, delegate(bool loggedIn)
+		{
+			onFail(!loggedIn ? "Chưa đăng nhập."
+				: action == "save" ? "Chưa lưu được hero ở nhà, thử lại nhé."
+				: action == "get" ? "Chưa mở được phòng Nhà, thử lại nhé."
+				: "Chưa thực hiện được, thử lại nhé.");
+		});
+	}
+
+	/// <summary>POST /sprk/{path}. <paramref name="marker"/> is in every reply of these
+	/// routes and tells them from the server's generic fallback.
+	/// <paramref name="onFail"/> gets whether the account is logged in.</summary>
+	internal static void Post(string path, string marker, string fields, Action<IDictionary> onSuccess, Action<bool> onFail)
+	{
 		WebServiceRequester requester = SingletonUpdater<WebServiceManager>.isValidInstance ? SingletonUpdater<WebServiceManager>.instance.Requester : null;
 		if (requester == null || string.IsNullOrEmpty(requester.SessionKey) || string.IsNullOrEmpty(requester.Host))
 		{
-			onFail("Chưa đăng nhập.");
+			onFail(false);
 			return;
 		}
-		VespaCoroutine.Start(Send(requester.Host, requester.SessionKey, action, fields, onSuccess, onFail));
+		VespaCoroutine.Start(Send(requester.Host, requester.SessionKey, path, marker, fields, onSuccess, onFail));
 	}
 
-	private static IEnumerator Send(string host, string key, string action, string fields, Action<SprkHomeState> onSuccess, Action<string> onFail)
+	private static IEnumerator Send(string host, string key, string path, string marker, string fields, Action<IDictionary> onSuccess, Action<bool> onFail)
 	{
-		using UnityWebRequest web = new UnityWebRequest(host.TrimEnd('/') + "/sprk/home/" + action, "POST");
+		using UnityWebRequest web = new UnityWebRequest(host.TrimEnd('/') + "/sprk/" + path, "POST");
 		web.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes("SessionKey=" + UnityWebRequest.EscapeURL(key) + fields));
 		web.downloadHandler = new DownloadHandlerBuffer();
 		web.timeout = 20;
 		web.SetRequestHeader("Content-Type", "application/x-www-form-urlencoded");
 		yield return web.SendWebRequest();
-		// The marker tells these routes from the server's generic fallback.
-		if (web.result == UnityWebRequest.Result.Success && Json.Deserialize(web.downloadHandler.text) is IDictionary reply && reply["SprkHome"] != null && reply["Result"] as string == "Success")
+		if (web.result == UnityWebRequest.Result.Success && Json.Deserialize(web.downloadHandler.text) is IDictionary reply && reply[marker] != null && reply["Result"] as string == "Success")
 		{
-			onSuccess(new SprkHomeState(reply));
+			onSuccess(reply);
 		}
 		else
 		{
-			Debug.LogWarning("SPRK home: " + action + " failed: " + web.responseCode + " " + web.error);
-			onFail(action == "save" ? "Chưa lưu được hero ở nhà, thử lại nhé."
-				: action == "get" ? "Chưa mở được phòng Nhà, thử lại nhé."
-				: "Chưa thực hiện được, thử lại nhé.");
+			Debug.LogWarning("SPRK: " + path + " failed: " + web.responseCode + " " + web.error);
+			onFail(true);
 		}
 	}
 }

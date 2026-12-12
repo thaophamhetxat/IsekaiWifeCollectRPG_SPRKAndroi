@@ -68,12 +68,8 @@ public class CampaignNodeDataContainer : JitDataContainerDefault<ChapterDungeonK
 
 	public CampaignNodeData GetData(int chapterIndex, int dungeonIndex)
 	{
-		// SPRK: the Nhà node exists in code only.
-		if (SprkHomeNode.Is(chapterIndex, dungeonIndex))
-		{
-			return SprkHomeNode.Data;
-		}
-		return GetData(new ChapterDungeonKey2(chapterIndex, dungeonIndex));
+		// SPRK: the Nhà and Lễ đường nodes exist in code only.
+		return SprkHomeNode.Get(chapterIndex, dungeonIndex) ?? GetData(new ChapterDungeonKey2(chapterIndex, dungeonIndex));
 	}
 
 	public IList<CampaignNodeData> GetData_by_MenuOpenCondition(CampaignNodeData.EMenuOpenCondition menuOpenCondition)

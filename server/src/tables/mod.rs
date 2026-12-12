@@ -42,6 +42,7 @@ mod extensions;
 mod battle;
 mod special_shop;
 mod costume_tickets;
+pub(crate) mod wedding_rings;
 mod monster_archive;
 pub use battle::BattleTable;
 pub use extensions::ExtensionTable;

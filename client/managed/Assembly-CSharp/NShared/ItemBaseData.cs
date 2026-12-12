@@ -196,18 +196,30 @@ public class ItemBaseData : IDataKeySelector<int>
 
 	private string BuildLocalize_Name()
 	{
+		if (SprkWeddingRing.Is(Index))
+		{
+			return SprkWeddingRing.Name(Index);
+		}
 		string origKey = "ITEM_NAME_" + Index;
 		return GameRoot.LocalizeProxy.GetStringWithReplaceKey(origKey, ReplaceNameKey, GetCreatureNameForItem());
 	}
 
 	private string BuildLocalize_Description()
 	{
+		if (SprkWeddingRing.Is(Index))
+		{
+			return SprkWeddingRing.Description(Index);
+		}
 		string origKey = "ITEM_DESC_" + Index;
 		return GameRoot.LocalizeProxy.GetStringWithReplaceKey(origKey, ReplaceDescKey);
 	}
 
 	private string BuildLocalize_Description2()
 	{
+		if (SprkWeddingRing.Is(Index))
+		{
+			return SprkWeddingRing.Description(Index);
+		}
 		string origKey = "ITEM_DESC2_" + Index;
 		return GameRoot.LocalizeProxy.GetStringWithReplaceKey(origKey, ReplaceDesc2Key);
 	}

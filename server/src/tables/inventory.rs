@@ -39,6 +39,7 @@ impl InventoryTable {
     pub fn load(path: &Path) -> Result<Self, Box<dyn std::error::Error>> {
         let mut table=serde_json::from_reader(std::fs::File::open(path)?)?;
         super::costume_tickets::inventory(&mut table, path)?;
+        super::wedding_rings::inventory(&mut table)?;
         Ok(table)
     }
     pub fn constant(&self, name: &str, fallback: i64) -> i64 {

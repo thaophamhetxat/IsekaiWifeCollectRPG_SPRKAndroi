@@ -217,7 +217,7 @@ public class CampaignNodeData : IDataKeySelector<ChapterDungeonKey2>
 	{
 		if (SprkHomeNode.Is(this))
 		{
-			return SprkHomeNode.Name;
+			return SprkHomeNode.Name(DungeonIndex);
 		}
 		CampaignChapterData data = GameRoot.Instance.CampaignChapterDataContainer.GetData(ChapterIndex);
 		string text = ((data != null) ? data.GetChapterName() : string.Empty);

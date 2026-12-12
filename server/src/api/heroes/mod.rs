@@ -97,8 +97,18 @@ pub(crate) async fn save_details_many(
         .bind(account).bind(Value::Array(rows).to_string()).execute(db).await?;
     Ok(())
 }
+/// `sprk_married` of a `heroes h` row: the wedding is the Hero's `sprk_home`
+/// record (api/wedding.rs). `hero_from_row` passes it on as `SprkMarried`, and
+/// the client's StatCalculator adds the marriage buff to such a Hero, so every
+/// hero JSON (login, battle and opponent snapshots) has to come from that row.
+macro_rules! married {
+    () => {
+        "EXISTS(SELECT 1 FROM extension_state m WHERE m.account_id=h.account_id AND m.kind='sprk_home' AND m.idx=h.hero_index AND json_extract(m.data,'$.Married')=1) AS sprk_married"
+    };
+}
+
 pub(crate) async fn info(db: &mut DbConn, account: i64, index: i32) -> Result<Value> {
-    let row = crate::db::query("SELECT * FROM heroes WHERE account_id=$1 AND hero_index=$2")
+    let row = crate::db::query(concat!("SELECT h.*, ", married!(), " FROM heroes h WHERE h.account_id=$1 AND h.hero_index=$2"))
         .bind(account)
         .bind(index)
         .fetch_optional(&mut *db)
@@ -124,7 +134,7 @@ pub(crate) async fn infos_with_details(db: &mut DbConn, account: i64, indices: &
 /// account does not own are absent.
 pub(crate) async fn owned_details(db: &mut DbConn, account: i64, indices: &[i64]) -> Result<std::collections::HashMap<i64, (Value, Value)>> {
     let list = serde_json::to_string(indices).map_err(|e| ServerError::Internal(e.to_string()))?;
-    let rows = crate::db::query("SELECT h.*, d.data AS detail_data FROM heroes h LEFT JOIN hero_details d ON d.account_id=h.account_id AND d.hero_index=h.hero_index WHERE h.account_id=$1 AND h.hero_index IN (SELECT value FROM json_each($2))")
+    let rows = crate::db::query(concat!("SELECT h.*, d.data AS detail_data, ", married!(), " FROM heroes h LEFT JOIN hero_details d ON d.account_id=h.account_id AND d.hero_index=h.hero_index WHERE h.account_id=$1 AND h.hero_index IN (SELECT value FROM json_each($2))"))
         .bind(account).bind(list).fetch_all(&mut *db).await?;
     rows.iter().map(|row| {
         let details: Option<String> = row.get("detail_data");
@@ -162,6 +172,9 @@ fn hero_from_row(row: &crate::database::DbRow, details: Value) -> Result<Value> 
     {
         out[k] = v.clone();
     }
+    if row.get::<i64, _>("sprk_married") != 0 {
+        out["SprkMarried"] = json!(1);
+    }
     if out["TranscendSkillPage1"].is_null() {
         out["TranscendSkillPage1"] = json!("[]");
     }
@@ -172,7 +185,7 @@ fn hero_from_row(row: &crate::database::DbRow, details: Value) -> Result<Value> 
 }
 pub(crate) async fn snapshot(db: &mut DbConn, account: i64) -> Result<Vec<HeroInfo>> {
     let rows =
-        crate::db::query("SELECT h.*, d.data AS detail_data FROM heroes h LEFT JOIN hero_details d ON d.account_id=h.account_id AND d.hero_index=h.hero_index WHERE h.account_id=$1 ORDER BY h.hero_id")
+        crate::db::query(concat!("SELECT h.*, d.data AS detail_data, ", married!(), " FROM heroes h LEFT JOIN hero_details d ON d.account_id=h.account_id AND d.hero_index=h.hero_index WHERE h.account_id=$1 ORDER BY h.hero_id"))
             .bind(account)
             .fetch_all(&mut *db)
             .await?;

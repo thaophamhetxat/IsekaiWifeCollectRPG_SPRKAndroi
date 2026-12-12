@@ -304,7 +304,8 @@ public class MapLayout : BaseWindow, IUserObserver<UserManager.UserStatInfo>, IU
 		}
 	}
 
-	private RenderFacadeBuilder CreateAvatarHeroRenderFacadeBuilder(int avatarHeroIndex)
+	// SPRK: static and public, Lễ đường shows the same avatar.
+	public static RenderFacadeBuilder CreateAvatarHeroRenderFacadeBuilder(int avatarHeroIndex)
 	{
 		if (GlobalAutoBehaviour<AccountManager>.instance.UserManager.PlayerAvatarHeroInfo == null)
 		{

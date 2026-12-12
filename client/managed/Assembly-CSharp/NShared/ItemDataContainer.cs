@@ -177,7 +177,8 @@ public class ItemDataContainer : IJitDataContainer, IGetData_for_GMS<int, ItemDa
 
 	private ItemData RegisterItemData(int index)
 	{
-		ItemBaseData data = _baseContainer.GetData(index);
+		// SPRK: the wedding rings exist in code only.
+		ItemBaseData data = _baseContainer.GetData(index) ?? SprkWeddingRing.Item(index);
 		if (data == null)
 		{
 			_dicByIndex.Add(index, null);
@@ -189,6 +190,10 @@ public class ItemDataContainer : IJitDataContainer, IGetData_for_GMS<int, ItemDa
 	private ItemData RegisterItemData(string code)
 	{
 		ItemBaseData dataByCode = _baseContainer.GetDataByCode(code);
+		if (dataByCode == null && SprkWeddingRing.IsCode(code, out int ring))
+		{
+			return GetData(ring);
+		}
 		if (dataByCode == null)
 		{
 			_dicByCode.Add(code, null);

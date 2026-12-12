@@ -7,7 +7,7 @@ using NVespa.NSingleton;
 using UnityEngine;
 
 /// <summary>
-/// The room's picture. Like the Inn's backdrop (EntryMenuBackground) it sits on
+/// A room's picture. Like the Inn's backdrop (EntryMenuBackground) it sits on
 /// a camera below the window's, behind the 3D Hero, and switches the cameras
 /// under it off. It uses the topmost of the map's cameras, because festival
 /// props (the World Tree) are 3D and would show through a lower one.
@@ -21,12 +21,27 @@ internal sealed class SprkHomeBackground
 
 	public const string Dressing = "phong_thay_do";
 
+	public const string Hall = "sanh_le_duong";
+
+	public const string Altar = "phong_ket_hon";
+
+	/// <summary>This part of the picture (its share of the width and height, from the
+	/// upper left) is the altar and, down to the feet behind it, the floor before it.</summary>
+	private static readonly Rect AltarByDay = Rect.MinMaxRect(1005f / 2240f, 580f / 1008f, 1238f / 2240f, 940f / 1008f);
+
+	private static readonly Rect AltarByNight = Rect.MinMaxRect(945f / 2240f, 610f / 1008f, 1300f / 2240f, 940f / 1008f);
+
 	/// <summary>Automation only: pretend it is this hour (-1: the device's clock).</summary>
 	internal static int TestHour = -1;
+
+	private const float AltarZ = -1500f;
 
 	private GameObject root;
 
 	private UITexture picture;
+
+	/// <summary>The altar once more, over whoever stands behind it.</summary>
+	private UITexture altar;
 
 	private Texture2D texture;
 
@@ -46,6 +61,9 @@ internal sealed class SprkHomeBackground
 		return hour >= 6 && hour < 18;
 	}
 
+	/// <summary>Whoever stands behind the altar goes here; null while nothing is shown.</summary>
+	internal Transform Behind => root != null ? root.transform : null;
+
 	public void Show(string newRoom)
 	{
 		room = newRoom;
@@ -58,7 +76,16 @@ internal sealed class SprkHomeBackground
 			root.transform.SetParent(camera.transform, worldPositionStays: false);
 			UIPanel panel = root.AddComponent<UIPanel>();
 			panel.depth = 5000;
+			// Drawn before 3D models, so who stands behind the altar is seen.
+			panel.renderQueue = UIPanel.RenderQueue.StartAt;
+			panel.startingRenderQueue = 1000;
 			picture = NGUITools.AddChild<UITexture>(root);
+			GameObject front = new GameObject("Altar");
+			front.layer = root.layer;
+			front.transform.SetParent(root.transform, worldPositionStays: false);
+			front.transform.localPosition = new Vector3(0f, 0f, AltarZ);
+			front.AddComponent<UIPanel>().depth = 5001;
+			altar = NGUITools.AddChild<UITexture>(front);
 			GlobalAutoBehaviour<GlobalCameraManager>.instance.PushMinCameraDepth(root.layer, root);
 		}
 		Refresh();
@@ -80,6 +107,7 @@ internal sealed class SprkHomeBackground
 		{
 			picture.height = height;
 			picture.width = Mathf.CeilToInt(height * aspect);
+			PlaceAltar();
 		}
 		if (Time.unscaledTime >= nextClock)
 		{
@@ -87,11 +115,26 @@ internal sealed class SprkHomeBackground
 		}
 	}
 
+	private void PlaceAltar()
+	{
+		altar.gameObject.SetActive(room == Altar);
+		if (room != Altar)
+		{
+			return;
+		}
+		Rect part = IsDay(Hour) ? AltarByDay : AltarByNight;
+		altar.mainTexture = texture;
+		altar.uvRect = new Rect(part.x, 1f - part.yMax, part.width, part.height);
+		altar.width = Mathf.RoundToInt(part.width * picture.width);
+		altar.height = Mathf.RoundToInt(part.height * picture.height);
+		altar.transform.localPosition = new Vector3((part.center.x - 0.5f) * picture.width, (0.5f - part.center.y) * picture.height, 0f);
+	}
+
 	private void Refresh()
 	{
 		DateTime now = DateTime.Now;
 		nextClock = Time.unscaledTime + 60f - now.Second;
-		string name = room + (IsDay(Hour) ? "_ngay" : "_dem");
+		string name = room == Hall ? room : room + (IsDay(Hour) ? "_ngay" : "_dem");
 		if (name == Shown)
 		{
 			return;
@@ -113,6 +156,7 @@ internal sealed class SprkHomeBackground
 		}
 		texture = next;
 		Shown = name;
+		PlaceAltar();
 	}
 
 	internal void CheckClockNow()
