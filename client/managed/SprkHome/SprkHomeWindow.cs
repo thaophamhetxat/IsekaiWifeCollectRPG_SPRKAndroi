@@ -9,6 +9,7 @@ using NGame2.NUI.NAtlasAssignComponent;
 using NGame2.NUI.NComponent2;
 using NGame2.NUI.NManager;
 using NGame2.NUI.NWindow;
+using NGameAsset.NSound;
 using NShared;
 using NVespa;
 using NVespa.NNGUIExtension;
@@ -41,10 +42,12 @@ public sealed class SprkHomeWindow : HeroRecruitView, IUserObserver<UserManager.
 
 	private const string Greeting = "Chào mừng về nhà! Hôm nay của bạn thế nào?";
 
-	private const string Soon = "Sắp ra mắt";
+	private const string Nobody = "Chưa có hero nữ nào ở nhà.";
 
-	/// <summary>The Friendship needed for the top level; the points come with Prompt 2.</summary>
-	private const int MaxFriendship = 1200;
+	/// <summary>How long an answer stays before a new level's own line follows.</summary>
+	private const float AnswerTime = 2.5f;
+
+	private const float ReactionTime = 2.5f;
 
 	/// <summary>The Hero stands right of the middle, clear of the left buttons.</summary>
 	private const float HeroShift = 130f;
@@ -94,11 +97,43 @@ public sealed class SprkHomeWindow : HeroRecruitView, IUserObserver<UserManager.
 	[NonSerialized]
 	private UISprite border;
 
+	[NonSerialized]
+	private UILabel level;
+
+	[NonSerialized]
+	private UIButton[] choices;
+
+	[NonSerialized]
+	private UISprite heartIcon;
+
+	[NonSerialized]
+	private Transform effects;
+
+	/// <summary>The last reply: the server counts the points, the turns and the gold.</summary>
+	private SprkHomeState state;
+
+	private readonly List<int> asked = new List<int>();
+
+	/// <summary>The question waiting for an answer, or -1.</summary>
+	private int question = -1;
+
+	/// <summary>The left button shows answer B.</summary>
+	private bool swapped;
+
+	private string lastLine;
+
+	private string nextLine;
+
+	private float nextLineTime;
+
+	private float reactUntil;
+
 	private string room = SprkHomeBackground.Living;
 
 	private int chosen;
 
-	private bool saving;
+	/// <summary>A request is under way.</summary>
+	private bool waiting;
 
 	internal SprkHomeBackground Background => background;
 
@@ -210,8 +245,12 @@ public sealed class SprkHomeWindow : HeroRecruitView, IUserObserver<UserManager.
 		Place(Find(right, "WidgetFriendshipPoint"), right, -190f, -52f);
 		Place(Find(right, "WidgetGold"), right, -525f, -52f);
 
+		heartIcon = Find(right, "WidgetFriendshipPoint/Sprite_FriendshipPoint").GetComponent<UISprite>();
+		effects = Find(root, "WidgetFriendly");
+		BuildTouch(root);
 		BuildMenu(blue, left);
 		BuildInteract(actions);
+		BuildChoices(blue, bottom);
 		BuildHeroPanel(frame, title, blue, right);
 		blue.gameObject.SetActive(value: false);
 	}
@@ -243,6 +282,7 @@ public sealed class SprkHomeWindow : HeroRecruitView, IUserObserver<UserManager.
 		SprkHome.Caption(Find(interact.transform, "WidgetFriendlyBar/LabelFriendlyPrefix").GetComponent<UILabel>(), "Độ thân hữu");
 		string[] buttons = new string[3] { "Button_ScoutGreeting", "Button_ScoutConversation", "Button_ScoutGift" };
 		string[] names = new string[3] { "Chào", "Trò chuyện", "Tặng quà" };
+		EventDelegate.Callback[] clicks = new EventDelegate.Callback[3] { OnClickGreet, OnClickTalk, OnClickGift };
 		for (int i = 0; i < buttons.Length; i++)
 		{
 			Transform button = Find(interact.transform, buttons[i]);
@@ -257,9 +297,47 @@ public sealed class SprkHomeWindow : HeroRecruitView, IUserObserver<UserManager.
 				label.height = 60;
 				SprkHome.Caption(label, names[i], 42);
 			}
-			OnClick(button.GetComponent<UIButton>(), () => CenterMessage.Open(Soon));
+			OnClick(button.GetComponent<UIButton>(), clicks[i]);
 		}
+		level = NGUITools.AddChild<UILabel>(interact);
+		level.name = "Level";
+		level.depth = 79;
+		level.overflowMethod = UILabel.Overflow.ShrinkContent;
+		level.width = 560;
+		level.height = 44;
+		level.transform.localPosition = new Vector3(1f, 298f, 0f);
+		SprkHome.Caption(level, "", 34);
 		interact.SetActive(value: false);
+	}
+
+	/// <summary>The two answers to a question, right above the dialogue box.</summary>
+	private void BuildChoices(Transform template, Transform bottom)
+	{
+		choices = new UIButton[2];
+		for (int i = 0; i < choices.Length; i++)
+		{
+			int index = i;
+			choices[i] = BlueButton(template, bottom, "Button_Home_choice" + i, "", i == 0 ? -322f : 322f, 372f, 600, 84, () => OnClickChoice(index));
+			choices[i].GetComponent<UISprite>().depth = 90;
+			UILabel label = choices[i].GetComponentInChildren<UILabel>(includeInactive: true);
+			label.overflowMethod = UILabel.Overflow.ShrinkContent;
+			label.depth = 91;
+			choices[i].gameObject.SetActive(value: false);
+		}
+	}
+
+	/// <summary>Touching the Hero: a collider over them, under every button.</summary>
+	private void BuildTouch(Transform root)
+	{
+		UIWidget touch = NGUITools.AddChild<UIWidget>(root.gameObject);
+		touch.name = "SprkHeroTouch";
+		touch.depth = 14;
+		touch.width = 440;
+		touch.height = 760;
+		touch.transform.localPosition = new Vector3(HeroShift, 80f, 0f);
+		BoxCollider box = touch.gameObject.AddComponent<BoxCollider>();
+		box.size = new Vector3(touch.width, touch.height, 0f);
+		EventDelegate.Add(touch.gameObject.AddComponent<UIEventTrigger>().onClick, OnTouchHero);
 	}
 
 	private void BuildHeroPanel(Transform frame, Transform title, Transform blue, Transform right)
@@ -372,11 +450,29 @@ public sealed class SprkHomeWindow : HeroRecruitView, IUserObserver<UserManager.
 
 	// ---- Opening and closing ------------------------------------------------
 
-	internal void Enter(HeroInfo hero)
+	internal void Enter(SprkHomeState home)
 	{
+		HeroInfo hero = SprkHome.Owned(home.Hero);
+		bool empty = hero == null;
+		if (empty)
+		{
+			// The Inn's window cannot open without a Hero: it gets one, but nobody is shown.
+			CachedHeroInfo[] heroes = GlobalAutoBehaviour<AccountManager>.instance.GetHeroInfos();
+			if (heroes.Length == 0)
+			{
+				CenterMessage.Open(Nobody);
+				return;
+			}
+			hero = heroes[0];
+		}
+		state = home;
 		room = SprkHomeBackground.Living;
-		new DelegateTask(OpenAsync(hero, isSelectHero: false)).Commit();
+		asked.Clear();
+		waiting = false;
+		new DelegateTask(OpenAsync(hero, isSelectHero: false, isInitModel: !empty)).Commit();
 	}
+
+	private bool Empty => state == null || state.Hero == 0;
 
 	/// <summary>Called under the black screen, before the Hero appears.</summary>
 	public override void UpdateUI(bool bSelectHero, bool BaseSpeakAction = true)
@@ -385,13 +481,28 @@ public sealed class SprkHomeWindow : HeroRecruitView, IUserObserver<UserManager.
 		ShowHeroPanel(show: false);
 		ShowRoom(room);
 		ShowMoney();
-		heroName.text = CreatureData != null ? CreatureData.Name : "";
+		heroName.text = CreatureData != null && !Empty ? CreatureData.Name : "";
 		if (BaseSpeakAction)
 		{
-			HeroChatLabel.text = Greeting;
+			Say(Empty ? Nobody : Greeting);
 		}
-		friendshipBar.fillAmount = 0f;
-		friendship.text = "0/" + MaxFriendship;
+		reactUntil = 0f;
+		ShowFriendship();
+	}
+
+	private void ShowFriendship()
+	{
+		friendshipBar.fillAmount = (float)state.Point / state.MaxPoint;
+		friendship.text = state.Point + "/" + state.MaxPoint;
+		level.text = Empty ? "" : state.LevelText;
+	}
+
+	/// <summary>The dialogue box; <paramref name="then"/> follows a moment later.</summary>
+	private void Say(string line, string then = null)
+	{
+		HeroChatLabel.text = line;
+		nextLine = then;
+		nextLineTime = Time.unscaledTime + AnswerTime;
 	}
 
 	protected override void InitHeroModel(string npcCode = "")
@@ -406,6 +517,10 @@ public sealed class SprkHomeWindow : HeroRecruitView, IUserObserver<UserManager.
 		if (IsOpen())
 		{
 			background.Update();
+			if (nextLine != null && Time.unscaledTime >= nextLineTime)
+			{
+				Say(nextLine);
+			}
 		}
 	}
 
@@ -416,11 +531,16 @@ public sealed class SprkHomeWindow : HeroRecruitView, IUserObserver<UserManager.
 			ShowHeroPanel(show: false);
 			return;
 		}
+		if (CloseChoices())
+		{
+			return;
+		}
 		base.OnSystemBackButton();
 	}
 
 	public override void OnClosing()
 	{
+		CloseChoices();
 		ClearCells();
 		background.Hide();
 		base.OnClosing();
@@ -436,6 +556,7 @@ public sealed class SprkHomeWindow : HeroRecruitView, IUserObserver<UserManager.
 
 	internal void ShowRoom(string name)
 	{
+		CloseChoices();
 		room = name;
 		background.Show(name);
 		Highlight();
@@ -460,35 +581,326 @@ public sealed class SprkHomeWindow : HeroRecruitView, IUserObserver<UserManager.
 
 	private void ShowInteract(bool show)
 	{
+		CloseChoices();
 		interact.SetActive(show);
 		if (show)
 		{
 			ShowHeroPanel(show: false);
-			Talk();
+			if (!Empty && nextLine == null)
+			{
+				// A sad line from a touch does not go with this friendly gesture.
+				Say(Greeting);
+			}
+			Gesture(FriendlyActionType.Conversation, voice: false);
 		}
 		Highlight();
 	}
 
-	/// <summary>The Hero's Inn conversation gesture, when it has one.</summary>
-	private void Talk()
+	/// <summary>The Hero's gesture and voice at the Inn for this action; a
+	/// <paramref name="feeling"/> (one of the Hero's own gestures) replaces the gesture.</summary>
+	private void Gesture(FriendlyActionType action, bool voice = true, string feeling = null)
 	{
 		HeroFriendlyActionData data = GameRoot.Instance.HeroFriendlyActionDataContainer.GetData(HeroIndex);
-		string[] response = data?.GetResponse(FriendlyActionType.Conversation) ?? data?.ActionResponse1;
-		if (response == null || _renderFacade == null)
+		EntryMenuManagement.GetActionValues(data?.GetResponse(action) ?? data?.ActionResponse1, out var _, out var sound, out var motion);
+		motion = feeling ?? motion;
+		if (_renderFacade == null || string.IsNullOrEmpty(motion))
 		{
 			return;
 		}
-		EntryMenuManagement.GetActionValues(response, out var _, out var _, out var motion);
-		if (!string.IsNullOrEmpty(motion))
+		voice &= !string.IsNullOrEmpty(sound);
+		ResponseAction(motion, voice ? SoundHelper.GetSoundCode(sound, SoundHelper.GetCostumeVoicePostfix(HeroInfo)) : "");
+	}
+
+	// ---- Greeting, talking, gifts -------------------------------------------
+
+	/// <summary>False while a request runs or a new level's line is still to come.</summary>
+	private bool Ready()
+	{
+		if (Empty)
 		{
-			ResponseAction(motion, "");
+			CenterMessage.Open(Nobody);
+			return false;
 		}
+		return !waiting && nextLine == null;
+	}
+
+	/// <summary>Asks the server. A reply that comes after the room was left or the
+	/// Hero changed is not shown (the server has counted it).</summary>
+	private void Request(string action, string fields, Action<SprkHomeState> onReply)
+	{
+		int hero = HeroIndex;
+		waiting = true;
+		SprkHome.Call(action, fields, delegate(SprkHomeState reply)
+		{
+			waiting = false;
+			if (reply.Gold >= 0L)
+			{
+				GlobalAutoBehaviour<AccountManager>.instance.UserManager.SetGold(reply.Gold);
+			}
+			if (IsOpen() && hero == HeroIndex && reply.Hero == hero)
+			{
+				state = reply;
+				ShowFriendship();
+				onReply(reply);
+			}
+		}, delegate(string error)
+		{
+			waiting = false;
+			CenterMessage.Open(error);
+		});
+	}
+
+	/// <summary>The Hero's line, the points they gave and, with it, a new level.</summary>
+	private void Respond(SprkHomeState reply, string line, FriendlyActionType action)
+	{
+		string then = null;
+		if (reply.LevelUp)
+		{
+			SprkHomeLines.LevelUp.TryGetValue(reply.Level, out then);
+			CenterMessage.Open(reply.LevelText);
+		}
+		Say(line, then);
+		if (reply.Added > 0)
+		{
+			FloatPoints(reply.Added);
+		}
+		Gesture(action);
+		reactUntil = Time.unscaledTime + ReactionTime;
+	}
+
+	private void OnClickGreet()
+	{
+		if (!Ready())
+		{
+			return;
+		}
+		CloseChoices();
+		Request("greet", "", delegate(SprkHomeState reply)
+		{
+			if (reply.Reason != "")
+			{
+				Say(SprkHomeLines.GreetedToday);
+				return;
+			}
+			Respond(reply, Pick(SprkHomeBackground.IsDay(SprkHomeBackground.Hour) ? SprkHomeLines.GreetDay : SprkHomeLines.GreetNight), FriendlyActionType.Greeting);
+		});
+	}
+
+	private void OnClickTalk()
+	{
+		if (question >= 0 || !Ready())
+		{
+			return;
+		}
+		int count = SprkHomeLines.Questions.Length;
+		if (asked.Count >= count)
+		{
+			// All asked in this visit: start over, but not with the last one.
+			asked.RemoveRange(0, asked.Count - 1);
+		}
+		do
+		{
+			question = UnityEngine.Random.Range(0, count);
+		}
+		while (asked.Contains(question));
+		asked.Add(question);
+		swapped = UnityEngine.Random.Range(0, 2) == 1;
+		SprkHomeLines.Question q = SprkHomeLines.Questions[question];
+		for (int i = 0; i < choices.Length; i++)
+		{
+			choices[i].GetComponentInChildren<UILabel>(includeInactive: true).text = q.Choices[Choice(i)];
+			choices[i].gameObject.SetActive(value: true);
+		}
+		Say(q.Text);
+	}
+
+	private int Choice(int button)
+	{
+		return swapped ? 1 - button : button;
+	}
+
+	private void OnClickChoice(int button)
+	{
+		if (question < 0 || waiting)
+		{
+			return;
+		}
+		int choice = Choice(button);
+		int index = question;
+		CloseChoices();
+		Request("talk", "&Question=" + index + "&Choice=" + choice, delegate(SprkHomeState reply)
+		{
+			Respond(reply, SprkHomeLines.Questions[index].Answers[choice], FriendlyActionType.Conversation);
+		});
+	}
+
+	/// <summary>Takes an unanswered question away; nothing is sent.</summary>
+	private bool CloseChoices()
+	{
+		if (question < 0)
+		{
+			return false;
+		}
+		question = -1;
+		foreach (UIButton button in choices)
+		{
+			button.gameObject.SetActive(value: false);
+		}
+		Say(Greeting);
+		return true;
+	}
+
+	private void OnClickGift()
+	{
+		if (!Ready())
+		{
+			return;
+		}
+		CloseChoices();
+		// Asked again first: the day may have changed since the last reply.
+		Request("get", "", delegate(SprkHomeState reply)
+		{
+			if (reply.GiftsLeft <= 0)
+			{
+				RefuseGift("NoGifts");
+			}
+			else if (reply.Point >= reply.MaxPoint)
+			{
+				RefuseGift("MaxPoint");
+			}
+			else if (GlobalAutoBehaviour<AccountManager>.instance.UserManager.Gold < reply.GiftGold)
+			{
+				RefuseGift("NoGold");
+			}
+			else
+			{
+				MessagePopup.Open("Tặng quà", "Tặng quà tốn " + Dots(reply.GiftGold) + " vàng, +" + reply.GiftPoint + " độ thân hữu.\nCòn " + reply.GiftsLeft + "/" + reply.GiftsPerDay + " lượt hôm nay.", SendGift, delegate
+				{
+				});
+			}
+		});
+	}
+
+	private void SendGift()
+	{
+		if (!IsOpen() || !Ready())
+		{
+			return;
+		}
+		Request("gift", "", delegate(SprkHomeState reply)
+		{
+			ShowMoney();
+			if (reply.Reason != "")
+			{
+				RefuseGift(reply.Reason);
+				return;
+			}
+			Respond(reply, Pick(SprkHomeLines.Thanks), FriendlyActionType.Gift);
+		});
+	}
+
+	private void RefuseGift(string reason)
+	{
+		switch (reason)
+		{
+		case "NoGifts":
+			CenterMessage.Open("Hôm nay đã tặng đủ " + state.GiftsPerDay + " lần, mai tặng tiếp nhé.");
+			break;
+		case "NoGold":
+			CenterMessage.Open("Không đủ vàng, cần " + Dots(state.GiftGold) + " vàng.");
+			break;
+		default:
+			CenterMessage.Open("Độ thân hữu đã đầy.");
+			break;
+		}
+	}
+
+	private static string Dots(int value)
+	{
+		return value.ToString("#,0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', '.');
+	}
+
+	/// <summary>A random line, never the one picked last.</summary>
+	private string Pick(string[] lines)
+	{
+		string line;
+		do
+		{
+			line = lines[UnityEngine.Random.Range(0, lines.Length)];
+		}
+		while (line == lastLine);
+		lastLine = line;
+		return line;
+	}
+
+	/// <summary>"+10" with the kit's heart, rising beside the Hero's head.</summary>
+	private void FloatPoints(int points)
+	{
+		UIWidget group = NGUITools.AddChild<UIWidget>(effects.gameObject);
+		group.name = "SprkPoints";
+		group.transform.localPosition = new Vector3(HeroShift + 250f, 120f, 0f);
+		UILabel label = NGUITools.AddChild<UILabel>(group.gameObject);
+		label.overflowMethod = UILabel.Overflow.ResizeFreely;
+		label.depth = 201;
+		label.transform.localPosition = new Vector3(-20f, 0f, 0f);
+		SprkHome.Caption(label, "+" + points, 64);
+		UISprite symbol = NGUITools.AddChild<UISprite>(group.gameObject);
+		symbol.atlas = heartIcon.atlas;
+		symbol.spriteName = heartIcon.spriteName;
+		symbol.depth = 201;
+		symbol.width = 76;
+		symbol.height = 76;
+		symbol.transform.localPosition = new Vector3(76f, 0f, 0f);
+		TweenPosition.Begin(group.gameObject, 1.6f, group.transform.localPosition + new Vector3(0f, 190f, 0f));
+		TweenAlpha fade = UITweener.Begin<TweenAlpha>(group.gameObject, 0.6f);
+		fade.from = 1f;
+		fade.to = 0f;
+		fade.delay = 1f;
+		Destroy(group.gameObject, 1.7f);
+	}
+
+	// ---- Touching the Hero --------------------------------------------------
+
+	/// <summary>A random feeling: a line and the Hero's own gesture for it when they
+	/// have one, else their Inn gesture. The Inn's gesture and voice are cheerful, so
+	/// a sad or annoyed line goes without them. One at a time; it gives no points and
+	/// takes no turn.</summary>
+	private void OnTouchHero()
+	{
+		if (Empty || question >= 0 || waiting || nextLine != null || Reacting())
+		{
+			return;
+		}
+		SprkHomeLines.Feeling feeling = SprkHomeLines.Feelings[UnityEngine.Random.Range(0, SprkHomeLines.Feelings.Length)];
+		Say(Pick(feeling.Lines));
+		List<string> fitting = new List<string>();
+		foreach (string motion in GameRoot.Instance.HeroProfileDataContainer.GetData(HeroIndex)?.Emoti ?? new string[0])
+		{
+			if (feeling.Motions.Contains(motion))
+			{
+				fitting.Add(motion);
+			}
+		}
+		if (fitting.Count > 0 || feeling.Cheerful)
+		{
+			Gesture(FriendlyActionType.Greeting, feeling.Cheerful, fitting.Count > 0 ? fitting[UnityEngine.Random.Range(0, fitting.Count)] : null);
+		}
+		reactUntil = Time.unscaledTime + ReactionTime;
+	}
+
+	/// <summary>Until the line has had its time and the gesture is over (a few seconds
+	/// more at most, should a gesture not end).</summary>
+	private bool Reacting()
+	{
+		float now = Time.unscaledTime;
+		return now < reactUntil || (now < reactUntil + 5f && _renderFacade != null && !_renderFacade.Action.IsIdle());
 	}
 
 	// ---- Choosing the Hero --------------------------------------------------
 
 	private void ShowHeroPanel(bool show)
 	{
+		CloseChoices();
 		heroPanel.SetActive(show);
 		if (show)
 		{
@@ -506,6 +918,8 @@ public sealed class SprkHomeWindow : HeroRecruitView, IUserObserver<UserManager.
 	{
 		ClearCells();
 		List<CachedHeroInfo> heroes = new List<CachedHeroInfo>(GlobalAutoBehaviour<AccountManager>.instance.GetHeroInfos());
+		// Only those the server lets live here.
+		heroes.RemoveAll((CachedHeroInfo hero) => !state.Heroes.Contains(hero.HeroIndex));
 		heroes.Sort(delegate(CachedHeroInfo a, CachedHeroInfo b)
 		{
 			int order = (b.HeroIndex == HeroIndex).CompareTo(a.HeroIndex == HeroIndex);
@@ -616,28 +1030,29 @@ public sealed class SprkHomeWindow : HeroRecruitView, IUserObserver<UserManager.
 			cell.Portrait.SetSelection(selected);
 			cell.Mark.SetActive(selected);
 		}
-		bool canChange = hero != HeroIndex;
+		bool canChange = hero != HeroIndex && !Empty;
 		change.isEnabled = canChange;
 	}
 
 	private void OnClickChange()
 	{
 		HeroInfo hero = SprkHome.Owned(chosen);
-		if (saving || hero == null || chosen == HeroIndex)
+		if (waiting || hero == null || chosen == HeroIndex)
 		{
 			return;
 		}
-		saving = true;
-		SprkHome.Call("save", "&HeroIndex=" + chosen, delegate
+		waiting = true;
+		SprkHome.Call("save", "&HeroIndex=" + chosen, delegate(SprkHomeState reply)
 		{
-			saving = false;
+			waiting = false;
 			if (IsOpen())
 			{
+				state = reply;
 				new DelegateTask(ReloadAsync(hero)).Commit();
 			}
 		}, delegate(string error)
 		{
-			saving = false;
+			waiting = false;
 			CenterMessage.Open(error);
 		});
 	}

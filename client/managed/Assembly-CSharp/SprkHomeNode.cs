@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using NShared;
 
 /// <summary>
-/// The "Nhà" node of Orvel, next to the Arena and the Stockade. It is added in
-/// code because the phone's tables live outside the APK. It is a leaf linked to
-/// the road node the Arena and the Stockade share, so the avatar runs to it like
-/// to any other building; SprkHome draws its sign and opens the room.
+/// The "Nhà" node of Orvel, on the paved road that climbs between the Arena and
+/// the Stockade. It is added in code because the phone's tables live outside the
+/// APK. It is a leaf linked to the road node the Arena and the Stockade share, so
+/// the avatar runs to it like to any other building; SprkHome draws its sign and opens the room.
 /// </summary>
 public static class SprkHomeNode
 {
@@ -36,8 +36,8 @@ public static class SprkHomeNode
 					Function = NodeFunctionType.WebView,
 					NodePrefab = "GuildHeadquart",
 					FunctionButton = "SprkHome",
-					UiPositionX = 3080,
-					UiPositionY = 1880,
+					UiPositionX = 3340,
+					UiPositionY = 1303,
 					NextNodeIndex = new int[1] { RoadNode },
 					Opened = true
 				};

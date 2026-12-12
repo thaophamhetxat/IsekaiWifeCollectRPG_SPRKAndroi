@@ -38,6 +38,8 @@ internal sealed class SprkHomeBackground
 
 	internal string Shown { get; private set; }
 
+	internal static int Hour => TestHour >= 0 ? TestHour : DateTime.Now.Hour;
+
 	/// <summary>06:00–18:00 is day.</summary>
 	internal static bool IsDay(int hour)
 	{
@@ -89,7 +91,7 @@ internal sealed class SprkHomeBackground
 	{
 		DateTime now = DateTime.Now;
 		nextClock = Time.unscaledTime + 60f - now.Second;
-		string name = room + (IsDay(TestHour >= 0 ? TestHour : now.Hour) ? "_ngay" : "_dem");
+		string name = room + (IsDay(Hour) ? "_ngay" : "_dem");
 		if (name == Shown)
 		{
 			return;

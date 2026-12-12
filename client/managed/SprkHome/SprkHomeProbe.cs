@@ -45,7 +45,8 @@ public static class SprkHomeProbe
 		}
 		if (mode == "vietnamese")
 		{
-			// The phone's font (Tahoma) on a client running in another language.
+			// The phone's language and font (Tahoma) on a client running in another one.
+			SingletonAuto<NVespa.NGlobal.LocalizationManager>.instance.Language = SystemLanguage.Vietnamese;
 			NVespa.NUtil.FontSelector.instance.SetLanguage(SystemLanguage.Vietnamese);
 			return "vietnamese font";
 		}
@@ -57,6 +58,13 @@ public static class SprkHomeProbe
 			shown.CheckClockNow();
 			shown.Update();
 			return shown.Shown ?? "closed";
+		}
+		if (mode == "touch")
+		{
+			// What UICamera sends when the Hero is tapped, and what she answers.
+			SprkHomeWindow window = SceneAutoBehaviour<SprkHomeManagement>.instance.Window();
+			UICamera.Notify(window.transform.GetComponentInChildren<UIEventTrigger>().gameObject, UICamera.ENotifyType.OnClick, null);
+			return window.HeroChatLabel.text;
 		}
 		if (mode == "back")
 		{

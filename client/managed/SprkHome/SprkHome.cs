@@ -132,7 +132,27 @@ public static class SprkHome
 		return home;
 	}
 
-	/// <summary>Opens the room with the saved Hero (the lobby Hero when none is saved).</summary>
+	/// <summary>LobbyRightMenu: in Vietnamese the Portal button reads "Bản đồ". Only its
+	/// own label changes; other windows share the text (COMMON_PORTAL).</summary>
+	public static void NameMapButton(LobbyRightMenu menu)
+	{
+		if (SingletonAuto<LocalizationManager>.instance.Language != SystemLanguage.Vietnamese)
+		{
+			return;
+		}
+		foreach (LobbyRightMenu.ButtonInfo info in menu.ButtonInfos)
+		{
+			UILocalizeEx localize = info.ButtonType == ERightMenuButton.Portal && info.Button != null ? info.Button.GetComponentInChildren<UILocalizeEx>(includeInactive: true) : null;
+			if (localize != null)
+			{
+				UILabel label = localize.GetComponent<UILabel>();
+				UnityEngine.Object.DestroyImmediate(localize);
+				label.text = "Bản đồ";
+			}
+		}
+	}
+
+	/// <summary>Opens the room with the Hero at home.</summary>
 	public static void OpenRoom()
 	{
 		if (opening || SceneAutoBehaviour<SprkHomeManagement>.instance.IsOpenedAny())
@@ -140,19 +160,13 @@ public static class SprkHome
 			return;
 		}
 		opening = true;
-		Call("get", "", delegate(int hero)
+		Call("get", "", delegate(SprkHomeState state)
 		{
 			opening = false;
-			HeroInfo info = Owned(hero) ?? Owned(GlobalAutoBehaviour<AccountManager>.instance.UserManager.AvatarHeroIndex);
-			if (info == null)
-			{
-				CachedHeroInfo[] heroes = GlobalAutoBehaviour<AccountManager>.instance.GetHeroInfos();
-				info = heroes.Length > 0 ? heroes[0] : null;
-			}
 			SprkHomeWindow window = SceneAutoBehaviour<SprkHomeManagement>.instance.Window();
-			if (info != null && window != null)
+			if (window != null)
 			{
-				window.Enter(info);
+				window.Enter(state);
 			}
 		}, delegate(string error)
 		{
@@ -166,8 +180,8 @@ public static class SprkHome
 		return hero > 0 ? GlobalAutoBehaviour<AccountManager>.instance.GetHeroInfo(hero) : null;
 	}
 
-	/// <summary>POST /sprk/home/{action}; the reply's HeroIndex (0: none saved).</summary>
-	internal static void Call(string action, string fields, Action<int> onSuccess, Action<string> onFail)
+	/// <summary>POST /sprk/home/{action}.</summary>
+	internal static void Call(string action, string fields, Action<SprkHomeState> onSuccess, Action<string> onFail)
 	{
 		WebServiceRequester requester = SingletonUpdater<WebServiceManager>.isValidInstance ? SingletonUpdater<WebServiceManager>.instance.Requester : null;
 		if (requester == null || string.IsNullOrEmpty(requester.SessionKey) || string.IsNullOrEmpty(requester.Host))
@@ -178,7 +192,7 @@ public static class SprkHome
 		VespaCoroutine.Start(Send(requester.Host, requester.SessionKey, action, fields, onSuccess, onFail));
 	}
 
-	private static IEnumerator Send(string host, string key, string action, string fields, Action<int> onSuccess, Action<string> onFail)
+	private static IEnumerator Send(string host, string key, string action, string fields, Action<SprkHomeState> onSuccess, Action<string> onFail)
 	{
 		using UnityWebRequest web = new UnityWebRequest(host.TrimEnd('/') + "/sprk/home/" + action, "POST");
 		web.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes("SessionKey=" + UnityWebRequest.EscapeURL(key) + fields));
@@ -189,12 +203,14 @@ public static class SprkHome
 		// The marker tells these routes from the server's generic fallback.
 		if (web.result == UnityWebRequest.Result.Success && Json.Deserialize(web.downloadHandler.text) is IDictionary reply && reply["SprkHome"] != null && reply["Result"] as string == "Success")
 		{
-			onSuccess(Convert.ToInt32(reply["HeroIndex"]));
+			onSuccess(new SprkHomeState(reply));
 		}
 		else
 		{
 			Debug.LogWarning("SPRK home: " + action + " failed: " + web.responseCode + " " + web.error);
-			onFail(action == "save" ? "Chưa lưu được hero ở nhà, thử lại nhé." : "Chưa mở được phòng Nhà, thử lại nhé.");
+			onFail(action == "save" ? "Chưa lưu được hero ở nhà, thử lại nhé."
+				: action == "get" ? "Chưa mở được phòng Nhà, thử lại nhé."
+				: "Chưa thực hiện được, thử lại nhé.");
 		}
 	}
 }

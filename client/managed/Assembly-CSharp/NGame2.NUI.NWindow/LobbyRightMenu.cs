@@ -145,6 +145,7 @@ public class LobbyRightMenu : BaseWindow, IUserObserver<NGame2.NAccount.UserAchi
 		SetupFriendTag();
 		SetupPayShopTag2();
 		SetupButtons();
+		SprkHome.NameMapButton(this);
 		SetupMissionEventEffect();
 		SetInvenEventEffect();
 	}
