@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Text;
 using MiniJSON;
 using NGame2.NAccount;
@@ -10,6 +11,7 @@ using NShared;
 using NVespa.NGlobal;
 using NVespa;
 using NVespa.NNGUIExtension;
+using NVespa.NPrefab2;
 using NVespa.NSingleton;
 using NVespa.NUtil;
 using NVespa.NWeb;
@@ -27,8 +29,6 @@ public static class SprkHome
 	private static readonly Color GoldTop = new Color32(0xFF, 0xEE, 0x78, 0xFF);
 
 	private static readonly Color GoldBottom = new Color32(0xFF, 0xA8, 0x00, 0xFF);
-
-	private const string SignName = "SprkHomeSign";
 
 	private static bool opening;
 
@@ -58,7 +58,27 @@ public static class SprkHome
 		label.text = text;
 	}
 
-	/// <summary>MapNode.Open: the Nhà and Lễ đường nodes get the name scroll of Orvel's buildings.</summary>
+	/// <summary>Where each sign hangs, in the map's node coordinates.</summary>
+	private static readonly Vector2 HomeSignAt = new Vector2(3555f, 875f);
+
+	private static readonly Vector2 WeddingSignAt = new Vector2(2710f, 520f);
+
+	/// <summary>Where the priest of Lễ đường stands (his feet).</summary>
+	private static readonly Vector2 PriestAt = new Vector2(2905f, 800f);
+
+	private sealed class Sign
+	{
+		public DecoratorName Name;
+
+		public GameObject Touch;
+
+		public GameObject Priest;
+	}
+
+	private static readonly Dictionary<MapNode, Sign> signs = new Dictionary<MapNode, Sign>();
+
+	/// <summary>MapNode.Open: the Nhà and Lễ đường nodes get the game's own building
+	/// name sign, hung apart from the node; Lễ đường also gets its priest.</summary>
 	public static void AddSign(MapNode node)
 	{
 		RemoveSign(node);
@@ -66,35 +86,67 @@ public static class SprkHome
 		{
 			return;
 		}
-		UISprite icon = node.VisitableObject.GetComponentInChildren<UISprite>(includeInactive: true);
-		if (icon == null)
+		DecoratorName name = DecoratorName.PrefabAuto.Factory.Create(node.transform);
+		if (name == null)
 		{
 			return;
 		}
-		GameObject root = new GameObject(SignName);
-		root.layer = node.gameObject.layer;
-		root.transform.SetParent(node.transform, worldPositionStays: false);
-		root.transform.localPosition = new Vector3(0f, 105f, 0f);
-		UISprite scroll = NGUITools.AddChild<UISprite>(root);
-		scroll.atlas = icon.atlas;
-		scroll.spriteName = "Map_tag";
-		scroll.type = UIBasicSprite.Type.Sliced;
-		scroll.width = 330;
-		scroll.height = 110;
-		scroll.depth = icon.depth + 20;
-		scroll.transform.localPosition = new Vector3(0f, -26f, 0f);
-		UILabel label = NGUITools.AddChild<UILabel>(root);
-		label.overflowMethod = UILabel.Overflow.ResizeFreely;
-		label.depth = scroll.depth + 1;
-		Caption(label, SprkHomeNode.Name(node.NodeData.DungeonIndex), 36);
+		Vespa_Unity_Transform_Extension_Method.ResetLocalTM(name.transform);
+		UIHelper.SetLabelText(name.LabelName, SprkHomeNode.Name(node.NodeData.DungeonIndex));
+		bool wedding = node.NodeData.DungeonIndex == SprkHomeNode.WeddingDungeon;
+		Sign sign = new Sign { Name = name };
+		signs[node] = sign;
+
+		UISprite scroll = name.LabelName.transform.parent.GetComponentInChildren<UISprite>(includeInactive: true);
+		Vector2 at = wedding ? WeddingSignAt : HomeSignAt;
+		Vector3 offset = new Vector3(at.x - node.NodeData.UiPositionX, node.NodeData.UiPositionY - at.y, 0f);
+		Vector3 wanted = node.transform.parent.TransformPoint(node.transform.localPosition + offset);
+		name.transform.position += wanted - scroll.worldCenter;
+		sign.Touch = TouchArea(node, scroll, wanted);
+
+		if (wedding)
+		{
+			sign.Priest = SprkLobbyPriest.Stand(node, PriestAt);
+		}
+	}
+
+	/// <summary>The sign hangs away from the node's collider: touches and drags on it
+	/// go to the node.</summary>
+	private static GameObject TouchArea(MapNode node, UISprite scroll, Vector3 position)
+	{
+		UIWidget area = NGUITools.AddChild<UIWidget>(node.gameObject);
+		area.name = "SprkHomeSignTouch";
+		area.depth = scroll.depth + 2;
+		area.width = scroll.width;
+		area.height = scroll.height;
+		area.transform.position = position;
+		area.gameObject.AddComponent<BoxCollider>().size = new Vector3(area.width, area.height, 1f);
+		UIEventListener listener = UIEventListener.Get(area.gameObject);
+		listener.onClick = (GameObject go) => node.OnClick();
+		listener.onDragStart = (GameObject go) => node.OnDragStart();
+		listener.onDrag = (GameObject go, Vector2 delta) => node.OnDrag(delta);
+		listener.onDragEnd = (GameObject go) => node.OnDragEnd();
+		return area.gameObject;
 	}
 
 	public static void RemoveSign(MapNode node)
 	{
-		Transform sign = node.transform.Find(SignName);
-		if (sign != null)
+		if (!signs.TryGetValue(node, out Sign sign))
 		{
-			UnityEngine.Object.DestroyImmediate(sign.gameObject);
+			return;
+		}
+		signs.Remove(node);
+		if (sign.Name != null)
+		{
+			FactoryBase.SafeReleaseComponent(ref sign.Name);
+		}
+		if (sign.Touch != null)
+		{
+			UnityEngine.Object.DestroyImmediate(sign.Touch);
+		}
+		if (sign.Priest != null)
+		{
+			UnityEngine.Object.Destroy(sign.Priest);
 		}
 	}
 

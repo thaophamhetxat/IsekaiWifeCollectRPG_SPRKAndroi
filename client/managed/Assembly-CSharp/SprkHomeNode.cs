@@ -3,7 +3,7 @@ using NShared;
 
 /// <summary>
 /// The places SPRK adds to Orvel: "Nhà", on the paved road that climbs between the
-/// Arena and the Stockade, and "Lễ đường", on the round plaza above the Arena. They
+/// Arena and the Stockade, and "Lễ đường", just above the round plaza over the Arena. They
 /// are added in code because the phone's tables live outside the APK. Each is a leaf
 /// linked to the game's own road nodes (Lễ đường over two more, so the avatar keeps
 /// to the road), so the avatar runs to it like to any other building; SprkHome draws
@@ -42,7 +42,7 @@ public static class SprkHomeNode
 				_nodes = new List<CampaignNodeData>
 				{
 					Place(Dungeon, "SprkHome", 3340, 1303, ArenaRoad),
-					Place(WeddingDungeon, "SprkWedding", 2961, 943, RoadToPlaza2),
+					Place(WeddingDungeon, "SprkWedding", 2785, 850, RoadToPlaza2),
 					Road(RoadToPlaza1, 2470, 1253, HallRoad),
 					Road(RoadToPlaza2, 2742, 1058, RoadToPlaza1)
 				};
