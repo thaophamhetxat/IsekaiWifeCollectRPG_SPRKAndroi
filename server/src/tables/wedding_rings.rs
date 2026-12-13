@@ -23,6 +23,43 @@ pub(crate) fn is(item: i32) -> bool {
 
 pub(crate) const SLOT: i32 = 11;
 
+/// "Linh hồn tình yêu kết tinh": the ring's level-up material. One drops from a
+/// won PvE battle with a married Hero in the party (api/wedding.rs).
+pub(crate) const MATERIAL: i32 = 9_900_101;
+
+/// A ring's stats live in its own `equip_items` row: the main stat in
+/// `enchant_option_index_1`/`_step_1` (MAIN_* and the value), the one sub line
+/// in `_index_2`/`_step_2` (1-based into SUBS, the value in tenths of a percent
+/// like EquipOptionTable). The client reads the same codes (SprkWeddingRing.cs),
+/// never through EquipOptionTable, whose indices start at 101.
+pub(crate) const MAIN_ATK: i32 = 1;
+pub(crate) const MAIN_HP: i32 = 2;
+pub(crate) const MAIN_RANGE: [(i32, i32); 2] = [(600, 1_200), (9_000, 18_000)];
+/// Crit rate, crit damage, attack speed, dodge, penetration, recovery received.
+pub(crate) const SUBS: [(i32, i32); 6] = [(60, 120), (120, 240), (60, 120), (60, 120), (60, 120), (60, 120)];
+
+/// Rings start at level 1 and stop at MAX_LEVEL (5 stars, a star every 10).
+pub(crate) const MAX_LEVEL: i64 = 50;
+
+/// What raising a ring from `level` to the next costs: material stones and
+/// the wife's Điểm tình nghĩa. 1 + 50 per level at 1-9, 2 + 100 at 10-19, ...
+pub(crate) fn cost(level: i64) -> Option<(i32, i64)> {
+    if !(1..MAX_LEVEL).contains(&level) {
+        return None;
+    }
+    let tier = level / 10 + 1;
+    Some((tier as i32, 50 * tier))
+}
+
+/// [main kind, main value, sub line, sub value], fixed for the ring's life.
+pub(crate) fn roll(rng: &mut impl rand::RngExt) -> [i32; 4] {
+    let main = if rng.random_bool(0.5) { MAIN_ATK } else { MAIN_HP };
+    let (lo, hi) = MAIN_RANGE[(main - 1) as usize];
+    let sub = rng.random_range(1..=SUBS.len() as i32);
+    let (slo, shi) = SUBS[(sub - 1) as usize];
+    [main, rng.random_range(lo..=hi), sub, rng.random_range(slo..=shi)]
+}
+
 fn heroes() -> impl Iterator<Item = i64> {
     crate::api::home::allowed().iter().copied()
 }
@@ -48,6 +85,15 @@ pub(super) fn inventory(table: &mut InventoryTable) -> Result<(), Box<dyn std::e
             "UniqueOptionIndex": null, "UniqueOptionGroupIndex": null
         }));
     }
+    let mut material = template.clone();
+    material["Index"] = json!(MATERIAL);
+    material["Code"] = json!("SPRK_LOVE_CRYSTAL");
+    material["Grade"] = json!(6);
+    material["ReplaceNameKey"] = json!("");
+    material["ReplaceDesc2Key"] = json!("");
+    if table.items.insert(MATERIAL, material).is_some() {
+        return Err(format!("Ring material index already used: {MATERIAL}").into());
+    }
     Ok(())
 }
 
@@ -55,5 +101,6 @@ pub(super) fn rewards(items: &mut HashMap<i32, TutorialItem>) -> Result<(), Box<
     for hero in heroes() {
         items.insert(index(hero), serde_json::from_value(json!({"Kind": "Equip"}))?);
     }
+    items.insert(MATERIAL, serde_json::from_value(json!({"Kind": "Item"}))?);
     Ok(())
 }

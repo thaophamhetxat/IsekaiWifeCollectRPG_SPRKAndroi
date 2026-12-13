@@ -47,6 +47,13 @@ public class StatCalculator
 					heroStat.AddStat(equipItemStatData);
 				}
 			}
+			// SPRK: the wedding ring's main stat (its slot ignores table stats), added like
+			// an item's main stat so percent options scale it too.
+			if (SprkWeddingRing.MainStat(cachedHeroInfo.GetEquipItemInfoByPartIndex(SprkWeddingRing.Slot), cachedHeroInfo, out StatType ringType, out int ringValue)
+				&& (filteredTypes == null || filteredTypes.Contains(ringType)))
+			{
+				heroStat.AddStat(ringType, ringValue);
+			}
 		}
 		int applyRunePage = cachedHeroInfo.ApplyRunePage;
 		List<HeroRunePageInfo> runePageInfos = cachedHeroInfo.GetRunePageInfos(applyRunePage);
@@ -116,6 +123,11 @@ public class StatCalculator
 					OperationType optionType = item3.OptionType;
 					int optionValue = item3.OptionValue;
 					ApplyModifiedStat(optionType, optionValue, filteredTypes, indexableDictionay, indexableDictionay2);
+				}
+				// SPRK: the wedding ring's sub line, through the same option operations.
+				if (SprkWeddingRing.SubOption(cachedHeroInfo.GetEquipItemInfoByPartIndex(SprkWeddingRing.Slot), out OperationType ringOperation, out int ringOptionValue))
+				{
+					ApplyModifiedStat(ringOperation, ringOptionValue, filteredTypes, indexableDictionay, indexableDictionay2);
 				}
 				cachedHeroInfo.GetSetOptionList(out var openedOptionDataList, out var _);
 				if (openedOptionDataList != null)

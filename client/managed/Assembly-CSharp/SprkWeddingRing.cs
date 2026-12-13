@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using NShared;
 
 /// <summary>
@@ -50,7 +51,8 @@ public static class SprkWeddingRing
 	/// <summary>The hero position a ring goes in.</summary>
 	public const int Slot = 11;
 
-	/// <summary>Equipment data: tier 10, any Hero, no stats, options or runes.</summary>
+	/// <summary>Equipment data: tier 10, any Hero, no table stats, options or runes; its own
+	/// stats are added by StatCalculator from the ring's enchant columns (see below).</summary>
 	public static EquipItemData EquipData(int item)
 	{
 		List<CreatureTagType> tags = new List<CreatureTagType>();
@@ -88,5 +90,267 @@ public static class SprkWeddingRing
 	private static string HeroName(int item)
 	{
 		return GameRoot.Instance.CreatureDataContainer.GetData(item - First)?.Name ?? string.Empty;
+	}
+
+	// ---- Hero Info 5A: stats, level, stars, the wife's effect lines, material ----
+
+	/// <summary>"Linh hồn tình yêu kết tinh", the level-up material (server wedding_rings::MATERIAL).</summary>
+	public const int Material = 9900101;
+
+	public const string MaterialCode = "SPRK_LOVE_CRYSTAL";
+
+	public const int MaxLevel = 50;
+
+	public static bool IsMaterial(int item)
+	{
+		return item == Material;
+	}
+
+	public static ItemBaseData MaterialItem()
+	{
+		return new ItemBaseData
+		{
+			Index = Material,
+			Code = MaterialCode,
+			Type = ItemType.Etc,
+			Grade = 6,
+			NotForSale = true,
+			Breakable = false
+		};
+	}
+
+	public const string MaterialName = "Linh hồn tình yêu kết tinh";
+
+	public const string MaterialDescription = "Kết tinh từ tình yêu của người vợ. Dùng để nâng Lv nhẫn Vật định tình. Nhận 1 viên mỗi trận PvE thắng có hero nữ đã kết hôn trong đội.";
+
+	/// <summary>Main stat codes in EnchantOptionIndex1 (server wedding_rings.rs).</summary>
+	public const int MainAtk = 1;
+
+	public const int MainHp = 2;
+
+	/// <summary>Sub lines (EnchantOptionIndex2, 1-based); values in tenths of a percent.</summary>
+	private static readonly OperationType[] SubOperations = new OperationType[6]
+	{
+		OperationType.ModCriticalChance,
+		OperationType.ModCriticalPower,
+		OperationType.ModAttackSpeed,
+		OperationType.ModDodgeChance,
+		OperationType.ModPiercePower,
+		OperationType.ModRecoverPower
+	};
+
+	private static readonly string[] SubNames = new string[6] { "Tỉ lệ chí mạng", "Sát thương chí mạng", "Tốc độ đánh", "Né", "Xuyên giáp", "Hiệu quả hồi phục nhận" };
+
+	/// <summary>A ring's level: 1 until the server set it, then the level column.</summary>
+	public static int Level(EquipItemInfo ring)
+	{
+		return ring == null ? 0 : System.Math.Max(1, System.Math.Min(MaxLevel, ring.Level));
+	}
+
+	/// <summary>A star every 10 levels; the DB star column stays 0.</summary>
+	public static int StarOfLevel(int level)
+	{
+		return System.Math.Max(0, System.Math.Min(5, level / 10));
+	}
+
+	public static bool HasStats(EquipItemInfo ring)
+	{
+		return ring != null && Is(ring.ItemIndex) && (ring.EnchantOptionIndex1 == MainAtk || ring.EnchantOptionIndex1 == MainHp);
+	}
+
+	public static int StatKey(EquipItemInfo ring)
+	{
+		if (!HasStats(ring))
+		{
+			return 0;
+		}
+		unchecked
+		{
+			int key = ring.SlotIndex;
+			key = key * 31 + ring.EnchantOptionIndex1;
+			key = key * 31 + ring.EnchantOptionStep1;
+			key = key * 31 + ring.EnchantOptionIndex2;
+			return key * 31 + ring.EnchantOptionStep2;
+		}
+	}
+
+	/// <summary>The main stat as the hero gets it: ATK of the hero's attack kind, or HP.</summary>
+	public static bool MainStat(EquipItemInfo ring, HeroInfo hero, out StatType type, out int value)
+	{
+		type = StatType.MaxHp;
+		value = 0;
+		if (!HasStats(ring))
+		{
+			return false;
+		}
+		value = ring.EnchantOptionStep1;
+		if (ring.EnchantOptionIndex1 == MainAtk)
+		{
+			type = (hero?.CreatureData?.HeroAttrType == SkillAttrType.Magical) ? StatType.MagicalAttack : StatType.PhysicalAttack;
+		}
+		return true;
+	}
+
+	public static bool SubOption(EquipItemInfo ring, out OperationType operation, out int value)
+	{
+		operation = OperationType.ModCriticalChance;
+		value = 0;
+		if (!HasStats(ring) || ring.EnchantOptionIndex2 < 1 || ring.EnchantOptionIndex2 > SubOperations.Length)
+		{
+			return false;
+		}
+		operation = SubOperations[ring.EnchantOptionIndex2 - 1];
+		value = ring.EnchantOptionStep2;
+		return true;
+	}
+
+	public static string MainStatName(EquipItemInfo ring)
+	{
+		return ring != null && ring.EnchantOptionIndex1 == MainAtk ? "ATK" : "HP";
+	}
+
+	public static string SubText(EquipItemInfo ring, out string value)
+	{
+		value = string.Empty;
+		if (!SubOption(ring, out _, out int tenth))
+		{
+			return null;
+		}
+		value = "+" + Percent(tenth / 10.0);
+		return SubNames[ring.EnchantOptionIndex2 - 1];
+	}
+
+	/// <summary>"8,4%"</summary>
+	public static string Percent(double value)
+	{
+		return value.ToString("0.#", CultureInfo.InvariantCulture).Replace('.', ',') + "%";
+	}
+
+	/// <summary>A line's percent: coefficient x (1 + (Lv-1) x 0.1 + stars x 0.5).</summary>
+	public static double EffectPercent(double coefficient, int level)
+	{
+		level = System.Math.Max(1, System.Math.Min(MaxLevel, level));
+		return System.Math.Round(coefficient * (1.0 + (level - 1) * 0.1 + StarOfLevel(level) * 0.5), 2);
+	}
+
+	public enum Kin
+	{
+		Human,
+		Elf,
+		Demon,
+		Beastkin,
+		Undead,
+		Special,
+		Angel,
+		Dragon
+	}
+
+	private struct KinLine
+	{
+		public string Name;
+
+		public double Coefficient;
+
+		public string Format;
+
+		public KinLine(string name, double coefficient, string format)
+		{
+			Name = name;
+			Coefficient = coefficient;
+			Format = format;
+		}
+	}
+
+	private static readonly KinLine[] KinLines = new KinLine[8]
+	{
+		new KinLine("Nhân tộc", 1.0, "Sát thương lên quái vật +{0}"),
+		new KinLine("Tiên tộc", 1.5, "Sát thương lên Ác quỷ/bóng tối +{0}"),
+		new KinLine("Ác quỷ", 2.0, "Sát thương lên Thiên thần/thần thánh +{0}"),
+		new KinLine("Thú lai", 1.5, "Sát thương lên Dã thú +{0}"),
+		new KinLine("Bất tử", 0.5, "Hút máu {0} sát thương gây ra"),
+		new KinLine("Đặc biệt", 1.0, "Sát thương lên mọi địch +{0}"),
+		new KinLine("Thiên thần", 1.5, "Sát thương lên Ác quỷ và Xác sống +{0}"),
+		new KinLine("Rồng", 2.0, "Sát thương lên Rồng +{0}")
+	};
+
+	/// <summary>The 63 female Heroes of HeroProfileTable, by kin group (Hero Info 5 table,
+	/// approved 2026-12-14). Every other race is Nhân tộc; these are the rest.</summary>
+	private static readonly Dictionary<int, Kin> Kins = new Dictionary<int, Kin>
+	{
+		{ 10, Kin.Elf }, { 13, Kin.Elf }, { 37, Kin.Elf }, { 65, Kin.Elf }, { 89, Kin.Elf }, { 96, Kin.Elf },
+		{ 9, Kin.Demon }, { 23, Kin.Demon }, { 43, Kin.Demon }, { 53, Kin.Demon }, { 86, Kin.Demon }, { 102, Kin.Demon },
+		{ 21, Kin.Beastkin }, { 29, Kin.Beastkin }, { 50, Kin.Beastkin }, { 71, Kin.Beastkin },
+		{ 25, Kin.Undead }, { 32, Kin.Undead }, { 56, Kin.Undead },
+		{ 63, Kin.Special }, { 76, Kin.Special }, { 77, Kin.Special }, { 81, Kin.Special },
+		{ 51, Kin.Angel }, { 85, Kin.Angel },
+		{ 30, Kin.Dragon }, { 57, Kin.Dragon }
+	};
+
+	/// <summary>Nhân tộc: the 36 others (34 Human, Yanne, Nia).</summary>
+	public static readonly int[] Humans = new int[36]
+	{
+		2, 3, 11, 12, 14, 18, 20, 22, 26, 34, 39, 41, 44, 45, 47, 48, 49, 55,
+		58, 60, 62, 64, 66, 68, 70, 72, 82, 87, 90, 92, 94, 95, 97, 99, 101, 111
+	};
+
+	public static Kin KinOf(int hero)
+	{
+		return Kins.TryGetValue(hero, out Kin kin) ? kin : Kin.Human;
+	}
+
+	private static string ClassText(CreatureTagType tag, string percent, out string name)
+	{
+		switch (tag)
+		{
+		case CreatureTagType.Knight:
+			name = "Hiệp sĩ";
+			return "Giảm sát thương nhận " + percent;
+		case CreatureTagType.Warrior:
+			name = "Chiến binh";
+			return "ATK +" + percent;
+		case CreatureTagType.Assassin:
+			name = "Sát thủ";
+			return "Sát thương chí mạng +" + percent;
+		case CreatureTagType.Archer:
+			name = "Cung thủ";
+			return "Tỉ lệ chí mạng +" + percent;
+		case CreatureTagType.Mechanic:
+			name = "Thợ máy";
+			return "Tốc độ đánh +" + percent;
+		case CreatureTagType.Wizard:
+			name = "Phù thuỷ";
+			return "Sát thương phép +" + percent;
+		case CreatureTagType.Priest:
+			name = "Linh mục";
+			return "Hiệu quả hồi máu/khiên +" + percent;
+		default:
+			name = string.Empty;
+			return null;
+		}
+	}
+
+	/// <summary>The ring's two PvE lines at its level: the wife's kin, then her class.
+	/// Kept by the ring whoever wears it.</summary>
+	public static List<string> EffectLines(EquipItemInfo ring, out string subject)
+	{
+		List<string> lines = new List<string>();
+		subject = string.Empty;
+		if (ring == null || !Is(ring.ItemIndex))
+		{
+			return lines;
+		}
+		int hero = ring.ItemIndex - First;
+		int level = Level(ring);
+		KinLine kin = KinLines[(int)KinOf(hero)];
+		lines.Add(string.Format(kin.Format, Percent(EffectPercent(kin.Coefficient, level))));
+		CreatureTagType tag = GameRoot.Instance.CreatureDataContainer.GetData(hero)?.TagType ?? CreatureTagType.None;
+		string className;
+		string classLine = ClassText(tag, Percent(EffectPercent(1.0, level)), out className);
+		if (classLine != null)
+		{
+			lines.Add(classLine);
+		}
+		subject = "Hiệu ứng PvE · " + kin.Name + (className != string.Empty ? " · " + className : string.Empty);
+		return lines;
 	}
 }

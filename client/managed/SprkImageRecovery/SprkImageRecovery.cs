@@ -374,6 +374,7 @@ public static class SprkImageRecovery
 	private static readonly Dictionary<string, string> bundleImages = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 	{
 		{ "Icon/Item/SPRK_WEDDING_RING", "SprkIcons.Item.SPRK_WEDDING_RING.png" },
+		{ "Icon/Item/SPRK_LOVE_CRYSTAL", "SprkIcons.Item.SPRK_LOVE_CRYSTAL.png" },
 		{ "Icon/Item/ACCESSORY_HEAD_SPRKXDD", "SprkIcons.Item.ACCESSORY_HEAD_SPRKXDD.png" },
 		{ "Customize/Product/Portrait/Accessory_Head_SprkXdd", "SprkPortraits.Accessory_Head_SprkXdd.png" },
 		{ "Icon/Emoticon/SprkXdd", "SprkIcons.Emoticon.SprkXdd.png" }

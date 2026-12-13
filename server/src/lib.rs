@@ -637,6 +637,8 @@ pub(crate) fn game_routes(state: AppState) -> Router {
         .route("/sprk/wedding/get", post(api::wedding::get))
         .route("/sprk/wedding/propose", post(api::wedding::propose))
         .route("/sprk/wedding/marry", post(api::wedding::marry))
+        .route("/sprk/wedding/ring_info", post(api::wedding::ring_info))
+        .route("/sprk/wedding/ring_level_up", post(api::wedding::ring_level_up))
         .route("/sprk/solo/info", post(api::community::solo::info))
         .route("/sprk/solo/match", post(api::community::solo::start))
         .route("/sprk/solo/result", post(api::community::solo::result))

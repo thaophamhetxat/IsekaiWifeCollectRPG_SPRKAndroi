@@ -225,6 +225,18 @@ public class InspectEquipInfo : BaseWindow, ItemIconComponent.Listener, ClassTag
 			{
 				_ = GameRoot.Instance.ItemDataContainer.GetData<EquipItemData>(otherEquipItemInfo.ItemIndex)?.SubData;
 			}
+			if (SprkWeddingRing.Is(EquipItemInfo.ItemIndex))
+			{
+				// SPRK: a ring's stats, the wife's PvE lines and its level (SprkRingPanel).
+				_statListComponent = StatListComponent.Create(StatPanel, 5);
+				SprkRingPanel.SetupStat(_statListComponent, MainStatTypeLabel, MainStatValueLabel, EquipItemInfo, CachedHeroInfo);
+				if (StatScrollView != null)
+				{
+					StatScrollView.ResetPosition();
+				}
+				VespaCoroutine.Start(this, CoInvalidatingStatListPanel());
+				return;
+			}
 			long statValue = 0L;
 			if (EquipItemData.GetMainStat(out var statType, out statValue, EquipItemInfo.Star, EquipItemData.DetailIndex, EquipItemInfo.Level))
 			{
@@ -271,7 +283,7 @@ public class InspectEquipInfo : BaseWindow, ItemIconComponent.Listener, ClassTag
 			UIHelper.SetLabelText(NameLabel, ItemNameBuilder.GetItemName(ItemData, EquipItemInfo));
 			UIHelper.SetLabelText(DescriptionLabel, ItemData.Description);
 			UIHelper.SetLabelText(LevelLimitLabel, (EquipItemData.ReqLevel <= 0) ? 1 : EquipItemData.ReqLevel);
-			UIHelper.SetLabelText(LevelLabel, "");
+			UIHelper.SetLabelText(LevelLabel, (EquipItemInfo != null && SprkWeddingRing.Is(EquipItemInfo.ItemIndex)) ? ("Lv." + SprkWeddingRing.Level(EquipItemInfo)) : "");
 			UIHelper.EnableGameObject(MaxExpPercentageLabel, enable: false);
 			UIHelper.EnableGameObject(MaxExpGaugeSprite, enable: false);
 			UIHelper.EnableGameObject(ExpPercentageLabel, enable: false);

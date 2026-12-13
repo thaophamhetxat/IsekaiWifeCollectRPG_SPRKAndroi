@@ -2,6 +2,8 @@
 //!
 //! `/sprk/wedding/get` returns who can be proposed to, who waits for the
 //! wedding and who is married; `propose` and `marry` are the two buttons.
+//! `ring_info` and `ring_level_up` are the ring's panel: its level is raised
+//! with Linh hồn tình yêu kết tinh and the wife's Điểm tình nghĩa (home.rs).
 //!
 //! The records are the room's (`home.rs`, `extension_state` kind `sprk_home`):
 //! `Fiancee` in idx 0, `Married` and `MarriedDay` (the game clock's day) in the
@@ -96,6 +98,10 @@ async fn do_marry(db: &mut DbConn, s: &AppState, a: i64, hero: i64, day: i64) ->
             .bind(a).bind(index).fetch_one(&mut *db).await?;
         if held == 0 {
             item::give(&mut *db, s, a, ItemGrant { index, count: 1, star: 0, custom: 0 }, &mut rewards).await?;
+            for ring in rewards.equipment.iter_mut().filter(|e| e.item_index == index) {
+                roll_ring(&mut *db, a, i64::from(ring.slot_index)).await?;
+                *ring = extensions::equip(&mut *db, a, i64::from(ring.slot_index)).await?;
+            }
         }
     }
     let mut out = view(db, a, day).await?;
@@ -115,9 +121,116 @@ pub(crate) async fn adopt_rings(db: &DbPool) -> anyhow::Result<()> {
         .bind(first).bind(last).execute(&mut *tx).await?.rows_affected();
     crate::db::query("DELETE FROM items WHERE item_index BETWEEN $1 AND $2")
         .bind(first).bind(last).execute(&mut *tx).await?;
+    // Rings from before they had stats (Seria's) get theirs once.
+    let unrolled: Vec<(i64, i64)> = crate::db::query_as("SELECT account_id,slot_index FROM equip_items WHERE item_index BETWEEN $1 AND $2 AND enchant_option_index_1=0")
+        .bind(first).bind(last).fetch_all(&mut *tx).await?;
+    for (a, slot) in &unrolled {
+        roll_ring(&mut tx, *a, *slot).await?;
+    }
     tx.commit().await?;
-    if moved > 0 {
-        tracing::info!(moved, "Wedding rings moved to equipment");
+    if moved > 0 || !unrolled.is_empty() {
+        tracing::info!(moved, rolled = unrolled.len(), "Wedding rings moved to equipment / given stats");
+    }
+    Ok(())
+}
+
+/// Gives a ring its main stat and sub line (wedding_rings::roll) and level 1.
+/// Only a ring without them is touched: running again never rerolls.
+pub(crate) async fn roll_ring(db: &mut DbConn, a: i64, slot: i64) -> Result<bool> {
+    let [main, main_value, sub, sub_value] = wedding_rings::roll(&mut rand::rng());
+    let done = crate::db::query("UPDATE equip_items SET level=CASE WHEN level<1 THEN 1 ELSE level END,enchant_option_index_1=$1,enchant_option_step_1=$2,enchant_option_index_2=$3,enchant_option_step_2=$4 WHERE account_id=$5 AND slot_index=$6 AND item_index BETWEEN $7 AND $8 AND enchant_option_index_1=0")
+        .bind(main).bind(main_value).bind(sub).bind(sub_value).bind(a).bind(slot)
+        .bind(*wedding_rings::RANGE.start()).bind(*wedding_rings::RANGE.end())
+        .execute(db).await?;
+    Ok(done.rows_affected() == 1)
+}
+
+/// A ring the account holds (worn or in the bag): its row and the wife who gave it.
+async fn ring(db: &mut DbConn, a: i64, slot: i64) -> Result<(crate::models::equip::EquipItemInfo, i64)> {
+    let row = crate::db::query("SELECT * FROM equip_items WHERE account_id=$1 AND slot_index=$2")
+        .bind(a).bind(slot).fetch_optional(&mut *db).await?
+        .ok_or_else(|| ServerError::InvalidRequest("EquipItemNotFound".into()))?;
+    let eq = crate::models::equip::EquipItemInfo::from_row(&row);
+    if !wedding_rings::is(eq.item_index) {
+        return Err(ServerError::InvalidRequest("NotRing".into()));
+    }
+    let hero = i64::from(eq.item_index) - (*wedding_rings::RANGE.start() - 1);
+    Ok((eq, hero))
+}
+
+async fn material_count(db: &mut DbConn, a: i64) -> Result<i64> {
+    let held: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2")
+        .bind(a).bind(wedding_rings::MATERIAL).fetch_one(&mut *db).await?;
+    Ok(held)
+}
+
+/// The ring panel: level, the wife's Điểm tình nghĩa, the material held and
+/// what the next level costs (0 at the top).
+async fn ring_view(db: &mut DbConn, a: i64, slot: i64, day: i64) -> Result<Value> {
+    let (eq, hero) = ring(&mut *db, a, slot).await?;
+    let f = Friendship::load(&mut *db, a, hero, day).await?;
+    let level = i64::from(eq.level).max(1);
+    let (stones, bond) = wedding_rings::cost(level).unwrap_or((0, 0));
+    Ok(json!({"BaseResult": "Success", "Result": "Success", "SprkRing": 1, "HeroIndex": hero, "Level": level,
+        "MaxLevel": wedding_rings::MAX_LEVEL, "Bond": f.bond(), "Material": material_count(db, a).await?,
+        "MaterialItemIndex": wedding_rings::MATERIAL, "CostMaterial": stones, "CostBond": bond,
+        "EquipItem": eq, "Reason": ""}))
+}
+
+/// One level up: the material and the wife's Điểm tình nghĩa are taken in the
+/// caller's transaction with the level, or nothing changes and `Reason` says why.
+async fn do_level_up(db: &mut DbConn, a: i64, slot: i64, day: i64) -> Result<Value> {
+    let view = ring_view(&mut *db, a, slot, day).await?;
+    let (level, bond_cost, stones) = (n(&view, "Level"), n(&view, "CostBond"), n(&view, "CostMaterial"));
+    let reason = if wedding_rings::cost(level).is_none() {
+        "MaxLevel"
+    } else if n(&view, "Bond") < bond_cost {
+        "NotEnoughBond"
+    } else if n(&view, "Material") < stones {
+        "NotEnoughMaterial"
+    } else {
+        ""
+    };
+    if !reason.is_empty() {
+        let mut out = view;
+        out["Reason"] = json!(reason);
+        return Ok(out);
+    }
+    let used = item::consume(&mut *db, a, wedding_rings::MATERIAL, stones as i32).await?;
+    let mut f = Friendship::load(&mut *db, a, n(&view, "HeroIndex"), day).await?;
+    f.set_bond(f.bond() - bond_cost);
+    f.save(&mut *db, a).await?;
+    crate::db::query("UPDATE equip_items SET level=$1 WHERE account_id=$2 AND slot_index=$3")
+        .bind(level + 1).bind(a).bind(slot).execute(&mut *db).await?;
+    let mut out = ring_view(db, a, slot, day).await?;
+    out["ItemResults"] = json!([used]);
+    out["LevelUp"] = json!(true);
+    Ok(out)
+}
+
+/// A won PvE battle with a married Hero in the party gives one Linh hồn tình
+/// yêu kết tinh, however many wives fought. `campaign::end_inner` calls this
+/// once per run (its `completed` flag stops a second ending from paying again).
+pub(crate) async fn battle_reward(db: &mut DbConn, s: &AppState, a: i64, party: &[i64], out: &mut Value) -> Result<()> {
+    let mut married = false;
+    for hero in party {
+        if crate::api::extensions::get(&mut *db, a, KIND, *hero).await?["Married"] == true {
+            married = true;
+            break;
+        }
+    }
+    if !married {
+        return Ok(());
+    }
+    let mut rewards = Rewards { mail_overflow: true, ..Rewards::default() };
+    item::give(&mut *db, s, a, ItemGrant { index: wedding_rings::MATERIAL, count: 1, star: 0, custom: 0 }, &mut rewards).await?;
+    let granted = item::reward_response(db, s, a, rewards).await?;
+    let added = granted["ItemResults"].as_array().cloned().unwrap_or_default();
+    if !out["ItemResults"].is_array() {
+        out["ItemResults"] = json!([]);
+    }
+    if let Some(list) = out["ItemResults"].as_array_mut() {
+        list.extend(added);
     }
     Ok(())
 }
@@ -148,6 +261,27 @@ pub async fn marry(State(s): State<AppState>, body: Bytes) -> Result<Json<Value>
     let mut tx = crate::database::begin(&s.db).await?;
     crate::postgres::lock_account(&mut *tx, a).await?;
     let out = do_marry(&mut tx, &s, a, hero(&req)?, today()).await?;
+    tx.commit().await?;
+    Ok(Json(out))
+}
+
+fn slot(req: &Request) -> Result<i64> {
+    req.text("EquipItemSlotIndex").parse().map_err(|_| ServerError::InvalidRequest("BadSlot".into()))
+}
+
+pub async fn ring_info(State(s): State<AppState>, body: Bytes) -> Result<Json<Value>> {
+    let req = Request::parse(&body)?;
+    let a = req.account(&s)?;
+    let mut db = s.db.acquire().await?;
+    Ok(Json(ring_view(&mut db, a, slot(&req)?, today()).await?))
+}
+
+pub async fn ring_level_up(State(s): State<AppState>, body: Bytes) -> Result<Json<Value>> {
+    let req = Request::parse(&body)?;
+    let a = req.account(&s)?;
+    let mut tx = crate::database::begin(&s.db).await?;
+    crate::postgres::lock_account(&mut *tx, a).await?;
+    let out = do_level_up(&mut tx, a, slot(&req)?, today()).await?;
     tx.commit().await?;
     Ok(Json(out))
 }

@@ -52,6 +52,11 @@ pub(super) async fn execute(
         return break_equipment(db, state, account, req).await;
     }
     let mut eq = equip(db, account, req.number("EquipItemSlotIndex", 0)?).await?;
+    // A wedding ring levels only through /sprk/wedding/ring_level_up; its
+    // enchant columns hold its own stats.
+    if crate::tables::wedding_rings::is(eq.item_index) {
+        return Err(rule("InvalidMaterial"));
+    }
     // Event forge levels must only advance through their event material rules.
     if n(item::data(state,eq.item_index)?,"Type")==52 {
         return Err(rule("InvalidMaterial"));

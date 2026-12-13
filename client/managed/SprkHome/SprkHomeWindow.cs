@@ -227,7 +227,7 @@ public sealed class SprkHomeWindow : SprkInnWindow
 	private void ShowFriendship()
 	{
 		friendshipBar.fillAmount = (float)state.Point / state.MaxPoint;
-		friendship.text = state.Point + "/" + state.MaxPoint;
+		friendship.text = state.Point + "/" + state.MaxPoint + (state.Married ? "  Tình nghĩa " + state.Bond : "");
 		level.text = Empty ? "" : state.LevelText;
 	}
 
@@ -467,7 +467,7 @@ public sealed class SprkHomeWindow : SprkInnWindow
 			{
 				RefuseGift("NoGifts");
 			}
-			else if (reply.Point >= reply.MaxPoint)
+			else if (reply.Point >= reply.MaxPoint && !reply.Married)
 			{
 				RefuseGift("MaxPoint");
 			}
@@ -477,7 +477,7 @@ public sealed class SprkHomeWindow : SprkInnWindow
 			}
 			else
 			{
-				MessagePopup.Open("Tặng quà", "Tặng quà tốn " + Dots(reply.GiftGold) + " vàng, +" + reply.GiftPoint + " độ thân hữu.\nCòn " + reply.GiftsLeft + "/" + reply.GiftsPerDay + " lượt hôm nay.", SendGift, delegate
+				MessagePopup.Open("Tặng quà", "Tặng quà tốn " + Dots(reply.GiftGold) + " vàng, +" + reply.GiftPoint + (reply.Married && reply.Point >= reply.MaxPoint ? " điểm tình nghĩa.\n" : " độ thân hữu.\n") + "Còn " + reply.GiftsLeft + "/" + reply.GiftsPerDay + " lượt hôm nay.", SendGift, delegate
 				{
 				});
 			}

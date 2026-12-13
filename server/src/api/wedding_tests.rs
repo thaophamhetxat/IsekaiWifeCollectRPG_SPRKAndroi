@@ -204,3 +204,230 @@ async fn the_ring_goes_only_in_slot_eleven_and_is_never_consumed() {
     assert!(extensions::material(&mut db, a, ring).await.is_err(), "never fodder");
     assert!(extensions::material(&mut db, a, gear).await.is_ok());
 }
+
+// ---- Hero Info 5A: the ring's stats, level, material and Điểm tình nghĩa ----
+
+async fn ring_stats(s: &AppState, a: i64) -> Vec<(i64, i64, i64, i64, i64, i64)> {
+    crate::db::query_as("SELECT level,star,enchant_option_index_1,enchant_option_step_1,enchant_option_index_2,enchant_option_step_2 FROM equip_items WHERE account_id=$1 AND item_index>=9910000 ORDER BY slot_index")
+        .bind(a).fetch_all(&s.db).await.unwrap()
+}
+
+fn assert_rolled(row: (i64, i64, i64, i64, i64, i64)) {
+    let (level, star, main, main_value, sub, sub_value) = row;
+    assert_eq!((level, star), (1, 0), "level 1, saved star 0");
+    let (lo, hi) = wedding_rings::MAIN_RANGE[(main - 1) as usize];
+    assert!((1..=2).contains(&main) && (i64::from(lo)..=i64::from(hi)).contains(&main_value), "{row:?}");
+    let (slo, shi) = wedding_rings::SUBS[(sub - 1) as usize];
+    assert!((1..=6).contains(&sub) && (i64::from(slo)..=i64::from(shi)).contains(&sub_value), "{row:?}");
+}
+
+async fn material(s: &AppState, a: i64) -> i64 {
+    crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2")
+        .bind(a).bind(wedding_rings::MATERIAL).fetch_one(&s.db).await.unwrap()
+}
+
+async fn married(s: &AppState, name: &str, extra: &[(i64, i64)]) -> (i64, String, i64) {
+    let mut heroes = vec![(FREY, MAX_POINT)];
+    heroes.extend_from_slice(extra);
+    let (a, key) = account(s, name, &heroes).await;
+    let mut db = s.db.acquire().await.unwrap();
+    do_propose(&mut db, a, FREY, 1).await.unwrap();
+    let v = do_marry(&mut db, s, a, FREY, 1).await.unwrap();
+    (a, key, n(&v["EquipItems"][0], "SlotIndex"))
+}
+
+#[tokio::test]
+async fn a_new_ring_has_fixed_stats_and_the_marry_reply_shows_them() {
+    let s = setup().await;
+    let (a, _) = account(&s, "ring-roll", &[(FREY, MAX_POINT)]).await;
+    let mut db = s.db.acquire().await.unwrap();
+    do_propose(&mut db, a, FREY, 1).await.unwrap();
+    let v = do_marry(&mut db, &s, a, FREY, 1).await.unwrap();
+    drop(db);
+    let rows = ring_stats(&s, a).await;
+    assert_eq!(rows.len(), 1);
+    assert_rolled(rows[0]);
+    assert_eq!((n(&v["EquipItems"][0], "Level"), n(&v["EquipItems"][0], "EnchantOptionIndex1"), n(&v["EquipItems"][0], "EnchantOptionStep2")), (1, rows[0].2, rows[0].5));
+    // Starting the server again never rerolls.
+    for _ in 0..3 {
+        adopt_rings(&s.db).await.unwrap();
+        assert_eq!(ring_stats(&s, a).await, rows);
+    }
+}
+
+/// Seria's ring from before 5A: rolled once at start, then never again.
+#[tokio::test]
+async fn an_old_ring_is_rolled_exactly_once() {
+    let s = setup().await;
+    let (a, _) = account(&s, "ring-seria", &[(55, MAX_POINT)]).await;
+    crate::db::query("INSERT INTO equip_items(account_id,item_index,created_time) VALUES($1,9910055,'2026-12-13 06:00:02')").bind(a).execute(&s.db).await.unwrap();
+    assert_eq!(ring_stats(&s, a).await, vec![(0, 0, 0, 0, 0, 0)]);
+    adopt_rings(&s.db).await.unwrap();
+    let rows = ring_stats(&s, a).await;
+    assert_eq!(rows.len(), 1);
+    assert_rolled(rows[0]);
+    for _ in 0..3 {
+        adopt_rings(&s.db).await.unwrap();
+        assert_eq!(ring_stats(&s, a).await, rows, "never rerolled or doubled");
+    }
+    let mut db = s.db.acquire().await.unwrap();
+    assert!(!roll_ring(&mut db, a, 1).await.unwrap() || ring_stats(&s, a).await == rows);
+}
+
+#[test]
+fn rolls_stay_in_range_and_cover_both_mains_and_every_sub() {
+    let mut rng = rand::rng();
+    let (mut mains, mut subs) = ([0; 2], [0; 6]);
+    for _ in 0..4000 {
+        let [main, value, sub, sub_value] = wedding_rings::roll(&mut rng);
+        let (lo, hi) = wedding_rings::MAIN_RANGE[(main - 1) as usize];
+        assert!((lo..=hi).contains(&value));
+        let (slo, shi) = wedding_rings::SUBS[(sub - 1) as usize];
+        assert!((slo..=shi).contains(&sub_value));
+        mains[(main - 1) as usize] += 1;
+        subs[(sub - 1) as usize] += 1;
+    }
+    assert!(mains.iter().all(|m| *m > 1500), "50/50: {mains:?}");
+    assert!(subs.iter().all(|c| *c > 400), "{subs:?}");
+}
+
+#[test]
+fn the_level_cost_table() {
+    use wedding_rings::cost;
+    assert_eq!((cost(0), cost(1), cost(9), cost(10), cost(19), cost(20), cost(39), cost(40), cost(49), cost(50)),
+        (None, Some((1, 50)), Some((1, 50)), Some((2, 100)), Some((2, 100)), Some((3, 150)), Some((4, 200)), Some((5, 250)), Some((5, 250)), None));
+    let total = (1..50).map(|l| cost(l).unwrap()).fold((0, 0), |t, c| (t.0 + c.0, t.1 + c.1));
+    assert_eq!(total, (149, 7_450));
+}
+
+#[tokio::test]
+async fn leveling_takes_the_material_and_the_wifes_bond_together() {
+    let s = setup().await;
+    let (a, _, slot) = married(&s, "ring-level", &[(ARTEMIA, MAX_POINT)]).await;
+    let mut db = s.db.acquire().await.unwrap();
+    let v = do_level_up(&mut db, a, slot, 1).await.unwrap();
+    assert_eq!((v["Reason"].clone(), n(&v, "Level"), n(&v, "CostMaterial"), n(&v, "CostBond")), (json!("NotEnoughBond"), 1, 1, 50));
+    // Another Hero's bond does not pay for Frey's ring.
+    let mut other = Friendship::load(&mut db, a, ARTEMIA, 1).await.unwrap();
+    other.set_bond(1000);
+    other.save(&mut db, a).await.unwrap();
+    let mut f = Friendship::load(&mut db, a, FREY, 1).await.unwrap();
+    f.set_bond(120);
+    f.save(&mut db, a).await.unwrap();
+    assert_eq!(do_level_up(&mut db, a, slot, 1).await.unwrap()["Reason"], json!("NotEnoughMaterial"));
+    drop(db);
+    crate::db::query("INSERT INTO items(account_id,item_index,count) VALUES($1,$2,3)").bind(a).bind(wedding_rings::MATERIAL).execute(&s.db).await.unwrap();
+    let mut db = s.db.acquire().await.unwrap();
+    let v = do_level_up(&mut db, a, slot, 1).await.unwrap();
+    assert_eq!((v["Reason"].clone(), n(&v, "Level"), n(&v, "Bond"), n(&v, "Material"), n(&v["EquipItem"], "Level")), (json!(""), 2, 70, 2, 2));
+    let f = Friendship::load(&mut db, a, FREY, 1).await.unwrap();
+    assert_eq!((f.point(), f.bond(), f.level_text()), (MAX_POINT, 70, "Lv.20 — Vợ".to_string()), "the title never drops");
+    assert_eq!(Friendship::load(&mut db, a, ARTEMIA, 1).await.unwrap().bond(), 1000);
+    drop(db);
+    assert_eq!(material(&s, a).await, 2);
+    // Stats never change with the level.
+    let stats = ring_stats(&s, a).await[0];
+    assert_eq!(stats.0, 2);
+    // The top level refuses and takes nothing.
+    crate::db::query("UPDATE equip_items SET level=50 WHERE account_id=$1 AND slot_index=$2").bind(a).bind(slot).execute(&s.db).await.unwrap();
+    let mut db = s.db.acquire().await.unwrap();
+    let v = do_level_up(&mut db, a, slot, 1).await.unwrap();
+    assert_eq!((v["Reason"].clone(), n(&v, "Bond"), n(&v, "Material")), (json!("MaxLevel"), 70, 2));
+    // Not a ring: an error, nothing taken.
+    drop(db);
+    let gear: i64 = crate::db::query_scalar("INSERT INTO equip_items(account_id,item_index) VALUES($1,1001) RETURNING slot_index").bind(a).fetch_one(&s.db).await.unwrap();
+    let mut db = s.db.acquire().await.unwrap();
+    assert!(do_level_up(&mut db, a, gear, 1).await.is_err());
+}
+
+#[tokio::test]
+async fn the_ring_routes_answer() {
+    let s = setup().await;
+    let (a, key, slot) = married(&s, "ring-routes", &[]).await;
+    let body = |rest: String| Bytes::from(format!("SessionKey={key}{rest}"));
+    let v = ring_info(State(s.clone()), body(format!("&EquipItemSlotIndex={slot}"))).await.unwrap().0;
+    assert_eq!((n(&v, "SprkRing"), n(&v, "HeroIndex"), n(&v, "Level"), n(&v, "MaxLevel")), (1, FREY, 1, 50));
+    crate::db::query("INSERT INTO items(account_id,item_index,count) VALUES($1,$2,1)").bind(a).bind(wedding_rings::MATERIAL).execute(&s.db).await.unwrap();
+    let mut db = s.db.acquire().await.unwrap();
+    let mut f = Friendship::load(&mut db, a, FREY, today()).await.unwrap();
+    f.set_bond(50);
+    f.save(&mut db, a).await.unwrap();
+    drop(db);
+    let v = ring_level_up(State(s.clone()), body(format!("&EquipItemSlotIndex={slot}"))).await.unwrap().0;
+    assert_eq!((v["Reason"].clone(), n(&v, "Level"), n(&v, "Bond"), n(&v, "Material")), (json!(""), 2, 0, 0));
+    assert!(ring_info(State(s.clone()), body("".into())).await.is_err());
+}
+
+#[tokio::test]
+async fn a_wifes_points_past_the_maximum_become_bond() {
+    let s = setup().await;
+    let (a, key, _) = married(&s, "ring-bond", &[(ARTEMIA, MAX_POINT)]).await;
+    let mut db = s.db.acquire().await.unwrap();
+    extensions::put(&mut db, a, KIND, 0, &json!({"HeroIndex": FREY})).await.unwrap();
+    drop(db);
+    let body = || Bytes::from(format!("SessionKey={key}"));
+    let v = crate::api::home::greet(State(s.clone()), body()).await.unwrap().0;
+    assert_eq!((n(&v, "Point"), n(&v, "Added"), n(&v, "Bond"), v["Married"].clone()), (MAX_POINT, 10, 10, json!(true)));
+    // A wife at the maximum may still be given gifts: they go to the bond.
+    crate::db::query("UPDATE user_info SET gold=1000000 WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
+    let v = crate::api::home::gift(State(s.clone()), body()).await.unwrap().0;
+    assert_eq!((v["Reason"].clone(), n(&v, "Bond")), (json!(""), 60));
+    // Not married: the points stop at the maximum and no bond is kept.
+    let mut db = s.db.acquire().await.unwrap();
+    extensions::put(&mut db, a, KIND, 0, &json!({"HeroIndex": ARTEMIA})).await.unwrap();
+    drop(db);
+    let v = crate::api::home::greet(State(s.clone()), body()).await.unwrap().0;
+    assert_eq!((n(&v, "Point"), n(&v, "Added"), n(&v, "Bond")), (MAX_POINT, 0, 0));
+    assert_eq!(crate::api::home::gift(State(s.clone()), body()).await.unwrap().0["Reason"], json!("MaxPoint"));
+}
+
+#[tokio::test]
+async fn a_won_battle_with_a_wife_gives_one_crystal() {
+    let s = setup().await;
+    let (a, _, _) = married(&s, "ring-drop", &[(ARTEMIA, MAX_POINT), (KASEL, 0)]).await;
+    let mut db = s.db.acquire().await.unwrap();
+    let mut out = json!({"ItemResults": [{"ItemIndex": 1}]});
+    battle_reward(&mut db, &s, a, &[KASEL, ARTEMIA], &mut out).await.unwrap();
+    assert_eq!(out["ItemResults"].as_array().unwrap().len(), 1, "no wife, nothing");
+    // Two wives in the party still give one.
+    do_propose(&mut db, a, ARTEMIA, 1).await.unwrap();
+    do_marry(&mut db, &s, a, ARTEMIA, 1).await.unwrap();
+    battle_reward(&mut db, &s, a, &[KASEL, FREY, ARTEMIA], &mut out).await.unwrap();
+    let items = out["ItemResults"].as_array().unwrap();
+    assert_eq!((items.len(), n(&items[1], "ItemIndex"), n(&items[1], "NewCount")), (2, i64::from(wedding_rings::MATERIAL), 1));
+    drop(db);
+    assert_eq!(material(&s, a).await, 1);
+}
+
+#[tokio::test]
+async fn the_material_is_a_known_item_that_cannot_be_sold() {
+    let s = setup().await;
+    let item = &s.tables.inventory.items[&wedding_rings::MATERIAL];
+    assert_eq!((item["Code"].clone(), n(item, "Type"), item["NotForSale"].clone(), item["Breakable"].clone()), (json!("SPRK_LOVE_CRYSTAL"), 14, json!(true), json!(false)));
+}
+
+/// The client's ring code: same material, level cap, cost table and stat codes, and its
+/// kin table covers exactly the 63 women of HomeHeroes.json.
+#[test]
+fn the_client_ring_matches_the_server() {
+    let ring = include_str!("../../../client/managed/Assembly-CSharp/SprkWeddingRing.cs");
+    let panel = include_str!("../../../client/managed/Assembly-CSharp/SprkRingPanel.cs");
+    assert!(ring.contains(&format!("Material = {};", wedding_rings::MATERIAL)));
+    assert!(ring.contains(&format!("MaxLevel = {};", wedding_rings::MAX_LEVEL)));
+    assert!(ring.contains(&format!("MainAtk = {};", wedding_rings::MAIN_ATK)) && ring.contains(&format!("MainHp = {};", wedding_rings::MAIN_HP)));
+    assert!(panel.contains("int tier = level / 10 + 1;") && panel.contains("bond = 50 * tier;"));
+    let digits = |s: &str| -> Vec<i64> {
+        s.split(|c: char| !c.is_ascii_digit()).filter(|t| !t.is_empty()).map(|t| t.parse().unwrap()).collect()
+    };
+    let kins = ring.split("Kins = new Dictionary<int, Kin>").nth(1).unwrap().split("};").next().unwrap();
+    let mut heroes: Vec<i64> = kins.lines().flat_map(|l| l.split("},").map(|p| p.trim_start_matches(|c: char| c == ' ' || c == '\t' || c == '{').split(',').next().unwrap_or("").trim().to_string())).filter_map(|t| t.parse().ok()).collect();
+    assert_eq!(heroes.len(), 27);
+    let humans = ring.split("Humans = new int[36]").nth(1).unwrap().split("};").next().unwrap();
+    heroes.extend(digits(humans));
+    heroes.sort();
+    let women: Vec<Value> = serde_json::from_str(include_str!("../../tables/HomeHeroes.json")).unwrap();
+    let mut women: Vec<i64> = women.iter().filter(|h| h["Gender"] == "FEMALE").map(|h| n(h, "HeroIndex")).collect();
+    women.sort();
+    assert_eq!(women.len(), 63);
+    assert_eq!(heroes, women);
+}

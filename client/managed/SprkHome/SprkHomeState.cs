@@ -38,6 +38,11 @@ internal sealed class SprkHomeState
 	/// <summary>The account's gold after a gift; -1 in other replies.</summary>
 	public readonly long Gold;
 
+	public readonly bool Married;
+
+	/// <summary>A wife's Điểm tình nghĩa: what she earned past MaxPoint, spent on her ring (server home.rs).</summary>
+	public readonly int Bond;
+
 	public SprkHomeState(IDictionary reply)
 	{
 		Hero = Int(reply, "HeroIndex");
@@ -60,6 +65,8 @@ internal sealed class SprkHomeState
 		LevelUp = Has(reply, "LevelUp") && Convert.ToBoolean(reply["LevelUp"]);
 		Reason = Text(reply, "Reason");
 		Gold = Has(reply, "Gold") ? Convert.ToInt64(reply["Gold"]) : -1L;
+		Married = Has(reply, "Married") && Convert.ToBoolean(reply["Married"]);
+		Bond = Int(reply, "Bond");
 	}
 
 	/// <summary>"Lv.6 — Crush đơn phương"; below the first level there is no title yet.</summary>

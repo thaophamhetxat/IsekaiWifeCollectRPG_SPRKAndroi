@@ -8,7 +8,7 @@
 //! `{"HeroIndex": n}`, idx = a Hero's index = `{"Point", "Day", "Greeted",
 //! "Talks", "Gifts"}`. The last three are that `Day`'s and count as zero on any
 //! other day. `wedding.rs` adds `Fiancee` to the first and `Married` and
-//! `MarriedDay` to a wife's. The day is the game clock's, so it changes at 00:00 in Vietnam
+//! `MarriedDay` to a wife's, and `Bond` (Điểm tình nghĩa) once she earns past the maximum. The day is the game clock's, so it changes at 00:00 in Vietnam
 //! where `utc_offset_hours` is 7 (the offline game).
 use crate::api::{inventory::item::n, system::request::Request};
 use crate::database::DbConn;
@@ -136,11 +136,26 @@ impl Friendship {
             l => format!("Lv.{l} — {}", LEVELS[l - 1].1),
         }
     }
-    /// Returns what was really added: the points stop at the maximum.
+    /// The wife's Điểm tình nghĩa: what she earned past MAX_POINT, spent on
+    /// raising the ring she gave (wedding.rs). Spending it never lowers `Point`,
+    /// so the title stays "Vợ".
+    pub(super) fn bond(&self) -> i64 {
+        n(&self.state, "Bond")
+    }
+    pub(super) fn set_bond(&mut self, bond: i64) {
+        self.state["Bond"] = json!(bond.max(0));
+    }
+    /// Returns what was really added: the points stop at the maximum, and a
+    /// wife's go on into her Điểm tình nghĩa.
     fn add(&mut self, points: i64) -> i64 {
         let before = self.point();
         let after = (before + points).min(MAX_POINT).max(before);
         self.state["Point"] = json!(after);
+        let over = (before + points - after).max(0);
+        if self.married() && over > 0 {
+            self.set_bond(self.bond() + over);
+            return after - before + over;
+        }
         after - before
     }
 }
@@ -192,6 +207,8 @@ fn show(out: &mut Value, f: &Friendship) {
     out["GiftsPerDay"] = json!(GIFTS_PER_DAY);
     out["GiftGold"] = json!(GIFT_GOLD);
     out["GiftPoint"] = json!(GIFT_POINT);
+    out["Married"] = json!(f.married());
+    out["Bond"] = json!(f.bond());
 }
 
 enum Action {
@@ -226,7 +243,7 @@ async fn act(db: &mut DbConn, a: i64, action: Action, day: i64) -> Result<Value>
         }
         Action::Gift if f.gifts_left() == 0 => reason = "NoGifts",
         // A gift that could not add anything is not sold.
-        Action::Gift if f.point() >= MAX_POINT => reason = "MaxPoint",
+        Action::Gift if f.point() >= MAX_POINT && !f.married() => reason = "MaxPoint",
         Action::Gift => {
             let held = crate::api::battle::entry_costs::held(&mut *db, a, "Currency", 3).await?;
             let paid = crate::db::query("UPDATE user_info SET gold=gold-$1 WHERE account_id=$2 AND gold-$3>=$1")

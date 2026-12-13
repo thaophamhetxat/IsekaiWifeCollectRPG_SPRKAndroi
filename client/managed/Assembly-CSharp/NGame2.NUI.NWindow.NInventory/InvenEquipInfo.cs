@@ -199,6 +199,7 @@ public class InvenEquipInfo : HeroEquipInfo
 
 	protected override void SetupEquipState()
 	{
+		SprkRingPanel.Bind(this, UpgradeButton, (EquipItemData != null && EquipItemData.PartType == EquipPartType.Ring) ? EquipItemInfo : null, Refresh);
 		UIHelper.EnableGameObject(MoveButton, _inventoryMode);
 		UIHelper.EnableGameObject(LabelEquip, !EquipItemInfo.IsEquipped);
 		UIHelper.EnableGameObject(LabelUnEquip, EquipItemInfo.IsEquipped);
@@ -228,11 +229,9 @@ public class InvenEquipInfo : HeroEquipInfo
 			UIHelper.EnableGameObject(SellButton, enable: false);
 			UIHelper.EnableGameObject(MoveButton, enable: false);
 			UIHelper.EnableGameObject(Button_Keep, enable: false);
-			if (_inventoryMode)
-			{
-				UIHelper.EnableGameObject(UpgradeButton, enable: false);
-				UIHelper.EnableGameObject(UpgradeButtonTween, enable: false);
-			}
+			// Its upgrade button raises the ring's level (SprkRingPanel).
+			UIHelper.EnableGameObject(UpgradeButton, enable: true);
+			UIHelper.EnableGameObject(UpgradeButtonTween, enable: false);
 		}
 	}
 

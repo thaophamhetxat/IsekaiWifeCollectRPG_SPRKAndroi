@@ -196,6 +196,10 @@ public class ItemBaseData : IDataKeySelector<int>
 
 	private string BuildLocalize_Name()
 	{
+		if (SprkWeddingRing.IsMaterial(Index))
+		{
+			return SprkWeddingRing.MaterialName;
+		}
 		if (SprkWeddingRing.Is(Index))
 		{
 			return SprkWeddingRing.Name(Index);
@@ -206,6 +210,10 @@ public class ItemBaseData : IDataKeySelector<int>
 
 	private string BuildLocalize_Description()
 	{
+		if (SprkWeddingRing.IsMaterial(Index))
+		{
+			return SprkWeddingRing.MaterialDescription;
+		}
 		if (SprkWeddingRing.Is(Index))
 		{
 			return SprkWeddingRing.Description(Index);
@@ -216,6 +224,10 @@ public class ItemBaseData : IDataKeySelector<int>
 
 	private string BuildLocalize_Description2()
 	{
+		if (SprkWeddingRing.IsMaterial(Index))
+		{
+			return SprkWeddingRing.MaterialDescription;
+		}
 		if (SprkWeddingRing.Is(Index))
 		{
 			return SprkWeddingRing.Description(Index);

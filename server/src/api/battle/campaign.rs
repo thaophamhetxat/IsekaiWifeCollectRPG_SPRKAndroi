@@ -571,6 +571,10 @@ async fn end_inner(
     } else {
         item::success()
     };
+    // Linh hồn tình yêu kết tinh: a won battle the player fought with a wife.
+    if completed && entry["ServiceOwned"] != true {
+        crate::api::wedding::battle_reward(db, s, a, &party, &mut out).await?;
+    }
     dungeons::finish(
         db,
         s,

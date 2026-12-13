@@ -29,7 +29,21 @@ public class EquipItemInfo : IAccountAttrKey<int>, IItemInfo
 
 	public int ItemIndex { get; set; }
 
-	public int Star { get; set; }
+	private int _star;
+
+	/// <summary>SPRK: a wedding ring's stars come from its level (a star every 10); its
+	/// saved star stays 0 (server wedding_rings.rs).</summary>
+	public int Star
+	{
+		get
+		{
+			return SprkWeddingRing.Is(ItemIndex) ? SprkWeddingRing.StarOfLevel(SprkWeddingRing.Level(this)) : _star;
+		}
+		set
+		{
+			_star = value;
+		}
+	}
 
 	public int Level { get; set; }
 
