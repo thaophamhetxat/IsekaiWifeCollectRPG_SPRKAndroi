@@ -4244,3 +4244,17 @@ async fn campaign_entry_checks_party_ownership_in_one_statement() {
     assert_eq!(refused["Result"], "Fail", "{refused}");
     assert_eq!(call(&s, &u, "campaign/begin_campaign", ENTRY).await["Result"], "Success");
 }
+
+/// Hero Info 3B: special-battle Hero snapshots carry the ring (position 11).
+#[tokio::test]
+async fn special_battle_hero_carries_ring_slot_eleven() {
+    let (s, u) = setup().await;
+    let a = account(&u);
+    let mut db = s.db.acquire().await.unwrap();
+    assert!(special::cached_hero(&mut db, a, 1).await.unwrap()["EquipItemInfo11"].is_null());
+    let ring = crate::db::query_scalar::<i64>("INSERT INTO equip_items(account_id,item_index) VALUES($1,50001) RETURNING slot_index").bind(a).fetch_one(&mut *db).await.unwrap();
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_11=$1 WHERE account_id=$2 AND hero_index=$3").bind(ring).bind(a).bind(1).execute(&mut *db).await.unwrap();
+    let hero = special::cached_hero(&mut db, a, 1).await.unwrap();
+    assert_eq!(hero["EquipItemInfo11"]["SlotIndex"], ring);
+    assert_eq!(hero["EquipItemInfo11"]["ItemIndex"], 50001);
+}

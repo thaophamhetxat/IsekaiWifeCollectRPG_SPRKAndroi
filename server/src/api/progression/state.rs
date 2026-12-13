@@ -484,7 +484,7 @@ impl View {
                 let (old, new) = (by_index(&d.heroes), by_index(&heroes));
                 changed.heroes = old.keys().chain(new.keys()).filter(|k| old.get(*k) != new.get(*k)).copied().collect();
                 changed.mask |= HEROES;
-                d.equipped_slots = heroes.iter().flat_map(|h|(1..=10).map(move |part|n(h,&format!("EquipItemSlotIndex{part}"))))
+                d.equipped_slots = heroes.iter().flat_map(|h|(1..=crate::models::hero::EQUIP_PARTS as i64).map(move |part|n(h,&format!("EquipItemSlotIndex{part}"))))
                     .filter(|slot|*slot>0).collect();
                 d.heroes = heroes;
             }
@@ -894,7 +894,7 @@ impl View {
                 .heroes()
                 .iter()
                 .map(|h| {
-                    (1..=10)
+                    (1..=crate::models::hero::EQUIP_PARTS as i64)
                         .filter(|i| n(h, &format!("EquipItemSlotIndex{i}")) > 0)
                         .count() as i64
                 })

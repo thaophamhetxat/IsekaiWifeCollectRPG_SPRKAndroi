@@ -697,3 +697,27 @@ async fn honor_tickets_recharge_like_victory_at_double_the_ruby_price() {
     let stored:i64=crate::db::query_scalar("SELECT sword2 FROM user_info WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap();
     assert_eq!(stored,0);
 }
+
+/// Hero Info 3B: the team snapshot taken at battle entry keeps the ring, and
+/// the battle service's Hero info rebuilds EquipItemInfo11 from it.
+#[tokio::test]
+async fn team_snapshot_and_battle_hero_info_carry_ring_slot_eleven() {
+    let (s, u) = setup().await;
+    let a = aid(&u);
+    let ring = crate::db::query_scalar::<i64>("INSERT INTO equip_items(account_id,item_index) VALUES($1,50001) RETURNING slot_index").bind(a).fetch_one(&s.db).await.unwrap();
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_11=$1 WHERE account_id=$2 AND hero_index=$3").bind(ring).bind(a).bind(1).execute(&s.db).await.unwrap();
+    let mut db = s.db.acquire().await.unwrap();
+    let snap = records::snapshot(&mut db, a, &[1]).await.unwrap();
+    drop(db);
+    assert_eq!(snap["Heroes"][0]["EquipItemSlotIndex11"], ring);
+    assert!(snap["EquipItems"].as_array().unwrap().iter().any(|e| n(e, "SlotIndex") == ring), "{snap}");
+    let begin = battle(&s, &u, "campaign/begin_campaign", ENTRY).await;
+    ok(&begin);
+    let id = begin["RunId"].as_str().unwrap();
+    let info = execute_request(&s, "internal/b2g_get_hero_info", &headers(id),
+        Bytes::from(format!("AccountId={a}&ChapterIndex=1&DungeonIndex=1&DungeonDifficulty=1&HeroIndices=[1]")))
+        .await.unwrap();
+    let hero = &info["HeroInfos"][0];
+    assert_eq!(hero["EquipItemInfo11"]["SlotIndex"], ring, "{info}");
+    assert_eq!(hero["EquipItemInfo11"]["ItemIndex"], 50001);
+}

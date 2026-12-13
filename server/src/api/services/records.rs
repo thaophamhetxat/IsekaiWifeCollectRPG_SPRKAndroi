@@ -157,7 +157,7 @@ pub(crate) async fn snapshot(db: &mut DbConn, a: i64, party: &[i64]) -> Result<V
     let mut seen = BTreeSet::new();
     for (h, options) in hs.iter_mut().zip(options) {
         h["PunishmentRuneOptionInfos"] = options;
-        for part in 1..=10 {
+        for part in 1..=crate::models::hero::EQUIP_PARTS as i64 {
             let slot = n(h, &format!("EquipItemSlotIndex{part}"));
             if slot > 0 && seen.insert(slot) { slots.push(slot); }
         }

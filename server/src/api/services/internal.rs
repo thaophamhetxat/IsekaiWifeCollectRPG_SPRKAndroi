@@ -308,7 +308,7 @@ pub(super) async fn execute(
                         .and_then(|v| v.iter().find(|v| n(v, "HeroIndex") == id))
                         .cloned()
                         .ok_or_else(|| rule("Fail"))?;
-                    for part in 1..=10 {
+                    for part in 1..=crate::models::hero::EQUIP_PARTS as i64 {
                         let slot = n(&hero, &format!("EquipItemSlotIndex{part}"));
                         hero[format!("EquipItemInfo{part}")] = entry["DeckSnapshot"]["EquipItems"]
                             .as_array()

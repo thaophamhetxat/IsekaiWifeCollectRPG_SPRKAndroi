@@ -372,3 +372,19 @@ async fn mission_rules_god_king_trial_goal_counts_trials_not_substories() {
     action(&s,a,"ClearDungeon",100001,1,2).await;
     assert_eq!(view(&s,a).await.quest(&s,quest(&s,10931)),2);
 }
+
+/// Hero Info 3B: a ring worn in position 11 is worn gear for WearEquip and
+/// for the equipped-slot list.
+#[tokio::test]
+async fn wear_equip_counts_the_ring_slot_eleven() {
+    let (s, u) = setup().await;
+    let a = u.user_info.account_id;
+    let row = json!({"Kind":"WearEquip","StateValue":[1]});
+    let before = view(&s, a).await.quest(&s, &row);
+    let ring = crate::db::query_scalar::<i64>("INSERT INTO equip_items(account_id,item_index) VALUES($1,50001) RETURNING slot_index").bind(a).fetch_one(&s.db).await.unwrap();
+    assert!(!view(&s, a).await.equipped_slots().contains(&ring));
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_11=$1 WHERE account_id=$2 AND hero_index=$3").bind(ring).bind(a).bind(1).execute(&s.db).await.unwrap();
+    let v = view(&s, a).await;
+    assert_eq!(v.quest(&s, &row), before + 1);
+    assert!(v.equipped_slots().contains(&ring));
+}

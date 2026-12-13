@@ -125,7 +125,7 @@ fn eclipse_hero_string(heroes: &[i64]) -> String {
 }
 pub(super) async fn cached_hero(db: &mut DbConn, a: i64, id: i32) -> Result<Value> {
     let mut hero = hero::info(db, a, id).await?;
-    for part in 1..=10 {
+    for part in 1..=crate::models::hero::EQUIP_PARTS as i64 {
         let slot = n(&hero, &format!("EquipItemSlotIndex{part}"));
         let item = crate::db::query("SELECT * FROM equip_items WHERE account_id=$1 AND slot_index=$2")
             .bind(a)

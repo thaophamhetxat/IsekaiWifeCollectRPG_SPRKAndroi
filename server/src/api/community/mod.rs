@@ -427,15 +427,15 @@ async fn rewards(
 }
 pub(crate) async fn cached_hero(db: &mut DbConn, a: i64, id: i64) -> Result<Value> {
     let mut h = hero::info(db, a, id as i32).await?;
-    // All ten equipped pieces in one statement: snapshots run per Hero, and
+    // All equipped pieces (1-10 native, 11 the ring) in one statement: snapshots run per Hero, and
     // Honor/inspection build up to ~200 of them in one transaction.
-    let slots: Vec<i64> = (1..=10).map(|part| n(&h, &format!("EquipItemSlotIndex{part}"))).collect();
+    let slots: Vec<i64> = (1..=crate::models::hero::EQUIP_PARTS as i64).map(|part| n(&h, &format!("EquipItemSlotIndex{part}"))).collect();
     let rows = crate::db::query("SELECT * FROM equip_items WHERE account_id=$1 AND slot_index IN (SELECT value FROM json_each($2))")
         .bind(a)
         .bind(json!(slots).to_string())
         .fetch_all(&mut *db)
         .await?;
-    for (part, slot) in (1..=10).zip(slots) {
+    for (part, slot) in (1..=crate::models::hero::EQUIP_PARTS as i64).zip(slots) {
         let r = rows.iter().find(|r| r.get::<i64, _>("slot_index") == slot);
         h[format!("EquipItemInfo{part}")] = r
             .map(|r| json!(crate::models::equip::EquipItemInfo::from_row(r)))

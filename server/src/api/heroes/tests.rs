@@ -2275,3 +2275,33 @@ async fn applying_a_preset_moves_gear_back_and_reports_every_removed_piece() {
     let heroes=out["Heroes"].as_array().unwrap();
     assert_eq!(heroes.iter().find(|h|h["HeroIndex"]==1).unwrap()["EquipItemSlotIndex1"],x);
 }
+
+/// Hero Info 3B: a whole-roster preset keeps ten positions; applying it never
+/// takes off the ring worn in position 11.
+#[tokio::test]
+async fn hero_preset_apply_keeps_the_ring_in_slot_eleven() {
+    let (s, u) = setup().await;
+    let a = u.user_info.account_id;
+    let free = s.tables.hero_shop.preset_slots.iter().find(|(_, v)| v["IsPaid"] == false).unwrap().0.clone();
+    let gear = crate::db::query_scalar::<i64>("INSERT INTO equip_items(account_id,item_index) VALUES($1,50001) RETURNING slot_index").bind(a).fetch_one(&s.db).await.unwrap();
+    let ring = crate::db::query_scalar::<i64>("INSERT INTO equip_items(account_id,item_index) VALUES($1,50001) RETURNING slot_index").bind(a).fetch_one(&s.db).await.unwrap();
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_1=$1 WHERE account_id=$2 AND hero_index=1")
+        .bind(gear).bind(a).execute(&s.db).await.unwrap();
+    assert_eq!(hero::add_hero_storage_slot(State(s.clone()), form(&u, &format!("StorageKey={free}"))).await.unwrap().0["Result"], "Success");
+    let saved: String = crate::db::query_scalar("SELECT data FROM hero_presets WHERE account_id=$1 AND storage_key=$2")
+        .bind(a).bind(free.to_string()).fetch_one(&s.db).await.unwrap();
+    assert!(serde_json::from_str::<Value>(&saved).unwrap().as_array().unwrap().iter()
+        .all(|p| p["EquipItemSlotIndex"].as_array().unwrap().len() == 10), "a preset saved the ring position");
+    // Change gear so the preset rewrites Hero 1, then wear the ring.
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_1=0 WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_11=$1 WHERE account_id=$2 AND hero_index=$3").bind(ring).bind(a).bind(1).execute(&s.db).await.unwrap();
+    let out = hero::set_hero_storage_slot(State(s.clone()), form(&u, &format!("StorageKey={free}"))).await.unwrap().0;
+    assert_eq!(out["Result"], "Success");
+    assert!(!out["UnEquippedSlotIndices"].as_array().unwrap().contains(&serde_json::json!(ring)), "{out}");
+    let h = get(&s, &u, 1).await;
+    assert_eq!(h["EquipItemSlotIndex1"], gear);
+    assert_eq!(h["EquipItemSlotIndex11"], ring);
+    let kept: i64 = crate::db::query_scalar("SELECT count(*) FROM equip_items WHERE account_id=$1 AND slot_index=$2")
+        .bind(a).bind(ring).fetch_one(&s.db).await.unwrap();
+    assert_eq!(kept, 1);
+}

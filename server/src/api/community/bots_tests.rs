@@ -309,3 +309,31 @@ async fn upgrade_copy_of_existing_database() {
         for line in crate::db::query_scalar::<String>(sqlx::AssertSqlSafe(sql)).fetch_all(&s.db).await.unwrap() { println!("{line}"); }
     }
 }
+
+/// Hero Info 3B: bot gear works on positions 1-4 only; a piece in position
+/// 11 is neither replaced nor deleted, and the gear score ignores it.
+#[tokio::test]
+async fn bot_gear_leaves_ring_slot_eleven_alone() {
+    let s = setup().await;
+    player(&s, "bots-ring", 6, 50).await;
+    daily(&s).await.unwrap();
+    let (a, hero): (i64, i64) = crate::db::query_as("SELECT h.account_id,h.hero_index FROM heroes h JOIN bot_accounts b ON b.account_id=h.account_id ORDER BY h.account_id,h.hero_index LIMIT 1")
+        .fetch_one(&s.db).await.unwrap();
+    let ring = crate::db::query_scalar::<i64>("INSERT INTO equip_items(account_id,item_index) VALUES($1,50001) RETURNING slot_index").bind(a).fetch_one(&s.db).await.unwrap();
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_11=$1 WHERE account_id=$2 AND hero_index=$3").bind(ring).bind(a).bind(hero).execute(&s.db).await.unwrap();
+    let worn = bot_gear_rows(&s).await;
+    let gear = bot_gear::Gear::load(&s);
+    let mut db = s.db.acquire().await.unwrap();
+    let score = bot_gear::hero_score(&mut db, &gear, a, hero).await.unwrap();
+    for account in 900_001..=900_099 { put(&mut db, account, "bot_gear", 0, &json!({"Day": 0, "Version": 0})).await.unwrap(); }
+    drop(db);
+    daily(&s).await.unwrap();
+    assert_eq!(bot_gear_rows(&s).await, worn);
+    let mut db = s.db.acquire().await.unwrap();
+    assert_eq!(bot_gear::hero_score(&mut db, &gear, a, hero).await.unwrap(), score);
+    let slot: i64 = crate::db::query_scalar("SELECT equip_item_slot_index_11 FROM heroes WHERE account_id=$1 AND hero_index=$2")
+        .bind(a).bind(hero).fetch_one(&mut *db).await.unwrap();
+    assert_eq!(slot, ring);
+    drop(db);
+    assert_eq!(scalar(&s, &format!("SELECT count(*) FROM equip_items WHERE slot_index={ring}")).await, 1);
+}

@@ -909,3 +909,25 @@ async fn arena_ranks_are_zero_based_and_pages_keep_first_player() {
     let registered = call(&s, &second, "match/register_match", "ArenaType=Normal&HeroIndices=1&LeaderHeroIndex=1").await;
     assert_eq!(registered["AccountInfo"]["Rank"], 1);
 }
+
+/// Hero Info 3B: Honor/inspection snapshots carry position 11 (wedding ring)
+/// as EquipItemInfo11; an empty ring position stays null like other parts.
+#[tokio::test]
+async fn cached_hero_snapshot_carries_ring_slot_eleven() {
+    let s = setup().await;
+    let u = login(&s, "ring-snapshot").await;
+    let a = n(&u["UserInfo"], "AccountId");
+    let mut db = s.db.acquire().await.unwrap();
+    let empty = cached_hero(&mut db, a, 1).await.unwrap();
+    assert!(empty["EquipItemInfo11"].is_null(), "{}", empty["EquipItemInfo11"]);
+    let ring = crate::db::query_scalar::<i64>("INSERT INTO equip_items(account_id,item_index) VALUES($1,50001) RETURNING slot_index").bind(a).fetch_one(&mut *db).await.unwrap();
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_11=$1 WHERE account_id=$2 AND hero_index=$3").bind(ring).bind(a).bind(1).execute(&mut *db).await.unwrap();
+    let hero = cached_hero(&mut db, a, 1).await.unwrap();
+    assert_eq!(hero["EquipItemSlotIndex11"], ring);
+    assert_eq!(hero["EquipItemInfo11"]["SlotIndex"], ring);
+    assert_eq!(hero["EquipItemInfo11"]["ItemIndex"], 50001);
+    for part in 1..=10 {
+        let key = format!("EquipItemInfo{part}");
+        assert_eq!(hero[&key], empty[&key], "{key} changed");
+    }
+}
