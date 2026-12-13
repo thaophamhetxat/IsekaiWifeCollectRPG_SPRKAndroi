@@ -293,11 +293,14 @@ public class PvpLoading : MonoBehaviour, IGlobalWindow
 			InitGuildArenaLayout(playerInfo, name, teamType, guildInfo, guildArenaScoreInfo);
 			return;
 		}
-		UIHelper.EnableGameObject(playerInfo.RankingRoot, duelType == MatchDuelType.Arena && SingletonUpdater<MatchManager>.instance.ArenaType != MatchArenaType.BanPick);
-		UIHelper.EnableGameObject(playerInfo.RecordRoot, duelType == MatchDuelType.Friendly || SingletonUpdater<MatchManager>.instance.ArenaType == MatchArenaType.BanPick);
-		UIHelper.EnableGameObject(playerInfo.SuccessiveWinRoot, duelType == MatchDuelType.Arena && SingletonUpdater<MatchManager>.instance.ArenaType == MatchArenaType.BanPick);
-		UIHelper.EnableGameObject(playerInfo.WinPercentageRoot, duelType == MatchDuelType.Arena && SingletonUpdater<MatchManager>.instance.ArenaType != MatchArenaType.BanPick);
-		if (duelType == MatchDuelType.Friendly || SingletonUpdater<MatchManager>.instance.ArenaType == MatchArenaType.BanPick)
+		// SPRK: every Arena match (Victory, Honor, Solo) shows rank and win rate.
+		bool ranked = duelType == MatchDuelType.Arena;
+		UIHelper.EnableGameObject(playerInfo.RankingRoot, ranked);
+		UIHelper.EnableGameObject(playerInfo.RecordRoot, !ranked && duelType == MatchDuelType.Friendly);
+		UIHelper.EnableGameObject(playerInfo.SuccessiveWinRoot, enable: false);
+		UIHelper.EnableGameObject(playerInfo.WinPercentageRoot, ranked);
+		SprkArenaSolo.LabelVs(playerInfo.RankingRoot, playerInfo.RankLabel);
+		if (!ranked && duelType == MatchDuelType.Friendly)
 		{
 			string stringDirect = LocalizationManager.GetStringDirect("DUEL_BATTLE_WIN_LOSE", seasonWin, seasonLose);
 			UIHelper.SetLabelText(playerInfo.RecordLabel, stringDirect);
@@ -310,8 +313,9 @@ public class PvpLoading : MonoBehaviour, IGlobalWindow
 		UIHelper.EnableGameObject(playerInfo.Root, enable: true);
 		UIHelper.SetLabelText(playerInfo.WinPercentageLabel, (winPercentage >= 0) ? winPercentage.ToString() : "-");
 		UIHelper.SetLabelText(playerInfo.NameLabel, name);
-		UIHelper.EnableGameObject(playerInfo.OnlineObject, isOnline);
-		UIHelper.EnableGameObject(playerInfo.OfflineObject, !isOnline);
+		// SPRK: every opponent is a bot; no online/offline mark.
+		UIHelper.EnableGameObject(playerInfo.OnlineObject, enable: false);
+		UIHelper.EnableGameObject(playerInfo.OfflineObject, enable: false);
 		MatchArenaType arenaType = SingletonUpdater<MatchManager>.instance.ArenaType;
 		if (arenaType == MatchArenaType.BanPick)
 		{

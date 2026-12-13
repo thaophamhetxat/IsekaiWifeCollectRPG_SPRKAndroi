@@ -48,6 +48,8 @@ public class PvpResultScoreInfo
 		UIHelper.SetLabelText(Label_TierRankDiff, ((num2 >= 0) ? "(+" : "(") + num2 + ")");
 		UIHelper.SetLabelColor(Label_MatchScoreDiff, (matchScoreDiff >= 0) ? WinLabelColor : LoseLabelColor);
 		UIHelper.SetLabelColor(Label_TierRankDiff, (num2 >= 0) ? WinLabelColor : LoseLabelColor);
+		// SPRK: the 100-player tier beside the rank.
+		SprkRank100.TierBeside(Label_TierRankDiff, SprkRank100.TierOf(visualTierRank.Value, arenaType));
 		if (tierData != null)
 		{
 			_tierIconComponent = MyMatchTierIconComponent.PrefabAuto.Factory.Create(TierIconRoot);

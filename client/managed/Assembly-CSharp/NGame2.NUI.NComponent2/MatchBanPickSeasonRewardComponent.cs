@@ -157,6 +157,7 @@ public class MatchBanPickSeasonRewardComponent : LinkFactoryComponent, InitOnCre
 				}
 				TierIconSprite.Select(globalBanpickTier.ToString());
 				UIHelper.EnableGameObject(TierNumSprite, enable: false);
+				ShowSprkTier(visualTierRank.Value);
 			}
 			else
 			{
@@ -166,6 +167,7 @@ public class MatchBanPickSeasonRewardComponent : LinkFactoryComponent, InitOnCre
 					// Ranks 2-5 share the runner-up's booster.
 					globalBanpickTier = GlobalBanPickTierRewardDataContainer.GlobalBanpickTier.Ranker_2rd;
 				}
+				ShowSprkTier(visualTierRank.Value);
 			}
 		}
 		else if (globalBanpickTier <= GlobalBanPickTierRewardDataContainer.GlobalBanpickTier.Master && globalBanpickTier >= GlobalBanPickTierRewardDataContainer.GlobalBanpickTier.Platinum)
@@ -250,6 +252,22 @@ public class MatchBanPickSeasonRewardComponent : LinkFactoryComponent, InitOnCre
 			_currencyIconComponentList.Add(currencyIconComponent);
 		}
 		IconPostion.RepositionGrid();
+	}
+
+	/// <summary>SPRK: a 100-player tier's badge, without the old tier number.</summary>
+	private void ShowSprkTier(int rank)
+	{
+		int tier = SprkRank100.TierOf(rank);
+		if (tier >= 0)
+		{
+			TierIconSprite.Select((tier == 0) ? "Champion" : SprkRank100.TierBadges[tier].ToString());
+			UIHelper.EnableGameObject(TierNumSprite, enable: false);
+			if (Label_Rank != null)
+			{
+				SprkRank100.Bracket b = SprkRank100.Brackets[tier];
+				Label_Rank.text = SprkRank100.TierNames[tier] + "\nHạng " + ((b.Min == b.Max) ? b.Min.ToString() : (b.Min + "-" + b.Max));
+			}
+		}
 	}
 
 	void ItemIconComponent.Listener.OnClick(ItemIconComponent itemIconComponent)

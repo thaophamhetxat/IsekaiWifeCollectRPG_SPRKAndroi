@@ -1,3 +1,4 @@
+using System;
 using NGame2.NContentsDefine;
 using NNguiExtension;
 using NShared;
@@ -40,6 +41,10 @@ public class MatchTierIconComponent : LinkFactoryComponent
 
 	private MatchArenaType _arenaType;
 
+	/// <summary>SPRK: the 100-player board tier (SprkRank100) the badge shows, or -1.</summary>
+	[NonSerialized]
+	private int _sprkTier = -1;
+
 	public bool Open(int tierIndex, VisualTierRank visualTierRank, MatchArenaType arenaType)
 	{
 		MatchTierData tierData = MatchArena.GetTierData(arenaType, tierIndex);
@@ -52,17 +57,30 @@ public class MatchTierIconComponent : LinkFactoryComponent
 
 	public bool Open(MatchTierType tierType, int tierLevel, VisualTierRank visualTierRank, MatchArenaType arenaType)
 	{
+		// SPRK: on a 100-player board the rank decides the tier, Master to Bronze.
+		_sprkTier = SprkRank100.TierOf(visualTierRank.Value, arenaType);
+		if (_sprkTier >= 0)
+		{
+			tierType = SprkRank100.TierBadges[_sprkTier];
+		}
 		_tierType = tierType;
 		_visualTierRank = visualTierRank;
 		_arenaType = arenaType;
 		SetTierIcon();
-		ShowLevel(BronzeLevel, tierType == MatchTierType.Bronze, tierLevel);
-		ShowLevel(SilverLevel, tierType == MatchTierType.Silver, tierLevel);
-		ShowLevel(GoldLevel, tierType == MatchTierType.Gold, tierLevel);
-		ShowLevel(PlatinumLevel, tierType == MatchTierType.Platinum, tierLevel);
-		ShowLevel(DiamondLevel, tierType == MatchTierType.Diamond, tierLevel);
-		ShowLevel(MasterLevel, tierType == MatchTierType.Master, tierLevel);
-		ShowLevel(RoyalMasterLevel, tierType == MatchTierType.RoyalMaster, tierLevel);
+		if (_sprkTier >= 0)
+		{
+			DisableLevel();
+		}
+		else
+		{
+			ShowLevel(BronzeLevel, tierType == MatchTierType.Bronze, tierLevel);
+			ShowLevel(SilverLevel, tierType == MatchTierType.Silver, tierLevel);
+			ShowLevel(GoldLevel, tierType == MatchTierType.Gold, tierLevel);
+			ShowLevel(PlatinumLevel, tierType == MatchTierType.Platinum, tierLevel);
+			ShowLevel(DiamondLevel, tierType == MatchTierType.Diamond, tierLevel);
+			ShowLevel(MasterLevel, tierType == MatchTierType.Master, tierLevel);
+			ShowLevel(RoyalMasterLevel, tierType == MatchTierType.RoyalMaster, tierLevel);
+		}
 		ShowName();
 		return true;
 	}
@@ -70,6 +88,8 @@ public class MatchTierIconComponent : LinkFactoryComponent
 	public bool Open(MatchSeasonType seasonType, int seasonIndex)
 	{
 		_seasonType = seasonType;
+		_sprkTier = -1;
+		SprkRank100.ShowTierName(NameSelector, -1);
 		UIHelper.EnableGameObject(IconSelector_LocalTier, enable: true);
 		UIHelper.EnableGameObject(IconSelector_WorldTier, enable: false);
 		IconSelector_LocalTier.SelectEnum(seasonType);
@@ -85,6 +105,8 @@ public class MatchTierIconComponent : LinkFactoryComponent
 
 	public void Open(GuildArenaTierType tierType)
 	{
+		_sprkTier = -1;
+		SprkRank100.ShowTierName(NameSelector, -1);
 		HideName();
 		DisableLevel();
 		SetTierIcon(tierType.ToString());
@@ -118,6 +140,11 @@ public class MatchTierIconComponent : LinkFactoryComponent
 	private void ShowName()
 	{
 		UIHelper.EnableGameObject(NameSelector, enable: true);
+		SprkRank100.ShowTierName(NameSelector, _sprkTier);
+		if (_sprkTier >= 0)
+		{
+			return;
+		}
 		int championRank = MatchArena.GetChampionRank(_arenaType);
 		if (_tierType == MatchTierType.Challenger && _visualTierRank.Value <= championRank)
 		{
@@ -154,7 +181,7 @@ public class MatchTierIconComponent : LinkFactoryComponent
 	{
 		UIHelper.EnableGameObject(IconSelector_LocalTier, enable: false);
 		UIHelper.EnableGameObject(IconSelector_WorldTier, enable: true);
-		if (_tierType == MatchTierType.Challenger && _visualTierRank.Value <= 3)
+		if (_sprkTier < 0 && _tierType == MatchTierType.Challenger && _visualTierRank.Value <= 3)
 		{
 			switch (_visualTierRank.Value)
 			{

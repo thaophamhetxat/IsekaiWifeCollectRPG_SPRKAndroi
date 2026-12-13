@@ -126,6 +126,7 @@ public class PvpResult : BaseWindow
 		UIHelper.EnableGameObject(NormalMatchRoot, enable: true);
 		UIHelper.EnableGameObject(BanPickMatchRoot, enable: false);
 		ScoreInfo.Open(matchResultInfo, SingletonUpdater<MatchManager>.instance.ArenaType);
+		SprkArenaSolo.LabelResult(ScoreInfo);
 		if (SingletonUpdater<MatchManager>.instance.DuelType == MatchDuelType.Arena && matchResultInfo.ArenaType == MatchArenaType.Normal)
 		{
 			_ = (object)null;
@@ -134,7 +135,7 @@ public class PvpResult : BaseWindow
 			_ = 0;
 			Array.Empty<object>();
 		}
-		_rewardPopup = OpenRewardPopup(MatchResultInfo);
+		_rewardPopup = OpenRewardPopup(MatchResultInfo) ?? SprkArenaSolo.NoRewardPopup();
 		UIHelper.EnableGameObject(_rewardPopup, enable: false);
 	}
 
@@ -167,6 +168,7 @@ public class PvpResult : BaseWindow
 		UIHelper.EnableGameObject(NormalMatchRoot, enable: true);
 		UIHelper.EnableGameObject(BanPickMatchRoot, enable: false);
 		ScoreInfo.Open(matchResultInfo, SingletonUpdater<MatchManager>.instance.ArenaType);
+		SprkArenaSolo.LabelResult(ScoreInfo);
 		MatchArena.MatchSeasonInfo matchSeasonInfo = SingletonAuto<MatchArena>.instance.GetMatchSeasonInfo(MatchPvpType.BanPick);
 		UIHelper.EnableGameObject(TierIconRoot, matchSeasonInfo?.ActiveTier ?? false);
 		_rewardPopup = OpenRewardPopup(matchResultInfo);

@@ -4,10 +4,18 @@ using System.IO;
 using System.Linq;
 using MiniJSON;
 using NGame2.NUI.NAtlasAssignComponent;
+using NGame2.NContentsDefine;
+using NGame2.NUI.NComponent2;
+using NGame2.NUI.NManager;
 using NGame2.NUI.NWindow;
 using NGameAsset;
 using NShared;
 using NVespa;
+using NVespa.NGlobal;
+using NVespa.NPrefab2;
+using NVespa.NSingleton;
+using NVespa.NNGUIExtension;
+using NVespa.NUtil;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -99,6 +107,88 @@ public static class SprkArenaSoloProbe
 		return "PASS: cards Solo, Victory, Honor, Practice; Practice artwork, title/description/button, no duplicate, 4-hero parties unchanged, result text and 100-player brackets ok.";
 	}
 
+	/// <summary>Client automation "arena-tier-probe", in the lobby with the Arena
+	/// open: "check" tests the seven tiers on the shared badge; "victory" and
+	/// "honor" open the reward window of that board and check its seven panels;
+	/// "honor-season" shows Honor's season rewards.</summary>
+	public static string RunLobby(string what)
+	{
+		Check(GameRoot.Instance != null && GameRoot.Instance.MatchRewardDataContainer != null, "tables not loaded");
+		Check(SprkRank100.Victory().Count == 7 && SprkRank100.Honor().Count == 7, "seven reward rows");
+		CheckBrackets();
+		int[] ranks = new int[16] { 1, 2, 5, 6, 10, 11, 25, 26, 50, 51, 75, 76, 100, 101, 0, -1 };
+		int[] tiers = new int[16] { 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, -1, -1, -1 };
+		for (int i = 0; i < ranks.Length; i++)
+		{
+			Check(SprkRank100.TierOf(ranks[i]) == tiers[i], "rank " + ranks[i] + " tier " + SprkRank100.TierOf(ranks[i]));
+		}
+		Check(SprkRank100.TierOf(1, MatchArenaType.GuildArena) == -1 && SprkRank100.TierOf(1, MatchArenaType.Ordeal) == -1, "Guild Arena and Ordeals keep their tiers");
+		MatchManagement arena = SceneAutoBehaviour<MatchManagement>.isValidInstance ? SceneAutoBehaviour<MatchManagement>.instance : null;
+		Check(arena != null, "open the Arena first");
+		if (what == "check")
+		{
+			UIRoot root = UnityEngine.Object.FindObjectOfType<UIRoot>();
+			MatchTierIconComponent icon = MatchTierIconComponent.PrefabAuto.Factory.Create(root.transform);
+			try
+			{
+				for (int j = 0; j < ranks.Length; j++)
+				{
+					foreach (MatchArenaType type in new MatchArenaType[3] { MatchArenaType.Normal, MatchArenaType.BanPick, MatchArenaType.Ordeal })
+					{
+						icon.Open(MatchTierType.Challenger, 0, new VisualTierRank(ranks[j]), type);
+						Transform name = icon.NameSelector.transform.Find("SPRK Tier Name");
+						bool shown = name != null && name.gameObject.activeSelf;
+						int want = (type == MatchArenaType.Ordeal) ? (-1) : tiers[j];
+						Check(shown == want >= 0, "badge name for rank " + ranks[j] + " " + type);
+						if (want >= 0)
+						{
+							UILabel label = name.GetComponent<UILabel>();
+							Check(label.text == SprkRank100.TierNames[want] && label.bitmapFont == FontSelector.instance.ReferenceBoldFont && label.effectStyle == UILabel.Effect.Outline8, "badge label " + label.text);
+							Check(!icon.NameSelector.GetTargetSprite().enabled, "English name art hidden");
+						}
+						else
+						{
+							Check(icon.NameSelector.GetTargetSprite().enabled, "name art back for rank " + ranks[j] + " " + type);
+						}
+					}
+				}
+			}
+			finally
+			{
+				FactoryBase.ReleaseComponent(icon);
+			}
+			return "PASS: ranks 1/2-5/6-10/11-25/26-50/51-75/76-100 -> Bậc thầy, Cao thủ, Kim cương, Bạch kim, Vàng, Bạc, Đồng on the shared badge (bold font, outline); past 100, Ordeals and Guild Arena keep the game's tiers; 7 reward rows " + string.Join(",", SprkRank100.Victory().Select((MatchRewardData x) => x.SeasonReward).ToArray()) + " / " + string.Join(",", SprkRank100.Honor().Select((MatchBanPickTierRewardData x) => x.SeasonReward).ToArray());
+		}
+		if (what == "victory")
+		{
+			MatchTotalInfo window = arena.GetInstance<MatchTotalInfo>();
+			window.Open(MatchPvpType.Normal);
+			return Panels(window.RewardGrid, "victory");
+		}
+		MatchBanPickRewardInfo honor = arena.GetInstance<MatchBanPickRewardInfo>();
+		honor.Open(MatchPvpType.BanPick);
+		if (what == "honor-season")
+		{
+			honor.DirectToggle(honor.ToggleSeasonReward);
+			MatchBanPickSeasonRewardComponent[] rows = honor.SeasonRewardGrid.GetComponentsInChildren<MatchBanPickSeasonRewardComponent>(includeInactive: true);
+			Check(rows.Length == 7, "Honor season rows " + rows.Length);
+			return "PASS: Honor season rewards " + string.Join(" | ", rows.Select((MatchBanPickSeasonRewardComponent x) => x.Label_Rank.text).ToArray());
+		}
+		honor.DirectToggle(honor.ToggleReward);
+		return Panels(honor.RewardGrid, "honor");
+	}
+
+	/// <summary>Seven panels, one per tier and in order, each named in Vietnamese.</summary>
+	private static string Panels(UIBaseGrid grid, string board)
+	{
+		Check(grid != null, board + " grid");
+		string[] names = (from x in grid.GetComponentsInChildren<UILabel>(includeInactive: true)
+			where x.name == "SPRK Tier Name" && x.enabled && x.gameObject.activeSelf && x.transform.parent.gameObject.activeSelf && x.GetComponentInParent<MatchTierIconComponent>() == null
+			select x.text).ToArray();
+		Check(names.SequenceEqual(SprkRank100.TierNames), board + " panels: " + string.Join(",", names));
+		return "PASS: " + board + " reward panels " + string.Join(", ", names);
+	}
+
 	/// <summary>The client's bracket rows: ranks 1-100 covered once, better ranks pay more.</summary>
 	private static bool CheckBrackets()
 	{
@@ -108,8 +198,8 @@ public static class SprkArenaSoloProbe
 		}
 		int[] ruby = SprkRank100.Victory().Select((MatchRewardData x) => x.SeasonReward).ToArray();
 		int[] points = SprkRank100.Honor().Select((MatchBanPickTierRewardData x) => x.SeasonReward).ToArray();
-		Check(ruby.SequenceEqual(new int[6] { 10000, 7000, 5000, 4000, 3000, 2000 }), "Victory brackets " + string.Join(",", ruby));
-		Check(points.SequenceEqual(new int[6] { 15000, 14500, 13500, 13000, 12500, 12000 }), "Honor brackets " + string.Join(",", points));
+		Check(ruby.SequenceEqual(new int[7] { 10000, 7000, 5000, 4000, 3000, 2000, 1800 }), "Victory brackets " + string.Join(",", ruby));
+		Check(points.SequenceEqual(new int[7] { 15000, 14500, 13500, 13000, 12500, 12000, 11500 }), "Honor brackets " + string.Join(",", points));
 		return true;
 	}
 

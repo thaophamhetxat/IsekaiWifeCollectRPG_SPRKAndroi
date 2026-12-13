@@ -224,6 +224,10 @@ async fn offline_arena_and_honor_match_bots_near_the_player() {
     let bot = n(&wait["MatchedNpcInfo"]["UserInfo"], "AccountId");
     assert!((900_001..=900_099).contains(&bot), "{wait}");
     assert_eq!(wait["MatchedNpcInfo"]["HeroInfos"].as_object().unwrap().len(), 4);
+    // The VS screen shows the bot's own rank (zero-based) and record.
+    let npc = &wait["MatchedNpcInfo"];
+    assert_eq!(npc["Rank"], npc["BattleInfo"]["Rank"], "{npc}");
+    assert!((0..100).contains(&n(npc, "Rank")), "{npc}");
     let won = call(&s, &u, "match/set_offline_match_result", "Win=1&PlayTime=30&AliveHeroIndices=[1]").await;
     assert_eq!(won["Result"], "Success", "{won}");
 
@@ -240,6 +244,9 @@ async fn offline_arena_and_honor_match_bots_near_the_player() {
     let bot = n(&wait["MatchedNpcInfo"]["UserInfo"], "AccountId");
     assert!((900_001..=900_099).contains(&bot), "{wait}");
     assert_eq!(wait["MatchedNpcInfo"]["ArenaType"], "BanPick");
+    let npc = &wait["MatchedNpcInfo"];
+    assert_eq!(npc["Rank"], npc["BattleInfo"]["Rank"], "{npc}");
+    assert!((0..100).contains(&n(npc, "Rank")), "{npc}");
     assert_eq!(wait["SwordResult"]["AddValue"], -1, "{wait}");
     // Same stats: the four lowest indices.
     let deck = [1, 2, 3, 4];

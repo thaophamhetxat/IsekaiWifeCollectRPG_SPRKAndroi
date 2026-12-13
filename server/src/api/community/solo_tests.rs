@@ -119,6 +119,60 @@ async fn state_of(s: &AppState, a: i64) -> Value {
     serde_json::from_str(&raw).unwrap()
 }
 
+#[test]
+fn bot_records_grow_through_the_week_and_follow_the_score() {
+    for day in 0..14 {
+        for bot in 900_001..900_100 {
+            let (w, l) = bot_record(1200, bot, day);
+            assert!(w > 0 && l > 0, "{bot} {day}");
+            let (weak, _) = bot_record(900, bot, day);
+            let (elite, _) = bot_record(1700, bot, day);
+            assert!(weak <= w && w <= elite);
+        }
+    }
+}
+
+/// The board rows of a season, by account: (zero-based rank, score).
+async fn board_rows(s: &AppState, a: i64) -> std::collections::HashMap<i64, (i64, i64)> {
+    let mut out = std::collections::HashMap::new();
+    for page in 0..5 {
+        let r = ranking_for(s, a, false, page, today()).await.unwrap();
+        for row in r["Rankers"].as_array().unwrap() {
+            out.insert(n(&row["UserInfo"], "AccountId"), (n(row, "Rank"), n(row, "MatchScore")));
+        }
+    }
+    out
+}
+
+#[tokio::test]
+async fn solo_vs_and_result_show_solo_rank_score_and_record() {
+    let s = setup().await;
+    let u = login(&s, "solo-vs").await;
+    let a = n(&u["UserInfo"], "AccountId");
+    super::super::bots::daily(&s).await.unwrap();
+    let hero: i64 = scalar(&s, "SELECT min(hero_index) FROM heroes WHERE account_id=$1", a).await;
+    let before = arena_rows(&s, a).await;
+    let m = start_for(&s, a, hero, 50, 0).await.unwrap();
+    let rows = board_rows(&s, a).await;
+    // The player: Solo rank, score and record, not Victory's.
+    let me = &m["MyInfo"];
+    assert_eq!((n(me, "Rank"), n(&me["BattleInfo"], "MatchScore")), rows[&a]);
+    assert_eq!(n(&me["BattleInfo"], "Rank"), n(me, "Rank"));
+    assert_eq!((n(&me["BattleInfo"], "SeasonWin"), n(&me["BattleInfo"], "SeasonLose")), (0, 0));
+    // The bot: its place and score on the same board, and a record.
+    let npc = &m["MatchedNpcInfo"];
+    let bot = n(&npc["UserInfo"], "AccountId");
+    assert_eq!((n(npc, "Rank"), n(&npc["BattleInfo"], "MatchScore")), rows[&bot]);
+    assert!(n(&npc["BattleInfo"], "SeasonWin") + n(&npc["BattleInfo"], "SeasonLose") > 0, "{npc}");
+    // The result tells the standing before and after (one-based).
+    let won = result_for(&s, a, n(&m, "MatchUid"), true, today()).await.unwrap();
+    assert_eq!((n(&won, "PrevScore"), n(&won, "PrevRank")), (START_SCORE, rows[&a].0 + 1));
+    assert_eq!(n(&won, "Score"), START_SCORE + WIN_POINTS);
+    assert!(n(&won, "Rank") <= n(&won, "PrevRank"));
+    // Showing Solo on the VS screen changes no Arena standing.
+    assert_eq!(arena_rows(&s, a).await, before);
+}
+
 #[tokio::test]
 async fn solo_board_pages_through_a_hundred_players_with_one_hero_each() {
     let s = setup().await;
@@ -206,7 +260,7 @@ async fn solo_season_pays_the_bracket_of_the_final_rank_once() {
         assert_eq!((n(&state["Prev"], "Season"), n(&state["Prev"], "Score")), (old, score));
         let (content, raw): (String, String) = crate::db::query_as("SELECT content,reward_currencies FROM mails WHERE account_id=$1 AND title='Solo 1v1 season reward' ORDER BY mail_id DESC LIMIT 1").bind(a).fetch_one(&s.db).await.unwrap();
         assert_eq!(content, format!("Rank {rank}, period {old}"));
-        let expected = match rank { 1 => 10000, 2..=5 => 7000, 6..=10 => 5000, 11..=25 => 4000, 26..=50 => 3000, _ => 2000 };
+        let expected = match rank { 1 => 10000, 2..=5 => 7000, 6..=10 => 5000, 11..=25 => 4000, 26..=50 => 3000, 51..=75 => 2000, _ => 1800 };
         assert_eq!(ruby(raw), expected, "rank {rank}");
         paid.insert(rank, expected);
         assert_eq!(scalar(&s, mails, a).await, i as i64 + 1, "one mail per season");
@@ -244,7 +298,7 @@ async fn arena_rank_mail_pays_the_hundred_player_brackets() {
     let u = login(&s, "rank100-arena").await;
     let a = n(&u["UserInfo"], "AccountId");
     let mut tx = crate::database::begin(&s.db).await.unwrap();
-    for (kind, expected) in [("arena_season_reward", [10000, 7000, 5000, 4000, 3000, 2000]), ("arena_daily_reward", [6000, 5000, 3500, 3300, 3000, 2800])] {
+    for (kind, expected) in [("arena_season_reward", [10000, 7000, 5000, 4000, 3000, 2000, 1800]), ("arena_daily_reward", [6000, 5000, 3500, 3300, 3000, 2800, 2600])] {
         for (b, amount) in crate::api::community::rank100::BRACKETS.iter().zip(expected) {
             for rank in [b.0, b.1] {
                 arena::rank_mail(&mut tx, &s, a, rank, kind, &format!("t{rank}")).await.unwrap();

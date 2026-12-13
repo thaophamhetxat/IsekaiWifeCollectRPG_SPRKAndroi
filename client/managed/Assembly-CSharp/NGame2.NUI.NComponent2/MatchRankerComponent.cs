@@ -91,6 +91,8 @@ public class MatchRankerComponent : LinkFactoryComponent, NVespa.NPrefab2.InitOn
 		UIHelper.SetLabelText(Label_Name, rankerInfo.UserInfo.Nick);
 		VisualTierRank visualTierRank = VisualTierRank.CreateFromServer(rankerInfo.Rank);
 		SetRank(visualTierRank, rankerInfo.MatchScore);
+		// SPRK: the 100-player tier of the row, under its rank.
+		SprkRank100.MarkRow(this, SprkRank100.TierOf(visualTierRank.Value, pvpType.ToMatchArenaType()));
 		SetPortraitTexture(rankerInfo.UserInfo.AvatarHeroIndex);
 		SprkProfileImage.Bind(BundleTexPortrait, rankerInfo.UserInfo.AccountId);
 		SetScore(isGlobal, rankerInfo.MatchScore, rankerInfo.CountryCode);

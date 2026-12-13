@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using MiniJSON;
+using NGame2;
 using NGame2.NAccount;
 using NGame2.NBattleContext;
 using NGame2.NMatch;
@@ -11,7 +12,9 @@ using NGame2.NScene;
 using NGame2.NScene.NLobby;
 using NGame2.NUI;
 using NGame2.NUI.NManager;
+using NGame2.NUI.NManager.NBattle;
 using NGame2.NUI.NWindow;
+using NGame2.NUI.NWindow.NBattle;
 using NShared;
 using NShared.NLocalization;
 using NVespa;
@@ -45,22 +48,7 @@ public static class SprkArenaSolo
 			int hero = heroes[0];
 			PlayerPrefs.SetInt(LastHeroPref, hero);
 			PlayerPrefs.Save();
-			Call("match", "&HeroIndex=" + hero, delegate(IDictionary reply)
-			{
-				try
-				{
-					Begin(reply, hero);
-				}
-				catch (Exception ex)
-				{
-					Clear();
-					Debug.LogWarning("SPRK solo: start failed: " + ex);
-					MessagePopup.Open(Title, "Không bắt đầu được trận Solo: " + ex.Message);
-				}
-			}, delegate(string error)
-			{
-				MessagePopup.Open(Title, error);
-			});
+			StartMatch(hero);
 		}
 
 		public bool OnCloseRequest(BattlePartySetting window)
@@ -83,9 +71,18 @@ public static class SprkArenaSolo
 	{
 		public override void Execute(LobbyScene2.ReturnStateInfo info, Action onEnd)
 		{
+			int hero = retryHero;
 			Clear();
 			SceneAutoBehaviour<MatchManagement>.instance.OpenMatchSelect(immediately: true);
-			SprkSoloBoard.Open();
+			if (hero != 0)
+			{
+				// "Retry" on the result screen: the same Hero again, straight to VS.
+				StartMatch(hero);
+			}
+			else
+			{
+				SprkSoloBoard.Open();
+			}
 			onEnd?.Invoke();
 		}
 	}
@@ -106,6 +103,25 @@ public static class SprkArenaSolo
 
 	private static long matchUid;
 
+	/// <summary>The Hero of the match being fought, for "Retry".</summary>
+	private static int lastHero;
+
+	/// <summary>Set by "Retry": the Hero the lobby starts the next match with.</summary>
+	private static int retryHero;
+
+	/// <summary>The player's Arena tier, which the native result screen needs for its badge.</summary>
+	private static int arenaTier;
+
+	/// <summary>Labels of shared windows renamed for Solo, with the localizers to restore.</summary>
+	private static readonly Dictionary<UILabel, List<UILocalizeEx>> renamed = new Dictionary<UILabel, List<UILocalizeEx>>();
+
+	public const string ScoreTitle = "Điểm Solo";
+
+	public const string RankTitle = "Xếp hạng Solo";
+
+	/// <summary>The native result screen shows a Solo match (PvpResult, ArenaManagement).</summary>
+	public static bool ResultShowing { get; private set; }
+
 	/// <summary>A Solo match is being fought (OfflineArenaContext reports to Solo).</summary>
 	public static bool Active { get; private set; }
 
@@ -120,6 +136,14 @@ public static class SprkArenaSolo
 		Active = false;
 		Selecting = false;
 		matchUid = 0L;
+		retryHero = 0;
+		ResultShowing = false;
+	}
+
+	/// <summary>Another Arena's result is opening: it keeps its own labels.</summary>
+	public static void EndResult()
+	{
+		ResultShowing = false;
 	}
 
 	/// <summary>BattlePartySetting: one Hero per player while Solo selects.</summary>
@@ -251,6 +275,27 @@ public static class SprkArenaSolo
 		instance.GetInstance<BattlePartySetting>().Open(new PartyListener(), dataProvider);
 	}
 
+	/// <summary>Asks the server for an opponent and starts the match.</summary>
+	private static void StartMatch(int hero)
+	{
+		Call("match", "&HeroIndex=" + hero, delegate(IDictionary reply)
+		{
+			try
+			{
+				Begin(reply, hero);
+			}
+			catch (Exception ex)
+			{
+				Clear();
+				Debug.LogWarning("SPRK solo: start failed: " + ex);
+				MessagePopup.Open(Title, "Không bắt đầu được trận Solo: " + ex.Message, SprkSoloBoard.Open);
+			}
+		}, delegate(string error)
+		{
+			MessagePopup.Open(Title, error, SprkSoloBoard.Open);
+		});
+	}
+
 	private static void Begin(IDictionary reply, int hero)
 	{
 		if (!(reply["MatchedNpcInfo"] is IDictionary npcData) || !(reply["MyInfo"] is IDictionary myData))
@@ -264,9 +309,13 @@ public static class SprkArenaSolo
 			throw new InvalidOperationException("Đối thủ Solo phải có đúng 1 anh hùng.");
 		}
 		matchUid = Number(reply, "MatchUid");
+		lastHero = hero;
+		// The badge needs a Victory tier; the Solo rank picks which one it shows.
+		arenaTier = (me.TierIndex > 0) ? me.TierIndex : SprkRank100.VictoryTier;
 		int chapter = (int)Number(reply, "ChapterIndex");
 		int dungeon = (int)Number(reply, "DungeonIndex");
 		Active = true;
+		ResultShowing = false;
 		LobbyScene2.ListReturnState.Clear();
 		LobbyScene2.ListReturnState.Add(new ReturnState());
 		MatchManager matches = SingletonUpdater<MatchManager>.instance;
@@ -277,7 +326,9 @@ public static class SprkArenaSolo
 	}
 
 	/// <summary>OfflineArenaContext.BattleEnd while Solo is active: settle the
-	/// match with the Solo routes, show the result, then go back to the Solo ranking.</summary>
+	/// match with the Solo routes and show it on the game's result screen
+	/// (VICTORY/LOSE, Solo points and rank, then the participation reward).
+	/// "Exit" goes back to the Solo ranking, "Retry" fights again with the same Hero.</summary>
 	public static void Finish(bool win, Action returnToLobby)
 	{
 		long uid = matchUid;
@@ -288,11 +339,172 @@ public static class SprkArenaSolo
 		{
 			LastResult = reply;
 			ApplyGold(reply);
-			MessagePopup.Open(Title, ResultText(reply), returnToLobby);
+			if (!OpenResult(reply))
+			{
+				MessagePopup.Open(Title, ResultText(reply), returnToLobby);
+			}
 		}, delegate(string error)
 		{
 			MessagePopup.Open(Title, (win ? "Thắng" : "Thua") + "\nKhông ghi được kết quả: " + error, returnToLobby);
 		});
+	}
+
+	private static bool OpenResult(IDictionary reply)
+	{
+		if (!SceneAutoBehaviour<ArenaManagement>.isValidInstance)
+		{
+			return false;
+		}
+		try
+		{
+			ResultShowing = true;
+			SceneAutoBehaviour<ArenaManagement>.instance.OpenPvpResult_Solo(ResultInfo(reply, arenaTier));
+			return true;
+		}
+		catch (Exception ex)
+		{
+			ResultShowing = false;
+			Debug.LogWarning("SPRK solo: result screen failed: " + ex);
+			return false;
+		}
+	}
+
+	/// <summary>A settled Solo match in the shape of the native Arena result: Solo
+	/// points and Solo rank (one-based from the server, zero-based natively), gold.</summary>
+	internal static MatchResultInfo ResultInfo(IDictionary reply, int tier)
+	{
+		int rank = (int)Number(reply, "Rank");
+		int prev = (int)Number(reply, "PrevRank");
+		if (prev <= 0)
+		{
+			prev = rank;
+		}
+		int score = (int)Number(reply, "Score");
+		int points = (int)Number(reply, "Points");
+		long gold = Number(reply, "Gold");
+		return new MatchResultInfo
+		{
+			ArenaType = MatchArenaType.Normal,
+			Win = reply["Win"] is bool w && w,
+			GainedMatchScore = points,
+			NewMatchScore = score,
+			NewTierIndex = tier,
+			PrevTierIndex = tier,
+			NewTierRank = rank - 1,
+			NewTotalRank = rank - 1,
+			PrevTierRank = prev - 1,
+			PrevTotalRank = prev - 1,
+			ItemResults = new ItemResultInfo[0],
+			HeroExpResults = new HeroExpResultInfo[0],
+			CurrencyResults = (gold > 0) ? new CurrencyResultInfo3[1]
+			{
+				new CurrencyResultInfo3
+				{
+					CurrencyType = CurrencyType.Gold,
+					AddValue = gold,
+					NewValue = Number(reply, "GoldBalance")
+				}
+			} : new CurrencyResultInfo3[0]
+		};
+	}
+
+	/// <summary>PvpResult: when today's rewards are used up the participation
+	/// reward window still opens, empty, and says so.</summary>
+	public static BaseRewardPopup NoRewardPopup()
+	{
+		if (!ResultShowing || LastResult == null || (LastResult["Rewarded"] is bool rewarded && rewarded))
+		{
+			return null;
+		}
+		BaseRewardPopup popup = BaseRewardPopup.PrefabAuto.Factory.Create(GameUIRoot.instance.ContentsGroup.transform);
+		popup.SprkEmptyMessage = NoRewardText();
+		string title = LocalizationManager.GetString(GuildRaid.GUILDRAID_DEFAULT_REWARD_TITLE);
+		if (!popup.OpenWithData(new BaseRewardPopup.PopupOpenData().SetTitle(title), isGlobal: false, null, isOpenWithNoReward: true))
+		{
+			return null;
+		}
+		popup.SetTitle(title);
+		popup.ActiveLabel(NoRewardText());
+		return popup;
+	}
+
+	internal static string NoRewardText()
+	{
+		long limit = Number(LastResult, "RewardLimit");
+		return "Đã hết lượt thưởng hôm nay (" + ((limit > 0) ? limit : 10) + " trận).\nTrận này vẫn được tính thắng/thua nhưng không có thưởng.";
+	}
+
+	/// <summary>PvpResult: "Solo points" and "Solo rank" while a Solo result shows,
+	/// the Arena's own titles otherwise.</summary>
+	public static void LabelResult(PvpResultScoreInfo score)
+	{
+		if (score == null)
+		{
+			return;
+		}
+		Rename(TitleOf((score.Label_MatchScore != null) ? score.Label_MatchScore.GetComponent<UILabel>() : null, score.Label_MatchScoreDiff), ResultShowing ? ScoreTitle : null);
+		Rename(TitleOf(score.Label_TierRank, score.Label_TierRankDiff), ResultShowing ? RankTitle : null);
+	}
+
+	/// <summary>PvpLoading: "Solo rank" over the rank of each side during a Solo match.</summary>
+	public static void LabelVs(Component rankingRoot, UILabel rank)
+	{
+		if (rankingRoot == null)
+		{
+			return;
+		}
+		Rename(TitleOf(rank, null, rankingRoot.transform), Active ? RankTitle : null);
+	}
+
+	/// <summary>The title next to a value label: a localized label beside it.</summary>
+	internal static UILabel TitleOf(UILabel value, UILabel other, Transform root = null)
+	{
+		Transform scope = root ?? ((value != null) ? value.transform.parent : null);
+		if (scope == null)
+		{
+			return null;
+		}
+		return scope.GetComponentsInChildren<UILabel>(includeInactive: true).FirstOrDefault((UILabel x) => x != value && x != other && x.GetComponent<UILocalizeEx>() != null);
+	}
+
+	/// <summary>Sets a label's text, or (null) gives it back to its localizer.</summary>
+	private static void Rename(UILabel label, string text)
+	{
+		if (label == null)
+		{
+			return;
+		}
+		if (text == null)
+		{
+			if (renamed.TryGetValue(label, out var localizers))
+			{
+				renamed.Remove(label);
+				foreach (UILocalizeEx localize in localizers.Where((UILocalizeEx x) => x != null))
+				{
+					localize.enabled = true;
+				}
+			}
+			return;
+		}
+		if (!renamed.ContainsKey(label))
+		{
+			List<UILocalizeEx> localizers2 = label.GetComponents<UILocalizeEx>().Where((UILocalizeEx x) => x.enabled).ToList();
+			foreach (UILocalizeEx item in localizers2)
+			{
+				item.enabled = false;
+			}
+			renamed.Add(label, localizers2);
+		}
+		label.text = text;
+	}
+
+	/// <summary>ArenaManagement: "Retry" on a Solo result.</summary>
+	public static void RequestRetry()
+	{
+		retryHero = lastHero;
+		ResultShowing = false;
+		LobbyScene2.ListReturnState.Clear();
+		LobbyScene2.ListReturnState.Add(new ReturnState());
 	}
 
 	internal static string ResultText(IDictionary reply)

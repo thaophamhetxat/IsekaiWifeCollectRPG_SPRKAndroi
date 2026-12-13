@@ -681,6 +681,8 @@ async fn execute_inner(
             // the opponent's score and tier in the arena replay.
             let opponent_battle = battle_info(db, s, opponent).await?;
             out["MatchedNpcInfo"]["TierIndex"] = opponent_battle["TierIndex"].clone();
+            // The VS screen shows the opponent's rank, like the player's own.
+            out["MatchedNpcInfo"]["Rank"] = opponent_battle["Rank"].clone();
             out["MatchedNpcInfo"]["BattleInfo"] = opponent_battle;
             out["ChapterIndex"] = json!(1000);
             out["DungeonIndex"] = json!(1);
@@ -862,6 +864,7 @@ async fn honor_offline(db: &mut DbConn, s: &AppState, a: i64, id: i64, mut data:
     npc["ArenaType"] = json!("BanPick");
     let opponent_battle = battle_info_kind(db, s, opponent, kind).await?;
     npc["TierIndex"] = opponent_battle["TierIndex"].clone();
+    npc["Rank"] = opponent_battle["Rank"].clone();
     npc["BattleInfo"] = opponent_battle;
     out["MatchedNpcInfo"] = npc;
     out["ChapterIndex"] = json!(1000);

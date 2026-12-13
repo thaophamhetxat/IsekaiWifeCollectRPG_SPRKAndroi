@@ -641,6 +641,11 @@ public class BaseRewardPopup : BaseWindow, IInspectorGuiDrawer, ItemIconComponen
 
 	public UILabel Guide_Label;
 
+	/// <summary>SPRK: the message an empty reward window shows instead of hiding (Solo 1v1
+	/// past today's rewarded matches). Cleared when the window closes.</summary>
+	[NonSerialized]
+	public string SprkEmptyMessage;
+
 	public static BaseRewardPopup OpenPopup(PopupOpenData popupOpen, bool isGlobal, Action onClose = null)
 	{
 		if (popupOpen.CalcRewardCount() == 0)
@@ -850,6 +855,11 @@ public class BaseRewardPopup : BaseWindow, IInspectorGuiDrawer, ItemIconComponen
 	public override void OnClosing()
 	{
 		base.OnClosing();
+		if (SprkEmptyMessage != null)
+		{
+			SprkEmptyMessage = null;
+			UIHelper.EnableGameObject(RewardItemGrid, enable: true);
+		}
 		Vespa_System_Action_Extension_Method.fire(_onClose);
 		_onClose = null;
 	}
@@ -1365,6 +1375,13 @@ public class BaseRewardPopup : BaseWindow, IInspectorGuiDrawer, ItemIconComponen
 
 	public virtual void Reposition()
 	{
+		if (__Extension_Method_ICollection__.COUNT(_rewardList) == 0 && !String_Extension_Method.IsNullOrEmpty(SprkEmptyMessage))
+		{
+			UIHelper.EnableGameObject(RewardPopupRoot, enable: true);
+			UIHelper.EnableGameObject(RewardItemGrid, enable: false);
+			ActiveLabel(SprkEmptyMessage);
+			return;
+		}
 		UIHelper.EnableGameObject(RewardPopupRoot, __Extension_Method_ICollection__.COUNT(_rewardList) > 0);
 		if (__Extension_Method_ICollection__.COUNT(_rewardList) == 0)
 		{

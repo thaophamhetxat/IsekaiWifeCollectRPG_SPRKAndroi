@@ -218,13 +218,13 @@ public class MatchBanPickRewardInfo : BaseWindow, MatchBanPickSeasonRewardCompon
 		{
 			_matchBanPickTierRewardComponents = new List<MatchBanPickTierRewardComponent>();
 		}
-		// 100 players: the best rank, then the five brackets below it.
-		MatchBanPickTierRewardComponent champion = UIHelper.AddGridItem(RewardGrid, MatchBanPickTierRewardComponent.PrefabAuto);
-		champion.OpenRank100(champion: true, _pvpType);
-		_matchBanPickTierRewardComponents.Add(champion);
-		MatchBanPickTierRewardComponent challenger = UIHelper.AddGridItem(RewardGrid, MatchBanPickTierRewardComponent.PrefabAuto);
-		challenger.OpenRank100(champion: false, _pvpType);
-		_matchBanPickTierRewardComponents.Add(challenger);
+		// 100 players: one panel per tier, Master (top 1) down to Bronze (76-100).
+		for (int tier = 0; tier < SprkRank100.Brackets.Length; tier++)
+		{
+			MatchBanPickTierRewardComponent panel = UIHelper.AddGridItem(RewardGrid, MatchBanPickTierRewardComponent.PrefabAuto);
+			panel.OpenRank100(tier, _pvpType);
+			_matchBanPickTierRewardComponents.Add(panel);
+		}
 		UIHelper.RepositionGrid(RewardGrid);
 	}
 

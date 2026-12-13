@@ -112,6 +112,19 @@ public class OfflineArenaContext : SingletonAuto<OfflineArenaContext>, OfflinePl
 			TeamType = TeamType.Left,
 			AccountId = GlobalAutoBehaviour<AccountManager>.instance.UserInfo.AccountId
 		};
+		// SPRK: Honor and Solo show the standing the match was registered with
+		// (Honor's own board, Solo's points and rank), not the Victory one.
+		PlayerBattleInfo registered = myMatchInfo?.BattleInfo;
+		if (registered != null && (SprkArenaSolo.Active || matchedNpcInfo?.ArenaType == MatchArenaType.BanPick))
+		{
+			LeftTeamInfo.MatchScore = registered.MatchScore;
+			LeftTeamInfo.Rank = myMatchInfo.Rank;
+			if (matchedNpcInfo.ArenaType == MatchArenaType.BanPick)
+			{
+				LeftTeamInfo.TierIndex = registered.WorldTierIndex;
+				LeftTeamInfo.WorldTierIndex = registered.WorldTierIndex;
+			}
+		}
 		MyTeamInfo = new ReplayTeamInfo
 		{
 			AvaterIndex = LeftTeamInfo.AvatarIndex,
@@ -166,6 +179,11 @@ public class OfflineArenaContext : SingletonAuto<OfflineArenaContext>, OfflinePl
 		if (MatchedNpcInfo.ArenaType == MatchArenaType.GuildArena)
 		{
 			arenaType = MatchArenaType.GuildArena;
+		}
+		else if (MatchedNpcInfo.ArenaType == MatchArenaType.BanPick)
+		{
+			// SPRK offline Honor: Honor tiers on the battle screen.
+			arenaType = MatchArenaType.BanPick;
 		}
 		SceneAutoBehaviour<ArenaManagement>.instance.OpenStatus(LeftTeamInfo, matchUserInfo, arenaType);
 	}

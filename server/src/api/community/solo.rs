@@ -60,6 +60,26 @@ pub(crate) fn bot_score(tier: &str, account: i64, day: i64) -> i64 {
     base + (account * 37).rem_euclid(160) + (week * 29 + account * 13).rem_euclid(9) * 7 + (day + account).rem_euclid(7) * 5
 }
 
+/// A bot's Solo record (wins, losses) this week, shown on the VS screen: more
+/// matches as the week goes on, a better win rate the higher its score.
+pub(crate) fn bot_record(score: i64, account: i64, day: i64) -> (i64, i64) {
+    let matches = 8 + account.rem_euclid(5) + (day + 3).rem_euclid(7) * 6;
+    let rate = (30 + (score - 900) / 13).clamp(30, 85);
+    let wins = matches * rate / 100;
+    (wins, matches - wins)
+}
+
+/// The Solo figures of one side of the VS screen, over its Arena account info.
+fn show_solo(info: &mut Value, rank: i64, score: i64, wins: i64, losses: i64) {
+    // Native ranks are zero-based.
+    info["Rank"] = json!(rank - 1);
+    let battle = &mut info["BattleInfo"];
+    battle["Rank"] = json!(rank - 1);
+    battle["MatchScore"] = json!(score);
+    battle["SeasonWin"] = json!(wins);
+    battle["SeasonLose"] = json!(losses);
+}
+
 /// Hero strength, the same measure the bots use for their teams.
 async fn hero_power(db: &mut DbConn, gear: &bot_gear::Gear, a: i64, hero: i64) -> Result<Option<f64>> {
     let row: Option<(i64, i64, i64)> = crate::db::query_as("SELECT level,star,transcend FROM heroes WHERE account_id=$1 AND hero_index=$2")
@@ -300,7 +320,7 @@ pub(crate) async fn start_for(s: &AppState, a: i64, hero: i64, roll: u32, near: 
     let battle = arena::battle_info(&mut tx, s, bot).await?;
     npc["TierIndex"] = battle["TierIndex"].clone();
     npc["BattleInfo"] = battle;
-    // The VS screen shows the player's Victory record (read only).
+    // The battle screens want an Arena tier; the figures shown are Solo's.
     let mut me = arena::account(&mut tx, a, &[hero], false).await?;
     // (inspection_info never enrolls the player in the Arena season.)
     let mut mine_battle = arena::inspection_info(&mut tx, s, a).await?;
@@ -315,6 +335,12 @@ pub(crate) async fn start_for(s: &AppState, a: i64, hero: i64, roll: u32, near: 
     state["NextUid"] = json!(uid + 1);
     state["Pending"] = json!({"MatchUid": uid, "Opponent": bot, "OpponentHero": bot_hero, "Tier": tier, "Hero": hero, "Started": crate::clock::now().timestamp()});
     crate::api::extensions::put(&mut tx, a, KIND, 0, &state).await?;
+    let day = today();
+    let board = board(&mut tx, a, &state, arena::season(s).0, day).await?;
+    show_solo(&mut me, rank_of(&board, a), n(&state, "Score"), n(&state, "Wins"), n(&state, "Losses"));
+    let bot_points = board.iter().find(|e| e.account == bot).map_or(0, |e| e.score);
+    let (wins, losses) = bot_record(bot_points, bot, day);
+    show_solo(&mut npc, rank_of(&board, bot), bot_points, wins, losses);
     tx.commit().await?;
     Ok(json!({
         "BaseResult": "Success", "Result": "Success", "SprkSolo": 1,
@@ -346,6 +372,8 @@ pub(crate) async fn result_for(s: &AppState, a: i64, uid: i64, win: bool, day: i
         tx.commit().await?;
         return Ok(out);
     }
+    let prev_score = n(&state, "Score");
+    let prev_rank = rank_of(&board(&mut tx, a, &state, arena::season(s).0, day).await?, a);
     let paid = rewarded_today(&state, day);
     let rewarded = paid < DAILY_REWARDS;
     let (gold, points) = match (rewarded, win) {
@@ -375,6 +403,8 @@ pub(crate) async fn result_for(s: &AppState, a: i64, uid: i64, win: bool, day: i
     out["Gold"] = json!(gold);
     out["Points"] = json!(points);
     out["GoldBalance"] = json!(balance);
+    out["PrevScore"] = json!(prev_score);
+    out["PrevRank"] = json!(prev_rank);
     Ok(out)
 }
 

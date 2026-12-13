@@ -133,19 +133,23 @@ public class MatchTierRewardComponent : LinkFactoryComponent, InitOnCreate
 		UpdateFirstRewardPosition();
 	}
 
-	/// <summary>The rewards of a 100-player board: top 1 on the champion's panel,
-	/// the five brackets below it on the challengers'.</summary>
-	public void OpenRank100(bool champion, MatchPvpType pvpType)
+	/// <summary>The rewards of one tier of a 100-player board (SprkRank100): its
+	/// badge, name and ranks on the panel of the game's tier with that badge.</summary>
+	public void OpenRank100(int tier, MatchPvpType pvpType)
 	{
-		Init(MatchTierType.Challenger, pvpType, champion);
-		int num = 0;
-		foreach (MatchRewardData item in SprkRank100.Victory())
+		Init(SprkRank100.TierBadges[tier], pvpType, tier == 0);
+		foreach (GameObject name in NameObjects())
 		{
-			if (item.MaxRank == 1 == champion && num < __Extension_Method_ICollection__.COUNT(LevelInfos))
+			if (name != null && name.activeSelf)
 			{
-				SprkRank100.HideLimitPoints(LevelInfos[num].SeasonRewardExpItemCountLabel);
-				CreateFixedRank(GameRoot.Instance.MatchTierDataContainer.GetData(item.TierIndex), item, LevelInfos[num++]);
+				SprkRank100.ShowTierName(name, tier, 30);
 			}
+		}
+		MatchRewardData item = SprkRank100.Victory()[tier];
+		if (__Extension_Method_ICollection__.COUNT(LevelInfos) > 0)
+		{
+			SprkRank100.HideLimitPoints(LevelInfos[0].SeasonRewardExpItemCountLabel);
+			CreateFixedRank(GameRoot.Instance.MatchTierDataContainer.GetData(item.TierIndex), item, LevelInfos[0]);
 		}
 		// Nor does Solo 1v1 pay the once-only tier reward.
 		UIHelper.EnableGameObject(FirstRewardObject, !SprkSoloBoard.Showing);
@@ -211,8 +215,18 @@ public class MatchTierRewardComponent : LinkFactoryComponent, InitOnCreate
 		}
 	}
 
+	/// <summary>SPRK: the name objects of the panel (the 100-player tier names go on them).</summary>
+	private GameObject[] NameObjects()
+	{
+		return new GameObject[9] { BronzeName, SilverName, GoldName, PlatinumName, DiamondName, MasterName, RoyalMasterName, ChallengerName, ChampionName };
+	}
+
 	private void InitName(bool isChampion)
 	{
+		foreach (GameObject name in NameObjects())
+		{
+			SprkRank100.ShowTierName(name, -1);
+		}
 		UIHelper.EnableGameObject(BronzeName, _tierType == MatchTierType.Bronze);
 		UIHelper.EnableGameObject(SilverName, _tierType == MatchTierType.Silver);
 		UIHelper.EnableGameObject(GoldName, _tierType == MatchTierType.Gold);

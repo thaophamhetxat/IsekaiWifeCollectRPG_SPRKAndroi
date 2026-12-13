@@ -129,6 +129,15 @@ public class GlobalMatchRanking : BaseWindow, MatchRankerComponent.Listener, Rec
 		UIHelper.EnableGameObject(TierSelect, enable: true);
 		UIHelper.EnableGameObject(PageSelect, enable: true);
 		string text = LocalizationManager.GetString(tierType) + " " + LocalizationManager.GetString(Match.LEAGUE);
+		if (SprkRank100.OnBoard(_pvpType.ToMatchArenaType()))
+		{
+			// SPRK: one board of 100 players in seven tiers; its rows wear their tiers.
+			tierType = (_tierType = MatchTierType.Challenger);
+			text = SprkRank100.BoardTitle;
+			SprkRank100.StyleTitle(TierLabel);
+			UIHelper.EnableGameObject(PrevTierBtn, enable: false);
+			UIHelper.EnableGameObject(NextTierBtn, enable: false);
+		}
 		UIHelper.SetLabelText(TierLabel, text);
 		UIHelper.SetLabelText(PageLabel, page + 1 + "/" + _maxPageCount);
 		string stringDirect = LocalizationManager.GetStringDirect("UI_RANKERS_EMPTY");

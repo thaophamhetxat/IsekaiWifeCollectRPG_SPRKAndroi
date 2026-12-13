@@ -10,8 +10,10 @@ using NGame2.NUI.NWindow.NBattle;
 using NGame2.NUI.NWindow.NChatting;
 using NShared;
 using NShared.NEvent;
+using NShared.NLocalization;
 using NShared.SetGuildArenaMatchResult;
 using NVespa;
+using NVespa.NGlobal;
 using NVespa.NSingleton;
 
 namespace NGame2.NUI.NManager.NBattle;
@@ -23,6 +25,9 @@ public class ArenaManagement : BaseManagement<ArenaManagement>, PvpResult.Listen
 	private ReservedActionQueue _reservedActionQueue = new ReservedActionQueue();
 
 	private bool _pvpResultEffectEnded;
+
+	/// <summary>SPRK: the Guild Arena reward, shown in the participation reward window.</summary>
+	private ItemResultInfo[] _guildArenaRewards;
 
 	protected override void Awake()
 	{
@@ -65,6 +70,7 @@ public class ArenaManagement : BaseManagement<ArenaManagement>, PvpResult.Listen
 	{
 		if (matchResultInfo != null && banPickInfo != null)
 		{
+			SprkArenaSolo.EndResult();
 			_matchResultInfo = matchResultInfo;
 			CloseOtherWindows();
 			GetInstance<PvpResult>().Open_BanPickOnly(matchResultInfo, banPickInfo, this);
@@ -76,6 +82,7 @@ public class ArenaManagement : BaseManagement<ArenaManagement>, PvpResult.Listen
 	{
 		if (matchResultInfo != null)
 		{
+			SprkArenaSolo.EndResult();
 			_matchResultInfo = matchResultInfo;
 			CloseOtherWindows();
 			SingletonAuto<EventTriggerManager>.instance.RaiseEvent(new BattleEndRes
@@ -87,11 +94,24 @@ public class ArenaManagement : BaseManagement<ArenaManagement>, PvpResult.Listen
 		}
 	}
 
+	/// <summary>SPRK Solo 1v1: the native result screen for a Solo match. Solo has
+	/// its own score, so no Arena events and no tier change popup.</summary>
+	public void OpenPvpResult_Solo(MatchResultInfo matchResultInfo)
+	{
+		if (matchResultInfo != null)
+		{
+			_matchResultInfo = matchResultInfo;
+			CloseOtherWindows();
+			GetInstance<PvpResult>().Open_Pvp(matchResultInfo, this);
+		}
+	}
+
 	public void OpenGuildArenaMatchResult(NShared.SetGuildArenaMatchResult.Response response)
 	{
 		if (response != null)
 		{
 			CloseOtherWindows();
+			_guildArenaRewards = response.RewardItems;
 			GetInstance<GuildArenaMatchResult>().Open(this, response.Win, response.MySessionScore, response.AddSessionScore, response.RewardItems);
 		}
 	}
@@ -167,6 +187,12 @@ public class ArenaManagement : BaseManagement<ArenaManagement>, PvpResult.Listen
 	void PvpResult.Listener.OnRetry(PvpResult caller)
 	{
 		MatchResultInfo matchResultInfo = caller.MatchResultInfo;
+		if (SprkArenaSolo.ResultShowing)
+		{
+			SprkArenaSolo.RequestRetry();
+			ReturnToLobby(LoadingManager.ELoadingType.Default);
+			return;
+		}
 		if (matchResultInfo.ArenaType == MatchArenaType.Normal)
 		{
 			SingletonUpdater<MatchManager>.instance.RetryMatch_Pvp(matchResultInfo);
@@ -217,5 +243,12 @@ public class ArenaManagement : BaseManagement<ArenaManagement>, PvpResult.Listen
 
 	void GuildArenaMatchResult.Listener.OnEffectEnd(GuildArenaMatchResult caller)
 	{
+		// SPRK: the reward in the participation reward window too, like the other Arenas.
+		ItemResultInfo[] rewards = _guildArenaRewards;
+		_guildArenaRewards = null;
+		if (__Extension_Method_ICollection__.COUNT(rewards) > 0)
+		{
+			BaseRewardPopup.OpenPopup(new BaseRewardPopup.PopupOpenData().SetTitle(LocalizationManager.GetString(GuildRaid.GUILDRAID_DEFAULT_REWARD_TITLE)).AddItemResultInfos(rewards), isGlobal: false);
+		}
 	}
 }

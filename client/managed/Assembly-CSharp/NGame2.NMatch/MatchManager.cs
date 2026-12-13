@@ -754,7 +754,8 @@ public class MatchManager : SingletonUpdater<MatchManager>
 		Dictionary<int, CachedHeroInfo>.ValueCollection values = accountInfo.HeroInfos.Values;
 		int fightingPower = accountInfo.FightingPower;
 		PlayerBattleInfo battleInfo = accountInfo.BattleInfo;
-		VisualTierRank visualTierRank = VisualTierRank.CreateFromServer(accountInfo.IsNpc ? (-1) : accountInfo.Rank);
+		// SPRK: bots have real ranks and records on the 100-player boards.
+		VisualTierRank visualTierRank = VisualTierRank.CreateFromServer(accountInfo.Rank);
 		int num = 0;
 		if (battleInfo != null)
 		{
@@ -780,7 +781,7 @@ public class MatchManager : SingletonUpdater<MatchManager>
 			num4 = accountInfo.BattleInfo.SeasonLose;
 			successiveWin = accountInfo.BattleInfo.SuccessiveWin;
 			int num5 = num3 + num4;
-			winPercentage = ((!accountInfo.IsNpc && num5 > 0) ? (accountInfo.BattleInfo.SeasonWin * 100 / num5) : (-1));
+			winPercentage = ((num5 > 0) ? (accountInfo.BattleInfo.SeasonWin * 100 / num5) : (-1));
 			num2 = battleInfo.MatchScore;
 		}
 		PvpLoading pvpLoading = PvpLoading.instance;

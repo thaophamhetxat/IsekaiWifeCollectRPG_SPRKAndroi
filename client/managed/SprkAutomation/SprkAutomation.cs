@@ -679,6 +679,20 @@ public sealed class SprkAutomation : MonoBehaviour
 				Write(reply);
 				return;
 			}
+			if (command.action == "arena-tier-probe")
+			{
+				string tierProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");
+				if (string.IsNullOrEmpty(tierProfile) || !tierProfile.StartsWith("arena-solo-"))
+				{
+					throw new InvalidOperationException("Arena tier probe requires an arena-solo profile");
+				}
+				string tierResult = (string)Assembly.Load("SprkArenaSolo").GetType("SprkArenaSoloProbe").GetMethod("RunLobby")
+					.Invoke(null, new object[1] { command.text });
+				reply = Snapshot(command.id);
+				reply.materials.Add(tierResult);
+				Write(reply);
+				return;
+			}
 			if (command.action == "home-probe")
 			{
 				string homeProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");

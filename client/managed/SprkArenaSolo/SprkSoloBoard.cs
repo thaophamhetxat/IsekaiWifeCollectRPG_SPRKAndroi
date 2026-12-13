@@ -273,7 +273,12 @@ public static class SprkSoloBoard
 		SetText(window.TierRankLabel, rank > 0 ? rank.ToString() : "-");
 		SetText(window.MatchScoreLabel, Comma(score));
 		SetActive(window.MatchScorePercentageLabel, active: true);
-		SetText(window.MatchScorePercentageLabel, "(" + entries + " người)");
+		int tier = SprkRank100.TierOf((int)rank);
+		SetText(window.MatchScorePercentageLabel, (tier >= 0) ? SprkRank100.TierNames[tier] : ("(" + entries + " người)"));
+		if (tier >= 0)
+		{
+			SprkRank100.StyleTier(window.MatchScorePercentageLabel, tier);
+		}
 		SetText(window.WinLabel, wins.ToString());
 		SetText(window.LoseLabel, losses.ToString());
 		SetText(window.SuccessiveWinLabel, SprkArenaSolo.Number(info, "Streak").ToString());
@@ -430,7 +435,7 @@ public static class SprkSoloBoard
 		SetText(Label(rule, "Label_RuleDesc (2)"), "Mỗi bên chỉ dùng 1 anh hùng cùng trang bị đang mặc, đánh 1 trận phân thắng bại. Hết giờ, bên còn nhiều máu hơn thắng.\nThắng: +30.000 vàng và +20 điểm Solo. Thua: +10.000 vàng.\nMỗi ngày 10 trận đầu có thưởng.");
 		Transform season = window.RuleTable == null ? null : window.RuleTable.transform.Find("RuleDesc_Season");
 		SetText(Label(season, "Label_RuleTitle"), "Mùa Solo 1v1");
-		SetText(Label(season, "Label_RuleDesc_Season"), "Bảng có 100 người, mỗi mùa 1 tuần. Cuối mùa quà gửi vào hộp thư theo hạng: 1, 2-5, 6-10, 11-25, 26-50, 51-100.\nCần đấu ít nhất 1 trận trong mùa để nhận quà. Sang mùa mới điểm Solo về 1.000.");
+		SetText(Label(season, "Label_RuleDesc_Season"), "Bảng có 100 người, mỗi mùa 1 tuần. Cuối mùa quà gửi vào hộp thư theo bậc: " + SprkRank100.TierGuide() + ".\nCần đấu ít nhất 1 trận trong mùa để nhận quà. Sang mùa mới điểm Solo về 1.000.");
 	}
 }
 
