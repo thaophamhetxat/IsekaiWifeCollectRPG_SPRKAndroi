@@ -1003,7 +1003,14 @@ async fn health_check() -> &'static str {
 struct EmbeddedServerHandle {
     shutdown_tx: Option<tokio::sync::oneshot::Sender<()>>,
     thread: Option<std::thread::JoinHandle<()>>,
+    /// Pool ghi SQLite + Tokio runtime handle để `backup_database` chạy `VACUUM INTO`
+    /// trên chính kết nối ghi của server (không mở SQLite song song từ phía Unity).
+    db: Option<database::DbPool>,
+    runtime: Option<tokio::runtime::Handle>,
 }
+
+/// Kết quả khởi tạo gửi từ luồng `kr-server-tokio` về `start_server`.
+type EmbeddedReady = Result<(SocketAddr, Option<database::DbPool>, tokio::runtime::Handle), String>;
 
 static EMBEDDED_SERVER: Mutex<Option<EmbeddedServerHandle>> = Mutex::new(None);
 
@@ -1072,7 +1079,7 @@ fn start_server_inner(db_path: *const c_char, config_dir: *const c_char) -> c_in
     };
 
     let (shutdown_tx, shutdown_rx) = tokio::sync::oneshot::channel::<()>();
-    let (ready_tx, ready_rx) = mpsc::sync_channel::<Result<SocketAddr, String>>(1);
+    let (ready_tx, ready_rx) = mpsc::sync_channel::<EmbeddedReady>(1);
 
     // Luồng nền OS nội bộ trong tiến trình game: toàn bộ Tokio runtime và các task
     // bất đồng bộ của server đều chạy gói gọn bên trong luồng này.
@@ -1103,7 +1110,8 @@ fn start_server_inner(db_path: *const c_char, config_dir: *const c_char) -> c_in
                             }
                         };
                         tracing::info!(%bound_addr, "Embedded Android server listening");
-                        let _ = ready_tx.send(Ok(bound_addr));
+                        let db = prepared.state.as_ref().map(|state| state.db.clone());
+                        let _ = ready_tx.send(Ok((bound_addr, db, tokio::runtime::Handle::current())));
                         let shutdown = async move {
                             let _ = shutdown_rx.await;
                         };
@@ -1131,10 +1139,12 @@ fn start_server_inner(db_path: *const c_char, config_dir: *const c_char) -> c_in
     };
 
     match ready_rx.recv() {
-        Ok(Ok(_addr)) => {
+        Ok(Ok((_addr, db, runtime))) => {
             *guard = Some(EmbeddedServerHandle {
                 shutdown_tx: Some(shutdown_tx),
                 thread: Some(thread),
+                db,
+                runtime: Some(runtime),
             });
             0
         }
@@ -1198,6 +1208,140 @@ fn stop_server_inner() -> c_int {
         }
     }
     0
+}
+
+/// Hàm FFI C-ABI cho Android: sao lưu nhất quán DB đang chạy ra `dest_path` bằng
+/// `VACUUM INTO` trên pool ghi của server, rồi `PRAGMA quick_check` bản sao.
+///
+/// Không mở SQLite song song từ phía Unity (hai thư viện SQLite trong cùng tiến trình
+/// giữ khóa POSIX trên một file có thể làm hỏng DB). Không đổi schema, không migration.
+///
+/// Mã trả về (`c_int`):
+/// - `0`: đã ghi bản sao lưu hợp lệ tại `dest_path`.
+/// - `-1`: tham số `NULL`, rỗng hoặc không phải UTF-8.
+/// - `-5`: server nội bộ không chạy (không có pool ghi).
+/// - `-6`: `dest_path` đã tồn tại (không bao giờ ghi đè).
+/// - `-7`: `VACUUM INTO` thất bại (ví dụ hết dung lượng); bản dở đã bị xóa.
+/// - `-8`: bản sao không qua `quick_check`; đã bị xóa.
+/// - `-99`: bắt được panic tại biên FFI.
+#[no_mangle]
+pub extern "C" fn backup_database(dest_path: *const c_char) -> c_int {
+    match std::panic::catch_unwind(|| backup_database_inner(dest_path)) {
+        Ok(code) => code,
+        Err(_) => -99,
+    }
+}
+
+fn backup_database_inner(dest_path: *const c_char) -> c_int {
+    let dest = match parse_c_str(dest_path) {
+        Ok(s) => PathBuf::from(s),
+        Err(code) => return code,
+    };
+    let (db, runtime) = {
+        let guard = match EMBEDDED_SERVER.lock() {
+            Ok(g) => g,
+            Err(_) => return -5,
+        };
+        match guard.as_ref() {
+            Some(EmbeddedServerHandle { db: Some(db), runtime: Some(rt), .. }) => (db.clone(), rt.clone()),
+            _ => return -5,
+        }
+    };
+    let code = runtime.block_on(backup_pool_to(&db, &dest));
+    if code == 0 {
+        tracing::info!(dest = %dest.display(), "backup_database FFI: backup written");
+    } else {
+        tracing::error!(code, dest = %dest.display(), "backup_database FFI: backup failed");
+    }
+    code
+}
+
+/// `VACUUM INTO` từ pool ghi ra `dest` rồi kiểm tra `quick_check`; lỗi thì xóa file dở.
+async fn backup_pool_to(db: &database::DbPool, dest: &Path) -> c_int {
+    if dest.exists() {
+        return -6;
+    }
+    if let Some(parent) = dest.parent().filter(|p| !p.as_os_str().is_empty()) {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let Some(dest_str) = dest.to_str() else {
+        return -1;
+    };
+    if let Err(error) = sqlx::query("VACUUM INTO ?").bind(dest_str).execute(db).await {
+        tracing::error!(%error, "VACUUM INTO failed");
+        remove_backup_leftovers(dest);
+        return -7;
+    }
+    let checked = async {
+        use sqlx::Connection;
+        let opts = sqlx::sqlite::SqliteConnectOptions::new()
+            .filename(dest)
+            .read_only(true);
+        let mut conn = sqlx::SqliteConnection::connect_with(&opts).await?;
+        let result: String = sqlx::query_scalar("PRAGMA quick_check").fetch_one(&mut conn).await?;
+        let _ = conn.close().await;
+        Ok::<bool, sqlx::Error>(result == "ok")
+    }
+    .await;
+    match checked {
+        Ok(true) => 0,
+        other => {
+            tracing::error!(?other, "backup quick_check failed");
+            remove_backup_leftovers(dest);
+            -8
+        }
+    }
+}
+
+fn remove_backup_leftovers(dest: &Path) {
+    let _ = std::fs::remove_file(dest);
+    for suffix in ["-wal", "-shm", "-journal"] {
+        let mut side = dest.as_os_str().to_owned();
+        side.push(suffix);
+        let _ = std::fs::remove_file(PathBuf::from(side));
+    }
+}
+
+#[cfg(test)]
+mod backup_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn backup_pool_to_writes_consistent_copy_and_never_overwrites() {
+        let root = std::env::temp_dir().join(format!("sprk-backup-test-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&root).unwrap();
+        let src = root.join("kingsraid.db");
+        let pool = crate::sqlite::connect(src.to_str().unwrap()).await.unwrap();
+        sqlx::query("CREATE TABLE t(id INTEGER PRIMARY KEY, v TEXT)").execute(&pool).await.unwrap();
+        // Rows stay in the WAL (no checkpoint): the backup must still contain them.
+        for i in 0..50 {
+            sqlx::query("INSERT INTO t(v) VALUES (?)").bind(format!("row{i}")).execute(&pool).await.unwrap();
+        }
+
+        let dest = root.join("sprk-backups").join("kr-manual-test.db");
+        assert_eq!(backup_pool_to(&pool, &dest).await, 0);
+        assert!(dest.is_file());
+
+        let copy = crate::sqlite::connect(dest.to_str().unwrap()).await.unwrap();
+        let n: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM t").fetch_one(&copy).await.unwrap();
+        assert_eq!(n, 50);
+        copy.close().await;
+
+        // Never overwrites an existing backup.
+        assert_eq!(backup_pool_to(&pool, &dest).await, -6);
+
+        // Source DB unchanged and still writable after the backup.
+        sqlx::query("INSERT INTO t(v) VALUES ('after')").execute(&pool).await.unwrap();
+        let n: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM t").fetch_one(&pool).await.unwrap();
+        assert_eq!(n, 51);
+        pool.close().await;
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn backup_database_ffi_rejects_null_and_stopped_server() {
+        assert_eq!(backup_database(std::ptr::null()), -1);
+    }
 }
 
 #[cfg(test)]
@@ -1290,7 +1434,16 @@ mod ffi_tests {
         assert!(patch_resp.starts_with("HTTP/1.1 200"), "{patch_resp}");
         assert!(patch_resp.contains("Assetbundle/BundlePack.bin"), "{patch_resp}");
 
+        // Manual backup through the running server's writer pool.
+        let backup = root.join("sprk-backups").join("kr-manual-ffi.db");
+        let c_backup = CString::new(backup.to_str().unwrap()).unwrap();
+        assert_eq!(backup_database(c_backup.as_ptr()), 0);
+        assert!(backup.is_file(), "backup_database must write the backup file");
+        assert_eq!(backup_database(c_backup.as_ptr()), -6, "never overwrite a backup");
+
         assert_eq!(stop_server(), 0);
+        let after_stop = CString::new(root.join("after-stop.db").to_str().unwrap()).unwrap();
+        assert_eq!(backup_database(after_stop.as_ptr()), -5, "no backup without a running server");
         assert!(db_file.is_file(), "SQLite DB file must exist after stop_server");
         assert!(
             TcpStream::connect(("127.0.0.1", port)).is_err(),

@@ -81,6 +81,30 @@ public sealed class SprkOfflineDataSettings : MonoBehaviour
 			existing = btnObj.transform;
 		}
 		existing.gameObject.SetActive(value: true);
+
+		// Nút "Sao lưu dữ liệu" (Prompt Hero Info 2): ô trống hàng trên, ngay trên "Đường dẫn Data"
+		// (hàng trên: Coupon -3, [trống] -2, Đổi mật khẩu -1, Xóa tài khoản 0).
+		Transform backupButton = parent.Find("Button_OfflineBackup");
+		if (backupButton == null)
+		{
+			GameObject btnObj = UnityEngine.Object.Instantiate(etcInfo.Button_Coupon.gameObject, parent, worldPositionStays: false);
+			btnObj.name = "Button_OfflineBackup";
+			btnObj.transform.localPosition = existing.localPosition + new Vector3(0f, 100f, 0f);
+			StripLocalizers(btnObj);
+			UILabel[] labels = btnObj.GetComponentsInChildren<UILabel>(includeInactive: true);
+			for (int i = 0; i < labels.Length; i++)
+			{
+				labels[i].text = "Sao lưu dữ liệu";
+			}
+			UIButton button = btnObj.GetComponent<UIButton>();
+			if (button != null)
+			{
+				button.onClick.Clear();
+				EventDelegate.Add(button.onClick, () => SprkOfflineBackupWindow.Open(window, fontTemplate));
+			}
+			backupButton = btnObj.transform;
+		}
+		backupButton.gameObject.SetActive(value: true);
 	}
 
 	public void OpenModal()

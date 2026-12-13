@@ -261,6 +261,16 @@ public static class SprkOfflineBoot
         }
 
         // --------------------------------------------------------------------
+        // BƯỚC 1A+: SAO LƯU / KHÔI PHỤC TRƯỚC KHI BẤT KỲ AI MỞ DB (Prompt Hero Info 2)
+        // Chạy trước Bước 3 (SQLite Android cấp vé) và Bước 4 (server Rust mở DB + migration):
+        // áp dụng lịch khôi phục nếu có, nếu không thì sao lưu `auto` khi đổi phiên bản APK.
+        // Lỗi sao lưu không chặn vào game; DB gốc không bị ghi đè. Máy mới vừa copy DB mẫu thì bỏ qua.
+        // --------------------------------------------------------------------
+        setStatus?.Invoke("Đang kiểm tra sao lưu dữ liệu…");
+        yield return null;
+        SprkOfflineBackup.RunBootMaintenance(dbPath, freshTemplate: !dbExists, setStatus, log);
+
+        // --------------------------------------------------------------------
         // BƯỚC 1B: CHỈ COPY `config/` (4 file) + `tables/` (37 file JSON) LẦN ĐẦU
         // Nhận biết qua file marker `.extracted-v1` kèm kiểm tra file cốt lõi tồn tại.
         // --------------------------------------------------------------------
