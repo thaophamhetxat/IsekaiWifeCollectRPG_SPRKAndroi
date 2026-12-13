@@ -707,6 +707,20 @@ public sealed class SprkAutomation : MonoBehaviour
 				Write(reply);
 				return;
 			}
+			if (command.action == "hero-info-layout-probe")
+			{
+				string layoutProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");
+				if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Login" || string.IsNullOrEmpty(layoutProfile) || !layoutProfile.StartsWith("hero-info-"))
+				{
+					throw new InvalidOperationException("Hero info layout fixture requires isolated Login and hero-info profile");
+				}
+				string layoutResult = (string)Assembly.Load("SprkHeroInfoLayout").GetType("SprkHeroInfoLayoutProbe").GetMethod("Run")
+					.Invoke(null, new object[1] { command.text });
+				reply = Snapshot(command.id);
+				reply.materials.Add(layoutResult);
+				Write(reply);
+				return;
+			}
 			if (command.action == "assistant-probe")
 			{
 				string assistantProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");

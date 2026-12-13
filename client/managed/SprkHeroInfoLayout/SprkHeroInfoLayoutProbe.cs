@@ -1,0 +1,264 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using NGame2.NUI.NComponent2;
+using NGame2.NUI.NWindow;
+using UnityEngine;
+
+// Login-screen fixture for the Hero information layout (client automation
+// "hero-info-layout-probe"): shows the HeroList prefab, applies the layout and
+// measures it. Modes: "test", "show" (leave it open for a screenshot),
+// "resize:<width>x<height>" (windowed resolution, then run "test" again).
+public static class SprkHeroInfoLayoutProbe
+{
+	private static readonly string[] Row = new string[5] { "WidgetHeroProfile", "WidgetEquipStorage", "WidgetHeroPresetStorage", "WidgetCostumeShortCut", "WidgetCharacterView" };
+
+	private static readonly string[] Buttons = new string[5] { "HeroProfileInfoButton_OFF", "EquipStorageButton_OFF", "HeroEquioStorageButton", "CostumeButton", "CharacterViewButton_OFF" };
+
+	public static string Run(string mode)
+	{
+		if (mode != null && mode.StartsWith("resize:"))
+		{
+			string[] size = mode.Substring(7).Split('x');
+			Screen.SetResolution(int.Parse(size[0]), int.Parse(size[1]), false);
+			return "resized to " + mode.Substring(7);
+		}
+		if (mode == "other-screens")
+		{
+			// HeroBook, ban/pick, purify and dispatch host their own Hero3DViewPanel
+			// outside HeroList: an instance of the prefab there must stay untouched.
+			GameObject host = new GameObject("SprkHeroInfoLayoutProbe_OtherScreen");
+			try
+			{
+				// A fresh, unpatched HeroList; its panel cloned outside HeroList.
+				Assembly.Load("SprkTicketSearch").GetType("SprkTicketSearchProbe").GetMethod("Run").Invoke(null, new object[1] { "show:HeroList" });
+				HeroList fresh = UnityEngine.Object.FindObjectOfType<HeroList>();
+				Check(fresh != null && fresh.Hero3DViewPanel.GetComponent<SprkHeroInfoLayout>() == null, "fresh HeroList");
+				Hero3DViewPanel other = UnityEngine.Object.Instantiate(fresh.Hero3DViewPanel.gameObject, host.transform, false).GetComponent<Hero3DViewPanel>();
+				Check(other != null, "Hero3DViewPanel prefab instantiated");
+				SprkHeroInfoLayout.Apply(other);
+				Check(other.GetComponent<SprkHeroInfoLayout>() == null, "panel outside HeroList keeps the original layout");
+				Transform otherRoot = other.transform.Find("Panel/Root");
+				Check(otherRoot.Find("EquipSlotGroup/" + SprkHeroInfoLayout.RingSlotName) == null, "no ring slot outside HeroList");
+				Check(otherRoot.Find("WidgetHeroProfile").GetComponent<UIWidget>().leftAnchor.relative == 0f, "profile icon stays in the left column");
+				Check(Mathf.Abs(otherRoot.Find("WidgetCostumeShortCut/CostumeButton").localPosition.y - 36f) < 0.01f, "costume button keeps +36");
+				HeroBook book = null;
+				foreach (HeroBook candidate in Resources.FindObjectsOfTypeAll<HeroBook>())
+				{
+					book = candidate;
+				}
+				return "PASS: Hero3DViewPanel outside HeroList untouched; HeroBook prefab panel field " + ((book == null) ? "n/a" : ((book.Hero3DViewPanel == null) ? "empty" : "set"));
+			}
+			finally
+			{
+				UnityEngine.Object.DestroyImmediate(host);
+			}
+		}
+		HeroList list = UnityEngine.Object.FindObjectOfType<HeroList>();
+		if (list == null)
+		{
+			string shown = (string)Assembly.Load("SprkTicketSearch").GetType("SprkTicketSearchProbe").GetMethod("Run").Invoke(null, new object[1] { "show:HeroList" });
+			list = UnityEngine.Object.FindObjectOfType<HeroList>();
+			Check(list != null, "HeroList shown (" + shown + ")");
+		}
+		foreach (UIPanel p in list.GetComponentsInChildren<UIPanel>(true))
+		{
+			p.alpha = 1f;
+		}
+		Hero3DViewPanel panel = list.Hero3DViewPanel;
+		Check(panel != null, "HeroList has Hero3DViewPanel");
+		panel.gameObject.SetActive(true);
+		Transform rootT = panel.transform.Find("Panel/Root");
+		UIWidget root = rootT.GetComponent<UIWidget>();
+		root.ResetAndUpdateAnchors();
+		SprkHeroInfoLayout.Apply(panel);
+		SprkHeroInfoLayout.Apply(panel);
+		SprkHeroInfoLayout layout = panel.GetComponent<SprkHeroInfoLayout>();
+		Check(layout != null, "layout attached");
+		foreach (UIWidget w in rootT.GetComponentsInChildren<UIWidget>(true))
+		{
+			w.ResetAndUpdateAnchors();
+		}
+		List<string> report = new List<string>();
+		float s = layout.RowScaleNow;
+		report.Add("screen=" + Screen.width + "x" + Screen.height + " root.width=" + root.width + " s=" + s.ToString("0.000"));
+		Rect expRect = Union(Box(rootT, "WidgetHeroExp"), Box(rootT, "MainFrame/HeroLevel"));
+		Rect maxLevel = Box(rootT, "MainFrame/HeroLevel/Label_MaxHeroLevel");
+		if (maxLevel.width > 0f)
+		{
+			expRect = Union(expRect, maxLevel);
+		}
+		expRect = Union(expRect, Box(rootT, "WidgetFlask"));
+		Rect rune = Box(rootT, "EquipSlotGroup/EquipIcon_Rune");
+		report.Add("expCluster x<=" + expRect.xMax.ToString("0") + " rune=" + Fmt(rune));
+		Rect prev = default(Rect);
+		for (int i = 0; i < Row.Length; i++)
+		{
+			Transform btn = FindDeep(rootT.Find(Row[i]), Buttons[i]);
+			Check(btn != null, Buttons[i] + " exists");
+			Rect r = Box(btn);
+			report.Add(Row[i] + "=" + Fmt(r));
+			Check(r.xMin > expRect.xMax, Row[i] + " clears the EXP cluster (" + r.xMin.ToString("0") + " > " + expRect.xMax.ToString("0") + ")");
+			Check(!r.Overlaps(rune), Row[i] + " clears the rune slot");
+			Check(r.width >= 40f, Row[i] + " stays tappable (" + r.width.ToString("0") + ")");
+			if (i > 0)
+			{
+				Check(r.xMin >= prev.xMax - 0.5f, Row[i] + " is right of " + Row[i - 1]);
+				Check(Mathf.Abs(r.center.y - prev.center.y) < 1f, Row[i] + " is on one row");
+			}
+			prev = r;
+		}
+		Rect zoom = Box(FindDeep(rootT.Find("WidgetCharacterView"), "CharacterViewButton_OFF"));
+		if (s >= 0.999f)
+		{
+			Check(Mathf.Abs(zoom.xMax - (root.width - 28f)) < 1.5f && Mathf.Abs(zoom.yMax - (root.height - 11f)) < 1.5f, "zoom button keeps its original place " + Fmt(zoom));
+			UIWidget profile = rootT.Find("WidgetHeroProfile").GetComponent<UIWidget>();
+			Check(profile.width == 100 && Mathf.Abs(profile.transform.localScale.x - 1f) < 0.001f, "20:9 keeps the standard size");
+		}
+		Transform costume = rootT.Find("WidgetCostumeShortCut/CostumeButton");
+		Check(Mathf.Abs(costume.localPosition.y) < 0.01f, "CostumeButton no longer raised");
+		UIWidget storage = rootT.Find("WidgetEquipStorage").GetComponent<UIWidget>();
+		Check(storage.bottomAnchor.relative == 1f && storage.topAnchor.relative == 1f && storage.leftAnchor.relative == 1f && storage.rightAnchor.relative == 1f, "WidgetEquipStorage no longer stretched");
+		Transform ringT = rootT.Find("EquipSlotGroup/" + SprkHeroInfoLayout.RingSlotName);
+		Check(ringT != null, "ring slot created");
+		int count = 0;
+		foreach (Transform t in rootT.Find("EquipSlotGroup"))
+		{
+			if (t.name == SprkHeroInfoLayout.RingSlotName)
+			{
+				count++;
+			}
+		}
+		Check(count == 1, "one ring slot after repeated Apply (" + count + ")");
+		Rect ring = Box(ringT);
+		Rect treasure = Box(rootT, "EquipSlotGroup/EquipIcon_Tresure");
+		Rect armor = Box(rootT, "EquipSlotGroup/EquipIcon_Armor");
+		Rect weapon = Box(rootT, "EquipSlotGroup/EquipIcon_Weapon");
+		report.Add("ring=" + Fmt(ring) + " treasure=" + Fmt(treasure) + " armor=" + Fmt(armor) + " weapon=" + Fmt(weapon));
+		Check(Mathf.Abs(ring.center.y - treasure.center.y) < 1f, "ring level with treasure " + Fmt(ring) + " vs " + Fmt(treasure) + " armor " + Fmt(armor));
+		Check(Mathf.Abs(ring.center.x - armor.center.x) < 1f, "ring in the armor column");
+		Check(ring.yMin > weapon.yMax, "ring above the weapon slot");
+		Check(ring.xMin >= 0f && ring.yMax <= root.height, "ring on screen");
+		Check(!ring.Overlaps(expRect), "ring clears the EXP cluster");
+		ItemIconComponent icon = layout.RingIcon;
+		// The fixture loads patched atlases only when the window is shown; the
+		// ring icon's sub-components appear later, so load theirs too.
+		MethodInfo loadAtlases = Assembly.Load("SprkTicketSearch").GetType("SprkTicketSearchProbe").GetMethod("LoadSpecAtlases", BindingFlags.Static | BindingFlags.NonPublic);
+		if (loadAtlases != null)
+		{
+			loadAtlases.Invoke(null, new object[1] { ringT.gameObject });
+		}
+		if (mode == "click")
+		{
+			icon.OnClickIcon();
+			List<string> texts = new List<string>();
+			foreach (CenterMessage message in UnityEngine.Object.FindObjectsOfType<CenterMessage>())
+			{
+				foreach (UILabel label in message.GetComponentsInChildren<UILabel>(true))
+				{
+					texts.Add(label.text);
+				}
+			}
+			Check(texts.Contains(SprkHeroInfoLayout.RingSlotMessage), "center message shown (" + string.Join(" | ", texts.ToArray()) + ")");
+			List<string> handlers = new List<string>();
+			foreach (UIButton button in icon.GetComponentsInChildren<UIButton>(true))
+			{
+				handlers.Add(button.name + ":" + button.onClick.Count);
+			}
+			return "PASS: click shows \"" + SprkHeroInfoLayout.RingSlotMessage + "\"; buttons " + string.Join(",", handlers.ToArray()) + "; colliders " + icon.GetComponentsInChildren<Collider>(true).Length;
+		}
+		if (mode == "dump")
+		{
+			List<string> lines = new List<string>();
+			foreach (Transform t in ringT.GetComponentsInChildren<Transform>(true))
+			{
+				UIWidget w = t.GetComponent<UIWidget>();
+				UISprite sp = w as UISprite;
+				lines.Add(t.name + " active=" + t.gameObject.activeInHierarchy + ((w != null) ? (" " + w.GetType().Name + " depth=" + w.depth + " size=" + w.width + "x" + w.height + " alpha=" + w.alpha.ToString("0.00") + " color=" + w.color) : "") + ((sp != null) ? (" sprite=" + sp.spriteName + " atlas=" + ((sp.atlas != null) ? sp.atlas.name : "null")) : ""));
+			}
+			return string.Join("\n", lines.ToArray());
+		}
+		Check(icon != null && icon.transform.parent == ringT, "ring icon under the slot");
+		Check(icon.ItemData == null && icon.EquipItemInfo == null, "ring icon holds no item");
+		Check(panel.GetHeroPartEquipSlotIndex(icon) == 0, "ring is not an equip slot");
+		foreach (Hero3DViewEquipImpl.EquipIconRootInfo info in panel.EquipImpl.EquipIconParents)
+		{
+			Check(info == null || info.Root != ringT, "ring not in EquipIconParents");
+		}
+		Check(icon.GetComponent<Collider>() != null || icon.GetComponentInChildren<Collider>(true) != null, "ring icon is clickable");
+		return "PASS: " + string.Join("; ", report.ToArray());
+	}
+
+	private static Transform FindDeep(Transform parent, string name)
+	{
+		if (parent == null)
+		{
+			return null;
+		}
+		foreach (Transform t in parent.GetComponentsInChildren<Transform>(true))
+		{
+			if (t.name == name)
+			{
+				return t;
+			}
+		}
+		return null;
+	}
+
+	private static Rect Box(Transform root, string path)
+	{
+		Transform t = root.Find(path);
+		return (t != null) ? Box(t) : default(Rect);
+	}
+
+	// Rect of a widget in Root coordinates measured from Root's bottom-left corner.
+	private static Rect Box(Transform t)
+	{
+		UIWidget w = t.GetComponent<UIWidget>();
+		UIWidget root = FindRoot(t);
+		if (w == null || root == null)
+		{
+			return default(Rect);
+		}
+		Vector3[] corners = w.worldCorners;
+		Vector3[] rc = root.localCorners;
+		Vector3 a = root.transform.InverseTransformPoint(corners[0]) - rc[0];
+		Vector3 b = root.transform.InverseTransformPoint(corners[2]) - rc[0];
+		return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+	}
+
+	private static UIWidget FindRoot(Transform t)
+	{
+		while (t != null && t.name != "Root")
+		{
+			t = t.parent;
+		}
+		return (t != null) ? t.GetComponent<UIWidget>() : null;
+	}
+
+	private static Rect Union(Rect a, Rect b)
+	{
+		if (a.width <= 0f)
+		{
+			return b;
+		}
+		if (b.width <= 0f)
+		{
+			return a;
+		}
+		return Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
+	}
+
+	private static string Fmt(Rect r)
+	{
+		return "[" + r.xMin.ToString("0") + ".." + r.xMax.ToString("0") + " x " + r.yMin.ToString("0") + ".." + r.yMax.ToString("0") + "]";
+	}
+
+	private static void Check(bool condition, string message)
+	{
+		if (!condition)
+		{
+			throw new InvalidOperationException("FAIL: " + message);
+		}
+	}
+}

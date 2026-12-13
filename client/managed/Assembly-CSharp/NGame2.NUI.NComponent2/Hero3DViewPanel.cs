@@ -229,6 +229,7 @@ public class Hero3DViewPanel : MonoBehaviour, IHeroPanel, HeroNotifyComponent.Li
 		}
 		SetToggle(toggle);
 		GlobalAutoBehaviour<AccountManager>.instance.EquipPresetSotrageManger.ObserverManager.AddObserver(this);
+		SprkHeroInfoLayout.Apply(this);
 	}
 
 	private void SetupHeroInfo()
