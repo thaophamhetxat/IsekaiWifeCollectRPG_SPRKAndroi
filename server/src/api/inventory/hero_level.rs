@@ -73,7 +73,7 @@ pub(crate) async fn synchronize(
          worn_level AS (SELECT CAST(w.value AS INTEGER) AS slot, MAX(h.level) AS level FROM heroes h, json_each(json_array(\
          h.equip_item_slot_index_1, h.equip_item_slot_index_2, h.equip_item_slot_index_3, h.equip_item_slot_index_4, \
          h.equip_item_slot_index_5, h.equip_item_slot_index_6, h.equip_item_slot_index_7, h.equip_item_slot_index_8, \
-         h.equip_item_slot_index_9, h.equip_item_slot_index_10)) AS w \
+         h.equip_item_slot_index_9, h.equip_item_slot_index_10, h.equip_item_slot_index_11)) AS w \
          WHERE h.account_id=$1 AND CAST(w.value AS INTEGER) > 0 GROUP BY slot), \
          target AS (SELECT e.slot_index, COALESCE(hl.level, wl.level) AS level FROM equip_items e \
          JOIN lookup l ON l.item = e.item_index \

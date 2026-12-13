@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use crate::db::RowExt;
 use crate::{
     error::{Result, ServerError},
+    models::hero::EQUIP_PARTS,
     state::AppState,
 };
 
@@ -86,8 +87,8 @@ pub async fn set_equip(
     tracing::info!("SetEquip: hero_index={}, parts={:?}, slots={:?}", 
         hero_index, hero_part_indices, equip_slot_indices);
 
-    if hero_part_indices.is_empty() || hero_part_indices.len()!=equip_slot_indices.len() || hero_part_indices.len()>10
-        || hero_part_indices.iter().any(|p|!(1..=10).contains(p))
+    if hero_part_indices.is_empty() || hero_part_indices.len()!=equip_slot_indices.len() || hero_part_indices.len()>EQUIP_PARTS as usize
+        || hero_part_indices.iter().any(|p|!(1..=EQUIP_PARTS).contains(p))
         || hero_part_indices.iter().collect::<std::collections::HashSet<_>>().len()!=hero_part_indices.len()
         || equip_slot_indices.iter().collect::<std::collections::HashSet<_>>().len()!=equip_slot_indices.len() {
         return Err(ServerError::InvalidRequest("Invalid equipment slots".into()));
@@ -114,7 +115,8 @@ pub async fn set_equip(
         }
         let equip_slot_index = equip_slot_indices[i];
         
-        // Native HeroPartIndex is 1-10, matching the database column suffix.
+        // HeroPartIndex is 1-10 (native) or 11 (wedding ring), matching the
+        // database column suffix.
         // equip_slot_index is the SlotIndex of the equipment item from inventory
         
         // First, check if the equipment is currently on another hero and unequip it
@@ -125,7 +127,8 @@ pub async fn set_equip(
                    equip_item_slot_index_3 = $4 OR equip_item_slot_index_4 = $5 OR
                    equip_item_slot_index_5 = $6 OR equip_item_slot_index_6 = $7 OR
                    equip_item_slot_index_7 = $8 OR equip_item_slot_index_8 = $9 OR
-                   equip_item_slot_index_9 = $10 OR equip_item_slot_index_10 = $11
+                   equip_item_slot_index_9 = $10 OR equip_item_slot_index_10 = $11 OR
+                   equip_item_slot_index_11 = $12
                )"#
         )
         .bind(session.account_id)
@@ -134,6 +137,7 @@ pub async fn set_equip(
         .bind(equip_slot_index).bind(equip_slot_index)
         .bind(equip_slot_index).bind(equip_slot_index)
         .bind(equip_slot_index).bind(equip_slot_index)
+        .bind(equip_slot_index)
         .fetch_optional(&mut *tx)
         .await?;
 
@@ -141,7 +145,7 @@ pub async fn set_equip(
             let other_hero_index: i32 = row.get("hero_index");
             if other_hero_index != hero_index {
                 // Unequip from the other hero by setting all matching slots to 0
-                for slot in 1..=10 {
+                for slot in 1..=EQUIP_PARTS {
                     let column = format!("equip_item_slot_index_{}", slot);
                     crate::db::query(sqlx::AssertSqlSafe(format!(
                         "UPDATE heroes SET {} = 0 WHERE account_id = $1 AND hero_index = $2 AND {} = $3",
@@ -268,7 +272,7 @@ pub async fn unset_equip(
     // For each equipment slot to unequip
     for equip_slot_index in equip_slot_indices {
         // Find which hero has this equipment and unequip it
-        for slot in 1..=10 {
+        for slot in 1..=EQUIP_PARTS {
             let column = format!("equip_item_slot_index_{}", slot);
             let result = crate::db::query(sqlx::AssertSqlSafe(format!(
                 "UPDATE heroes SET {} = 0 WHERE account_id = $1 AND {} = $2",

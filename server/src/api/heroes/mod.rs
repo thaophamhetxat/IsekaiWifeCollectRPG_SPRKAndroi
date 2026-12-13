@@ -161,7 +161,7 @@ fn hero_from_row(row: &crate::database::DbRow, details: Value) -> Result<Value> 
         out[format!("SkillLevel{i}")] =
             json!(row.get::<i64, _>(format!("skill_level_{i}").as_str()));
     }
-    for i in 1..=10 {
+    for i in 1..=crate::models::hero::EQUIP_PARTS {
         out[format!("EquipItemSlotIndex{i}")] =
             json!(row.get::<i64, _>(format!("equip_item_slot_index_{i}").as_str()));
     }

@@ -255,7 +255,7 @@ async fn material_checked(db: &mut DbConn, account: i64, slot: i64, disposing: b
     // One prepared statement for every slot (formatting the slot into the SQL
     // prepared a new statement per piece in batch breaks).
     let worn: bool = crate::db::query_scalar(
-        "SELECT EXISTS(SELECT 1 FROM heroes WHERE account_id=$1 AND $2 IN (equip_item_slot_index_1,equip_item_slot_index_2,equip_item_slot_index_3,equip_item_slot_index_4,equip_item_slot_index_5,equip_item_slot_index_6,equip_item_slot_index_7,equip_item_slot_index_8,equip_item_slot_index_9,equip_item_slot_index_10))",
+        "SELECT EXISTS(SELECT 1 FROM heroes WHERE account_id=$1 AND $2 IN (equip_item_slot_index_1,equip_item_slot_index_2,equip_item_slot_index_3,equip_item_slot_index_4,equip_item_slot_index_5,equip_item_slot_index_6,equip_item_slot_index_7,equip_item_slot_index_8,equip_item_slot_index_9,equip_item_slot_index_10,equip_item_slot_index_11))",
     )
     .bind(account)
     .bind(slot)

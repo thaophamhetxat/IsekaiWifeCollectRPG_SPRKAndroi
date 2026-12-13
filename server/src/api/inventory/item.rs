@@ -133,7 +133,7 @@ pub(crate) async fn money(
 /// Unequipped equipment in one bag. `?1` = account, `?2` = inventory type.
 /// It collects the equipped slots once instead of rescanning the account's
 /// heroes per bag row (5 ms vs 0.15 ms for ~1000 items; this runs per drop).
-const EQUIP_BAG_COUNT: &str = "SELECT COUNT(*) FROM equip_items WHERE account_id=$1 AND inventory_type=$2 AND slot_index NOT IN (\
+pub(super) const EQUIP_BAG_COUNT: &str = "SELECT COUNT(*) FROM equip_items WHERE account_id=$1 AND inventory_type=$2 AND slot_index NOT IN (\
     SELECT equip_item_slot_index_1 FROM heroes WHERE account_id=$1 AND equip_item_slot_index_1 IS NOT NULL UNION ALL \
     SELECT equip_item_slot_index_2 FROM heroes WHERE account_id=$1 AND equip_item_slot_index_2 IS NOT NULL UNION ALL \
     SELECT equip_item_slot_index_3 FROM heroes WHERE account_id=$1 AND equip_item_slot_index_3 IS NOT NULL UNION ALL \
@@ -143,7 +143,8 @@ const EQUIP_BAG_COUNT: &str = "SELECT COUNT(*) FROM equip_items WHERE account_id
     SELECT equip_item_slot_index_7 FROM heroes WHERE account_id=$1 AND equip_item_slot_index_7 IS NOT NULL UNION ALL \
     SELECT equip_item_slot_index_8 FROM heroes WHERE account_id=$1 AND equip_item_slot_index_8 IS NOT NULL UNION ALL \
     SELECT equip_item_slot_index_9 FROM heroes WHERE account_id=$1 AND equip_item_slot_index_9 IS NOT NULL UNION ALL \
-    SELECT equip_item_slot_index_10 FROM heroes WHERE account_id=$1 AND equip_item_slot_index_10 IS NOT NULL)";
+    SELECT equip_item_slot_index_10 FROM heroes WHERE account_id=$1 AND equip_item_slot_index_10 IS NOT NULL UNION ALL \
+    SELECT equip_item_slot_index_11 FROM heroes WHERE account_id=$1 AND equip_item_slot_index_11 IS NOT NULL)";
 
 pub(crate) async fn capacity(
     db: &mut DbConn,
@@ -1290,7 +1291,7 @@ async fn equipment_action(
                 .await?;
             continue;
         }
-        let equipped:bool=crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM heroes WHERE account_id=$1 AND $2 IN (equip_item_slot_index_1,equip_item_slot_index_2,equip_item_slot_index_3,equip_item_slot_index_4,equip_item_slot_index_5,equip_item_slot_index_6,equip_item_slot_index_7,equip_item_slot_index_8,equip_item_slot_index_9,equip_item_slot_index_10))").bind(account).bind(id).fetch_one(&mut *db).await?;
+        let equipped:bool=crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM heroes WHERE account_id=$1 AND $2 IN (equip_item_slot_index_1,equip_item_slot_index_2,equip_item_slot_index_3,equip_item_slot_index_4,equip_item_slot_index_5,equip_item_slot_index_6,equip_item_slot_index_7,equip_item_slot_index_8,equip_item_slot_index_9,equip_item_slot_index_10,equip_item_slot_index_11))").bind(account).bind(id).fetch_one(&mut *db).await?;
         if equipped {
             return Err(rule("Equipped"));
         }

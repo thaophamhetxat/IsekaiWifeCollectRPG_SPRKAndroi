@@ -108,3 +108,101 @@ async fn read_pool_serves_routed_reads_and_rejects_writes() {
     reads.close().await;
     db.close().await;
 }
+
+/// Hero Info 3A: a database left at migration 0004 (as on players' phones)
+/// upgrades to 0005 without losing a Hero or a worn piece; the new ring
+/// position starts empty and its changes bump the same revisions as 1-10.
+#[tokio::test]
+async fn hero_ring_slot_migration_keeps_old_heroes_and_tracks_slot_eleven() {
+    let path = std::env::temp_dir().join(format!("sprk_sqlite_m0005_{}.db", uuid::Uuid::new_v4().simple()));
+    let db = crate::sqlite::connect(path.to_str().unwrap()).await.unwrap();
+    let up_to_0004 = sqlx::migrate::Migrator::with_migrations(
+        crate::sqlite::MIGRATOR.iter().filter(|m| m.version <= 4).cloned().collect(),
+    );
+    up_to_0004.run(&db).await.unwrap();
+    let columns = |db: database::DbPool| async move {
+        crate::db::query_scalar::<String>("SELECT name FROM pragma_table_info('heroes') ORDER BY cid")
+            .fetch_all(&db).await.unwrap()
+    };
+    assert!(!columns(db.clone()).await.contains(&"equip_item_slot_index_11".to_string()));
+
+    // Old data: two accounts, Heroes wearing all ten positions, revisions.
+    for (account, login) in [(1_i64, "m0005-a"), (2, "m0005-b")] {
+        crate::db::query("INSERT INTO accounts(account_id,login_id) VALUES($1,$2)").bind(account).bind(login).execute(&db).await.unwrap();
+        for hero in 1..=3_i64 {
+            let gear: Vec<i64> = (1..=10).map(|part| account * 1000 + hero * 100 + part).collect();
+            let cols = (1..=10).map(|p| format!("equip_item_slot_index_{p}")).collect::<Vec<_>>().join(",");
+            let vals = gear.iter().map(i64::to_string).collect::<Vec<_>>().join(",");
+            crate::db::query(sqlx::AssertSqlSafe(format!(
+                "INSERT INTO heroes(account_id,hero_id,hero_index,level,star,{cols}) VALUES($1,$2,$2,$3,5,{vals})")))
+                .bind(account).bind(hero).bind(10 * hero).execute(&db).await.unwrap();
+        }
+    }
+    let snapshot = |db: database::DbPool| async move {
+        crate::db::query_scalar::<String>(
+            "SELECT json_array(unique_hero_id,account_id,hero_id,hero_index,star,level,exp,transcend,awakened,\
+             skill_level_1,skill_level_2,skill_level_3,skill_level_4,unique_weapon_id,closeness,is_bookmarked,\
+             equip_item_slot_index_1,equip_item_slot_index_2,equip_item_slot_index_3,equip_item_slot_index_4,\
+             equip_item_slot_index_5,equip_item_slot_index_6,equip_item_slot_index_7,equip_item_slot_index_8,\
+             equip_item_slot_index_9,equip_item_slot_index_10) FROM heroes ORDER BY unique_hero_id")
+            .fetch_all(&db).await.unwrap()
+    };
+    let revisions = |db: database::DbPool| async move {
+        crate::db::query_scalar::<String>(
+            "SELECT scope||':'||account||':'||revision FROM response_revisions ORDER BY scope,account")
+            .fetch_all(&db).await.unwrap()
+    };
+    let heroes_before = snapshot(db.clone()).await;
+    let revisions_before = revisions(db.clone()).await;
+    assert_eq!(heroes_before.len(), 6);
+
+    // Upgrade with the real migrator, as the server does at start.
+    crate::sqlite::migrate(&db).await.unwrap();
+    let applied: Vec<i64> = crate::db::query_scalar("SELECT version FROM _sqlx_migrations WHERE success ORDER BY version")
+        .fetch_all(&db).await.unwrap();
+    assert_eq!(applied, vec![1, 2, 3, 4, 5]);
+    assert_eq!(snapshot(db.clone()).await, heroes_before, "old Hero rows changed");
+    assert_eq!(revisions(db.clone()).await, revisions_before, "the migration itself bumped a revision");
+    let info: (String, i64, Option<String>) = crate::db::query_as(
+        "SELECT type,\"notnull\",dflt_value FROM pragma_table_info('heroes') WHERE name='equip_item_slot_index_11'")
+        .fetch_one(&db).await.unwrap();
+    assert_eq!(info, ("INTEGER".to_string(), 1, Some("0".to_string())));
+    let ring: Vec<i64> = crate::db::query_scalar("SELECT equip_item_slot_index_11 FROM heroes").fetch_all(&db).await.unwrap();
+    assert_eq!(ring, vec![0; 6]);
+    assert!(crate::db::query_scalar::<String>("PRAGMA integrity_check").fetch_one(&db).await.unwrap() == "ok");
+
+    // The four recreated triggers watch slot 11 like slots 1-10.
+    let triggers: Vec<String> = crate::db::query_scalar(
+        "SELECT name FROM sqlite_master WHERE type='trigger' AND tbl_name='heroes' AND sql LIKE '%equip_item_slot_index_11%' ORDER BY name")
+        .fetch_all(&db).await.unwrap();
+    assert_eq!(triggers, vec![
+        "rev_equipment_heroes_account_id_u", "rev_equipment_heroes_account_id_u_old",
+        "rev_progression_heroes_account_id_u", "rev_progression_heroes_account_id_u_old",
+    ]);
+    let revision = |db: database::DbPool, scope: &'static str| async move {
+        crate::db::query_scalar::<i64>("SELECT COALESCE((SELECT revision FROM response_revisions WHERE scope=$1 AND account=1),0)")
+            .bind(scope).fetch_one(&db).await.unwrap()
+    };
+    let (equipment, progression) = (revision(db.clone(), "equipment").await, revision(db.clone(), "progression").await);
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_11=4242 WHERE account_id=1 AND hero_index=1").execute(&db).await.unwrap();
+    assert_eq!(revision(db.clone(), "equipment").await, equipment + 1);
+    assert_eq!(revision(db.clone(), "progression").await, progression + 1);
+    let part: i64 = crate::db::query_scalar(
+        "SELECT revision FROM response_revision_parts WHERE scope='progression' AND account=1 AND part='heroes'")
+        .fetch_one(&db).await.unwrap();
+    assert_eq!(part, progression + 1);
+    // Slot 1-10 changes still bump them as before; a no-op write does not.
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_3=0 WHERE account_id=1 AND hero_index=1").execute(&db).await.unwrap();
+    assert_eq!(revision(db.clone(), "equipment").await, equipment + 2);
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_11=4242 WHERE account_id=1 AND hero_index=1").execute(&db).await.unwrap();
+    assert_eq!(revision(db.clone(), "equipment").await, equipment + 2);
+    // Moving a Hero to another account bumps the old account too (`_u_old`).
+    let old_account_equipment = revision(db.clone(), "equipment").await;
+    crate::db::query("UPDATE heroes SET account_id=2, hero_id=99 WHERE account_id=1 AND hero_index=2").execute(&db).await.unwrap();
+    assert_eq!(revision(db.clone(), "equipment").await, old_account_equipment + 1);
+
+    db.close().await;
+    for suffix in ["", "-wal", "-shm"] {
+        let _ = std::fs::remove_file(format!("{}{suffix}", path.display()));
+    }
+}

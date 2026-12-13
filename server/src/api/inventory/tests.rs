@@ -3111,3 +3111,77 @@ async fn crafting_records_the_crafted_item_for_missions() {
         .bind(u.user_info.account_id).fetch_all(&state.db).await.unwrap();
     assert_eq!(rows, [(10000, 16, 2)], "two crafts of the item, nothing for the failed attempt");
 }
+
+/// Hero Info 3A: position 11 (wedding ring) is a real equipment position.
+/// It equips, replaces, moves between Heroes and unequips like 1-10, counts as
+/// worn (not in the bag, not for sale), and 0, 12 and negatives stay rejected.
+#[tokio::test]
+async fn ring_slot_eleven_equips_unequips_and_counts_as_worn() {
+    let (state, u) = setup().await;
+    let a = u.user_info.account_id;
+    let id = *state.tables.inventory.items.iter()
+        .find(|(_, v)| item::n(v, "Type") == 1 && v["NotForSale"] == false && item::n(v, "SellGold") > 0)
+        .unwrap().0;
+    let mut slots = Vec::new();
+    for _ in 0..12 {
+        slots.push(crate::db::query_scalar::<i64>("INSERT INTO equip_items(account_id,item_index) VALUES ($1,$2) RETURNING slot_index")
+            .bind(a).bind(id).fetch_one(&state.db).await.unwrap() as i32);
+    }
+    crate::db::query("INSERT INTO heroes(account_id,hero_id,hero_index) VALUES($1,777,777)").bind(a).execute(&state.db).await.unwrap();
+    let column = |hero: i32, part: i32| {
+        let db = state.db.clone();
+        async move {
+            crate::db::query_scalar::<i32>(sqlx::AssertSqlSafe(format!("SELECT equip_item_slot_index_{part} FROM heroes WHERE account_id=$1 AND hero_index=$2")))
+                .bind(a).bind(hero).fetch_one(&db).await.unwrap()
+        }
+    };
+    let bag = || {
+        let db = state.db.clone();
+        async move { crate::db::query_scalar::<i64>(super::item::EQUIP_BAG_COUNT).bind(a).bind(0).fetch_one(&db).await.unwrap() }
+    };
+    let equip = |hero: i32, part: i32, slot: i32| super::equip::set_equip(State(state.clone()),
+        form(&u, &format!("HeroIndex={hero}&HeroPartIndex={part}&EquipItemSlotIndex={slot}")));
+
+    // The ten native positions behave as before.
+    for part in 1..=10 {
+        let r = equip(1, part, slots[part as usize - 1]).await.unwrap().0;
+        assert!(r.un_equipped_slot_index.is_empty());
+    }
+    let bag_with_ten = bag().await;
+
+    // Ring position: saved in its own column, reported by HeroInfo.
+    let r = equip(1, 11, slots[10]).await.unwrap().0;
+    assert_eq!((r.equipped_slot_index, r.un_equipped_slot_index), (vec![slots[10]], vec![]));
+    assert_eq!(column(1, 11).await, slots[10]);
+    for part in 1..=10 { assert_eq!(column(1, part).await, slots[part as usize - 1], "part {part}"); }
+    let hero = crate::api::heroes::info(&mut state.db.acquire().await.unwrap(), a, 1).await.unwrap();
+    assert_eq!(hero["EquipItemSlotIndex11"], slots[10]);
+    assert_eq!(hero["EquipItemSlotIndex10"], slots[9]);
+    assert_eq!(bag().await, bag_with_ten - 1, "a worn ring is not in the bag");
+    assert_eq!(item::sell_equip(State(state.clone()), form(&u, &format!("EquipItemSlotIndices=[{}]", slots[10])))
+        .await.unwrap().0["Result"], "Equipped");
+
+    // Replacing the ring reports the old one; a ring worn by another Hero moves.
+    let r = equip(1, 11, slots[11]).await.unwrap().0;
+    assert_eq!(r.un_equipped_slot_index, vec![slots[10]]);
+    let r = equip(777, 11, slots[11]).await.unwrap().0;
+    assert_eq!(r.un_equipped_slot_index, vec![slots[11]]);
+    assert_eq!((column(1, 11).await, column(777, 11).await), (0, slots[11]));
+
+    // Unequip by item finds it in position 11.
+    let r = super::equip::unset_equip(State(state.clone()), form(&u, &format!("EquipItemSlotIndex={}", slots[11]))).await.unwrap().0;
+    assert_eq!(r.unequipped_slot_index, vec![slots[11]]);
+    assert_eq!(column(777, 11).await, 0);
+    for part in 1..=10 { assert_eq!(column(1, part).await, slots[part as usize - 1], "part {part}"); }
+
+    // Out-of-range positions stay rejected and change nothing.
+    for part in [0, 12, 13, -1] {
+        assert!(equip(1, part, slots[10]).await.is_err(), "part {part}");
+    }
+    let too_many = (1..=12).map(|p| p.to_string()).collect::<Vec<_>>().join(",");
+    let twelve = slots.iter().map(i32::to_string).collect::<Vec<_>>().join(",");
+    assert!(super::equip::set_equip(State(state.clone()),
+        form(&u, &format!("HeroIndex=1&HeroPartIndex=[{too_many}]&EquipItemSlotIndex=[{twelve}]"))).await.is_err());
+    assert_eq!(column(1, 11).await, 0);
+    for part in 1..=10 { assert_eq!(column(1, part).await, slots[part as usize - 1], "part {part}"); }
+}

@@ -330,7 +330,7 @@ pub(super) async fn execute(
             eq.upgrade_star_fail_bonus = 0;
             // Restoration keeps the same equipment slot on the server. The
             // native client removes and reapplies it using this owner field.
-            let parts = (1..=10).map(|part| format!("equip_item_slot_index_{part}")).collect::<Vec<_>>().join(",");
+            let parts = (1..=crate::models::hero::EQUIP_PARTS).map(|part| format!("equip_item_slot_index_{part}")).collect::<Vec<_>>().join(",");
             let owner: Option<i32> = crate::db::query_scalar(sqlx::AssertSqlSafe(format!(
                 "SELECT hero_index FROM heroes WHERE account_id=$1 AND $2 IN ({parts}) ORDER BY hero_index LIMIT 1")))
                 .bind(account).bind(eq.slot_index).fetch_optional(&mut *db).await?;

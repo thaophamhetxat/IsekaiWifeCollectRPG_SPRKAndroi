@@ -206,7 +206,7 @@ pub(super) async fn execute(
                     removed.push(previous);
                 }
                 if slot > 0 {
-                    for p in 1..=10 {
+                    for p in 1..=crate::models::hero::EQUIP_PARTS {
                         let col = format!("equip_item_slot_index_{p}");
                         let owners:Vec<i32>=crate::db::query_scalar(sqlx::AssertSqlSafe(format!("SELECT hero_index FROM heroes WHERE account_id=$1 AND hero_index<>$2 AND {col}=$3"))).bind(account).bind(hero_id).bind(slot).fetch_all(&mut *db).await?;
                         if let Some(owner) = owners.first() {

@@ -1,5 +1,9 @@
 use serde::{Deserialize, Serialize};
 
+/// Equipment positions on a Hero: 1-10 native gear and treasures, 11 the
+/// wedding ring. Matches the `equip_item_slot_index_1..=11` columns.
+pub const EQUIP_PARTS: i32 = 11;
+
 /// Hero info matching the client's HeroInfo class
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "PascalCase")]
@@ -25,7 +29,7 @@ pub struct HeroInfo {
     #[serde(flatten, default)]
     pub details: std::collections::BTreeMap<String, serde_json::Value>,
     
-    // Equipment slots (1-10, 0 means empty)
+    // Equipment slots (1-11, 0 means empty; 11 is the wedding ring)
     // Slot 1: Weapon, Slot 2: Armor, Slot 3: Secondary, Slot 4: Accessory, Slot 5: Orb
     // Slots 6-10: Extended slots
     #[serde(default)]
@@ -48,6 +52,9 @@ pub struct HeroInfo {
     pub equip_item_slot_index_9: i32,
     #[serde(default)]
     pub equip_item_slot_index_10: i32,
+    /// Slot 11: wedding ring (Hero Info 3A); 0 when empty.
+    #[serde(default)]
+    pub equip_item_slot_index_11: i32,
 }
 
 impl HeroInfo {
@@ -80,6 +87,7 @@ impl HeroInfo {
             equip_item_slot_index_8: 0,
             equip_item_slot_index_9: 0,
             equip_item_slot_index_10: 0,
+            equip_item_slot_index_11: 0,
         }
     }
 }

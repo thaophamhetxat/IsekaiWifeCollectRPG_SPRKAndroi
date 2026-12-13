@@ -4036,3 +4036,27 @@ async fn legend_repair_migration_fixes_stored_looks_only() {
     assert_eq!([row.get::<i64, _>("hide_unique_weapon"), row.get("weapon_costume_index"), row.get("hair_costume_index")], [1, 0, 0]);
     assert_eq!(fixed(&serde_json::from_str(&row.get::<String, _>("snapshot")).unwrap()), [1, 0, 0]);
 }
+
+/// Hero Info 3A: gear worn in position 11 (wedding ring) is worn gear: it
+/// cannot be broken down or fed as material, and tier restoration reports
+/// the Hero wearing it.
+#[tokio::test]
+async fn ring_slot_eleven_gear_is_protected_as_worn_material() {
+    let (s, u) = setup().await;
+    let a = u.user_info.account_id;
+    let slot = crate::db::query_scalar::<i64>("INSERT INTO equip_items(account_id,item_index) VALUES($1,50001) RETURNING slot_index")
+        .bind(a).fetch_one(&s.db).await.unwrap();
+    let mut c = s.db.acquire().await.unwrap();
+    assert!(super::material_checked(&mut c, a, slot, true).await.is_ok());
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_11=$1 WHERE account_id=$2 AND hero_index=1")
+        .bind(slot).bind(a).execute(&mut *c).await.unwrap();
+    for disposing in [true, false] {
+        let err = super::material_checked(&mut c, a, slot, disposing).await.unwrap_err();
+        assert!(matches!(err, ServerError::InvalidRequest(ref code) if code == "EquippedItem"), "{err:?}");
+    }
+    let owner: Option<i32> = crate::db::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT hero_index FROM heroes WHERE account_id=$1 AND $2 IN ({}) LIMIT 1",
+        (1..=crate::models::hero::EQUIP_PARTS).map(|p| format!("equip_item_slot_index_{p}")).collect::<Vec<_>>().join(","))))
+        .bind(a).bind(slot).fetch_optional(&mut *c).await.unwrap();
+    assert_eq!(owner, Some(1));
+}
