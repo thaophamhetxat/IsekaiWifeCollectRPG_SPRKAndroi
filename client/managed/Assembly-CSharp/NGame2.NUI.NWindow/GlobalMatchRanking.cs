@@ -118,6 +118,13 @@ public class GlobalMatchRanking : BaseWindow, MatchRankerComponent.Listener, Rec
 	private void RefreshTierRanker(MatchTierType tierType, int page)
 	{
 		_tierType = tierType;
+		if (SprkSoloBoard.Showing)
+		{
+			UIHelper.EnableGameObject(TierSelect, enable: true);
+			UIHelper.EnableGameObject(PageSelect, enable: true);
+			SprkSoloBoard.Load(this, _toggle == EToggle.WorldPrevSeason, page);
+			return;
+		}
 		_page = page;
 		UIHelper.EnableGameObject(TierSelect, enable: true);
 		UIHelper.EnableGameObject(PageSelect, enable: true);
@@ -134,6 +141,15 @@ public class GlobalMatchRanking : BaseWindow, MatchRankerComponent.Listener, Rec
 		{
 			SingletonAuto<NGame2.NContentsInfo.MatchArena>.instance.RequestPrevRankerList(_pvpType, tierType, _page, RefreshRankerList);
 		}
+	}
+
+	/// <summary>One page of the Solo 1v1 ranking, loaded by SprkSoloBoard.</summary>
+	public void ShowSprkSolo(MatchRankerInfo[] rankers, int page, int pages)
+	{
+		_page = page;
+		_maxPageCount = pages;
+		UIHelper.SetLabelText(PageLabel, page + 1 + "/" + pages);
+		RefreshRankerList(rankers);
 	}
 
 	private void RefreshRankerList(MatchRankerInfo[] rankerInfos)
@@ -167,6 +183,10 @@ public class GlobalMatchRanking : BaseWindow, MatchRankerComponent.Listener, Rec
 		{
 			Vespa_System_Action_Extension_Method.fire(onComplete, _tierType, 0);
 			_isFirstUpdate = false;
+		}
+		else if (SprkSoloBoard.Showing)
+		{
+			Vespa_System_Action_Extension_Method.fire(onComplete, _tierType, 0);
 		}
 		else
 		{
@@ -258,6 +278,11 @@ public class GlobalMatchRanking : BaseWindow, MatchRankerComponent.Listener, Rec
 
 	public void OnClickHistory()
 	{
+		if (SprkSoloBoard.Showing)
+		{
+			RefreshTierRanker(_tierType, -1);
+			return;
+		}
 		if (SceneAutoBehaviour<MatchManagement>.isValidInstance)
 		{
 			SceneAutoBehaviour<MatchManagement>.instance.OpenMatchHistory(_pvpType);

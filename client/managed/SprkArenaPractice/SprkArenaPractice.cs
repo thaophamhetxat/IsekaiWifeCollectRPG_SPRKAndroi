@@ -179,10 +179,10 @@ public static class SprkArenaPractice
 			return;
 		}
 		MatchSelect.ButtonGroup buttonGroup = view.PvpButtonGroups.FirstOrDefault((MatchSelect.ButtonGroup x) => x.ArenaType == MatchArenaType.Normal);
-		MatchSelect.ButtonGroup buttonGroup2 = view.PvpButtonGroups.FirstOrDefault((MatchSelect.ButtonGroup x) => x.ArenaType == MatchArenaType.Ordeal);
+		MatchSelect.ButtonGroup buttonGroup2 = view.PvpButtonGroups.FirstOrDefault((MatchSelect.ButtonGroup x) => x.ArenaType == MatchArenaType.BanPick);
 		if (buttonGroup == null || buttonGroup.Button == null || buttonGroup2 == null || buttonGroup2.Button == null)
 		{
-			throw new InvalidOperationException("League of Victory or Ordeals card is unavailable.");
+			throw new InvalidOperationException("League of Victory or League of Honor card is unavailable.");
 		}
 		Transform transform2 = buttonGroup.Button.transform;
 		while (transform2.parent != view.Grid.transform && transform2.parent != null)

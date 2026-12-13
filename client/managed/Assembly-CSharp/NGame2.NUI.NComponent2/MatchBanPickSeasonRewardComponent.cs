@@ -161,6 +161,11 @@ public class MatchBanPickSeasonRewardComponent : LinkFactoryComponent, InitOnCre
 			else
 			{
 				UIHelper.SetLabelText(Label_Rank, LocalizationManager.GetStringDirect("PUNITIVE_EXPEDITION_RANK_COUNT2", visualTierRank.Value, visualTierRank2.Value));
+				if (visualTierRank.Value == 2)
+				{
+					// Ranks 2-5 share the runner-up's booster.
+					globalBanpickTier = GlobalBanPickTierRewardDataContainer.GlobalBanpickTier.Ranker_2rd;
+				}
 			}
 		}
 		else if (globalBanpickTier <= GlobalBanPickTierRewardDataContainer.GlobalBanpickTier.Master && globalBanpickTier >= GlobalBanPickTierRewardDataContainer.GlobalBanpickTier.Platinum)

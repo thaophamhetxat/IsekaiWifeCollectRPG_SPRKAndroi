@@ -40,6 +40,7 @@ public class MatchMenu : BaseWindow, LobbyTopmostMenu.ICustomStaminaObserver
 	public override void Close()
 	{
 		base.Close();
+		SprkSoloBoard.Leave();
 		MatchSelect instance = SceneAutoBehaviour<MatchManagement>.instance.GetInstance<MatchSelect>(openedOnly: true);
 		if (instance != null)
 		{

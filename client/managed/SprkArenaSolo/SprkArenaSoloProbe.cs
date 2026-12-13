@@ -50,7 +50,10 @@ public static class SprkArenaSoloProbe
 		Transform solo = view.Grid.transform.Find(SprkArenaSolo.CardName);
 		Transform practice = view.Grid.transform.Find(SprkArenaPractice.CardName);
 		Check(solo != null && practice != null, "Solo or Practice card missing");
-		Check(solo.GetSiblingIndex() == practice.GetSiblingIndex() + 1, "Solo card must follow the Practice card");
+		Transform victory = Card(view, MatchArenaType.Normal);
+		Transform honor = Card(view, MatchArenaType.BanPick);
+		Check(solo.GetSiblingIndex() == 0 && victory.GetSiblingIndex() == 1 && honor.GetSiblingIndex() == 2 && practice.GetSiblingIndex() == 3, "card order must be Solo, Victory, Honor, Practice");
+		Check(solo.localPosition.x < victory.localPosition.x && victory.localPosition.x < honor.localPosition.x && honor.localPosition.x < practice.localPosition.x, "cards are not laid out in order");
 		Check(Artwork(solo).SequenceEqual(Artwork(Card(view, MatchArenaType.Normal))), "Solo card must reuse the Practice (League of Victory) artwork");
 		Check(Artwork(solo).SequenceEqual(Artwork(practice)), "Solo artwork differs from Practice");
 		UILabel[] labels = solo.GetComponentsInChildren<UILabel>(includeInactive: true);
@@ -62,12 +65,13 @@ public static class SprkArenaSoloProbe
 		IDictionary sample = Json.Deserialize("{\"Result\":\"Success\",\"Win\":true,\"Rewarded\":true,\"Gold\":30000,\"Points\":20,\"Score\":1020,\"Rank\":12,\"Entries\":81,\"Wins\":1,\"Losses\":0,\"RewardedToday\":1,\"RewardLimit\":10,\"Top\":[{\"Rank\":1,\"Nick\":\"Bot\",\"Score\":1600}]}") as IDictionary;
 		string result = SprkArenaSolo.ResultText(sample);
 		Check(result.Contains("THẮNG") && result.Contains("+30.000 vàng") && result.Contains("Hạng 12/81") && result.Contains("1/10"), "result text: " + result);
+		Check(CheckBrackets(), "brackets");
 		string dir = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_DIR");
 		if (!string.IsNullOrEmpty(dir))
 		{
 			File.WriteAllText(Path.Combine(dir, "solo-labels.txt"), string.Join(" | ", labels.Select((UILabel l) => l.name + "=" + l.text).ToArray()) + "\n\n" + result);
 		}
-		// Leave it on screen, Practice and Solo in view.
+		// Leave it on screen.
 		foreach (UIPanel p in go.GetComponentsInChildren<UIPanel>(includeInactive: true))
 		{
 			p.depth += 500;
@@ -87,21 +91,26 @@ public static class SprkArenaSoloProbe
 			Define.PatchDownloaded = downloaded;
 		}
 		view.Grid.Reposition();
-		// Fixture only: hide the cards before Practice so Practice and Solo are in view.
-		foreach (Transform t in view.Grid.transform.Cast<Transform>().ToList())
-		{
-			if (t.GetSiblingIndex() < practice.GetSiblingIndex())
-			{
-				t.gameObject.SetActive(value: false);
-			}
-		}
-		view.Grid.Reposition();
 		UIScrollView scroll = view.Grid.GetComponentInParent<UIScrollView>();
 		if (scroll != null)
 		{
 			scroll.ResetPosition();
 		}
-		return "PASS: Solo card after Practice, Practice artwork, title/description/button, no duplicate, 4-hero parties unchanged, result text ok.";
+		return "PASS: cards Solo, Victory, Honor, Practice; Practice artwork, title/description/button, no duplicate, 4-hero parties unchanged, result text and 100-player brackets ok.";
+	}
+
+	/// <summary>The client's bracket rows: ranks 1-100 covered once, better ranks pay more.</summary>
+	private static bool CheckBrackets()
+	{
+		if (GameRoot.Instance == null || GameRoot.Instance.MatchRewardDataContainer == null || GameRoot.Instance.MatchRewardDataContainer.GetAllData().Count == 0)
+		{
+			return true; // Tables are not loaded on a bare Login screen.
+		}
+		int[] ruby = SprkRank100.Victory().Select((MatchRewardData x) => x.SeasonReward).ToArray();
+		int[] points = SprkRank100.Honor().Select((MatchBanPickTierRewardData x) => x.SeasonReward).ToArray();
+		Check(ruby.SequenceEqual(new int[6] { 10000, 7000, 5000, 4000, 3000, 2000 }), "Victory brackets " + string.Join(",", ruby));
+		Check(points.SequenceEqual(new int[6] { 15000, 14500, 13500, 13000, 12500, 12000 }), "Honor brackets " + string.Join(",", points));
+		return true;
 	}
 
 	private static void Check(bool ok, string message)

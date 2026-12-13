@@ -3,7 +3,8 @@
 //! an offline Victory match.
 //!
 //! `/sprk/solo/match` picks the opponent and remembers the pending match;
-//! `/sprk/solo/result` settles it once. `/sprk/solo/info` shows the standing.
+//! `/sprk/solo/result` settles it once. `/sprk/solo/info` shows the standing,
+//! `/sprk/solo/ranking` the board.
 //!
 //! Rules:
 //! - Exactly one Hero, owned by the player. The opponent's tier is drawn
@@ -13,6 +14,9 @@
 //!   each UTC day; later matches still count wins and losses but pay nothing.
 //! - A result is settled only for the pending match it names: a repeated or
 //!   stale result pays nothing.
+//! - Solo runs on the Arena's weekly calendar: when a season closes the player
+//!   gets the reward of their final rank (`rank100` brackets, same table as the
+//!   Arena) by mail once, and starts again at `START_SCORE`.
 //! - Solo has its own score and ranking: Victory, Honor and Guild Arena scores,
 //!   tickets and tiers are never read or written.
 use super::*;
@@ -20,6 +24,10 @@ use crate::api::community::{arena, bot_gear};
 use crate::database::DbConn;
 
 const KIND: &str = "sprk_solo";
+/// `community_claims` kind of the season reward.
+pub(crate) const SEASON_REWARD: &str = "solo_season_reward";
+/// Board rows per page: five pages for 100 players.
+const PAGE: i64 = 20;
 pub(crate) const DAILY_REWARDS: i64 = 10;
 pub(crate) const START_SCORE: i64 = 1000;
 pub(crate) const WIN_GOLD: i64 = 30_000;
@@ -45,10 +53,11 @@ fn rewarded_today(state: &Value, day: i64) -> i64 {
     if n(state, "Day") == day { n(state, "Rewarded") } else { 0 }
 }
 
-/// A bot's Solo score: steady per tier, a little spread per bot and day.
+/// A bot's Solo score: steady per tier, a little spread per bot, week and day.
 pub(crate) fn bot_score(tier: &str, account: i64, day: i64) -> i64 {
     let base = match tier { "weak" => 900, "medium" => 1050, "strong" => 1200, _ => 1400 };
-    base + (account * 37).rem_euclid(160) + (day + account).rem_euclid(7) * 5
+    let week = (day + 3).div_euclid(7); // weeks start on Monday, like the seasons
+    base + (account * 37).rem_euclid(160) + (week * 29 + account * 13).rem_euclid(9) * 7 + (day + account).rem_euclid(7) * 5
 }
 
 /// Hero strength, the same measure the bots use for their teams.
@@ -70,6 +79,17 @@ pub(crate) fn tier_for(roll: u32) -> &'static str {
     "elite"
 }
 
+/// The strongest Hero of a bot's pool, with its power.
+async fn best_hero(db: &mut DbConn, gear: &bot_gear::Gear, bot: i64, pool: Vec<i64>) -> Result<Option<(i64, f64)>> {
+    let mut best: Option<(i64, f64)> = None;
+    for hero in pool {
+        if let Some(p) = hero_power(db, gear, bot, hero).await? {
+            if best.map_or(true, |(_, b)| p > b) { best = Some((hero, p)); }
+        }
+    }
+    Ok(best)
+}
+
 /// (bot, its best Hero, that Hero's power) for every bot of `tier`.
 async fn candidates(db: &mut DbConn, gear: &bot_gear::Gear, tier: &str) -> Result<Vec<(i64, i64, f64)>> {
     let bots: Vec<(i64, String)> = crate::db::query_as("SELECT account_id,pool FROM bot_accounts WHERE tier=$1 ORDER BY slot")
@@ -77,13 +97,7 @@ async fn candidates(db: &mut DbConn, gear: &bot_gear::Gear, tier: &str) -> Resul
     let mut out = vec![];
     for (bot, pool) in bots {
         let pool: Vec<i64> = serde_json::from_str(&pool).unwrap_or_default();
-        let mut best: Option<(i64, f64)> = None;
-        for hero in pool {
-            if let Some(p) = hero_power(db, gear, bot, hero).await? {
-                if best.map_or(true, |(_, b)| p > b) { best = Some((hero, p)); }
-            }
-        }
-        if let Some((hero, p)) = best { out.push((bot, hero, p)); }
+        if let Some((hero, p)) = best_hero(db, gear, bot, pool).await? { out.push((bot, hero, p)); }
     }
     Ok(out)
 }
@@ -105,35 +119,155 @@ pub(crate) async fn pick(db: &mut DbConn, s: &AppState, mine: f64, roll: u32, ne
     Ok(None)
 }
 
-/// Solo standing: score, record, today's rewards, rank among players and bots.
-async fn standing(db: &mut DbConn, a: i64, state: &Value, top: usize, day: i64) -> Result<Value> {
-    let mut board: Vec<(i64, i64, String, bool)> = vec![];
-    let bots: Vec<(i64, String, String)> = crate::db::query_as("SELECT b.account_id,b.tier,COALESCE(c.nick,'') FROM bot_accounts b LEFT JOIN accounts c ON c.account_id=b.account_id")
+/// A player's figures in `season` from their stored state: the running season,
+/// the one before it (`Prev`), or a fresh start.
+fn in_season(state: &Value, season: i64) -> (i64, i64, i64, i64) {
+    let of = |v: &Value| (n(v, "Score"), n(v, "Wins"), n(v, "Losses"), n(v, "Hero"));
+    // A state from before Solo seasons has no Season: it counts as running.
+    if n(state, "Season") == 0 || n(state, "Season") == season { return of(state); }
+    if n(&state["Prev"], "Season") == season { return of(&state["Prev"]); }
+    (START_SCORE, 0, 0, n(state, "Hero"))
+}
+
+/// The day the bots' scores of `season` are read on: today, or its last day.
+fn board_day(s: &AppState, season: i64, day: i64) -> i64 {
+    if season == arena::season(s).0 { day } else { (arena::season_end(s, season) - 1).div_euclid(86400) }
+}
+
+struct Entry { account: i64, score: i64, bot: bool, hero: i64 }
+
+/// The whole board of a season, best first: every bot and every Solo player.
+async fn board(db: &mut DbConn, a: i64, state: &Value, season: i64, day: i64) -> Result<Vec<Entry>> {
+    let bots: Vec<(i64, String)> = crate::db::query_as("SELECT account_id,tier FROM bot_accounts")
         .fetch_all(&mut *db).await?;
-    for (bot, tier, nick) in bots {
-        board.push((bot_score(&tier, bot, day), bot, nick, true));
+    let mut out: Vec<Entry> = bots.into_iter()
+        .map(|(bot, tier)| Entry { account: bot, score: bot_score(&tier, bot, day), bot: true, hero: 0 }).collect();
+    let players: Vec<(i64, String)> = crate::db::query_as("SELECT account_id,data FROM extension_state WHERE kind=$1 AND idx=0 AND account_id<>$2 AND account_id NOT IN (SELECT account_id FROM bot_accounts)")
+        .bind(KIND).bind(a).fetch_all(&mut *db).await?;
+    for (account, data) in players {
+        let (score, _, _, hero) = in_season(&serde_json::from_str(&data).unwrap_or(Value::Null), season);
+        out.push(Entry { account, score, bot: false, hero });
     }
-    let players: Vec<(i64, String, String)> = crate::db::query_as("SELECT e.account_id,e.data,COALESCE(c.nick,'') FROM extension_state e LEFT JOIN accounts c ON c.account_id=e.account_id WHERE e.kind=$1 AND e.idx=0 AND e.account_id NOT IN (SELECT account_id FROM bot_accounts)")
-        .bind(KIND).fetch_all(&mut *db).await?;
-    let mut seen = false;
-    for (p, data, nick) in players {
-        let score = if p == a { seen = true; n(state, "Score") } else { serde_json::from_str::<Value>(&data).map(|v| n(&v, "Score")).unwrap_or(START_SCORE) };
-        board.push((score, p, nick, false));
+    let (score, _, _, hero) = in_season(state, season);
+    out.push(Entry { account: a, score, bot: false, hero });
+    out.sort_by(|x, y| y.score.cmp(&x.score).then(x.account.cmp(&y.account)));
+    Ok(out)
+}
+
+fn rank_of(board: &[Entry], a: i64) -> i64 {
+    board.iter().position(|e| e.account == a).map_or(0, |i| i as i64 + 1)
+}
+
+/// Solo standing: score, record, today's rewards, rank among players and bots.
+async fn standing(db: &mut DbConn, s: &AppState, a: i64, state: &Value, top: usize, day: i64) -> Result<Value> {
+    let board = board(db, a, state, arena::season(s).0, day).await?;
+    let mut rows = vec![];
+    for (i, e) in board.iter().take(top).enumerate() {
+        let nick: Option<String> = crate::db::query_scalar("SELECT COALESCE(nick,'') FROM accounts WHERE account_id=$1").bind(e.account).fetch_optional(&mut *db).await?;
+        rows.push(json!({"Rank": i + 1, "AccountId": e.account, "Nick": nick.unwrap_or_default(), "Score": e.score, "IsBot": e.bot}));
     }
-    if !seen {
-        let nick: Option<String> = crate::db::query_scalar("SELECT nick FROM accounts WHERE account_id=$1").bind(a).fetch_optional(&mut *db).await?;
-        board.push((n(state, "Score"), a, nick.unwrap_or_default(), false));
-    }
-    board.sort_by(|x, y| y.0.cmp(&x.0).then(x.1.cmp(&y.1)));
-    let rank = board.iter().position(|e| e.1 == a).map_or(0, |i| i + 1);
-    let top: Vec<Value> = board.iter().take(top).enumerate()
-        .map(|(i, (score, id, nick, bot))| json!({"Rank": i + 1, "AccountId": id, "Nick": nick, "Score": score, "IsBot": bot}))
-        .collect();
     Ok(json!({
         "Score": n(state, "Score"), "Wins": n(state, "Wins"), "Losses": n(state, "Losses"),
+        "Streak": n(state, "Streak"), "Hero": n(state, "Hero"),
         "RewardedToday": rewarded_today(state, day), "RewardLimit": DAILY_REWARDS,
-        "Rank": rank, "Entries": board.len(), "Top": top,
+        "Rank": rank_of(&board, a), "Entries": board.len(), "Top": rows,
     }))
+}
+
+/// Whether `settle` has anything to do. Read-only (mailbox polls run it on a reader).
+pub(super) async fn pending(db: &mut DbConn, s: &AppState, a: i64) -> Result<bool> {
+    Ok(crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM extension_state WHERE account_id=$1 AND kind=$2 AND idx=0 AND COALESCE(json_extract(data,'$.Season'),0)<$3)")
+        .bind(a).bind(KIND).bind(arena::season(s).0).fetch_one(&mut *db).await?)
+}
+
+/// Close the player's finished Solo season: mail the reward of its final rank
+/// (only when they fought in it), keep the result as `Prev` and start the new
+/// season at `START_SCORE`, like the Arena. Solo follows the Arena's calendar.
+pub(super) async fn settle(db: &mut DbConn, s: &AppState, a: i64) -> Result<()> {
+    if !pending(db, s, a).await? { return Ok(()); }
+    let mut state = load(db, a).await?;
+    let (current, old) = (arena::season(s).0, n(&state, "Season"));
+    if old > 0 {
+        let (score, wins, losses, hero) = in_season(&state, old);
+        let board = board(db, a, &state, old, board_day(s, old, 0)).await?;
+        let rank = rank_of(&board, a);
+        if wins + losses > 0 {
+            arena::rank_mail(db, s, a, rank, SEASON_REWARD, &old.to_string()).await?;
+        }
+        state["Prev"] = json!({"Season": old, "Score": score, "Wins": wins, "Losses": losses, "Hero": hero, "Rank": rank});
+        state["Score"] = json!(START_SCORE);
+        state["Wins"] = json!(0);
+        state["Losses"] = json!(0);
+        state["Streak"] = json!(0);
+    }
+    state["Season"] = json!(current);
+    crate::api::extensions::put(db, a, KIND, 0, &state).await
+}
+
+/// The one Hero shown for a board entry: the bot's strongest, or the Hero the
+/// player last registered for Solo (their strongest before a first match).
+async fn representative(db: &mut DbConn, gear: &bot_gear::Gear, e: &Entry) -> Result<Value> {
+    let hero = if e.bot {
+        let pool: Option<String> = crate::db::query_scalar("SELECT pool FROM bot_accounts WHERE account_id=$1").bind(e.account).fetch_optional(&mut *db).await?;
+        let pool: Vec<i64> = serde_json::from_str(&pool.unwrap_or_default()).unwrap_or_default();
+        best_hero(db, gear, e.account, pool).await?.map_or(0, |h| h.0)
+    } else { e.hero };
+    let row: Option<(i64, i64, i64)> = crate::db::query_as("SELECT hero_index,star,level FROM heroes WHERE account_id=$1 ORDER BY hero_index=$2 DESC,level*(star+2*transcend) DESC,hero_index LIMIT 1")
+        .bind(e.account).bind(hero).fetch_optional(&mut *db).await?;
+    Ok(row.map_or(json!([]), |(index, star, level)| json!([{"Index": index, "Star": star, "Level": level}])))
+}
+
+/// One page of the Solo board in the shape of the Arena's ranker rows, plus the
+/// player's own standing and the season clock. `prev`: last season's final board.
+pub(crate) async fn ranking_for(s: &AppState, a: i64, prev: bool, page: i64, day: i64) -> Result<Value> {
+    if pending(&mut *s.reads.acquire().await?, s, a).await? {
+        let mut tx = crate::database::begin(&s.db).await?;
+        crate::postgres::lock_account(&mut *tx, a).await?;
+        settle(&mut tx, s, a).await?;
+        tx.commit().await?;
+    }
+    let mut db = s.reads.acquire().await?;
+    let state = load(&mut db, a).await?;
+    let (current, begin, end) = arena::season(s);
+    let season = if prev { current - 1 } else { current };
+    let rows = board(&mut db, a, &state, season, board_day(s, season, day)).await?;
+    let pages = (rows.len() as i64 + PAGE - 1) / PAGE;
+    let my_rank = rank_of(&rows, a);
+    // Page -1: the page the player is on.
+    let page = if page < 0 { (my_rank - 1) / PAGE } else { page }.clamp(0, (pages - 1).max(0));
+    let gear = bot_gear::Gear::load(s);
+    let mut rankers = vec![];
+    for (i, e) in rows.iter().enumerate().skip((page * PAGE) as usize).take(PAGE as usize) {
+        let mut row = user(&mut db, e.account).await?;
+        row["MatchScore"] = json!(e.score);
+        // Native ranker rows are zero-based.
+        rankers.push(json!({"Rank": i, "MatchScore": e.score, "CountryCode": "US", "IsBot": e.bot, "IsMe": e.account == a,
+            "UserInfo": row, "HeroInfos": representative(&mut db, &gear, e).await?}));
+    }
+    let now = crate::clock::now().timestamp();
+    let mine = Entry { account: a, score: 0, bot: false, hero: n(&state, "Hero") };
+    let mut out = standing(&mut db, s, a, &state, 0, day).await?;
+    out["BaseResult"] = json!("Success");
+    out["Result"] = json!("Success");
+    out["SprkSolo"] = json!(1);
+    out["MyHero"] = representative(&mut db, &gear, &mine).await?;
+    out["Rankers"] = json!(rankers);
+    out["Prev"] = json!(prev);
+    out["Page"] = json!(page);
+    out["Pages"] = json!(pages);
+    out["BoardRank"] = json!(my_rank);
+    out["BoardEntries"] = json!(rows.len());
+    out["Season"] = json!(current);
+    out["SeasonLength"] = json!(end - begin);
+    out["SeasonRemain"] = json!((end - now).max(0));
+    Ok(out)
+}
+
+/// `Prev` (1: last season), `Page` (zero-based; -1: the player's own page).
+pub async fn ranking(State(s): State<AppState>, body: Bytes) -> Result<Json<Value>> {
+    let req = Request::parse(&body)?;
+    let a = req.account(&s)?;
+    Ok(Json(ranking_for(&s, a, req.number("Prev", 0)? != 0, req.number("Page", 0)?, today()).await?))
 }
 
 pub async fn info(State(s): State<AppState>, body: Bytes) -> Result<Json<Value>> {
@@ -141,7 +275,7 @@ pub async fn info(State(s): State<AppState>, body: Bytes) -> Result<Json<Value>>
     let a = req.account(&s)?;
     let mut db = s.db.acquire().await?;
     let state = load(&mut db, a).await?;
-    let mut out = standing(&mut db, a, &state, 10, today()).await?;
+    let mut out = standing(&mut db, &s, a, &state, 10, today()).await?;
     out["BaseResult"] = json!("Success");
     out["Result"] = json!("Success");
     out["SprkSolo"] = json!(1);
@@ -173,7 +307,10 @@ pub(crate) async fn start_for(s: &AppState, a: i64, hero: i64, roll: u32, near: 
     mine_battle["WorldTierIndex"] = mine_battle["TierIndex"].clone();
     me["TierIndex"] = mine_battle["TierIndex"].clone();
     me["BattleInfo"] = mine_battle;
+    settle(&mut tx, s, a).await?;
     let mut state = load(&mut tx, a).await?;
+    state["Season"] = json!(arena::season(s).0);
+    state["Hero"] = json!(hero);
     let uid = n(&state, "NextUid").max(1);
     state["NextUid"] = json!(uid + 1);
     state["Pending"] = json!({"MatchUid": uid, "Opponent": bot, "OpponentHero": bot_hero, "Tier": tier, "Hero": hero, "Started": crate::clock::now().timestamp()});
@@ -198,12 +335,15 @@ pub async fn result(State(s): State<AppState>, body: Bytes) -> Result<Json<Value
 pub(crate) async fn result_for(s: &AppState, a: i64, uid: i64, win: bool, day: i64) -> Result<Value> {
     let mut tx = crate::database::begin(&s.db).await?;
     crate::postgres::lock_account(&mut *tx, a).await?;
+    // A match fought over the season change counts for the new season.
+    settle(&mut tx, s, a).await?;
     let mut state = load(&mut tx, a).await?;
     if uid <= 0 || n(&state["Pending"], "MatchUid") != uid {
-        let mut out = standing(&mut tx, a, &state, 10, day).await?;
+        let mut out = standing(&mut tx, s, a, &state, 10, day).await?;
         out["BaseResult"] = json!("Success");
         out["Result"] = json!("AlreadySettled");
         out["SprkSolo"] = json!(1);
+        tx.commit().await?;
         return Ok(out);
     }
     let paid = rewarded_today(&state, day);
@@ -220,11 +360,12 @@ pub(crate) async fn result_for(s: &AppState, a: i64, uid: i64, win: bool, day: i
     state["Rewarded"] = json!(paid + i64::from(rewarded));
     state["Score"] = json!(n(&state, "Score") + points);
     if win { state["Wins"] = json!(n(&state, "Wins") + 1); } else { state["Losses"] = json!(n(&state, "Losses") + 1); }
+    state["Streak"] = json!(if win { n(&state, "Streak") + 1 } else { 0 });
     state["Last"] = json!({"MatchUid": uid, "Win": win, "Gold": gold, "Points": points, "Opponent": state["Pending"]["Opponent"].clone()});
     state["Pending"] = Value::Null;
     crate::api::extensions::put(&mut tx, a, KIND, 0, &state).await?;
     let balance: i64 = crate::db::query_scalar("SELECT gold FROM user_info WHERE account_id=$1").bind(a).fetch_one(&mut *tx).await?;
-    let mut out = standing(&mut tx, a, &state, 10, day).await?;
+    let mut out = standing(&mut tx, s, a, &state, 10, day).await?;
     tx.commit().await?;
     out["BaseResult"] = json!("Success");
     out["Result"] = json!("Success");

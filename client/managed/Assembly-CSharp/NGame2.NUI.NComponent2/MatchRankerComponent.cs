@@ -108,6 +108,7 @@ public class MatchRankerComponent : LinkFactoryComponent, NVespa.NPrefab2.InitOn
 			}
 			UIHelper.RepositionGrid(HeroPortraitGrid);
 		}
+		SprkSoloBoard.Mark(this);
 		return true;
 	}
 

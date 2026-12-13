@@ -120,6 +120,12 @@ public class MatchMyInfo : LobbyFullWindow, LobbyTopmostMenu.ICustomStaminaObser
 	{
 		_listener = listener;
 		PvpType = pvpType;
+		if (SprkSoloBoard.Showing)
+		{
+			ClearTierIcon();
+			SprkSoloBoard.FillInfo(this);
+			return;
+		}
 		UpdateBattleInfo();
 		UIHelper.EnableGameObject(TierRankLabel, enable: false);
 		UIHelper.EnableGameObject(SeasonRemainLabel, enable: false);
@@ -165,6 +171,10 @@ public class MatchMyInfo : LobbyFullWindow, LobbyTopmostMenu.ICustomStaminaObser
 
 	public void UpdateBattleInfo()
 	{
+		if (SprkSoloBoard.Showing)
+		{
+			return;
+		}
 		ArenaBattleInfo arenaBattleInfo = SingletonAuto<NGame2.NContentsInfo.MatchArena>.instance.GetArenaBattleInfo(PvpType);
 		if (arenaBattleInfo != null)
 		{
@@ -241,6 +251,10 @@ public class MatchMyInfo : LobbyFullWindow, LobbyTopmostMenu.ICustomStaminaObser
 
 	public void UpdateRank()
 	{
+		if (SprkSoloBoard.Showing)
+		{
+			return;
+		}
 		RankResultInfo rankResultInfo = SingletonAuto<NGame2.NContentsInfo.MatchArena>.instance.GetRankResultInfo(PvpType);
 		if (rankResultInfo == null)
 		{
@@ -280,6 +294,10 @@ public class MatchMyInfo : LobbyFullWindow, LobbyTopmostMenu.ICustomStaminaObser
 
 	public void UpdateSeasonInfo()
 	{
+		if (SprkSoloBoard.Showing)
+		{
+			return;
+		}
 		NGame2.NContentsInfo.MatchArena.MatchSeasonInfo matchSeasonInfo = SingletonAuto<NGame2.NContentsInfo.MatchArena>.instance.GetMatchSeasonInfo(PvpType);
 		int num = 0;
 		int num2 = 0;
@@ -369,6 +387,11 @@ public class MatchMyInfo : LobbyFullWindow, LobbyTopmostMenu.ICustomStaminaObser
 
 	public void OnClickRewardInfo()
 	{
+		if (SprkSoloBoard.Showing)
+		{
+			SprkSoloBoard.OpenGuide();
+			return;
+		}
 		if (_listener != null)
 		{
 			_listener.OnRewardInfo();
@@ -385,6 +408,11 @@ public class MatchMyInfo : LobbyFullWindow, LobbyTopmostMenu.ICustomStaminaObser
 
 	public void OnClickPartySelect()
 	{
+		if (SprkSoloBoard.Showing)
+		{
+			SprkArenaSolo.OpenParty();
+			return;
+		}
 		if (_listener != null)
 		{
 			_listener.OnPartySelect();

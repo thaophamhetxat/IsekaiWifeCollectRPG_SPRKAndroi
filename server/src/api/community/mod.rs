@@ -24,6 +24,7 @@ mod bot_events;
 mod bot_gear;
 mod bot_guilds;
 pub(crate) mod solo;
+pub(crate) mod rank100;
 pub(crate) mod duel;
 pub mod chat;
 pub mod friend;

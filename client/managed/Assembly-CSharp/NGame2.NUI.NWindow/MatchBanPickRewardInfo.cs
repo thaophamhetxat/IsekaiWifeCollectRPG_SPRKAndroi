@@ -218,15 +218,13 @@ public class MatchBanPickRewardInfo : BaseWindow, MatchBanPickSeasonRewardCompon
 		{
 			_matchBanPickTierRewardComponents = new List<MatchBanPickTierRewardComponent>();
 		}
-		foreach (MatchTierType allTierType in GameRoot.Instance.GlobalBanPickTierDataContainer.GetAllTierTypeList())
-		{
-			MatchBanPickTierRewardComponent matchBanPickTierRewardComponent = UIHelper.AddGridItem(RewardGrid, MatchBanPickTierRewardComponent.PrefabAuto);
-			matchBanPickTierRewardComponent.Open(allTierType, _pvpType);
-			_matchBanPickTierRewardComponents.Add(matchBanPickTierRewardComponent);
-		}
-		MatchBanPickTierRewardComponent matchBanPickTierRewardComponent2 = UIHelper.AddGridItem(RewardGrid, MatchBanPickTierRewardComponent.PrefabAuto);
-		matchBanPickTierRewardComponent2.OpenChampion(_pvpType);
-		_matchBanPickTierRewardComponents.Add(matchBanPickTierRewardComponent2);
+		// 100 players: the best rank, then the five brackets below it.
+		MatchBanPickTierRewardComponent champion = UIHelper.AddGridItem(RewardGrid, MatchBanPickTierRewardComponent.PrefabAuto);
+		champion.OpenRank100(champion: true, _pvpType);
+		_matchBanPickTierRewardComponents.Add(champion);
+		MatchBanPickTierRewardComponent challenger = UIHelper.AddGridItem(RewardGrid, MatchBanPickTierRewardComponent.PrefabAuto);
+		challenger.OpenRank100(champion: false, _pvpType);
+		_matchBanPickTierRewardComponents.Add(challenger);
 		UIHelper.RepositionGrid(RewardGrid);
 	}
 
@@ -241,40 +239,11 @@ public class MatchBanPickRewardInfo : BaseWindow, MatchBanPickSeasonRewardCompon
 			UIHelper.EnableGameObject(ToggleSeasonReward, enable: false);
 			return;
 		}
-		IList<MatchBanPickTierRewardData> allData = GameRoot.Instance.GlobalBanPickTierRewardDataContainer.GetAllData();
-		if (__Extension_Method_ICollection__.IsNullOrEmpty(allData))
-		{
-			return;
-		}
-		List<MatchBanPickTierRewardData> list = new List<MatchBanPickTierRewardData>();
-		List<MatchBanPickTierRewardData> list2 = new List<MatchBanPickTierRewardData>();
-		foreach (MatchBanPickTierRewardData item in allData)
-		{
-			if (item != null)
-			{
-				if (item.ShowMaxRank > -1)
-				{
-					list.Add(item);
-				}
-				else
-				{
-					list2.Add(item);
-				}
-			}
-		}
-		list.Sort((MatchBanPickTierRewardData a, MatchBanPickTierRewardData b) => a.ShowMaxRank.CompareTo(b.ShowMaxRank));
-		list2.Sort((MatchBanPickTierRewardData a, MatchBanPickTierRewardData b) => b.TierIndex.CompareTo(a.TierIndex));
-		foreach (MatchBanPickTierRewardData item2 in list)
+		foreach (MatchBanPickTierRewardData item in SprkRank100.Honor())
 		{
 			MatchBanPickSeasonRewardComponent matchBanPickSeasonRewardComponent = UIHelper.AddGridItem(SeasonRewardGrid, MatchBanPickSeasonRewardComponent.PrefabAuto);
 			_seasonRewardComponents.Add(matchBanPickSeasonRewardComponent);
-			matchBanPickSeasonRewardComponent.Open(this, item2, _seasonType);
-		}
-		foreach (MatchBanPickTierRewardData item3 in list2)
-		{
-			MatchBanPickSeasonRewardComponent matchBanPickSeasonRewardComponent2 = UIHelper.AddGridItem(SeasonRewardGrid, MatchBanPickSeasonRewardComponent.PrefabAuto);
-			_seasonRewardComponents.Add(matchBanPickSeasonRewardComponent2);
-			matchBanPickSeasonRewardComponent2.Open(this, item3, _seasonType);
+			matchBanPickSeasonRewardComponent.Open(this, item, _seasonType);
 		}
 		UIHelper.RepositionGrid(SeasonRewardGrid);
 	}

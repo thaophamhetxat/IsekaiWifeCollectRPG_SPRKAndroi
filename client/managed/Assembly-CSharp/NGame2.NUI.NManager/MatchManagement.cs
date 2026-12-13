@@ -112,6 +112,7 @@ public class MatchManagement : BaseManagement<MatchManagement>, MatchSelect.List
 
 	private ITask OpenMatchInfoAsync(MatchPvpType pvpType)
 	{
+		SprkSoloBoard.Leave();
 		return new GroupTask().ADDTASK(RequestMatchRankAsync(pvpType)).ADDTASK(RequestSeasonInfoAsync(pvpType)).ADDTASK(base.TaskFactory.Open<MatchMenu>())
 			.ADDTASK(base.TaskFactory.Open(delegate(MatchMyInfo window)
 			{
@@ -240,6 +241,10 @@ public class MatchManagement : BaseManagement<MatchManagement>, MatchSelect.List
 
 	public void RefreshRankers()
 	{
+		if (SprkSoloBoard.Showing)
+		{
+			return;
+		}
 		SingletonAuto<NGame2.NContentsInfo.MatchArena>.instance.ClearOldRankerList(SelectedPvpType, ContentsDefine.MatchArena.Duration_Short);
 		if (GetInstance<MatchMyInfo>().IsShowing())
 		{

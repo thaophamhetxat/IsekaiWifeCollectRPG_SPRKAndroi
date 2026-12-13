@@ -13,7 +13,9 @@ pub(super) async fn record(db: &mut DbConn, account: i64, info: &Value, at: i64)
     })).await
 }
 
+/// The reward row of a final rank; ranks 1-100 are paid by their bracket.
 fn reward(s: &AppState, rank: i64) -> Result<&Value> {
+    let rank = rank100::honor(rank);
     s.tables.arena_guild.rows("HonorTierReward").iter()
         .find(|r| rank >= n(r,"MinRank") && rank <= n(r,"MaxRank"))
         .ok_or_else(|| rule("ItemDataNotFound"))
@@ -25,7 +27,7 @@ async fn send(db: &mut DbConn, s: &AppState, account: i64, period: i64, rank: i6
     let mut items = s.tables.arena_guild.find("HonorRewardBundle", &[("Index",bundle)])
         .and_then(|r| r["Items"].as_array()).cloned().ok_or_else(|| rule("ItemDataNotFound"))?;
     if !weekly {
-        if let Some(booster) = s.tables.arena_guild.find("HonorSeasonBooster", &[("Rank",rank)]) {
+        if let Some(booster) = s.tables.arena_guild.find("HonorSeasonBooster", &[("Rank",rank100::honor(rank))]) {
             items.push(json!({"ItemIndex":booster["ItemIndex"],"ItemCount":1}));
         }
     }
@@ -94,8 +96,18 @@ mod tests {
         assert_eq!(s.tables.arena_guild.rows("HonorTierReward").len(),43);
         let mut tx=crate::database::begin(&s.db).await.unwrap();
         for (i,tier) in s.tables.arena_guild.rows("HonorTierReward").iter().enumerate() {
-            let rank=n(tier,"MinRank");assert_eq!(reward(&s,rank).unwrap(),tier);
-            assert_eq!(reward(&s,n(tier,"MaxRank")).unwrap(),tier);
+            let rank=n(tier,"MinRank");
+            if rank>100 {
+                assert_eq!(reward(&s,rank).unwrap(),tier);
+                assert_eq!(reward(&s,n(tier,"MaxRank")).unwrap(),tier);
+            } else {
+                // A 100-player board is paid by bracket, whatever the row.
+                let bracket=rank100::BRACKETS.iter().find(|b|rank>=b.0&&rank<=b.1).unwrap();
+                let paid=reward(&s,rank).unwrap();
+                assert_eq!(paid,reward(&s,bracket.0).unwrap());
+                assert_eq!(paid,reward(&s,bracket.1).unwrap());
+                assert!(n(paid,"MinRank")<=bracket.3&&n(paid,"MaxRank")>=bracket.3);
+            }
             send(&mut tx,&s,a,i as i64,rank,true).await.unwrap();
             send(&mut tx,&s,a,i as i64,rank,false).await.unwrap();
             send(&mut tx,&s,a,i as i64,rank,true).await.unwrap();

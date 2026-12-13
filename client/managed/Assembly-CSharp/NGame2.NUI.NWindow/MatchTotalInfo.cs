@@ -76,6 +76,10 @@ public class MatchTotalInfo : BaseWindow
 		InitSuddenDeathInfo();
 		InitSuddenDeathList();
 		InitBasicRewardInfo();
+		if (SprkSoloBoard.Showing)
+		{
+			SprkSoloBoard.FillGuide(this);
+		}
 		VespaCoroutine.Start(this, UpdateTableGrid(1));
 	}
 
@@ -163,15 +167,13 @@ public class MatchTotalInfo : BaseWindow
 		{
 			MatchTierRewardComponents = new List<MatchTierRewardComponent>();
 		}
-		foreach (MatchTierType allTierType in GameRoot.Instance.MatchTierDataContainer.GetAllTierTypeList())
-		{
-			MatchTierRewardComponent matchTierRewardComponent = UIHelper.AddGridItem(RewardGrid, MatchTierRewardComponent.PrefabAuto);
-			matchTierRewardComponent.Open(allTierType, PvpType);
-			MatchTierRewardComponents.Add(matchTierRewardComponent);
-		}
-		MatchTierRewardComponent matchTierRewardComponent2 = UIHelper.AddGridItem(RewardGrid, MatchTierRewardComponent.PrefabAuto);
-		matchTierRewardComponent2.OpenChampion(PvpType);
-		MatchTierRewardComponents.Add(matchTierRewardComponent2);
+		// 100 players: the best rank, then the five brackets below it.
+		MatchTierRewardComponent champion = UIHelper.AddGridItem(RewardGrid, MatchTierRewardComponent.PrefabAuto);
+		champion.OpenRank100(champion: true, PvpType);
+		MatchTierRewardComponents.Add(champion);
+		MatchTierRewardComponent challenger = UIHelper.AddGridItem(RewardGrid, MatchTierRewardComponent.PrefabAuto);
+		challenger.OpenRank100(champion: false, PvpType);
+		MatchTierRewardComponents.Add(challenger);
 		UIHelper.RepositionGrid(RewardGrid);
 	}
 

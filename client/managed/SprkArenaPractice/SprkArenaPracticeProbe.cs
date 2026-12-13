@@ -89,12 +89,12 @@ public static class SprkArenaPracticeProbe
 					select c.GetType().FullName).ToArray())).ToArray());
 			Check(victoryArtwork.Any((string x) => x.StartsWith("Sprite_Image:") && !x.EndsWith(":")), "League of Victory background binding unavailable");
 			Check(Artwork(transform).SequenceEqual(victoryArtwork), "Practice card must reuse League of Victory artwork");
-			Transform transform3 = component.PvpButtonGroups.First((MatchSelect.ButtonGroup x) => x.ArenaType == MatchArenaType.Ordeal).Button.transform;
+			Transform transform3 = component.PvpButtonGroups.First((MatchSelect.ButtonGroup x) => x.ArenaType == MatchArenaType.BanPick).Button.transform;
 			while (transform3.parent != component.Grid.transform)
 			{
 				transform3 = transform3.parent;
 			}
-			Check(transform.GetSiblingIndex() == transform3.GetSiblingIndex() + 1, "Practice card must follow Ordeals");
+			Check(transform.GetSiblingIndex() == transform3.GetSiblingIndex() + 1, "Practice card must follow the League of Honor");
 			Check(transform.GetComponentsInChildren<UIButton>(includeInactive: true).Any((UIButton b) => b.gameObject.activeSelf && b.isEnabled && b.onClick.Count == 1), "Practice entry button unavailable");
 			string text = string.Join(" | ", (from l in transform.GetComponentsInChildren<UILabel>(includeInactive: true)
 				select l.name + "=" + l.text).ToArray());

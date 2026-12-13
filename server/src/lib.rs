@@ -639,6 +639,7 @@ pub(crate) fn game_routes(state: AppState) -> Router {
         .route("/sprk/solo/info", post(api::community::solo::info))
         .route("/sprk/solo/match", post(api::community::solo::start))
         .route("/sprk/solo/result", post(api::community::solo::result))
+        .route("/sprk/solo/ranking", post(api::community::solo::ranking))
         .route("/sprk/profile_image/get", post(api::account::profile_image::get))
         .route("/sprk/profile_image/list", post(api::account::profile_image::list))
         .route("/sprk/profile_image/set", post(api::account::profile_image::set))

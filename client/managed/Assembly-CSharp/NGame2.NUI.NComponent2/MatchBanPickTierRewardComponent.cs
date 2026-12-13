@@ -144,6 +144,27 @@ public class MatchBanPickTierRewardComponent : LinkFactoryComponent, InitOnCreat
 		}
 	}
 
+	/// <summary>The rewards of a 100-player board: top 1 on the champion's panel,
+	/// the five brackets below it on the challengers'.</summary>
+	public void OpenRank100(bool champion, MatchPvpType pvpType)
+	{
+		Init(MatchTierType.Challenger, pvpType, champion);
+		int num = 0;
+		foreach (MatchBanPickTierRewardData item in SprkRank100.Honor())
+		{
+			if (item.MaxRank == 1 == champion && num < __Extension_Method_ICollection__.COUNT(LevelInfos))
+			{
+				LevelInfo levelInfo = LevelInfos[num++];
+				CreateFixedRank(GameRoot.Instance.GlobalBanPickTierDataContainer.GetData(item.TierIndex), item, levelInfo);
+				if (levelInfo.WeeklyBoxRewardIcon != null && item.WeeklyBoxReward == SprkRank100.Honor()[0].WeeklyBoxReward)
+				{
+					levelInfo.WeeklyBoxRewardIcon.Select("Champion");
+				}
+				SprkRank100.HideLimitPoints(levelInfo.WeeklyRewardExpItemCount);
+			}
+		}
+	}
+
 	public void OpenChampion(MatchPvpType pvpType)
 	{
 		Init(MatchTierType.Challenger, pvpType, isChampion: true);

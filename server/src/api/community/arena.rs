@@ -42,6 +42,11 @@ fn season_at(s: &AppState, at: i64) -> (i64, i64, i64) {
     let index = (at - epoch).max(0) / length + 1;
     (index, epoch + (index - 1) * length, epoch + index * length)
 }
+/// When season `index` ends (exclusive).
+pub(super) fn season_end(s: &AppState, index: i64) -> i64 {
+    let (current, start, end) = season(s);
+    end - (current - index) * (end - start)
+}
 pub(super) fn season_info(s: &AppState, kind: i64) -> Value {
     let (index, start, end) = season(s);
     let name = [
@@ -711,7 +716,7 @@ async fn execute_inner(
     }
     Ok(out)
 }
-async fn rank_mail(
+pub(super) async fn rank_mail(
     db: &mut DbConn,
     s: &AppState,
     a: i64,
@@ -731,12 +736,14 @@ async fn rank_mail(
     if inserted == 0 {
         return Ok(());
     }
+    // Ranks 1-100 are paid by their bracket of a 100-player board.
+    let paid_as = rank100::victory(rank);
     let def = s
         .tables
         .arena_guild
         .rows("MatchReward")
         .iter()
-        .find(|v| rank >= n(v, "MinRank") && rank <= n(v, "MaxRank"))
+        .find(|v| paid_as >= n(v, "MinRank") && paid_as <= n(v, "MaxRank"))
         .ok_or_else(|| rule("ItemDataNotFound"))?;
     let daily = kind == "arena_daily_reward";
     let amount = n(def, if daily { "DailyReward" } else { "SeasonReward" });
@@ -780,11 +787,11 @@ async fn rank_mail(
     } else {
         json!([])
     };
-    crate::db::query("INSERT INTO mails(account_id,sender,title,content,reward_items,reward_currencies,expires_at) VALUES($1,'Arena',$2,$3,$4, $5,$6)").bind(a).bind(if daily{"Arena daily reward"}else{"Arena season reward"}).bind(format!("Rank {rank}, period {period}")).bind(json!(items).to_string()).bind(currencies.to_string()).bind(time(now()+72*3600)).execute(db).await?;
+    crate::db::query("INSERT INTO mails(account_id,sender,title,content,reward_items,reward_currencies,expires_at) VALUES($1,'Arena',$2,$3,$4, $5,$6)").bind(a).bind(match kind {"arena_daily_reward"=>"Arena daily reward",solo::SEASON_REWARD=>"Solo 1v1 season reward",_=>"Arena season reward"}).bind(format!("Rank {rank}, period {period}")).bind(json!(items).to_string()).bind(currencies.to_string()).bind(time(now()+72*3600)).execute(db).await?;
     Ok(())
 }
 pub(super) async fn pending(db: &mut DbConn, s: &AppState, a: i64) -> Result<bool> {
-    if honor_rewards::pending(db, s, a).await? || !daily_rewards::due(db, s, a, now()).await?.is_empty() {
+    if honor_rewards::pending(db, s, a).await? || solo::pending(db, s, a).await? || !daily_rewards::due(db, s, a, now()).await?.is_empty() {
         return Ok(true);
     }
     Ok(crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM arena_scores q WHERE account=$1 AND kind=0 AND season<$2 AND wins+losses>0 AND NOT EXISTS(SELECT 1 FROM community_claims c WHERE c.account=q.account AND c.kind='arena_season_reward' AND c.period=CAST(q.season AS TEXT)))")
@@ -792,6 +799,7 @@ pub(super) async fn pending(db: &mut DbConn, s: &AppState, a: i64) -> Result<boo
 }
 pub(super) async fn settle(db: &mut DbConn, s: &AppState, a: i64) -> Result<()> {
     honor_rewards::settle(db, s, a).await?;
+    solo::settle(db, s, a).await?;
     for (day, rank) in daily_rewards::due(db, s, a, now()).await? {
         rank_mail(
             db,

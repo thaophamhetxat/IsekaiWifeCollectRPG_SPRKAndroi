@@ -217,6 +217,7 @@ public class TierChangePopup : BaseWindow
 			List<MatchRewardData> rewardDataListOfTierIndex3 = GameRoot.Instance.MatchRewardDataContainer.GetRewardDataListOfTierIndex(oldTierIndex);
 			List<MatchRewardData> rewardDataListOfTierIndex4 = GameRoot.Instance.MatchRewardDataContainer.GetRewardDataListOfTierIndex(newTierIndex);
 			SetTeamLevelEffectLabels(rewardDataListOfTierIndex3, _arenaType, _newVisualTierRank, OldLabels);
+			rewardDataListOfTierIndex4 = SprkRank100.ForTier(rewardDataListOfTierIndex4, SprkRank100.Victory(), newTierIndex, _newVisualTierRank.Value);
 			SetTeamLevelEffectLabels(rewardDataListOfTierIndex4, _arenaType, _newVisualTierRank, NewLabels);
 			break;
 		}
@@ -225,6 +226,7 @@ public class TierChangePopup : BaseWindow
 			List<MatchBanPickTierRewardData> rewardDataListOfTierIndex = GameRoot.Instance.GlobalBanPickTierRewardDataContainer.GetRewardDataListOfTierIndex(oldTierIndex);
 			List<MatchBanPickTierRewardData> rewardDataListOfTierIndex2 = GameRoot.Instance.GlobalBanPickTierRewardDataContainer.GetRewardDataListOfTierIndex(newTierIndex);
 			SetTeamLevelEffectLabels(rewardDataListOfTierIndex, _arenaType, _newVisualTierRank, OldLabels);
+			rewardDataListOfTierIndex2 = SprkRank100.ForTier(rewardDataListOfTierIndex2, SprkRank100.Honor(), newTierIndex, _newVisualTierRank.Value);
 			SetTeamLevelEffectLabels(rewardDataListOfTierIndex2, _arenaType, _newVisualTierRank, NewLabels);
 			break;
 		}

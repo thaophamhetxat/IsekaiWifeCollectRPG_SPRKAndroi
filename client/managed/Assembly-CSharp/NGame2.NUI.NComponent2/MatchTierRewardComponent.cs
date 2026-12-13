@@ -133,6 +133,29 @@ public class MatchTierRewardComponent : LinkFactoryComponent, InitOnCreate
 		UpdateFirstRewardPosition();
 	}
 
+	/// <summary>The rewards of a 100-player board: top 1 on the champion's panel,
+	/// the five brackets below it on the challengers'.</summary>
+	public void OpenRank100(bool champion, MatchPvpType pvpType)
+	{
+		Init(MatchTierType.Challenger, pvpType, champion);
+		int num = 0;
+		foreach (MatchRewardData item in SprkRank100.Victory())
+		{
+			if (item.MaxRank == 1 == champion && num < __Extension_Method_ICollection__.COUNT(LevelInfos))
+			{
+				SprkRank100.HideLimitPoints(LevelInfos[num].SeasonRewardExpItemCountLabel);
+				CreateFixedRank(GameRoot.Instance.MatchTierDataContainer.GetData(item.TierIndex), item, LevelInfos[num++]);
+			}
+		}
+		// Nor does Solo 1v1 pay the once-only tier reward.
+		UIHelper.EnableGameObject(FirstRewardObject, !SprkSoloBoard.Showing);
+		if (RewardSelector != null)
+		{
+			RewardSelector.Select(pvpType.ToString());
+		}
+		UpdateFirstRewardPosition();
+	}
+
 	public void OpenChampion(MatchPvpType pvpType)
 	{
 		Init(MatchTierType.Challenger, pvpType, isChampion: true);
@@ -207,6 +230,11 @@ public class MatchTierRewardComponent : LinkFactoryComponent, InitOnCreate
 		{
 			UIHelper.EnableGameObject(levelInfo.Root, enable: true);
 			UIHelper.SetLabelText(levelInfo.DailyRewardLabel, rewardData.DailyReward);
+			if (levelInfo.DailyRewardLabel != null)
+			{
+				// Solo 1v1 shows this panel too and has no daily ranking reward.
+				UIHelper.EnableGameObject(levelInfo.DailyRewardLabel.transform.parent, !SprkSoloBoard.Showing);
+			}
 			UIHelper.SetLabelText(levelInfo.SeasonRewardLabel, rewardData.SeasonReward);
 			UIHelper.SetLabelText(levelInfo.SeasonRewardExpItemCountLabel, rewardData.SeasonRewardExpItemCount);
 			if (rewardData.FirstReward > 0)

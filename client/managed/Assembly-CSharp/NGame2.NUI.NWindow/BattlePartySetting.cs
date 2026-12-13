@@ -634,6 +634,7 @@ public class BattlePartySetting : BaseWindow, IBattlePartySetting, HeroPortraitC
 		SetAcceptedClassList();
 		SetBannedHeroList();
 		SetSquardEmptySlot();
+		SprkSoloLocks.Apply(_currentSquard);
 		SetSquardHeroList(out var mainHeroList, out var subHeroList);
 		SetSquardMiniPortrait();
 		SetUserHeroList();
@@ -1649,7 +1650,7 @@ public class BattlePartySetting : BaseWindow, IBattlePartySetting, HeroPortraitC
 		}
 		if (GetMaxPartyMemberPerPlayer() <= __Extension_Method_ICollection__.COUNT(list2))
 		{
-			CenterMessage.Open(LocalizationManager.GetString(Battle.CANNOT_INSERT_MORE));
+			CenterMessage.Open(SprkArenaSolo.Selecting ? SprkSoloLocks.Message : LocalizationManager.GetString(Battle.CANNOT_INSERT_MORE));
 			return false;
 		}
 		bool flag = _currentSquard.IsContainSquardHero(deckPortrait.HeroInfo.HeroIndex, 0L);

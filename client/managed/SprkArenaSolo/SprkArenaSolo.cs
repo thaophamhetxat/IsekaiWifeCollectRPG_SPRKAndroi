@@ -24,8 +24,8 @@ using UnityEngine.Networking;
 
 /// <summary>
 /// Solo 1v1: a card on the Arena select screen (a copy of the Victory card,
-/// like Arena Practice, with its own title and text). The player fields exactly
-/// one Hero; the server (/sprk/solo/*) picks one Hero of one of the bots, the
+/// like Arena Practice, with its own title and text). It opens the Solo ranking
+/// (SprkSoloBoard), whose Ready button lets the player field exactly one Hero; the server (/sprk/solo/*) picks one Hero of one of the bots, the
 /// match is fought on the device like an offline Victory match, and the result
 /// is settled by the Solo routes only (never the real Arena score).
 /// </summary>
@@ -85,6 +85,7 @@ public static class SprkArenaSolo
 		{
 			Clear();
 			SceneAutoBehaviour<MatchManagement>.instance.OpenMatchSelect(immediately: true);
+			SprkSoloBoard.Open();
 			onEnd?.Invoke();
 		}
 	}
@@ -133,7 +134,7 @@ public static class SprkArenaSolo
 		return Selecting;
 	}
 
-	/// <summary>MatchSelect: the Solo card, right after the Arena Practice card.</summary>
+	/// <summary>MatchSelect: the Solo card, before every other Arena.</summary>
 	public static void AddCard(MatchSelect view)
 	{
 		try
@@ -152,15 +153,11 @@ public static class SprkArenaSolo
 		{
 			return;
 		}
-		Transform practice = view.Grid.transform.Find(SprkArenaPractice.CardName);
 		Transform existing = view.Grid.transform.Find(CardName);
 		if (existing != null)
 		{
 			existing.gameObject.SetActive(value: true);
-			if (practice != null)
-			{
-				existing.SetSiblingIndex(practice.GetSiblingIndex() + 1);
-			}
+			existing.SetAsFirstSibling();
 			view.Grid.Reposition();
 			return;
 		}
@@ -181,12 +178,12 @@ public static class SprkArenaSolo
 		}
 		GameObject card = UnityEngine.Object.Instantiate(source.gameObject, view.Grid.transform, worldPositionStays: false);
 		card.name = CardName;
-		card.transform.SetSiblingIndex(practice != null ? practice.GetSiblingIndex() + 1 : source.GetSiblingIndex() + 1);
+		card.transform.SetAsFirstSibling();
 		UIButton button = card.transform.Find(RelativePath(source, group.Button.transform)).GetComponent<UIButton>();
 		button.onClick.Clear();
 		EventDelegate.Add(button.onClick, delegate
 		{
-			OpenParty();
+			SprkSoloBoard.Open();
 		});
 		button.gameObject.SetActive(value: true);
 		button.isEnabled = true;
@@ -244,6 +241,7 @@ public static class SprkArenaSolo
 		return string.Join("/", list.ToArray());
 	}
 
+	/// <summary>The ranking screen's Ready button: choose the one Hero.</summary>
 	public static void OpenParty()
 	{
 		Clear();
@@ -279,7 +277,7 @@ public static class SprkArenaSolo
 	}
 
 	/// <summary>OfflineArenaContext.BattleEnd while Solo is active: settle the
-	/// match with the Solo routes, show the result, then go back to Arena select.</summary>
+	/// match with the Solo routes, show the result, then go back to the Solo ranking.</summary>
 	public static void Finish(bool win, Action returnToLobby)
 	{
 		long uid = matchUid;
@@ -325,15 +323,6 @@ public static class SprkArenaSolo
 		}
 		text.Append("Điểm Solo: " + Number(reply, "Score") + " · Hạng " + Number(reply, "Rank") + "/" + Number(reply, "Entries"));
 		text.Append("\nThắng " + Number(reply, "Wins") + " · Thua " + Number(reply, "Losses") + " · Thưởng hôm nay " + Number(reply, "RewardedToday") + "/" + Number(reply, "RewardLimit"));
-		if (reply["Top"] is IList top && top.Count > 0)
-		{
-			text.Append("\n\nBảng xếp hạng Solo:");
-			foreach (object row in top.Cast<object>().Take(5))
-			{
-				IDictionary r = row as IDictionary;
-				text.Append("\n" + Number(r, "Rank") + ". " + Text(r, "Nick") + " — " + Number(r, "Score"));
-			}
-		}
 		return text.ToString();
 	}
 
