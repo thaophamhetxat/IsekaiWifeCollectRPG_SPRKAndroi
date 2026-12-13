@@ -11,6 +11,25 @@ public class EquipSlotDataContainer : JitDataContainerDefault<int, EquipSlotData
 
 	public override TablePathDefine PathDefine => new TablePathDefine("EquipSlotTable");
 
+	// SPRK: the ring slot (11) is made in code. Only lookups by slot or part type
+	// know it; GetAllData() stays the ten gear slots, so auto equip, "unequip
+	// all", presets, storage, set bonuses and stats never touch the ring.
+	private static readonly EquipSlotData RingSlot = new EquipSlotData
+	{
+		Index = SprkWeddingRing.Slot,
+		EquipPartType = EquipPartType.Ring,
+		GroupIndex = SprkWeddingRing.Slot,
+		IgnoreStat = true,
+		IgnoreFixedOption = true,
+		IgnoreRandomOption = true,
+		IgnoreEnchantOption = true
+	};
+
+	public new EquipSlotData GetData(int key)
+	{
+		return (key == RingSlot.Index) ? RingSlot : base.GetData(key);
+	}
+
 	public EquipSlotDataContainer()
 	{
 		base.Packer.RegisterAndBind(_indexLists_by_PartType);
@@ -30,6 +49,10 @@ public class EquipSlotDataContainer : JitDataContainerDefault<int, EquipSlotData
 
 	public int GetEquipSlotIndexFor(EquipPartType partType)
 	{
+		if (partType == EquipPartType.Ring)
+		{
+			return RingSlot.Index;
+		}
 		if (!_indexLists_by_PartType.Eval().ContainsKey(partType))
 		{
 			return 0;
@@ -43,6 +66,10 @@ public class EquipSlotDataContainer : JitDataContainerDefault<int, EquipSlotData
 
 	public int[] GetEquipSlotIndicesFor(EquipPartType partType)
 	{
+		if (partType == EquipPartType.Ring)
+		{
+			return new int[1] { RingSlot.Index };
+		}
 		if (!_indexLists_by_PartType.Eval().ContainsKey(partType))
 		{
 			return null;
@@ -56,6 +83,10 @@ public class EquipSlotDataContainer : JitDataContainerDefault<int, EquipSlotData
 
 	public EquipPartType GetEquipPartTypeFor(int equipSlotIndex)
 	{
+		if (equipSlotIndex == RingSlot.Index)
+		{
+			return EquipPartType.Ring;
+		}
 		Dictionary<EquipPartType, List<int>>.Enumerator enumerator = _indexLists_by_PartType.Eval().GetEnumerator();
 		while (enumerator.MoveNext())
 		{

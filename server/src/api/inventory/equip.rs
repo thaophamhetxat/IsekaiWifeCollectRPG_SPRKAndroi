@@ -9,6 +9,7 @@ use crate::{
     error::{Result, ServerError},
     models::hero::EQUIP_PARTS,
     state::AppState,
+    tables::wedding_rings,
 };
 
 /// Set equip request - equip items to a hero
@@ -97,11 +98,13 @@ pub async fn set_equip(
     crate::postgres::lock_account(&mut *tx, session.account_id).await?;
     let owned:bool=crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM heroes WHERE account_id=$1 AND hero_index=$2)").bind(session.account_id).bind(hero_index).fetch_one(&mut *tx).await?;
     if !owned {return Err(ServerError::InvalidRequest("HeroNotOwned".into()));}
-    for slot in &equip_slot_indices {
+    for (part, slot) in hero_part_indices.iter().zip(&equip_slot_indices) {
         let owned:bool=crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM equip_items WHERE account_id=$1 AND slot_index=$2 AND inventory_type=0)").bind(session.account_id).bind(slot).fetch_one(&mut *tx).await?;
         if !owned {return Err(ServerError::InvalidRequest("EquipNotOwned".into()));}
         let item_index:i32=crate::db::query_scalar("SELECT item_index FROM equip_items WHERE account_id=$1 AND slot_index=$2").bind(session.account_id).bind(slot).fetch_one(&mut *tx).await?;
-        if state.tables.inventory.items.get(&item_index).is_some_and(|v|crate::api::inventory::item::n(v,"Type")==52) {
+        if state.tables.inventory.items.get(&item_index).is_some_and(|v|crate::api::inventory::item::n(v,"Type")==52)
+            // The ring slot takes rings, and rings go nowhere else.
+            || wedding_rings::is(item_index) != (*part == wedding_rings::SLOT) {
             return Err(ServerError::InvalidRequest("ImpossibleEquipItem".into()));
         }
     }

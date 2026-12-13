@@ -342,6 +342,21 @@ public class MyHeroManagement : BaseManagement<MyHeroManagement>, HeroPortraitLi
 		return creatureData.HasTag(itemData.SubData.TagType);
 	}
 
+	/// <summary>SPRK: the ring slot of the hero screen (SprkHeroInfoLayout): the list of
+	/// rings, and the worn ring's details.</summary>
+	public void SprkOpenRingSlot(ItemIconComponent ringIcon)
+	{
+		if (_currentHero == null || ringIcon == null)
+		{
+			return;
+		}
+		OpenEquipListOfType(EquipPartType.Ring);
+		if (ringIcon.EquipItemInfo != null)
+		{
+			ShowEquipInfo(ringIcon);
+		}
+	}
+
 	private void OpenEquipListOfType(EquipPartType partType)
 	{
 		OpenEquipListOfTypeAsync(partType).WrapperTouchControl().DisableTouch().Commit();

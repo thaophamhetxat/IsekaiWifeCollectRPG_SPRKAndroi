@@ -747,6 +747,11 @@ public class EquipmentItemFilterManager
 
 	public bool IsFiltered(EquipItemInfo equipItemInfo)
 	{
+		// SPRK: the filter tables know nothing about rings, so none hides them.
+		if (equipItemInfo != null && SprkWeddingRing.Is(equipItemInfo.ItemIndex))
+		{
+			return true;
+		}
 		if (!_filterValueTable.IsPassFilter(equipItemInfo))
 		{
 			return false;

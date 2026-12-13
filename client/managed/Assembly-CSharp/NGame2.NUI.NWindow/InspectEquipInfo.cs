@@ -155,6 +155,13 @@ public class InspectEquipInfo : BaseWindow, ItemIconComponent.Listener, ClassTag
 			SetupUniqueAndClass();
 			SetupMakingShortButton();
 			SetupKeepButton();
+			if (EquipItemInfo != null && SprkWeddingRing.Is(EquipItemInfo.ItemIndex))
+			{
+				// SPRK: a ring is never forged or moved to the chest.
+				HideButton(ForgeShortCut.Button);
+				HideButton(ValanceShortCut.Button);
+				UIHelper.EnableGameObject(Button_Keep, enable: false);
+			}
 		}
 	}
 
@@ -418,6 +425,14 @@ public class InspectEquipInfo : BaseWindow, ItemIconComponent.Listener, ClassTag
 			UIHelper.EnableGameObject(ForgeShortCut.Button.GetComponentInChildren<UIButton>(), enable: true);
 			UIHelper.EnableGameObject(ValanceShortCut.Button.GetComponentInChildren<UIButton>(), enable: false);
 			UIHelper.EnableButton(ForgeShortCut.Button.GetComponentInChildren<UIButton>(), enable2);
+		}
+	}
+
+	private static void HideButton(GameObject shortCut)
+	{
+		if (shortCut != null)
+		{
+			UIHelper.EnableGameObject(shortCut.GetComponentInChildren<UIButton>(), enable: false);
 		}
 	}
 

@@ -32,6 +32,7 @@ public static class JM_NShared_CachedHeroInfo
 		o.EquipItemInfo8 = BaseJsonMarshaler.ParseObject(d, "EquipItemInfo8", JM_NShared_EquipItemInfo.Parse);
 		o.EquipItemInfo9 = BaseJsonMarshaler.ParseObject(d, "EquipItemInfo9", JM_NShared_EquipItemInfo.Parse);
 		o.EquipItemInfo10 = BaseJsonMarshaler.ParseObject(d, "EquipItemInfo10", JM_NShared_EquipItemInfo.Parse);
+		o.EquipItemInfo11 = BaseJsonMarshaler.ParseObject(d, "EquipItemInfo11", JM_NShared_EquipItemInfo.Parse);
 		o.FirstSkillSlotIndex = BaseJsonMarshaler.ParseValueByte(d, "FirstSkillSlotIndex");
 		o.HeroIndex = BaseJsonMarshaler.ParseValueInt(d, "HeroIndex");
 		o.Level = BaseJsonMarshaler.ParseValueShort(d, "Level");
@@ -53,6 +54,7 @@ public static class JM_NShared_CachedHeroInfo
 		o.EquipItemSlotIndex8 = BaseJsonMarshaler.ParseValueInt(d, "EquipItemSlotIndex8");
 		o.EquipItemSlotIndex9 = BaseJsonMarshaler.ParseValueInt(d, "EquipItemSlotIndex9");
 		o.EquipItemSlotIndex10 = BaseJsonMarshaler.ParseValueInt(d, "EquipItemSlotIndex10");
+		o.EquipItemSlotIndex11 = BaseJsonMarshaler.ParseValueInt(d, "EquipItemSlotIndex11");
 		o.SkillExtend1 = BaseJsonMarshaler.ParseValueShort(d, "SkillExtend1");
 		o.SkillExtend2 = BaseJsonMarshaler.ParseValueShort(d, "SkillExtend2");
 		o.SkillExtend3 = BaseJsonMarshaler.ParseValueShort(d, "SkillExtend3");
@@ -127,6 +129,7 @@ public static class JM_NShared_CachedHeroInfo
 		dictionary.Add("EquipItemInfo8", JM_NShared_EquipItemInfo.EncodeJsonObject(o.EquipItemInfo8));
 		dictionary.Add("EquipItemInfo9", JM_NShared_EquipItemInfo.EncodeJsonObject(o.EquipItemInfo9));
 		dictionary.Add("EquipItemInfo10", JM_NShared_EquipItemInfo.EncodeJsonObject(o.EquipItemInfo10));
+		dictionary.Add("EquipItemInfo11", JM_NShared_EquipItemInfo.EncodeJsonObject(o.EquipItemInfo11));
 		dictionary.Add("FirstSkillSlotIndex", o.FirstSkillSlotIndex.ToString());
 		dictionary.Add("HeroIndex", o.HeroIndex.ToString());
 		dictionary.Add("Level", o.Level.ToString());
@@ -151,6 +154,7 @@ public static class JM_NShared_CachedHeroInfo
 		dictionary.Add("EquipItemSlotIndex8", o.EquipItemSlotIndex8.ToString());
 		dictionary.Add("EquipItemSlotIndex9", o.EquipItemSlotIndex9.ToString());
 		dictionary.Add("EquipItemSlotIndex10", o.EquipItemSlotIndex10.ToString());
+		dictionary.Add("EquipItemSlotIndex11", o.EquipItemSlotIndex11.ToString());
 		dictionary.Add("SkillExtend1", o.SkillExtend1.ToString());
 		dictionary.Add("SkillExtend2", o.SkillExtend2.ToString());
 		dictionary.Add("SkillExtend3", o.SkillExtend3.ToString());

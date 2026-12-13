@@ -148,25 +148,6 @@ public static class SprkHeroInfoLayoutProbe
 		{
 			loadAtlases.Invoke(null, new object[1] { ringT.gameObject });
 		}
-		if (mode == "click")
-		{
-			icon.OnClickIcon();
-			List<string> texts = new List<string>();
-			foreach (CenterMessage message in UnityEngine.Object.FindObjectsOfType<CenterMessage>())
-			{
-				foreach (UILabel label in message.GetComponentsInChildren<UILabel>(true))
-				{
-					texts.Add(label.text);
-				}
-			}
-			Check(texts.Contains(SprkHeroInfoLayout.RingSlotMessage), "center message shown (" + string.Join(" | ", texts.ToArray()) + ")");
-			List<string> handlers = new List<string>();
-			foreach (UIButton button in icon.GetComponentsInChildren<UIButton>(true))
-			{
-				handlers.Add(button.name + ":" + button.onClick.Count);
-			}
-			return "PASS: click shows \"" + SprkHeroInfoLayout.RingSlotMessage + "\"; buttons " + string.Join(",", handlers.ToArray()) + "; colliders " + icon.GetComponentsInChildren<Collider>(true).Length;
-		}
 		if (mode == "dump")
 		{
 			List<string> lines = new List<string>();

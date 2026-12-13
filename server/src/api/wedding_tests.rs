@@ -26,7 +26,7 @@ fn indices(v: &Value) -> Vec<i64> {
 }
 
 async fn rings(s: &AppState, a: i64) -> Vec<(i64, i64)> {
-    crate::db::query_as("SELECT item_index,count FROM items WHERE account_id=$1 AND item_index>=9910000 ORDER BY item_index").bind(a).fetch_all(&s.db).await.unwrap()
+    crate::db::query_as("SELECT item_index,COUNT(*) FROM equip_items WHERE account_id=$1 AND item_index>=9910000 GROUP BY item_index ORDER BY item_index").bind(a).fetch_all(&s.db).await.unwrap()
 }
 
 #[tokio::test]
@@ -61,14 +61,14 @@ async fn the_wedding_records_the_day_and_gives_one_ring() {
     let v = do_marry(&mut db, &s, a, FREY, 20_799).await.unwrap();
     assert_eq!((v["Reason"].clone(), n(&v, "Fiancee"), indices(&v["Eligible"])), (json!(""), 0, vec![ARTEMIA]));
     assert_eq!(v["Spouses"], json!([{"HeroIndex": FREY, "Title": "Lv.20 — Vợ", "Date": "12/12/2026", "Days": 0}]));
-    assert_eq!((v["Items"].as_array().unwrap().len(), n(&v["Items"][0], "ItemIndex"), n(&v["Items"][0], "NewCount")), (1, 9_910_002, 1));
+    assert_eq!((v["Items"].clone(), v["EquipItems"].as_array().unwrap().len(), n(&v["EquipItems"][0], "ItemIndex")), (json!([]), 1, 9_910_002));
     assert_eq!(n(&extensions::get(&mut db, a, KIND, 0).await.unwrap(), "HeroIndex"), ARTEMIA);
 
     // Again, on a later day: refused; the day, the ring and the points stay.
     for _ in 0..2 {
         assert_eq!(do_propose(&mut db, a, FREY, 20_809).await.unwrap()["Reason"], json!("Married"));
         let v = do_marry(&mut db, &s, a, FREY, 20_809).await.unwrap();
-        assert_eq!((v["Reason"].clone(), v["Items"].clone()), (json!("Married"), json!([])));
+        assert_eq!((v["Reason"].clone(), v["EquipItems"].clone()), (json!("Married"), json!([])));
         assert_eq!((v["Spouses"][0]["Date"].clone(), n(&v["Spouses"][0], "Days")), (json!("12/12/2026"), 10));
     }
     assert_eq!(Friendship::load(&mut db, a, FREY, 20_809).await.unwrap().point(), MAX_POINT);
@@ -127,4 +127,80 @@ async fn the_routes_answer_for_the_logged_in_account() {
     assert_eq!(rings(&s, a).await, vec![(9_910_002, 1)]);
     // The ring is a keepsake: it cannot be sold.
     assert_eq!(s.tables.inventory.items[&9_910_002]["NotForSale"], true);
+}
+
+async fn ring_rows(s: &AppState, a: i64) -> (i64, i64) {
+    crate::db::query_as("SELECT (SELECT COUNT(*) FROM items WHERE account_id=$1 AND item_index>=9910000),(SELECT COUNT(*) FROM equip_items WHERE account_id=$1 AND item_index>=9910000)")
+        .bind(a).fetch_one(&s.db).await.unwrap()
+}
+
+#[tokio::test]
+async fn an_old_ring_item_becomes_one_piece_of_equipment() {
+    let s = setup().await;
+    let (a, _) = account(&s, "wed-adopt", &[(FREY, MAX_POINT)]).await;
+    crate::db::query("INSERT INTO items(account_id,item_index,count,created_time) VALUES($1,9910002,1,'2026-12-13 06:00:02'),($1,9900001,7,NULL)")
+        .bind(a).execute(&s.db).await.unwrap();
+    for _ in 0..2 {
+        adopt_rings(&s.db).await.unwrap();
+        assert_eq!(ring_rows(&s, a).await, (0, 1));
+    }
+    let row: (i64, String, i64) = crate::db::query_as("SELECT item_index,created_time,inventory_type FROM equip_items WHERE account_id=$1 AND item_index>=9910000")
+        .bind(a).fetch_one(&s.db).await.unwrap();
+    assert_eq!(row, (9_910_002, "2026-12-13 06:00:02".into(), 0));
+    // Other items are left alone, and the moved ring counts as already given.
+    let other: i64 = crate::db::query_scalar("SELECT count FROM items WHERE account_id=$1 AND item_index=9900001").bind(a).fetch_one(&s.db).await.unwrap();
+    assert_eq!(other, 7);
+    let mut db = s.db.acquire().await.unwrap();
+    do_propose(&mut db, a, FREY, 1).await.unwrap();
+    do_marry(&mut db, &s, a, FREY, 1).await.unwrap();
+    drop(db);
+    assert_eq!(ring_rows(&s, a).await, (0, 1));
+}
+
+#[tokio::test]
+async fn a_full_bag_does_not_withhold_the_ring() {
+    let s = setup().await;
+    let (a, _) = account(&s, "wed-full", &[(FREY, MAX_POINT)]).await;
+    crate::db::query("WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM n WHERE x<$2) INSERT INTO equip_items(account_id,item_index) SELECT $1,1001 FROM n")
+        .bind(a).bind(s.tables.inventory.constant("EquipItemMaxCount", 280)).execute(&s.db).await.unwrap();
+    let mut db = s.db.acquire().await.unwrap();
+    do_propose(&mut db, a, FREY, 1).await.unwrap();
+    assert_eq!(do_marry(&mut db, &s, a, FREY, 1).await.unwrap()["Reason"], json!(""));
+    drop(db);
+    assert_eq!(rings(&s, a).await, vec![(9_910_002, 1)]);
+}
+
+#[tokio::test]
+async fn the_ring_goes_only_in_slot_eleven_and_is_never_consumed() {
+    let s = setup().await;
+    let (a, key) = account(&s, "wed-wear", &[(KASEL, 0), (FREY, MAX_POINT)]).await;
+    let add = |index: i64| {
+        let db = s.db.clone();
+        async move {
+            crate::db::query_scalar::<i64>("INSERT INTO equip_items(account_id,item_index) VALUES($1,$2) RETURNING slot_index")
+                .bind(a).bind(index).fetch_one(&db).await.unwrap()
+        }
+    };
+    let (ring, other, gear) = (add(9_910_002).await, add(9_910_064).await, add(1001).await);
+    let wear = |hero: i64, part: i64, slot: i64| {
+        crate::api::inventory::equip::set_equip(State(s.clone()), Bytes::from(format!("SessionKey={key}&HeroIndex={hero}&HeroPartIndex={part}&EquipItemSlotIndex={slot}")))
+    };
+    let worn = |hero: i64| {
+        let db = s.db.clone();
+        async move {
+            crate::db::query_as::<(i64, i64)>("SELECT equip_item_slot_index_1,equip_item_slot_index_11 FROM heroes WHERE account_id=$1 AND hero_index=$2")
+                .bind(a).bind(hero).fetch_one(&db).await.unwrap()
+        }
+    };
+    assert!(wear(KASEL, 1, ring).await.is_err(), "a ring is not a weapon");
+    assert!(wear(KASEL, 11, gear).await.is_err(), "gear is not a ring");
+    // Any Hero may wear any ring; a second ring replaces the first.
+    wear(KASEL, 11, ring).await.unwrap();
+    let swapped = wear(KASEL, 11, other).await.unwrap().0;
+    assert_eq!((swapped.un_equipped_slot_index.clone(), worn(KASEL).await), (vec![ring as i32], (0, other)));
+    wear(FREY, 11, other).await.unwrap();
+    assert_eq!((worn(KASEL).await, worn(FREY).await), ((0, 0), (0, other)));
+    let mut db = s.db.acquire().await.unwrap();
+    assert!(extensions::material(&mut db, a, ring).await.is_err(), "never fodder");
+    assert!(extensions::material(&mut db, a, gear).await.is_ok());
 }

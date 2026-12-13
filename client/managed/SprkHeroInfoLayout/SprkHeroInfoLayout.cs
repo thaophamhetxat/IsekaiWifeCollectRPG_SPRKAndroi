@@ -1,19 +1,20 @@
 using NGame2.NUI.NComponent2;
+using NGame2.NUI.NManager;
 using NGame2.NUI.NWindow;
 using NShared;
+using NVespa.NSingleton;
 using UnityEngine;
 
 // Hero information screen (HeroList) layout, phase 1:
 // - the Profile, Equip storage, Party preset and Costume icons join the zoom
 //   button in one row at the top right (zoom stays at the end);
-// - an empty wedding ring slot sits in the left column, level with Treasure.
+// - the wedding ring slot sits in the left column, level with Treasure: the worn
+//   ring, else the grey Accessory silhouette. A tap lists the rings.
 // Runtime only: the prefab is untouched, and other screens that reuse
 // Hero3DViewPanel (HeroBook, ban/pick, dispatch...) keep the original layout.
 public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listener
 {
 	public const string RingSlotName = "EquipIcon_ExtraSlot";
-
-	public const string RingSlotMessage = "Ô nhẫn kết hôn sẽ mở khi chức năng kết hôn ra mắt";
 
 	// Left to right; the last one (zoom) keeps its original right edge.
 	private static readonly string[] RowWidgets = new string[5] { "WidgetHeroProfile", "WidgetEquipStorage", "WidgetHeroPresetStorage", "WidgetCostumeShortCut", "WidgetCharacterView" };
@@ -60,6 +61,39 @@ public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listen
 			}
 		}
 		layout.Refresh();
+		RefreshRing(panel);
+	}
+
+	/// <summary>Shows the ring the panel's Hero wears.</summary>
+	public static void RefreshRing(Hero3DViewPanel panel)
+	{
+		SprkHeroInfoLayout layout = (panel != null) ? panel.GetComponent<SprkHeroInfoLayout>() : null;
+		if (layout != null)
+		{
+			layout.ShowRing(panel.CachedHeroInfo);
+		}
+	}
+
+	private void ShowRing(CachedHeroInfo hero)
+	{
+		if (ringIcon == null)
+		{
+			return;
+		}
+		EquipItemInfo ring = hero?.GetEquipItemInfoByPartIndex(SprkWeddingRing.Slot);
+		ItemData data = (ring != null) ? GameRoot.Instance.ItemDataContainer.GetData(ring.ItemIndex) : null;
+		if (data != null)
+		{
+			ringIcon.Open(data, ring, this, hero);
+			ringIcon.SetupPartsTypeIcon(EquipPartType.None);
+		}
+		else
+		{
+			// It looks like the game's own empty Accessory slot (its grey
+			// silhouette sprite); OpenEmpty would add a second, larger frame.
+			ringIcon.Open(this, EquipPartType.None, hero);
+			ringIcon.SetupPartsTypeIcon(EquipPartType.Accessory);
+		}
 	}
 
 	public static float RowScale(float rootWidth)
@@ -196,11 +230,7 @@ public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listen
 		ringIcon.transform.localPosition = Vector3.zero;
 		ringIcon.transform.localRotation = Quaternion.identity;
 		ringIcon.transform.localScale = Vector3.one;
-		// Display only: no item, no hero and no part type, so nothing treats it
-		// as an equip slot. It looks like the game's own empty Accessory slot
-		// (its grey silhouette sprite); OpenEmpty would add a second, larger frame.
-		ringIcon.Open(this, EquipPartType.None, null);
-		ringIcon.SetupPartsTypeIcon(EquipPartType.Accessory);
+		ShowRing(null);
 	}
 
 	private static UIWidget FindWidget(Transform parent, string name)
@@ -211,6 +241,10 @@ public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listen
 
 	void ItemIconComponent.Listener.OnClick(ItemIconComponent itemIconComponent)
 	{
-		CenterMessage.Open(RingSlotMessage);
+		MyHeroManagement management = SceneAutoBehaviour<MyHeroManagement>.instance;
+		if (management != null)
+		{
+			management.SprkOpenRingSlot(itemIconComponent);
+		}
 	}
 }

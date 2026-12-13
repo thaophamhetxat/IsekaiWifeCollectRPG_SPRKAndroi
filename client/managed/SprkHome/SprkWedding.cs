@@ -85,6 +85,9 @@ internal sealed class SprkWeddingState
 	/// <summary>Why nothing was done: NotAllowed, NotEnoughPoint, Married, NotProposed; else empty.</summary>
 	public readonly string Reason;
 
+	/// <summary>The equipment a wedding gave: the ring (EquipItemInfo).</summary>
+	public readonly List<IDictionary> EquipItems = new List<IDictionary>();
+
 	/// <summary>The items a wedding gave (ItemResultInfo).</summary>
 	public readonly List<IDictionary> Items = new List<IDictionary>();
 
@@ -100,6 +103,10 @@ internal sealed class SprkWeddingState
 			Buff[i] = Convert.ToInt32(buff[i]);
 		}
 		Reason = reply["Reason"] as string ?? "";
+		foreach (object item in (IList)reply["EquipItems"] ?? new object[0])
+		{
+			EquipItems.Add((IDictionary)item);
+		}
 		foreach (object item in (IList)reply["Items"])
 		{
 			Items.Add((IDictionary)item);

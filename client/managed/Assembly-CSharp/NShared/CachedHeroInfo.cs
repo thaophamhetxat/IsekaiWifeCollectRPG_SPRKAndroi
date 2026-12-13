@@ -40,6 +40,9 @@ public class CachedHeroInfo : HeroInfo
 
 	public EquipItemInfo EquipItemInfo10 { get; set; }
 
+	/// <summary>SPRK: the worn wedding ring.</summary>
+	public EquipItemInfo EquipItemInfo11 { get; set; }
+
 	public byte FirstSkillSlotIndex { get; set; }
 
 	public override int HeroIndex
@@ -279,6 +282,18 @@ public class CachedHeroInfo : HeroInfo
 		set
 		{
 			_heroInfo.EquipItemSlotIndex10 = value;
+		}
+	}
+
+	public override int EquipItemSlotIndex11
+	{
+		get
+		{
+			return _heroInfo.EquipItemSlotIndex11;
+		}
+		set
+		{
+			_heroInfo.EquipItemSlotIndex11 = value;
 		}
 	}
 
@@ -775,6 +790,9 @@ public class CachedHeroInfo : HeroInfo
 				int equipSlotIndex = GetEquipItemSlotIndex(allEquipSlotDatum.Index);
 				SetEquipItemInfo(allEquipSlotDatum.Index, equipItemInfos.FirstOrDefault((EquipItemInfo e) => e.SlotIndex == equipSlotIndex));
 			}
+			// SPRK: the ring slot is not one of the gear slots above.
+			int ringSlotIndex = GetEquipItemSlotIndex(SprkWeddingRing.Slot);
+			SetEquipItemInfo(SprkWeddingRing.Slot, equipItemInfos.FirstOrDefault((EquipItemInfo e) => e.SlotIndex == ringSlotIndex));
 		}
 		if (accessoryPositionGetter != null)
 		{
@@ -905,6 +923,9 @@ public class CachedHeroInfo : HeroInfo
 		case 10:
 			EquipItemInfo10 = equipItemInfo;
 			break;
+		case 11:
+			EquipItemInfo11 = equipItemInfo;
+			break;
 		default:
 			VespaDebug.LogError("SetEquipItemInfo(info) failed : partIndex=" + partIndex);
 			break;
@@ -925,6 +946,7 @@ public class CachedHeroInfo : HeroInfo
 			8 => EquipItemInfo8, 
 			9 => EquipItemInfo9, 
 			10 => EquipItemInfo10, 
+			11 => EquipItemInfo11, 
 			_ => null, 
 		};
 	}
@@ -1105,7 +1127,7 @@ public class CachedHeroInfo : HeroInfo
 			return EquipResult.CreatureMismatch;
 		}
 		EquipPartType partType = equipItemData.PartType;
-		if ((uint)(partType - 1) > 6u)
+		if ((uint)(partType - 1) > 6u && partType != EquipPartType.Ring)
 		{
 			return EquipResult.PartMismatch;
 		}

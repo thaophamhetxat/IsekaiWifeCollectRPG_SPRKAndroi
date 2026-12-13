@@ -607,6 +607,15 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 			}
 			account.ItemManager.Apply(items.ToArray());
 		}
+		if (reply.EquipItems.Count > 0)
+		{
+			List<EquipItemInfo> equips = new List<EquipItemInfo>();
+			foreach (IDictionary item in reply.EquipItems)
+			{
+				equips.Add(JM_NShared_EquipItemInfo.Parse(item));
+			}
+			account.EquipItemManager.Apply(equips);
+		}
 		foreach (SprkWeddingState.Person wife in reply.Spouses)
 		{
 			HeroInfo hero = account.GetHeroInfo(wife.Hero);

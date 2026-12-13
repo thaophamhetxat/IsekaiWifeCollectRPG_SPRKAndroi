@@ -275,7 +275,8 @@ pub(super) async fn give_with(
         if count > 1000 {
             return Err(rule("EquipItemFull"));
         }
-        if !rewards.mail_overflow && !bag_checked { capacity(db, state, account, 0, count as i64).await?; }
+        // A full bag never withholds a wedding ring.
+        if !rewards.mail_overflow && !bag_checked && !crate::tables::wedding_rings::is(index) { capacity(db, state, account, 0, count as i64).await?; }
     }
     // The new count must stay within ItemMaxCap and i32. The items upsert
     // checks it against the stored count (nothing is written past it) and
@@ -321,7 +322,7 @@ pub(super) async fn give_with(
             }
         }
     }
-    if metadata.kind == "Equip" && rewards.mail_overflow && rewards.equipment.len() > equip_start {
+    if metadata.kind == "Equip" && rewards.mail_overflow && rewards.equipment.len() > equip_start && !crate::tables::wedding_rings::is(index) {
         // Count the bag once per grant: a 100-fight dispatch can roll hundreds of
         // pieces, and recounting per piece held the writer for ~24 s in production.
         let added = (rewards.equipment.len() - equip_start) as i64;

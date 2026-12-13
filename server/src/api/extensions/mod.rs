@@ -252,6 +252,10 @@ async fn material_checked(db: &mut DbConn, account: i64, slot: i64, disposing: b
     if eq.locked != 0 {
         return Err(rule("LockedEquip"));
     }
+    // A wedding ring is never fodder, broken or forged.
+    if crate::tables::wedding_rings::is(eq.item_index) {
+        return Err(rule("InvalidMaterial"));
+    }
     // One prepared statement for every slot (formatting the slot into the SQL
     // prepared a new statement per piece in batch breaks).
     let worn: bool = crate::db::query_scalar(

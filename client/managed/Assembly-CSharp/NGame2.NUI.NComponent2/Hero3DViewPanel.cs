@@ -642,6 +642,7 @@ public class Hero3DViewPanel : MonoBehaviour, IHeroPanel, HeroNotifyComponent.Li
 	public void SetupEquipItemIcon()
 	{
 		EquipImpl.SetupEquipItemIcon();
+		SprkHeroInfoLayout.RefreshRing(this);
 	}
 
 	private void ClearEquipItemIconList()
@@ -679,6 +680,11 @@ public class Hero3DViewPanel : MonoBehaviour, IHeroPanel, HeroNotifyComponent.Li
 		EquipItemInfo equipItemInfo = equipStatInfo.EquipItemInfo;
 		if (equipItemInfo == null)
 		{
+			return;
+		}
+		if (SprkWeddingRing.Is(equipItemInfo.ItemIndex))
+		{
+			SprkHeroInfoLayout.RefreshRing(this);
 			return;
 		}
 		ItemIconComponent itemIconComponent = EquipImpl.FindEquip((ItemIconComponent e) => e.EquipItemInfo != null && e.EquipItemInfo.SlotIndex == equipItemInfo.SlotIndex);

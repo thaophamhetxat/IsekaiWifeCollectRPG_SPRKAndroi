@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NShared;
 
 /// <summary>
@@ -39,11 +40,39 @@ public static class SprkWeddingRing
 		{
 			Index = item,
 			Code = CodePrefix + (item - First),
-			Type = ItemType.Etc,
-			Grade = 6,
+			Type = ItemType.Equip,
+			Grade = 90,
 			NotForSale = true,
 			ItemMaxCap = 1
 		};
+	}
+
+	/// <summary>The hero position a ring goes in.</summary>
+	public const int Slot = 11;
+
+	/// <summary>Equipment data: tier 10, any Hero, no stats, options or runes.</summary>
+	public static EquipItemData EquipData(int item)
+	{
+		List<CreatureTagType> tags = new List<CreatureTagType>();
+		for (CreatureTagType tag = CreatureTagType.Warrior; tag < CreatureTagType.End; tag++)
+		{
+			tags.Add(tag);
+		}
+		return new EquipItemData
+		{
+			EquipCode = CodePrefix + (item - First),
+			PartType = EquipPartType.Ring,
+			// The default sub type is SpecialWeapon, which opens the unique weapon sheet.
+			SubType = EquipItemSubType.Ring,
+			TagType = tags.ToArray(),
+			Tier = 10,
+			ReqLevel = 1
+		};
+	}
+
+	public static bool IsRingCode(string code)
+	{
+		return code != null && code.StartsWith(CodePrefix, System.StringComparison.Ordinal);
 	}
 
 	public static string Name(int item)

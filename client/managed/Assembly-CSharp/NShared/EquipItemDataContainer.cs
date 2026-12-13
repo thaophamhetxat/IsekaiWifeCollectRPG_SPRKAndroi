@@ -105,6 +105,10 @@ public class EquipItemDataContainer : SubItemDataContainer<EquipItemData>
 
 	public bool ContainsAllClassTag(string EquipCode)
 	{
+		if (SprkWeddingRing.IsRingCode(EquipCode))
+		{
+			return true;
+		}
 		EquipItemData value;
 		return _dicForAllClassTag.TryGetValue(EquipCode, out value);
 	}

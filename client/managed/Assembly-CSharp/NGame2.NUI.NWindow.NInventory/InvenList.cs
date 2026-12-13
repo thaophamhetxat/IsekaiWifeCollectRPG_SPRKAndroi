@@ -1000,6 +1000,12 @@ public class InvenList : LobbyFullWindow, EquipListManager.Listener, CraftItemCo
 					EquipItemData subData = data.GetSubData<EquipItemData>();
 					if (subData != null && subCategory.PartTypes != null)
 					{
+						// SPRK: the tab listing every kind of gear (the prefab's part
+						// types predate rings) also lists the rings.
+						if (subData.PartType == EquipPartType.Ring)
+						{
+							return subCategory.PartTypes.Length > 1 && subCategory.PartTypes.Contains(EquipPartType.Accessory);
+						}
 						return subCategory.PartTypes.Contains(subData.PartType);
 					}
 					return false;

@@ -198,8 +198,9 @@ public class HeroEquipMaterialListPanel : MonoBehaviour, IHeroPanel, EquipListMa
 			return false;
 		}
 		EquipItemData subData = data.GetSubData<EquipItemData>();
-		if (subData == null)
+		if (subData == null || subData.PartType == EquipPartType.Ring)
 		{
+			// SPRK: a wedding ring is never material.
 			return false;
 		}
 		if (__Extension_Method_ICollection__.COUNT(PartTypes) > 0 && !PartTypes.Contains(subData.PartType))

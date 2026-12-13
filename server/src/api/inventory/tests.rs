@@ -3123,9 +3123,10 @@ async fn ring_slot_eleven_equips_unequips_and_counts_as_worn() {
         .find(|(_, v)| item::n(v, "Type") == 1 && v["NotForSale"] == false && item::n(v, "SellGold") > 0)
         .unwrap().0;
     let mut slots = Vec::new();
-    for _ in 0..12 {
+    // Ten pieces of gear, then two wedding rings for position 11.
+    for piece in [id; 10].into_iter().chain([9_910_002, 9_910_064]) {
         slots.push(crate::db::query_scalar::<i64>("INSERT INTO equip_items(account_id,item_index) VALUES ($1,$2) RETURNING slot_index")
-            .bind(a).bind(id).fetch_one(&state.db).await.unwrap() as i32);
+            .bind(a).bind(piece).fetch_one(&state.db).await.unwrap() as i32);
     }
     crate::db::query("INSERT INTO heroes(account_id,hero_id,hero_index) VALUES($1,777,777)").bind(a).execute(&state.db).await.unwrap();
     let column = |hero: i32, part: i32| {

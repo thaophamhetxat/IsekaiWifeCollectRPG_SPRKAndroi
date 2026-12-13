@@ -226,7 +226,12 @@ pub(crate) async fn execute(
                             let r=crate::db::query("SELECT * FROM equip_items WHERE account_id=$1 AND slot_index=$2 AND inventory_type=0").bind(account).bind(slot).fetch_optional(&mut *db).await?.ok_or_else(||rule("EquipSlotDataNotFound"))?;
                             gear.insert(slot, r);
                         }
-                        equips.push(EquipItemInfo::from_row(&gear[&slot]));
+                        let equip = EquipItemInfo::from_row(&gear[&slot]);
+                        // Presets cover positions 1-10; a ring only goes in 11.
+                        if crate::tables::wedding_rings::is(equip.item_index) {
+                            return Err(rule("EquipSlotDataNotFound"));
+                        }
+                        equips.push(equip);
                     }
                 }
                 let current = hero::snapshot(db, account).await?;

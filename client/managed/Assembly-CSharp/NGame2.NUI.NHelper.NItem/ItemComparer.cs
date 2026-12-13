@@ -103,6 +103,7 @@ public static class ItemComparer
 		EquipPartOrderDic.Add(EquipPartType.Artifact, EquipPartOrderDic.Count);
 		EquipPartOrderDic.Add(EquipPartType.Treasure, EquipPartOrderDic.Count);
 		EquipPartOrderDic.Add(EquipPartType.EnhanceStone, EquipPartOrderDic.Count);
+		EquipPartOrderDic.Add(EquipPartType.Ring, EquipPartOrderDic.Count);
 		ComparerWrapperDic.Add(typeof(int), new ComparerWrapper<int>
 		{
 			CompareFunc = (int a, int b) => a.CompareTo(b)

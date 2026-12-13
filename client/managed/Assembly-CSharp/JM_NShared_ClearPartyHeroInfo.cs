@@ -43,6 +43,7 @@ public static class JM_NShared_ClearPartyHeroInfo
 		o.EquipItemSlotIndex8 = BaseJsonMarshaler.ParseValueInt(d, "EquipItemSlotIndex8");
 		o.EquipItemSlotIndex9 = BaseJsonMarshaler.ParseValueInt(d, "EquipItemSlotIndex9");
 		o.EquipItemSlotIndex10 = BaseJsonMarshaler.ParseValueInt(d, "EquipItemSlotIndex10");
+		o.EquipItemSlotIndex11 = BaseJsonMarshaler.ParseValueInt(d, "EquipItemSlotIndex11");
 		o.SkillExtend1 = BaseJsonMarshaler.ParseValueShort(d, "SkillExtend1");
 		o.SkillExtend2 = BaseJsonMarshaler.ParseValueShort(d, "SkillExtend2");
 		o.SkillExtend3 = BaseJsonMarshaler.ParseValueShort(d, "SkillExtend3");
@@ -122,6 +123,7 @@ public static class JM_NShared_ClearPartyHeroInfo
 		dictionary.Add("EquipItemSlotIndex8", o.EquipItemSlotIndex8.ToString());
 		dictionary.Add("EquipItemSlotIndex9", o.EquipItemSlotIndex9.ToString());
 		dictionary.Add("EquipItemSlotIndex10", o.EquipItemSlotIndex10.ToString());
+		dictionary.Add("EquipItemSlotIndex11", o.EquipItemSlotIndex11.ToString());
 		dictionary.Add("SkillExtend1", o.SkillExtend1.ToString());
 		dictionary.Add("SkillExtend2", o.SkillExtend2.ToString());
 		dictionary.Add("SkillExtend3", o.SkillExtend3.ToString());

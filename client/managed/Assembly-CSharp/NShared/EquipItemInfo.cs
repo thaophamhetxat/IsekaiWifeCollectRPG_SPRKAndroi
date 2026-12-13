@@ -309,7 +309,8 @@ public class EquipItemInfo : IAccountAttrKey<int>, IItemInfo
 	{
 		get
 		{
-			if (IsEquipped)
+			// SPRK: wedding rings stay in the bag, where the ring slot picks them.
+			if (IsEquipped || SprkWeddingRing.Is(ItemIndex))
 			{
 				return false;
 			}

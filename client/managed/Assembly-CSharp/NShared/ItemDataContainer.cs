@@ -206,7 +206,11 @@ public class ItemDataContainer : IJitDataContainer, IGetData_for_GMS<int, ItemDa
 	{
 		_containerDicForSubItemData.TryGetValue(itemBase.Type, out var value);
 		ItemData itemData = null;
-		if (value != null)
+		if (SprkWeddingRing.Is(itemBase.Index))
+		{
+			itemData = new ItemData<EquipItemData>(itemBase, SprkWeddingRing.EquipData(itemBase.Index));
+		}
+		else if (value != null)
 		{
 			itemData = value.CreateItemWithSubItem(itemBase);
 		}

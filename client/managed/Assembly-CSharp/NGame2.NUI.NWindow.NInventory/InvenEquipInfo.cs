@@ -221,6 +221,19 @@ public class InvenEquipInfo : HeroEquipInfo
 		{
 			base.SetupEquipState();
 		}
+		if (EquipItemData != null && EquipItemData.PartType == EquipPartType.Ring)
+		{
+			// SPRK: rings are worn from the hero screen; never broken, sold or stored.
+			UIHelper.EnableGameObject(BreakButton, enable: false);
+			UIHelper.EnableGameObject(SellButton, enable: false);
+			UIHelper.EnableGameObject(MoveButton, enable: false);
+			UIHelper.EnableGameObject(Button_Keep, enable: false);
+			if (_inventoryMode)
+			{
+				UIHelper.EnableGameObject(UpgradeButton, enable: false);
+				UIHelper.EnableGameObject(UpgradeButtonTween, enable: false);
+			}
+		}
 	}
 
 	private void SetTechnoMagicButtonState()

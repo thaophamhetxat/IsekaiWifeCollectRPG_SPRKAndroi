@@ -142,6 +142,13 @@ public class HeroEquipInfo : InspectEquipInfo, IUserObserver<NGame2.NAccount.Use
 			UIHelper.EnableGameObject(EquipButton, !flag);
 			UIHelper.EnableGameObject(UnequipButton, flag);
 			UIHelper.EnableButton(flag ? UnequipButton : EquipButton, enable);
+			if (EquipItemData.PartType == EquipPartType.Ring)
+			{
+				// SPRK: no upgrade, awakening or selling for a ring.
+				UIHelper.EnableGameObject(UpgradeButton, enable: false);
+				UIHelper.EnableGameObject(UpgradeButtonTween, enable: false);
+				UIHelper.EnableGameObject(AwakenButton, enable: false);
+			}
 		}
 	}
 

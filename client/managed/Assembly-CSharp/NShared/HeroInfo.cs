@@ -65,6 +65,9 @@ public class HeroInfo : IAccountAttrKey<int>
 
 	public virtual int EquipItemSlotIndex10 { get; set; }
 
+	/// <summary>SPRK: the wedding ring (see SprkWeddingRing).</summary>
+	public virtual int EquipItemSlotIndex11 { get; set; }
+
 	public virtual short SkillExtend1 { get; set; }
 
 	public virtual short SkillExtend2 { get; set; }
@@ -383,6 +386,8 @@ public class HeroInfo : IAccountAttrKey<int>
 			return EquipItemSlotIndex9;
 		case 10:
 			return EquipItemSlotIndex10;
+		case 11:
+			return EquipItemSlotIndex11;
 		default:
 			VespaDebug.LogError("GetEquipItemSlotIndex failed : partIndex=" + partIndex);
 			return 0;
@@ -423,6 +428,9 @@ public class HeroInfo : IAccountAttrKey<int>
 		case 10:
 			EquipItemSlotIndex10 = equipItemSlotIndex;
 			return true;
+		case 11:
+			EquipItemSlotIndex11 = equipItemSlotIndex;
+			return true;
 		default:
 			VespaDebug.LogError("SetEquipItemSlotIndex failed : partIndex=" + partIndex);
 			return false;
@@ -440,6 +448,10 @@ public class HeroInfo : IAccountAttrKey<int>
 				list.Add(equipItemSlotIndex);
 			}
 		}
+		if (EquipItemSlotIndex11 > 0)
+		{
+			list.Add(EquipItemSlotIndex11);
+		}
 		foreach (HeroRunePageInfo runePageInfo in GetRunePageInfos())
 		{
 			if (runePageInfo.EquipItemSlotIndex > 0)
@@ -452,6 +464,10 @@ public class HeroInfo : IAccountAttrKey<int>
 
 	public int GetPartIndexOfEquipItem(int equipItemSlotIndex)
 	{
+		if (equipItemSlotIndex != 0 && EquipItemSlotIndex11 == equipItemSlotIndex)
+		{
+			return 11;
+		}
 		foreach (EquipSlotData allEquipSlotDatum in EquipSlotHelper.GetAllEquipSlotData())
 		{
 			int equipItemSlotIndex2 = GetEquipItemSlotIndex(allEquipSlotDatum.Index);

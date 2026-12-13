@@ -9,7 +9,7 @@
 //! hero JSON with `SprkMarried`, from which the client adds `BUFF` to her stats.
 use super::home::{residents, today, Friendship, KIND, MAX_POINT};
 use crate::api::{extensions, inventory::item::{self, n}, system::request::Request, tutorial::Rewards};
-use crate::database::DbConn;
+use crate::database::{DbConn, DbPool};
 use crate::error::{Result, ServerError};
 use crate::models::item::ItemGrant;
 use crate::state::AppState;
@@ -91,7 +91,8 @@ async fn do_marry(db: &mut DbConn, s: &AppState, a: i64, hero: i64, day: i64) ->
         f.save(&mut *db, a).await?;
         set_fiancee(&mut *db, a, 0).await?;
         let index = wedding_rings::index(hero);
-        let held: i64 = crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2")
+        // The items row is where rings lived before they were equipment.
+        let held: i64 = crate::db::query_scalar("SELECT (SELECT COUNT(*) FROM equip_items WHERE account_id=$1 AND item_index=$2)+(SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2)")
             .bind(a).bind(index).fetch_one(&mut *db).await?;
         if held == 0 {
             item::give(&mut *db, s, a, ItemGrant { index, count: 1, star: 0, custom: 0 }, &mut rewards).await?;
@@ -100,7 +101,25 @@ async fn do_marry(db: &mut DbConn, s: &AppState, a: i64, hero: i64, day: i64) ->
     let mut out = view(db, a, day).await?;
     out["Reason"] = json!(reason);
     out["Items"] = json!(rewards.items);
+    out["EquipItems"] = json!(rewards.equipment);
     Ok(out)
+}
+
+/// Rings given before they were equipment sit in `items`, where nothing can
+/// wear them: move each to `equip_items`, keeping its item index, lock and
+/// time. Runs at every start; once moved there is nothing left to do.
+pub(crate) async fn adopt_rings(db: &DbPool) -> anyhow::Result<()> {
+    let (first, last) = (*wedding_rings::RANGE.start(), *wedding_rings::RANGE.end());
+    let mut tx = db.begin().await?;
+    let moved = crate::db::query("INSERT INTO equip_items(account_id,item_index,locked,created_time) SELECT account_id,item_index,locked,COALESCE(created_time,datetime('now')) FROM items WHERE item_index BETWEEN $1 AND $2 AND count>0 AND NOT EXISTS(SELECT 1 FROM equip_items e WHERE e.account_id=items.account_id AND e.item_index=items.item_index)")
+        .bind(first).bind(last).execute(&mut *tx).await?.rows_affected();
+    crate::db::query("DELETE FROM items WHERE item_index BETWEEN $1 AND $2")
+        .bind(first).bind(last).execute(&mut *tx).await?;
+    tx.commit().await?;
+    if moved > 0 {
+        tracing::info!(moved, "Wedding rings moved to equipment");
+    }
+    Ok(())
 }
 
 fn hero(req: &Request) -> Result<i64> {
