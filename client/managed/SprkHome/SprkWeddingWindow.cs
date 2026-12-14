@@ -35,8 +35,25 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 
 	private const int DefaultAvatar = 1;
 
-	/// <summary>Lucias, a grown priest; what stands at the altar is only "Cha xứ".</summary>
-	internal static int PriestHero = 59;
+	/// <summary>Baudouin, a priest; what stands at the altar is only "Cha xứ".</summary>
+	internal static int PriestHero = 24;
+
+	/// <summary>The priest's model is his five-star one (Hero_Baudouin_Vari05).</summary>
+	private const int PriestStar = 5;
+
+	/// <summary>The priest's motions, as his creature data names them.</summary>
+	internal static readonly AnimationKeyData PriestVictory = new AnimationKeyData(DefineCreature.EMotion.NamedAction, "Victory");
+
+	private static readonly AnimationKeyData PriestTalk = new AnimationKeyData(DefineCreature.EMotion.EmotiMotion, "Talk");
+
+	/// <summary>"Sao mới thánh linh" (SKILL_NAME_2410), Baudouin's first skill.</summary>
+	private static readonly AnimationKeyData PriestBlessing = new AnimationKeyData(DefineCreature.EMotion.NamedAction, "Skill1");
+
+	/// <summary>Skill1's clip length (3.1 s): the wedding is asked for only after it.</summary>
+	private const float BlessingTime = 3.1f;
+
+	/// <summary>When the clip did not start (model not loaded), no longer than this.</summary>
+	private const float BlessingLimit = 5f;
 
 	/// <summary>Pixels per metre of a model, its feet's height and its place.</summary>
 	private const float CoupleScale = 440f;
@@ -55,9 +72,6 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 
 	/// <summary>How long the ring is shown before the way back to Orvel.</summary>
 	private const float RingTime = 4.5f;
-
-	[NonSerialized]
-	private GameObject title;
 
 	[NonSerialized]
 	private UIButton propose;
@@ -79,12 +93,6 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 
 	[NonSerialized]
 	private UILabel empty;
-
-	[NonSerialized]
-	private UILabel spouseName;
-
-	[NonSerialized]
-	private UILabel spouseText;
 
 	[NonSerialized]
 	private GameObject chat;
@@ -130,6 +138,12 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 	/// <summary>When to leave after the wedding, or 0.</summary>
 	private float leaveTime;
 
+	/// <summary>When the priest began the blessing before a wedding, or 0.</summary>
+	private float blessStart;
+
+	/// <summary>The Hero the blessing is for.</summary>
+	private int blessHero;
+
 	private bool Married => state != null && state.Spouse(partner) != null;
 
 	// ---- Layout -------------------------------------------------------------
@@ -140,16 +154,7 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 		ringPicture.wrapMode = TextureWrapMode.Clamp;
 		ringPicture.LoadImage(SprkEmbeddedResources.Read(typeof(SprkImageRecovery).Assembly, "SprkIcons.Item.SPRK_WEDDING_RING.png"), markNonReadable: true);
 
-		title = Instantiate(kit.Title.gameObject, kit.Root, worldPositionStays: false);
-		title.name = "SprkWeddingTitle";
-		title.SetActive(value: true);
-		Place(title.transform, kit.Root, 0f, 462f);
-		UILabel text = title.GetComponentInChildren<UILabel>(includeInactive: true);
-		SprkHome.Caption(text, "LỄ ĐƯỜNG", 44);
-		text.transform.localPosition += new Vector3(36f, 0f, 0f);
-		title.GetComponent<UISprite>().width = 500;
 		UIAtlas frames = kit.Frame.GetComponent<UISprite>().atlas;
-		AddRing(title, frames, 64, text.depth + 1).transform.localPosition = new Vector3(-134f, 14f, 0f);
 
 		propose = BlueButton(kit.Blue, kit.Left, "Button_Wedding_propose", "Cầu hôn", 232f, 850f, 340, 80, () => OnClickList(List.Eligible));
 		enter = BlueButton(kit.Blue, kit.Left, "Button_Wedding_enter", "Vào lễ đường", 232f, 850f, 340, 80, () => Go(state.Fiancee));
@@ -162,10 +167,8 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 		big.fontSize = 56;
 
 		panel = new SprkHeroPanel(kit, "SprkWeddingPanel", OnChoose, OnClickPanel);
+		panel.OnTouch = OnTouchHero;
 		empty = AddText(panel.Root, "Empty", -390f, 500, 240, 30, NGUIText.Alignment.Center);
-		spouseName = AddText(panel.Root, "SpouseName", -508f, 510, 44, 32, NGUIText.Alignment.Center);
-		spouseText = AddText(panel.Root, "SpouseText", -640f, 510, 200, 25, NGUIText.Alignment.Left);
-		spouseText.spacingY = 8;
 
 		kit.Actions.gameObject.SetActive(value: false);
 		chat = HeroChatLabel.transform.parent.gameObject;
@@ -264,12 +267,12 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 	{
 		bool hall = partner == 0;
 		Background.Show(hall ? SprkHomeBackground.Hall : SprkHomeBackground.Altar);
-		title.SetActive(hall);
 		spouses.gameObject.SetActive(hall);
 		interact.gameObject.SetActive(!hall);
 		marry.gameObject.SetActive(value: false);
 		ring.SetActive(value: false);
 		leaveTime = 0f;
+		blessStart = 0f;
 		EndTalk();
 		ShowList(List.None);
 		ShowMoney();
@@ -296,7 +299,8 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 
 		// On the picture's camera, between it and the altar's copy.
 		priestRoot = AddRoot("SprkPriestRoot", Background.Behind);
-		InitHeroModel(ref priest, Stranger(PriestHero), priestRoot);
+		InitHeroModel(ref priest, Priest(), priestRoot);
+		priest.Action.SetCustomIdle(PriestTalk);
 		Stand(priestRoot, PriestScale, 0f, PriestFeet, PriestZ);
 		priestRoot.localRotation = front;
 	}
@@ -318,6 +322,14 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 	private static HeroInfo Stranger(int hero)
 	{
 		return new CachedHeroInfo(GameRoot.Instance.CreatureDataContainer.GetData(hero));
+	}
+
+	/// <summary>Baudouin as the priest: his five-star model.</summary>
+	internal static HeroInfo Priest()
+	{
+		HeroInfo priest = Stranger(PriestHero);
+		priest.Star = PriestStar;
+		return priest;
 	}
 
 	/// <summary>The player's avatar as it walks in Orvel; the default Hero when the
@@ -372,6 +384,11 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 		{
 			Leave();
 		}
+		if (blessStart > 0f && Blessed(Time.unscaledTime - blessStart))
+		{
+			blessStart = 0f;
+			Wed(blessHero);
+		}
 	}
 
 	/// <summary>To Orvel, where the avatar still stands at Lễ đường.</summary>
@@ -405,6 +422,7 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 
 	public override void OnClosing()
 	{
+		blessStart = 0f;
 		panel.Clear();
 		ReleaseGuests();
 		base.OnClosing();
@@ -441,30 +459,45 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 		}
 		bool wives = list == List.Spouses;
 		panel.Name(wives ? "Người bạn đời" : "Đủ điều kiện kết hôn", wives ? "Vào lễ đường" : "Cầu hôn");
-		panel.Resize(wives ? 640 : 520, wives ? 236 : 404);
+		panel.Resize(520, 404);
 		List<SprkHeroPanel.Entry> entries = new List<SprkHeroPanel.Entry>();
 		foreach (SprkWeddingState.Person person in wives ? state.Spouses : state.Eligible)
 		{
 			if (SprkHome.Owned(person.Hero) is CachedHeroInfo hero)
 			{
-				entries.Add(new SprkHeroPanel.Entry { Hero = hero, Line = person.Title });
+				// The wives are only portraits; touching one shows the card.
+				entries.Add(new SprkHeroPanel.Entry { Hero = hero, Line = person.Title, PortraitOnly = wives });
 			}
 		}
 		empty.text = entries.Count > 0 ? ""
 			: wives ? "Bạn chưa kết hôn với ai."
 			: "Chưa có ai đủ điều kiện kết hôn.\n\nHero nữ trưởng thành cần đạt " + Dots(state.Point) + " độ thân hữu ở phòng Nhà.";
 		panel.Button.gameObject.SetActive(entries.Count > 0);
-		panel.Fill(entries, entries.Count > 0 ? entries[0].Hero.HeroIndex : 0, 226f);
+		panel.Fill(entries, entries.Count > 0 ? entries[0].Hero.HeroIndex : 0, wives ? 180f : 226f);
 	}
 
 	private void OnChoose(int hero)
 	{
-		SprkWeddingState.Person wife = shown == List.Spouses ? state.Spouse(hero) : null;
-		spouseName.text = wife != null ? HeroName(hero) + "  Lv." + SprkHome.Owned(hero).Level : "";
-		spouseText.text = wife != null ? "Tình trạng hôn nhân: Đã kết hôn"
+	}
+
+	/// <summary>A wife's portrait: the game's item card with her ring.</summary>
+	private void OnTouchHero(int hero)
+	{
+		SprkWeddingState.Person wife = shown == List.Spouses && !waiting ? state.Spouse(hero) : null;
+		if (wife == null)
+		{
+			return;
+		}
+		SprkSpouseCard.Open(SprkWeddingRing.First + hero, HeroName(hero), SpouseText(wife));
+	}
+
+	/// <summary>What the card says about a wife.</summary>
+	internal string SpouseText(SprkWeddingState.Person wife)
+	{
+		return "Tình trạng hôn nhân: Đã kết hôn"
 			+ "\nNgày kết hôn: " + wife.Date
 			+ "\nThời gian đã kết hôn: " + wife.Days + " ngày"
-			+ "\nBuff hôn nhân:\nATK +" + Dots(state.Buff[0]) + " / HP +" + Dots(state.Buff[1]) + " / DEF +" + Dots(state.Buff[2]) : "";
+			+ "\nBuff hôn nhân: ATK +" + Dots(state.Buff[0]) + " / HP +" + Dots(state.Buff[1]) + " / DEF +" + Dots(state.Buff[2]);
 	}
 
 	private void OnClickPanel()
@@ -547,10 +580,50 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 		}
 	}
 
+	/// <summary>The priest first blesses the couple ("Sao mới thánh linh"); only
+	/// when that is over is the wedding asked for and the ring given.</summary>
 	private void Marry()
 	{
 		int hero = partner;
 		if (waiting || hero == 0 || !IsOpen())
+		{
+			return;
+		}
+		waiting = true;
+		marry.gameObject.SetActive(value: false);
+		interact.gameObject.SetActive(value: false);
+		EndTalk();
+		blessHero = hero;
+		blessStart = Mathf.Max(Time.unscaledTime, 0.001f);
+		if (priest != null)
+		{
+			priest.Action.Motion(new NGame2.NRender.NRenderFacade.AnimationData.StockData
+			{
+				State = NGame2.NRender.NRenderFacade.AnimationData.EState.Action,
+				AnimationKey = PriestBlessing,
+				MotionEnd = DefineCreature.EMotionEnd.End
+			}, blendMotion: true, null);
+		}
+	}
+
+	/// <summary>The whole clip has played and the priest is back to talking (or
+	/// there is no priest, or the clip never started).</summary>
+	private bool Blessed(float elapsed)
+	{
+		if (elapsed >= BlessingLimit || priest == null)
+		{
+			return true;
+		}
+		return elapsed >= BlessingTime && priest.Action.IsIdle();
+	}
+
+	/// <summary>Automation only: the blessing is under way.</summary>
+	internal bool Blessing => blessStart > 0f;
+
+	private void Wed(int hero)
+	{
+		waiting = false;
+		if (hero != partner || !IsOpen())
 		{
 			return;
 		}
@@ -564,12 +637,17 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 			// Nothing more to press: the way back to Orvel comes by itself.
 			waiting = true;
 			leaveTime = Time.unscaledTime + RingTime;
+		}, delegate
+		{
+			// Not married: the buttons come back and the priest still talks.
+			interact.gameObject.SetActive(value: true);
+			marry.gameObject.SetActive(!Married);
 		});
 	}
 
 	/// <summary>Asks the server. What a wedding changed counts even when the window
 	/// was left before the reply; only <paramref name="onDone"/> is then skipped.</summary>
-	private void Request(string action, int hero, System.Action onDone)
+	private void Request(string action, int hero, System.Action onDone, System.Action onFail = null)
 	{
 		waiting = true;
 		SprkWedding.Call(action, hero, delegate(SprkWeddingState reply)
@@ -584,6 +662,7 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 			if (reply.Reason != "")
 			{
 				CenterMessage.Open(reply.Reason == "Married" ? HeroName(hero) + " đã là bạn đời của bạn rồi." : HeroName(hero) + " chưa đủ điều kiện kết hôn.");
+				onFail?.Invoke();
 				return;
 			}
 			onDone();
@@ -591,6 +670,10 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 		{
 			waiting = false;
 			CenterMessage.Open(error);
+			if (IsOpen())
+			{
+				onFail?.Invoke();
+			}
 		});
 	}
 

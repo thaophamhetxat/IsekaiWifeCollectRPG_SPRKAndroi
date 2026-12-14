@@ -44,6 +44,28 @@ public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listen
 
 	public ItemIconComponent RingIcon => ringIcon;
 
+	/// <summary>The empty ring slot, built like the game's empty Helmet/Armor slots
+	/// (PartsTypeIconSubComponent): the Common_Slot frame and, in place of the grey
+	/// silhouette, the grey diamond ring picture (124x124) at the silhouette's size.</summary>
+	private GameObject ringEmpty;
+
+	/// <summary>Sizes of an empty slot's frame and silhouette, as a part of the slot
+	/// widget (measured on the game's empty Helmet slot: Sprite_Slot, Sprite_Icon).</summary>
+	private const float EmptyFrameScale = 1.197f;
+
+	private const float EmptyIconScale = 1.111f;
+
+	/// <summary>The silhouettes are grey at 70 % over the frame; at half opacity the
+	/// picture's ring has their grey (about 104,107,109) and its background the frame's.</summary>
+	private const float EmptyIconAlpha = 0.5f;
+
+	private static Texture2D ringEmptyPicture;
+
+	private const string RingEmptyResource = "SprkHeroInfoLayout.SprkRingEmpty.png";
+
+	/// <summary>Automation only: the empty slot's picture is shown.</summary>
+	public bool RingEmptyShown => ringEmpty != null && ringEmpty.activeSelf;
+
 	public float RowScaleNow => (root != null) ? RowScale(root.width) : 1f;
 
 	public static void Apply(Hero3DViewPanel panel)
@@ -91,11 +113,123 @@ public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listen
 		}
 		else
 		{
-			// It looks like the game's own empty Accessory slot (its grey
-			// silhouette sprite); OpenEmpty would add a second, larger frame.
+			// The game's own empty slot (OpenEmpty would add a second, larger
+			// frame), under the grey ring picture; the Accessory silhouette stays
+			// as the fallback when the picture cannot be read.
 			ringIcon.Open(this, EquipPartType.None, hero);
 			ringIcon.SetupPartsTypeIcon(EquipPartType.Accessory);
 		}
+		ShowRingEmpty(data == null);
+	}
+
+	private void ShowRingEmpty(bool show)
+	{
+		if (!show)
+		{
+			if (ringEmpty != null)
+			{
+				ringEmpty.SetActive(false);
+			}
+			return;
+		}
+		UIWidget slot = ringIcon.transform.parent != null ? ringIcon.transform.parent.GetComponent<UIWidget>() : null;
+		if (ringEmpty == null)
+		{
+			Texture2D picture = RingEmptyPicture();
+			if (picture == null || slot == null)
+			{
+				return;
+			}
+			// A sibling of the pooled icon, so the icon goes back to its pool unchanged.
+			ringEmpty = NGUITools.AddChild(slot.gameObject);
+			ringEmpty.name = "SprkRingEmpty";
+			UISprite frame = NGUITools.AddChild<UISprite>(ringEmpty);
+			frame.name = "Sprite_Slot";
+			if (!CopySlotFrame(frame))
+			{
+				frame.enabled = false;
+			}
+			UITexture icon = NGUITools.AddChild<UITexture>(ringEmpty);
+			icon.name = "Sprite_Icon";
+			icon.mainTexture = picture;
+			icon.color = new Color(1f, 1f, 1f, EmptyIconAlpha);
+		}
+		int depth = 0;
+		foreach (UIWidget w in ringIcon.GetComponentsInChildren<UIWidget>(includeInactive: false))
+		{
+			depth = Mathf.Max(depth, w.depth);
+		}
+		// Square, at the sizes of the other empty slots in the column.
+		int frameSize = Mathf.RoundToInt(slot.width * EmptyFrameScale);
+		int iconSize = Mathf.RoundToInt(slot.width * EmptyIconScale);
+		UISprite slotFrame = ringEmpty.transform.Find("Sprite_Slot").GetComponent<UISprite>();
+		slotFrame.width = frameSize;
+		slotFrame.height = frameSize;
+		slotFrame.depth = depth + 1;
+		UITexture slotIcon = ringEmpty.transform.Find("Sprite_Icon").GetComponent<UITexture>();
+		slotIcon.width = iconSize;
+		slotIcon.height = iconSize;
+		slotIcon.depth = depth + 2;
+		ringEmpty.SetActive(true);
+		ringIcon.SetupPartsTypeIcon(EquipPartType.None);
+	}
+
+	/// <summary>The empty slot frame of the game (Common_Slot of the Common atlas),
+	/// copied from a loaded one so it is drawn the same way.</summary>
+	private static bool CopySlotFrame(UISprite frame)
+	{
+		UISprite model = null;
+		foreach (UISprite s in Resources.FindObjectsOfTypeAll<UISprite>())
+		{
+			if (s != null && s.spriteName == "Common_Slot" && s.atlas != null)
+			{
+				model = s;
+				break;
+			}
+		}
+		if (model != null)
+		{
+			frame.atlas = model.atlas;
+			frame.type = model.type;
+			frame.centerType = model.centerType;
+			frame.flip = model.flip;
+		}
+		else
+		{
+			foreach (UIAtlas atlas in Resources.FindObjectsOfTypeAll<UIAtlas>())
+			{
+				if (atlas != null && atlas.name == "Common" && atlas.GetSprite("Common_Slot") != null)
+				{
+					frame.atlas = atlas;
+					frame.type = UIBasicSprite.Type.Sliced;
+					break;
+				}
+			}
+		}
+		if (frame.atlas == null)
+		{
+			return false;
+		}
+		frame.spriteName = "Common_Slot";
+		return true;
+	}
+
+	private static Texture2D RingEmptyPicture()
+	{
+		if (ringEmptyPicture == null)
+		{
+			byte[] bytes = SprkEmbeddedResources.Read(typeof(SprkHeroInfoLayout).Assembly, RingEmptyResource);
+			if (bytes == null)
+			{
+				Debug.LogWarning("SPRK: ring slot picture missing: " + RingEmptyResource);
+				return null;
+			}
+			Texture2D picture = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: false);
+			picture.wrapMode = TextureWrapMode.Clamp;
+			picture.LoadImage(bytes, markNonReadable: true);
+			ringEmptyPicture = picture;
+		}
+		return ringEmptyPicture;
 	}
 
 	public static float RowScale(float rootWidth)

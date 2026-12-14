@@ -31,6 +31,9 @@ internal sealed class SprkHeroPanel : HeroPortraitComponent.Listener
 
 		/// <summary>The strip across the portrait, or null.</summary>
 		public string Tag;
+
+		/// <summary>Only the portrait: no name or line under it.</summary>
+		public bool PortraitOnly;
 	}
 
 	private sealed class Cell
@@ -74,6 +77,9 @@ internal sealed class SprkHeroPanel : HeroPortraitComponent.Listener
 	private float listHeight;
 
 	public int Chosen { get; private set; }
+
+	/// <summary>A portrait the player touched (after it is chosen), or null.</summary>
+	public Action<int> OnTouch;
 
 	public bool IsShown => Root.activeSelf;
 
@@ -183,8 +189,11 @@ internal sealed class SprkHeroPanel : HeroPortraitComponent.Listener
 			drag.scrollView = scroll;
 		}
 
-		AddLine(cell.Root, "Name", GameRoot.Instance.CreatureDataContainer.GetData(hero.HeroIndex)?.Name ?? "", -97f, 26);
-		if (entry.Line != null)
+		if (!entry.PortraitOnly)
+		{
+			AddLine(cell.Root, "Name", GameRoot.Instance.CreatureDataContainer.GetData(hero.HeroIndex)?.Name ?? "", -97f, 26);
+		}
+		if (entry.Line != null && !entry.PortraitOnly)
 		{
 			AddLine(cell.Root, "Line", entry.Line, -127f, 20);
 		}
@@ -272,6 +281,7 @@ internal sealed class SprkHeroPanel : HeroPortraitComponent.Listener
 		if (portrait.HeroInfo != null)
 		{
 			Choose(portrait.HeroInfo.HeroIndex);
+			OnTouch?.Invoke(portrait.HeroInfo.HeroIndex);
 		}
 	}
 

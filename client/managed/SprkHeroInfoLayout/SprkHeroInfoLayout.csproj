@@ -1,2 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="SprkRingEmpty.png" LogicalName="SprkHeroInfoLayout.SprkRingEmpty.png" />
+  </ItemGroup>
 </Project>

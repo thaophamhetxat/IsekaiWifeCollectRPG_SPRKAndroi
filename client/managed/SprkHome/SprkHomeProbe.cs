@@ -51,6 +51,10 @@ public static class SprkHomeProbe
 		{
 			return SprkRingAwakenProbe.Run(mode);
 		}
+		if (mode.StartsWith("chapel-"))
+		{
+			return SprkChapelProbe.Run(mode);
+		}
 		if (mode == "vietnamese")
 		{
 			// The phone's language and font (Tahoma) on a client running in another one.

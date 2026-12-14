@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text;
 using NGame2.NUI.NComponent2;
 using NGame2.NUI.NWindow;
+using NShared;
 using UnityEngine;
 
 // Login-screen fixture for the Hero information layout (client automation
@@ -22,6 +24,55 @@ public static class SprkHeroInfoLayoutProbe
 			string[] size = mode.Substring(7).Split('x');
 			Screen.SetResolution(int.Parse(size[0]), int.Parse(size[1]), false);
 			return "resized to " + mode.Substring(7);
+		}
+		if (mode == "slots" || mode == "slots-report")
+		{
+			// An empty Helmet slot exactly as Hero3DViewEquipImpl opens one, next to
+			// the ring slot: every widget's size, sprite and colour, to compare them.
+			HeroList shownList = UnityEngine.Object.FindObjectOfType<HeroList>();
+			Check(shownList != null, "run show first");
+			Transform group = shownList.Hero3DViewPanel.transform.Find("Panel/Root/EquipSlotGroup");
+			Transform helmet = group.Find("EquipIcon_SubGear");
+			if (mode == "slots")
+			{
+				ItemIconComponent probe = ItemIconComponent.PrefabAuto.Factory.Create(helmet);
+				probe.name = "SprkProbeEmptyHelmet";
+				probe.transform.localPosition = Vector3.zero;
+				probe.transform.localRotation = Quaternion.identity;
+				probe.transform.localScale = Vector3.one;
+				probe.Open(null, EquipPartType.SecondGear, null);
+				return "helmet opened";
+			}
+			StringBuilder sb = new StringBuilder();
+			foreach (string slot in new string[2] { "EquipIcon_SubGear", SprkHeroInfoLayout.RingSlotName })
+			{
+				sb.Append("== ").Append(slot).Append(' ').Append(Fmt(Box(group.Find(slot)))).Append('\n');
+				foreach (UIWidget w in group.Find(slot).GetComponentsInChildren<UIWidget>(false))
+				{
+					if (!w.enabled || w.alpha <= 0f)
+					{
+						continue;
+					}
+					Vector3[] wc = w.worldCorners;
+					Vector3[] sc = group.Find(slot).GetComponent<UIWidget>().worldCorners;
+					float ratio = (wc[2].x - wc[0].x) / (sc[2].x - sc[0].x);
+					float dx = ((wc[0].x + wc[2].x) - (sc[0].x + sc[2].x)) / 2f / (sc[2].x - sc[0].x);
+					float dy = ((wc[0].y + wc[2].y) - (sc[0].y + sc[2].y)) / 2f / (sc[2].y - sc[0].y);
+					sb.Append("  ").Append(w.name).Append(" ratio=").Append(ratio.ToString("0.000")).Append(" off=").Append(dx.ToString("0.000")).Append(',').Append(dy.ToString("0.000")).Append(" d=").Append(w.depth)
+						.Append(" col=").Append(ColorUtility.ToHtmlStringRGBA(w.color)).Append(" a=").Append(w.finalAlpha.ToString("0.00"));
+					if (w is UISprite sp)
+					{
+						sb.Append(" sprite=").Append(sp.spriteName).Append('@').Append(sp.atlas != null ? sp.atlas.name : "-");
+					}
+					if (w is UITexture tx)
+					{
+						sb.Append(" tex=").Append(tx.mainTexture != null ? tx.mainTexture.width + "x" + tx.mainTexture.height : "-");
+					}
+					sb.Append('\n');
+				}
+			}
+			System.IO.File.WriteAllText(System.IO.Path.Combine(Environment.GetEnvironmentVariable("SPRK_AUTOMATION_DIR") ?? ".", "slots.txt"), sb.ToString());
+			return sb.ToString().Replace("\n", " | ");
 		}
 		if (mode == "other-screens")
 		{

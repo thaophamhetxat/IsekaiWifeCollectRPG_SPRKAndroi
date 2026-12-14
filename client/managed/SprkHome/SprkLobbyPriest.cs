@@ -13,8 +13,8 @@ using NVespa.NNGUIExtension;
 using NVespa.NSingleton;
 using UnityEngine;
 
-/// <summary>The priest who stands by Lễ đường in Orvel: the ceremony room's Hero,
-/// idle, only scenery (no collider, so no touch and nothing in the avatar's way).</summary>
+/// <summary>The priest who stands by Lễ đường in Orvel: the ceremony room's Hero
+/// (Baudouin, five stars), his victory motion over and over, only scenery (no collider, so no touch and nothing in the avatar's way).</summary>
 public sealed class SprkLobbyPriest : MonoBehaviour
 {
 	private RenderFacade model;
@@ -44,17 +44,21 @@ public sealed class SprkLobbyPriest : MonoBehaviour
 
 	private void Build(float angle)
 	{
-		HeroInfo priest = new CachedHeroInfo(GameRoot.Instance.CreatureDataContainer.GetData(SprkWeddingWindow.PriestHero));
+		HeroInfo priest = SprkWeddingWindow.Priest();
 		RenderFacadeBuilder builder = new RenderFacadeBuilder(transform, TeamType.Left, priest)
 		{
 			LoadLevel = CreatureStock.ELoadLevel.IncludeFacial
 		};
 		model = builder.Build().DISABLEGROUNDCLIP();
 		model.Action.SetBattleMode(false, blendMotion: false);
-		model.Action.SetCustomIdle(new AnimationKeyData(DefineCreature.EMotion.EmotiMotion, "Normal"));
+		// An idle loops: Victory plays again as soon as it ends.
+		model.Action.SetCustomIdle(SprkWeddingWindow.PriestVictory);
 		model.Action.SetDirection(Vespa_Unity_Vector2_Extension_Method.ToVecXZ(Vector2.down), blendMotion: false);
 		model.AssetCreature.SetShaderTransform(new ShaderTransformData(angle, depthShift: true), null);
 	}
+
+	/// <summary>Automation only: the motion the priest plays.</summary>
+	internal string Motion => model != null ? model.Action.CurrentMotionStock?.AnimationKey.PlayName ?? "" : "";
 
 	private void LateUpdate()
 	{
