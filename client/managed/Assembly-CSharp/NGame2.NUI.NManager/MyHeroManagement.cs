@@ -351,10 +351,16 @@ public class MyHeroManagement : BaseManagement<MyHeroManagement>, HeroPortraitLi
 			return;
 		}
 		OpenEquipListOfType(EquipPartType.Ring);
-		if (ringIcon.EquipItemInfo != null)
+		// The ring the shown hero wears now (the icon may predate the last change):
+		// worn gear opens in the middle, the ring list stays on the right.
+		EquipItemInfo ring = _currentHero.GetEquipItemInfoByPartIndex(SprkWeddingRing.Slot);
+		if (ring == null)
 		{
-			ShowEquipInfo(ringIcon);
+			return;
 		}
+		Debug.Log("SPRK: ring slot hero=" + _currentHero.HeroIndex + " ring=" + ring.SlotIndex + " slot11=" + _currentHero.EquipItemSlotIndex11 + " account=" + (GlobalAutoBehaviour<AccountManager>.instance.GetHeroOfEquipItem(ring.SlotIndex)?.HeroIndex ?? 0) + " equippedHero=" + ring.GetEquippedHeroIndex());
+		GlobalAutoBehaviour<AccountManager>.instance.EquipItemManager.NewIconRemove(ring);
+		ShowEquipInfo(_currentHero, ring);
 	}
 
 	private void OpenEquipListOfType(EquipPartType partType)
@@ -1800,7 +1806,8 @@ public class MyHeroManagement : BaseManagement<MyHeroManagement>, HeroPortraitLi
 		{
 			return false;
 		}
-		return GlobalAutoBehaviour<AccountManager>.instance.GetHeroOfEquipItem(equipItemInfo.SlotIndex) != null;
+		// SPRK: also worn when the shown hero's own slots hold it (HeroEquipInfo.SprkWearer).
+		return GlobalAutoBehaviour<AccountManager>.instance.GetHeroOfEquipItem(equipItemInfo.SlotIndex) != null || (_currentHero != null && equipItemInfo.SlotIndex > 0 && _currentHero.GetEquipItemSlotIndexList().Contains(equipItemInfo.SlotIndex));
 	}
 
 	bool HeroEquipInfo.Listener.OnCloseRequest(HeroEquipInfo caller)
@@ -1891,7 +1898,8 @@ public class MyHeroManagement : BaseManagement<MyHeroManagement>, HeroPortraitLi
 			return;
 		}
 		int slotIndex = equipItemInfo.SlotIndex;
-		CachedHeroInfo heroOfEquipItem = GlobalAutoBehaviour<AccountManager>.instance.GetHeroOfEquipItem(slotIndex);
+		// SPRK: the popup's wearer, so Unequip takes it off the hero that shows it.
+		CachedHeroInfo heroOfEquipItem = caller.SprkWearer();
 		if (heroOfEquipItem == null)
 		{
 			MessagePopup.OpenError(LocalizationManager.GetString(Equip.EQUIP_ERROR_NOT_EQUIPPED));

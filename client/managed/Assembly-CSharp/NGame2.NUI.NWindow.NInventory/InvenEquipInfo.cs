@@ -201,8 +201,10 @@ public class InvenEquipInfo : HeroEquipInfo
 	{
 		SprkRingPanel.ShowUpgrade(UpgradeButton, EquipItemData != null && EquipItemData.PartType == EquipPartType.Ring);
 		UIHelper.EnableGameObject(MoveButton, _inventoryMode);
-		UIHelper.EnableGameObject(LabelEquip, !EquipItemInfo.IsEquipped);
-		UIHelper.EnableGameObject(LabelUnEquip, EquipItemInfo.IsEquipped);
+		// SPRK: the same "worn" test as the Equip/Unequip buttons (HeroEquipInfo.SprkWearer).
+		bool worn = EquipItemInfo.IsEquipped || SprkWearer() != null;
+		UIHelper.EnableGameObject(LabelEquip, !worn);
+		UIHelper.EnableGameObject(LabelUnEquip, worn);
 		UIHelper.EnableGameObject(BreakButton, enable: true);
 		UIHelper.EnableButton(BreakButton, _isBreakable);
 		UIHelper.EnableButton(SellButton, _isSellable);

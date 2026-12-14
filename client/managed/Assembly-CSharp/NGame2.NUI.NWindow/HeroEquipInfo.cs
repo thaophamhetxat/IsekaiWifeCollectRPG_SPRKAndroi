@@ -134,7 +134,7 @@ public class HeroEquipInfo : InspectEquipInfo, IUserObserver<NGame2.NAccount.Use
 		SprkRingPanel.ShowUpgrade(UpgradeButton, EquipItemData != null && EquipItemData.PartType == EquipPartType.Ring);
 		if (EquipItemData != null)
 		{
-			bool flag = GlobalAutoBehaviour<AccountManager>.instance.GetHeroOfEquipItem(EquipItemInfo.SlotIndex) != null;
+			bool flag = SprkWearer() != null;
 			bool enable = true;
 			if (CachedHeroInfo != null)
 			{
@@ -152,6 +152,24 @@ public class HeroEquipInfo : InspectEquipInfo, IUserObserver<NGame2.NAccount.Use
 				UIHelper.EnableGameObject(AwakenButton, enable: false);
 			}
 		}
+	}
+
+	/// <summary>SPRK: the hero wearing this item: the account's record, else the hero the
+	/// popup shows when its own slots hold it (a ring opened from its slot), so a worn item
+	/// always offers Unequip.</summary>
+	public CachedHeroInfo SprkWearer()
+	{
+		if (EquipItemInfo == null)
+		{
+			return null;
+		}
+		int slot = EquipItemInfo.SlotIndex;
+		CachedHeroInfo hero = GlobalAutoBehaviour<AccountManager>.instance.GetHeroOfEquipItem(slot);
+		if (hero == null && CachedHeroInfo != null && slot > 0 && CachedHeroInfo.GetEquipItemSlotIndexList().Contains(slot))
+		{
+			hero = CachedHeroInfo;
+		}
+		return hero;
 	}
 
 	private void SetupEquipLockButtons()
