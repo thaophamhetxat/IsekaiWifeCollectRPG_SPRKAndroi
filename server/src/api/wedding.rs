@@ -2,8 +2,9 @@
 //!
 //! `/sprk/wedding/get` returns who can be proposed to, who waits for the
 //! wedding and who is married; `propose` and `marry` are the two buttons.
-//! `ring_info` and `ring_level_up` are the ring's panel: its level is raised
-//! with Linh hồn tình yêu kết tinh and the wife's Điểm tình nghĩa (home.rs).
+//! `ring_info` and `ring_level_up` are the ring's awakening screen: its level is
+//! raised with Linh hồn tình yêu kết tinh and gold. The wife's Điểm tình nghĩa
+//! (home.rs) is still earned and kept, but no longer spent on the ring.
 //!
 //! The records are the room's (`home.rs`, `extension_state` kind `sprk_home`):
 //! `Fiancee` in idx 0, `Married` and `MarriedDay` (the game clock's day) in the
@@ -164,28 +165,35 @@ async fn material_count(db: &mut DbConn, a: i64) -> Result<i64> {
     Ok(held)
 }
 
-/// The ring panel: level, the wife's Điểm tình nghĩa, the material held and
-/// what the next level costs (0 at the top).
+/// The ring panel: level, the material and gold held and what the next level
+/// costs (0 at the top). `Bond` is the wife's Điểm tình nghĩa, shown only.
 async fn ring_view(db: &mut DbConn, a: i64, slot: i64, day: i64) -> Result<Value> {
     let (eq, hero) = ring(&mut *db, a, slot).await?;
     let f = Friendship::load(&mut *db, a, hero, day).await?;
     let level = i64::from(eq.level).max(1);
-    let (stones, bond) = wedding_rings::cost(level).unwrap_or((0, 0));
+    let (stones, gold) = wedding_rings::cost(level).unwrap_or((0, 0));
     Ok(json!({"BaseResult": "Success", "Result": "Success", "SprkRing": 1, "HeroIndex": hero, "Level": level,
         "MaxLevel": wedding_rings::MAX_LEVEL, "Bond": f.bond(), "Material": material_count(db, a).await?,
-        "MaterialItemIndex": wedding_rings::MATERIAL, "CostMaterial": stones, "CostBond": bond,
-        "EquipItem": eq, "Reason": ""}))
+        "MaterialItemIndex": wedding_rings::MATERIAL, "CostMaterial": stones, "CostGold": gold,
+        "Gold": spendable_gold(db, a).await?, "EquipItem": eq, "Reason": ""}))
 }
 
-/// One level up: the material and the wife's Điểm tình nghĩa are taken in the
-/// caller's transaction with the level, or nothing changes and `Reason` says why.
+/// Gold not held back for a battle's entry cost (the same rule as home.rs gifts).
+async fn spendable_gold(db: &mut DbConn, a: i64) -> Result<i64> {
+    let held = crate::api::battle::entry_costs::held(&mut *db, a, "Currency", 3).await?;
+    let gold: i64 = crate::db::query_scalar("SELECT gold FROM user_info WHERE account_id=$1").bind(a).fetch_one(&mut *db).await?;
+    Ok((gold - held).max(0))
+}
+
+/// One level up: the material and the gold are taken in the caller's
+/// transaction with the level, or nothing changes and `Reason` says why.
 async fn do_level_up(db: &mut DbConn, a: i64, slot: i64, day: i64) -> Result<Value> {
     let view = ring_view(&mut *db, a, slot, day).await?;
-    let (level, bond_cost, stones) = (n(&view, "Level"), n(&view, "CostBond"), n(&view, "CostMaterial"));
+    let (level, gold, stones) = (n(&view, "Level"), n(&view, "CostGold"), n(&view, "CostMaterial"));
     let reason = if wedding_rings::cost(level).is_none() {
         "MaxLevel"
-    } else if n(&view, "Bond") < bond_cost {
-        "NotEnoughBond"
+    } else if n(&view, "Gold") < gold {
+        "NotEnoughGold"
     } else if n(&view, "Material") < stones {
         "NotEnoughMaterial"
     } else {
@@ -196,14 +204,19 @@ async fn do_level_up(db: &mut DbConn, a: i64, slot: i64, day: i64) -> Result<Val
         out["Reason"] = json!(reason);
         return Ok(out);
     }
+    let held = crate::api::battle::entry_costs::held(&mut *db, a, "Currency", 3).await?;
+    let paid = crate::db::query("UPDATE user_info SET gold=gold-$1 WHERE account_id=$2 AND gold-$3>=$1")
+        .bind(gold).bind(a).bind(held).execute(&mut *db).await?;
+    if paid.rows_affected() != 1 {
+        return Err(ServerError::InvalidRequest("NotEnoughGold".into()));
+    }
     let used = item::consume(&mut *db, a, wedding_rings::MATERIAL, stones as i32).await?;
-    let mut f = Friendship::load(&mut *db, a, n(&view, "HeroIndex"), day).await?;
-    f.set_bond(f.bond() - bond_cost);
-    f.save(&mut *db, a).await?;
     crate::db::query("UPDATE equip_items SET level=$1 WHERE account_id=$2 AND slot_index=$3")
         .bind(level + 1).bind(a).bind(slot).execute(&mut *db).await?;
     let mut out = ring_view(db, a, slot, day).await?;
+    let new_gold: i64 = crate::db::query_scalar("SELECT gold FROM user_info WHERE account_id=$1").bind(a).fetch_one(&mut *db).await?;
     out["ItemResults"] = json!([used]);
+    out["GoldResult"] = json!({"AddValue": -gold, "AddBoosterValue": 0, "NewValue": new_gold});
     out["LevelUp"] = json!(true);
     Ok(out)
 }

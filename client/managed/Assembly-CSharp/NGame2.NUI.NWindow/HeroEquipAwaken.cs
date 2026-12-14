@@ -456,6 +456,7 @@ public class HeroEquipAwaken : BaseWindow, ItemIconComponent.Listener, HeroEquip
 
 	public void ResetHeroEquipAwaken()
 	{
+		SprkExitRing();
 		ClearIcon();
 		ClearMaterialEquipIcon();
 		ClearStatChange();
@@ -658,6 +659,11 @@ public class HeroEquipAwaken : BaseWindow, ItemIconComponent.Listener, HeroEquip
 
 	public void SetTargetItem(EquipItemInfo itemInfo)
 	{
+		if (SprkEnterRing(itemInfo))
+		{
+			return;
+		}
+		SprkExitRing();
 		ClearIcon();
 		ClearMaterialEquipIcon();
 		if (itemInfo != null)
@@ -698,6 +704,10 @@ public class HeroEquipAwaken : BaseWindow, ItemIconComponent.Listener, HeroEquip
 
 	public void SelectAwakenItem(EquipItemInfo itemInfo)
 	{
+		if (SprkEnterRing(itemInfo))
+		{
+			return;
+		}
 		ItemIconComponent itemIconComponent = _ListAwakeInvenItems.Find((ItemIconComponent comp) => comp.EquipItemInfo.SlotIndex == itemInfo.SlotIndex);
 		if (itemIconComponent != null && OnClickEquipItem(itemIconComponent))
 		{
@@ -977,6 +987,12 @@ public class HeroEquipAwaken : BaseWindow, ItemIconComponent.Listener, HeroEquip
 
 	private void UpdateAwakeUITask()
 	{
+		if (SprkRingMode)
+		{
+			_sprkRing.Refresh();
+			SprkForgeAwakenChance.Sync(this);
+			return;
+		}
 		bool flag = IsEmptyTarget();
 		if (!flag && !TargetItem.EquipItemInfo.CLI_CanAwaken())
 		{
@@ -1248,7 +1264,7 @@ public class HeroEquipAwaken : BaseWindow, ItemIconComponent.Listener, HeroEquip
 				}
 			});
 		}
-		UIHelper.EnableGameObject(Label_NoAwakenEquipItem, _ListAwakeInvenItems.Count == 0);
+		UIHelper.EnableGameObject(Label_NoAwakenEquipItem, _ListAwakeInvenItems.Count == 0 && !SprkRingMode);
 		CalcRepositionMaterialGrid();
 		SprkCompactMaterialGrid();
 	}
@@ -1464,6 +1480,11 @@ public class HeroEquipAwaken : BaseWindow, ItemIconComponent.Listener, HeroEquip
 
 	public void OnClickUpgrade()
 	{
+		if (SprkRingMode)
+		{
+			_sprkRing.Upgrade();
+			return;
+		}
 		if (IsEmptyMaterial() || IsEmptyTarget() || !TargetItem.EquipItemInfo.CLI_CanAwaken())
 		{
 			return;
@@ -1636,6 +1657,56 @@ public class HeroEquipAwaken : BaseWindow, ItemIconComponent.Listener, HeroEquip
 		_StarSortType = ESortType.Down;
 		_HeroLevelSortType = ESortType.Down;
 		_HeroGradeSortType = ESortType.Down;
+	}
+
+	// ---- SPRK: the wedding ring's awakening (its level, SprkRingAwaken) ----
+
+	private SprkRingAwaken _sprkRing;
+
+	public bool SprkRingMode => _sprkRing != null && _sprkRing.Active;
+
+	/// <summary>A ring takes the whole screen: no equipment lists or stones, only the ring
+	/// on the right and its own material, gold and before/after lines.</summary>
+	private bool SprkEnterRing(EquipItemInfo itemInfo)
+	{
+		if (itemInfo == null || !SprkWeddingRing.Is(itemInfo.ItemIndex))
+		{
+			return false;
+		}
+		ClearIcon();
+		ClearMaterialEquipIcon();
+		ClearStatChange();
+		ClearInvenItemIconList();
+		ClearInvenItemList();
+		ClearPublicAwakenIconList();
+		_ListPublicAwakenItems.Clear();
+		ClearEquipItemIconList();
+		ClearHeroList();
+		HeroEquipToggle.Set(state: false);
+		InventoryEquipToggle.Set(state: true);
+		UIHelper.EnableGameObject(HeroEquipRoot, enable: false);
+		UIHelper.EnableGameObject(InventoryEquipRoot, enable: true);
+		HeroEquipToggle.enabled = false;
+		InventoryEquipToggle.enabled = false;
+		UIHelper.SetWidgetGrayScale(HeroEquipWidget, grayScale: true);
+		UIHelper.SetWidgetGrayScale(InventoryEquipWidget, grayScale: true);
+		if (_sprkRing == null)
+		{
+			_sprkRing = base.gameObject.GetComponent<SprkRingAwaken>() ?? base.gameObject.AddComponent<SprkRingAwaken>();
+		}
+		_sprkRing.Enter(this, itemInfo);
+		UIHelper.EnableGameObject(Label_NoAwakenEquipItem, enable: false);
+		SprkForgeAwakenChance.Sync(this);
+		return true;
+	}
+
+	private void SprkExitRing()
+	{
+		if (SprkRingMode)
+		{
+			_sprkRing.Exit();
+			UpdateTab();
+		}
 	}
 
 	private static void SprkSetMaterialVisibility(ItemIconComponent icon, bool gray)

@@ -157,10 +157,12 @@ public class InspectEquipInfo : BaseWindow, ItemIconComponent.Listener, ClassTag
 			SetupKeepButton();
 			if (EquipItemInfo != null && SprkWeddingRing.Is(EquipItemInfo.ItemIndex))
 			{
-				// SPRK: a ring is never forged or moved to the chest.
-				HideButton(ForgeShortCut.Button);
+				// SPRK: a ring's anvil opens the forge, where only awakening (its level)
+				// is lit (ForgeShortCutWindow). It is never moved to the chest: the chest
+				// icon stays in its place, grey like worn gear's.
 				HideButton(ValanceShortCut.Button);
-				UIHelper.EnableGameObject(Button_Keep, enable: false);
+				UIHelper.EnableGameObject(Button_Keep, enable: true);
+				UIHelper.EnableButton(Button_Keep, enable: false);
 			}
 		}
 	}
@@ -227,7 +229,7 @@ public class InspectEquipInfo : BaseWindow, ItemIconComponent.Listener, ClassTag
 			}
 			if (SprkWeddingRing.Is(EquipItemInfo.ItemIndex))
 			{
-				// SPRK: a ring's stats, the wife's PvE lines and its level (SprkRingPanel).
+				// SPRK: a ring's stats, its fixed line and the wife's PvE lines (SprkRingPanel).
 				_statListComponent = StatListComponent.Create(StatPanel, 5);
 				SprkRingPanel.SetupStat(_statListComponent, MainStatTypeLabel, MainStatValueLabel, EquipItemInfo, CachedHeroInfo);
 				if (StatScrollView != null)

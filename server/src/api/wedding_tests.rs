@@ -295,46 +295,70 @@ fn rolls_stay_in_range_and_cover_both_mains_and_every_sub() {
 fn the_level_cost_table() {
     use wedding_rings::cost;
     assert_eq!((cost(0), cost(1), cost(9), cost(10), cost(19), cost(20), cost(39), cost(40), cost(49), cost(50)),
-        (None, Some((1, 50)), Some((1, 50)), Some((2, 100)), Some((2, 100)), Some((3, 150)), Some((4, 200)), Some((5, 250)), Some((5, 250)), None));
+        (None, Some((1, 100_000)), Some((1, 100_000)), Some((2, 200_000)), Some((2, 200_000)), Some((3, 300_000)), Some((4, 400_000)), Some((5, 500_000)), Some((5, 500_000)), None));
     let total = (1..50).map(|l| cost(l).unwrap()).fold((0, 0), |t, c| (t.0 + c.0, t.1 + c.1));
-    assert_eq!(total, (149, 7_450));
+    assert_eq!(total, (149, 14_900_000));
+}
+
+async fn gold(s: &AppState, a: i64) -> i64 {
+    crate::db::query_scalar("SELECT gold FROM user_info WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap()
+}
+
+async fn set_gold(s: &AppState, a: i64, gold: i64) {
+    crate::db::query("UPDATE user_info SET gold=$1 WHERE account_id=$2").bind(gold).bind(a).execute(&s.db).await.unwrap();
 }
 
 #[tokio::test]
-async fn leveling_takes_the_material_and_the_wifes_bond_together() {
+async fn leveling_takes_the_material_and_gold_together_and_never_the_bond() {
     let s = setup().await;
     let (a, _, slot) = married(&s, "ring-level", &[(ARTEMIA, MAX_POINT)]).await;
     let mut db = s.db.acquire().await.unwrap();
-    let v = do_level_up(&mut db, a, slot, 1).await.unwrap();
-    assert_eq!((v["Reason"].clone(), n(&v, "Level"), n(&v, "CostMaterial"), n(&v, "CostBond")), (json!("NotEnoughBond"), 1, 1, 50));
-    // Another Hero's bond does not pay for Frey's ring.
-    let mut other = Friendship::load(&mut db, a, ARTEMIA, 1).await.unwrap();
-    other.set_bond(1000);
-    other.save(&mut db, a).await.unwrap();
     let mut f = Friendship::load(&mut db, a, FREY, 1).await.unwrap();
     f.set_bond(120);
     f.save(&mut db, a).await.unwrap();
-    assert_eq!(do_level_up(&mut db, a, slot, 1).await.unwrap()["Reason"], json!("NotEnoughMaterial"));
     drop(db);
+    set_gold(&s, a, 99_999).await;
     crate::db::query("INSERT INTO items(account_id,item_index,count) VALUES($1,$2,3)").bind(a).bind(wedding_rings::MATERIAL).execute(&s.db).await.unwrap();
     let mut db = s.db.acquire().await.unwrap();
     let v = do_level_up(&mut db, a, slot, 1).await.unwrap();
-    assert_eq!((v["Reason"].clone(), n(&v, "Level"), n(&v, "Bond"), n(&v, "Material"), n(&v["EquipItem"], "Level")), (json!(""), 2, 70, 2, 2));
-    let f = Friendship::load(&mut db, a, FREY, 1).await.unwrap();
-    assert_eq!((f.point(), f.bond(), f.level_text()), (MAX_POINT, 70, "Lv.20 — Vợ".to_string()), "the title never drops");
-    assert_eq!(Friendship::load(&mut db, a, ARTEMIA, 1).await.unwrap().bond(), 1000);
+    assert_eq!((v["Reason"].clone(), n(&v, "Level"), n(&v, "CostMaterial"), n(&v, "CostGold"), n(&v, "Gold")), (json!("NotEnoughGold"), 1, 1, 100_000, 99_999));
     drop(db);
-    assert_eq!(material(&s, a).await, 2);
+    assert_eq!((gold(&s, a).await, material(&s, a).await), (99_999, 3), "short of gold: nothing taken");
+    // Enough gold, no stone: nothing taken either.
+    set_gold(&s, a, 1_000_000).await;
+    crate::db::query("DELETE FROM items WHERE account_id=$1 AND item_index=$2").bind(a).bind(wedding_rings::MATERIAL).execute(&s.db).await.unwrap();
+    let mut db = s.db.acquire().await.unwrap();
+    assert_eq!(do_level_up(&mut db, a, slot, 1).await.unwrap()["Reason"], json!("NotEnoughMaterial"));
+    drop(db);
+    assert_eq!(gold(&s, a).await, 1_000_000);
+    crate::db::query("INSERT INTO items(account_id,item_index,count) VALUES($1,$2,3)").bind(a).bind(wedding_rings::MATERIAL).execute(&s.db).await.unwrap();
+    let mut db = s.db.acquire().await.unwrap();
+    let v = do_level_up(&mut db, a, slot, 1).await.unwrap();
+    assert_eq!((v["Reason"].clone(), n(&v, "Level"), n(&v, "Bond"), n(&v, "Material"), n(&v["EquipItem"], "Level")), (json!(""), 2, 120, 2, 2));
+    assert_eq!((n(&v["GoldResult"], "AddValue"), n(&v["GoldResult"], "NewValue")), (-100_000, 900_000));
+    let f = Friendship::load(&mut db, a, FREY, 1).await.unwrap();
+    assert_eq!((f.point(), f.bond(), f.level_text()), (MAX_POINT, 120, "Lv.20 — Vợ".to_string()), "the bond is never spent");
+    drop(db);
+    assert_eq!((gold(&s, a).await, material(&s, a).await), (900_000, 2));
     // Stats never change with the level.
     let stats = ring_stats(&s, a).await[0];
     assert_eq!(stats.0, 2);
-    // The top level refuses and takes nothing.
-    crate::db::query("UPDATE equip_items SET level=50 WHERE account_id=$1 AND slot_index=$2").bind(a).bind(slot).execute(&s.db).await.unwrap();
+    // A tier-2 level costs 2 stones and 200 000 gold.
+    crate::db::query("UPDATE equip_items SET level=10 WHERE account_id=$1 AND slot_index=$2").bind(a).bind(slot).execute(&s.db).await.unwrap();
     let mut db = s.db.acquire().await.unwrap();
     let v = do_level_up(&mut db, a, slot, 1).await.unwrap();
-    assert_eq!((v["Reason"].clone(), n(&v, "Bond"), n(&v, "Material")), (json!("MaxLevel"), 70, 2));
-    // Not a ring: an error, nothing taken.
+    assert_eq!((v["Reason"].clone(), n(&v, "Level")), (json!(""), 11));
     drop(db);
+    assert_eq!((gold(&s, a).await, material(&s, a).await), (700_000, 0));
+    // The top level refuses and takes nothing.
+    crate::db::query("UPDATE equip_items SET level=50 WHERE account_id=$1 AND slot_index=$2").bind(a).bind(slot).execute(&s.db).await.unwrap();
+    crate::db::query("INSERT INTO items(account_id,item_index,count) VALUES($1,$2,9) ON CONFLICT(account_id,item_index) DO UPDATE SET count=excluded.count").bind(a).bind(wedding_rings::MATERIAL).execute(&s.db).await.unwrap();
+    let mut db = s.db.acquire().await.unwrap();
+    let v = do_level_up(&mut db, a, slot, 1).await.unwrap();
+    assert_eq!((v["Reason"].clone(), n(&v, "CostGold"), n(&v, "Material")), (json!("MaxLevel"), 0, 9));
+    drop(db);
+    assert_eq!(gold(&s, a).await, 700_000);
+    // Not a ring: an error, nothing taken.
     let gear: i64 = crate::db::query_scalar("INSERT INTO equip_items(account_id,item_index) VALUES($1,1001) RETURNING slot_index").bind(a).fetch_one(&s.db).await.unwrap();
     let mut db = s.db.acquire().await.unwrap();
     assert!(do_level_up(&mut db, a, gear, 1).await.is_err());
@@ -348,13 +372,10 @@ async fn the_ring_routes_answer() {
     let v = ring_info(State(s.clone()), body(format!("&EquipItemSlotIndex={slot}"))).await.unwrap().0;
     assert_eq!((n(&v, "SprkRing"), n(&v, "HeroIndex"), n(&v, "Level"), n(&v, "MaxLevel")), (1, FREY, 1, 50));
     crate::db::query("INSERT INTO items(account_id,item_index,count) VALUES($1,$2,1)").bind(a).bind(wedding_rings::MATERIAL).execute(&s.db).await.unwrap();
-    let mut db = s.db.acquire().await.unwrap();
-    let mut f = Friendship::load(&mut db, a, FREY, today()).await.unwrap();
-    f.set_bond(50);
-    f.save(&mut db, a).await.unwrap();
-    drop(db);
+    set_gold(&s, a, 150_000).await;
     let v = ring_level_up(State(s.clone()), body(format!("&EquipItemSlotIndex={slot}"))).await.unwrap().0;
-    assert_eq!((v["Reason"].clone(), n(&v, "Level"), n(&v, "Bond"), n(&v, "Material")), (json!(""), 2, 0, 0));
+    assert_eq!((v["Reason"].clone(), n(&v, "Level"), n(&v, "Gold"), n(&v, "Material")), (json!(""), 2, 50_000, 0));
+    assert_eq!(gold(&s, a).await, 50_000);
     assert!(ring_info(State(s.clone()), body("".into())).await.is_err());
 }
 
@@ -415,7 +436,7 @@ fn the_client_ring_matches_the_server() {
     assert!(ring.contains(&format!("Material = {};", wedding_rings::MATERIAL)));
     assert!(ring.contains(&format!("MaxLevel = {};", wedding_rings::MAX_LEVEL)));
     assert!(ring.contains(&format!("MainAtk = {};", wedding_rings::MAIN_ATK)) && ring.contains(&format!("MainHp = {};", wedding_rings::MAIN_HP)));
-    assert!(panel.contains("int tier = level / 10 + 1;") && panel.contains("bond = 50 * tier;"));
+    assert!(panel.contains("int tier = level / 10 + 1;") && panel.contains(&format!("gold = {} * tier;", wedding_rings::GOLD_PER_TIER)));
     let digits = |s: &str| -> Vec<i64> {
         s.split(|c: char| !c.is_ascii_digit()).filter(|t| !t.is_empty()).map(|t| t.parse().unwrap()).collect()
     };

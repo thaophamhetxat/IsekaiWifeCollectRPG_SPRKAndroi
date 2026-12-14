@@ -120,7 +120,8 @@ public class EquipAwakenScene : BaseWindow, ITouchDisabler, LateUpdaterBeforePan
 			Vespa_System_Action_Extension_Method.fire(onComplete);
 			return;
 		}
-		_detailData = GameRoot.Instance.EquipItemDetailDataContainer.GetData(data.SubData.DetailIndex);
+		// SPRK: a wedding ring has no detail row; it plays a tier 10 item's awakening.
+		_detailData = SprkWeddingRing.Is(EquipItemInfo.ItemIndex) ? SprkRingAwaken.CinemaDetail() : GameRoot.Instance.EquipItemDetailDataContainer.GetData(data.SubData.DetailIndex);
 		if (_detailData == null)
 		{
 			Vespa_System_Action_Extension_Method.fire(onComplete);
@@ -294,6 +295,20 @@ public class EquipAwakenScene : BaseWindow, ITouchDisabler, LateUpdaterBeforePan
 
 	protected virtual void ShowAwakenResult()
 	{
+		if (IsSuccess && _dataProvider is SprkRingAwaken ring)
+		{
+			// SPRK: the ring's level and PvE lines before → after.
+			UIHelper.EnableGameObject(SuccessTransform, enable: true);
+			ClearStatChange();
+			_statListComponent = StatListComponent.Create(StatChangePanel, 5);
+			ring.AddResultLines(_statListComponent);
+			if ((bool)StatChangeScrollView)
+			{
+				StatChangeScrollView.ResetPosition();
+			}
+			UIHelper.EnableGameObject(ExitButton, enable: true);
+			return;
+		}
 		if (IsSuccess)
 		{
 			UIHelper.EnableGameObject(SuccessTransform, enable: true);

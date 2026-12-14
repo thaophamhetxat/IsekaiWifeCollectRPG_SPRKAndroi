@@ -853,6 +853,12 @@ public class ItemIconComponent : UIScrollItemBehaviour, NVespa.NPrefab2.InitOnCr
 		SetItemCount_complex(count, color2, reqCount, num, (byte)displayOne != 0, (byte)displayZero != 0);
 	}
 
+	/// <summary>SPRK: "held/needed" in a given colour (the ring's awakening material).</summary>
+	public void SprkSetItemCountReq(int count, int reqCount, Color color)
+	{
+		SetItemCount_complex(count, color, reqCount);
+	}
+
 	public void SetItemCount_req(int count, int reqCount)
 	{
 		Color white = Color.white;

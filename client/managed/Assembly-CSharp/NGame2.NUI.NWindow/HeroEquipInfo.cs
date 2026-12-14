@@ -131,7 +131,7 @@ public class HeroEquipInfo : InspectEquipInfo, IUserObserver<NGame2.NAccount.Use
 
 	protected virtual void SetupEquipState()
 	{
-		SprkRingPanel.Bind(this, UpgradeButton, (EquipItemData != null && EquipItemData.PartType == EquipPartType.Ring) ? EquipItemInfo : null, Refresh);
+		SprkRingPanel.ShowUpgrade(UpgradeButton, EquipItemData != null && EquipItemData.PartType == EquipPartType.Ring);
 		if (EquipItemData != null)
 		{
 			bool flag = GlobalAutoBehaviour<AccountManager>.instance.GetHeroOfEquipItem(EquipItemInfo.SlotIndex) != null;
@@ -145,9 +145,9 @@ public class HeroEquipInfo : InspectEquipInfo, IUserObserver<NGame2.NAccount.Use
 			UIHelper.EnableButton(flag ? UnequipButton : EquipButton, enable);
 			if (EquipItemData.PartType == EquipPartType.Ring)
 			{
-				// SPRK: no forging or awakening for a ring; its upgrade button raises its
-				// level instead (SprkRingPanel.Bind above).
-				UIHelper.EnableGameObject(UpgradeButton, enable: true);
+				// SPRK: a ring has no upgrade or awaken button; its anvil icon opens the
+				// forge, where awakening raises its level (SprkRingAwaken).
+				UIHelper.EnableGameObject(UpgradeButton, enable: false);
 				UIHelper.EnableGameObject(UpgradeButtonTween, enable: false);
 				UIHelper.EnableGameObject(AwakenButton, enable: false);
 			}

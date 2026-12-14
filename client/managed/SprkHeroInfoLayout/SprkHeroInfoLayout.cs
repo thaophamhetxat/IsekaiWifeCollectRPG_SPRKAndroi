@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NGame2.NUI.NComponent2;
 using NGame2.NUI.NManager;
 using NGame2.NUI.NWindow;
@@ -8,8 +9,9 @@ using UnityEngine;
 // Hero information screen (HeroList) layout, phase 1:
 // - the Profile, Equip storage, Party preset and Costume icons join the zoom
 //   button in one row at the top right (zoom stays at the end);
-// - the wedding ring slot sits in the left column, level with Treasure: the worn
-//   ring, else the grey Accessory silhouette. A tap lists the rings.
+// - the left column reads Weapon, Armor, Helmet, Ring from the top, each slot level
+//   with the right column's slot in the same row (Treasure first). The ring slot shows
+//   the worn ring, else the grey Accessory silhouette; a tap lists the rings.
 // Runtime only: the prefab is untouched, and other screens that reuse
 // Hero3DViewPanel (HeroBook, ban/pick, dispatch...) keep the original layout.
 public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listener
@@ -141,7 +143,9 @@ public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listen
 			Vector3 p = costume.localPosition;
 			costume.localPosition = new Vector3(p.x, 0f, p.z);
 		}
-		CreateRingSlot(rootTransform.Find("EquipSlotGroup"));
+		Transform group = rootTransform.Find("EquipSlotGroup");
+		CreateRingSlot(group);
+		ReorderColumn(panel, group);
 		return true;
 	}
 
@@ -231,6 +235,165 @@ public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listen
 		ringIcon.transform.localRotation = Quaternion.identity;
 		ringIcon.transform.localScale = Vector3.one;
 		ShowRing(null);
+	}
+
+	/// <summary>The slots of the ring's column, top to bottom: Weapon, Armor, the other
+	/// one (Helmet), Ring. Null when the prefab is not as expected.</summary>
+	public static List<UIWidget> Column(Hero3DViewPanel panel, Transform group)
+	{
+		UIWidget ring = (group != null) ? FindWidget(group, RingSlotName) : null;
+		if (ring == null || panel.EquipImpl == null || panel.EquipImpl.EquipIconParents == null)
+		{
+			return null;
+		}
+		float x = Center(ring, group).x;
+		List<KeyValuePair<int, UIWidget>> found = new List<KeyValuePair<int, UIWidget>>();
+		foreach (Hero3DViewEquipImpl.EquipIconRootInfo info in panel.EquipImpl.EquipIconParents)
+		{
+			UIWidget w = (info != null && info.Root != null && info.Root.parent == group) ? info.Root.GetComponent<UIWidget>() : null;
+			if (w != null && Mathf.Abs(Center(w, group).x - x) < 2f)
+			{
+				found.Add(new KeyValuePair<int, UIWidget>((info.PartType == EquipPartType.Weapon) ? 0 : ((info.PartType == EquipPartType.Armor) ? 1 : 2), w));
+			}
+		}
+		if (found.Count != 3)
+		{
+			return null;
+		}
+		found.Sort((a, b) => a.Key.CompareTo(b.Key));
+		List<UIWidget> column = new List<UIWidget>();
+		foreach (KeyValuePair<int, UIWidget> pair in found)
+		{
+			column.Add(pair.Value);
+		}
+		column.Add(ring);
+		return column;
+	}
+
+	/// <summary>Center of a widget in the group's space.</summary>
+	public static Vector3 Center(UIWidget w, Transform group)
+	{
+		Vector3[] c = w.worldCorners;
+		return group.InverseTransformPoint((c[0] + c[2]) * 0.5f);
+	}
+
+	/// <summary>The right column's slots (Treasure's column), top to bottom: the rows the
+	/// left column lines up with. Null when the prefab is not as expected.</summary>
+	public static List<UIWidget> RightColumn(Hero3DViewPanel panel, Transform group)
+	{
+		if (group == null || panel.EquipImpl == null || panel.EquipImpl.EquipIconParents == null)
+		{
+			return null;
+		}
+		UIWidget treasure = null;
+		foreach (Hero3DViewEquipImpl.EquipIconRootInfo info in panel.EquipImpl.EquipIconParents)
+		{
+			if (info != null && info.PartType == EquipPartType.Treasure && info.Root != null && info.Root.parent == group)
+			{
+				treasure = info.Root.GetComponent<UIWidget>();
+			}
+		}
+		if (treasure == null)
+		{
+			return null;
+		}
+		float x = Center(treasure, group).x;
+		float y = Center(treasure, group).y;
+		List<UIWidget> right = new List<UIWidget>();
+		foreach (Hero3DViewEquipImpl.EquipIconRootInfo info in panel.EquipImpl.EquipIconParents)
+		{
+			UIWidget w = (info != null && info.Root != null && info.Root.parent == group) ? info.Root.GetComponent<UIWidget>() : null;
+			// From Treasure down (the rune button above it is not a row).
+			if (w != null && !right.Contains(w) && Mathf.Abs(Center(w, group).x - x) < 2f && Center(w, group).y <= y + 1f)
+			{
+				right.Add(w);
+			}
+		}
+		right.Sort((a, b) => Center(b, group).y.CompareTo(Center(a, group).y));
+		return right;
+	}
+
+	/// <summary>Moves the column's slots, by their vertical anchor offsets, level with the right
+	/// column's rows in the new order (evenly spaced over the old column if the right column
+	/// has fewer than four slots).</summary>
+	private static void ReorderColumn(Hero3DViewPanel panel, Transform group)
+	{
+		if (group == null)
+		{
+			return;
+		}
+		UIRect groupRect = group.GetComponent<UIRect>();
+		if (groupRect != null)
+		{
+			groupRect.ResetAndUpdateAnchors();
+		}
+		foreach (Transform child in group)
+		{
+			UIWidget w = child.GetComponent<UIWidget>();
+			if (w != null)
+			{
+				w.ResetAndUpdateAnchors();
+			}
+		}
+		List<UIWidget> column = Column(panel, group);
+		if (column == null)
+		{
+			return;
+		}
+		float top = float.MinValue;
+		float bottom = float.MaxValue;
+		foreach (UIWidget w in column)
+		{
+			float y = Center(w, group).y;
+			top = Mathf.Max(top, y);
+			bottom = Mathf.Min(bottom, y);
+		}
+		float step = (top - bottom) / (column.Count - 1);
+		float[] targets = new float[column.Count];
+		List<UIWidget> right = RightColumn(panel, group);
+		for (int i = 0; i < column.Count; i++)
+		{
+			targets[i] = (right != null && right.Count >= column.Count) ? Center(right[i], group).y : (top - i * step);
+		}
+		// A slot may be anchored to another one: measure again after each pass.
+		for (int pass = 0; pass < 4; pass++)
+		{
+			bool moved = false;
+			for (int i = 0; i < column.Count; i++)
+			{
+				UIWidget w = column[i];
+				float d = targets[i] - Center(w, group).y;
+				if (Mathf.Abs(d) < 0.5f)
+				{
+					continue;
+				}
+				moved = true;
+				int shift = Mathf.RoundToInt(d);
+				if (w.bottomAnchor.target != null || w.topAnchor.target != null)
+				{
+					if (w.bottomAnchor.target != null)
+					{
+						w.bottomAnchor.absolute += shift;
+					}
+					if (w.topAnchor.target != null)
+					{
+						w.topAnchor.absolute += shift;
+					}
+				}
+				else
+				{
+					w.transform.localPosition += new Vector3(0f, d, 0f);
+				}
+				foreach (UIWidget other in column)
+				{
+					other.ResetAndUpdateAnchors();
+				}
+			}
+			if (!moved)
+			{
+				break;
+			}
+		}
 	}
 
 	private static UIWidget FindWidget(Transform parent, string name)

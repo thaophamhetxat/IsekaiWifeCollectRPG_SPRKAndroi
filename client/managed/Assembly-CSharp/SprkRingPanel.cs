@@ -16,22 +16,17 @@ using UnityEngine;
 using UnityEngine.Networking;
 
 /// <summary>
-/// The wedding ring's part of the equipment popup (Hero Info 5A): its stats, the wife's
-/// two PvE lines and the "Nâng Lv" button, which is the popup's own upgrade button
-/// pointed at /sprk/wedding/ring_level_up while a ring is shown (server api/wedding.rs).
+/// The wedding ring's part of the equipment popup: its main stat, its fixed line and the
+/// wife's two PvE lines, like the fixed options of other gear. Its level is raised on the
+/// game's awakening screen (SprkRingAwaken), opened from the popup's anvil icon; this class
+/// also holds the cost table and the calls to the server (api/wedding.rs).
 /// </summary>
 public static class SprkRingPanel
 {
-	private sealed class SavedButton
-	{
-		public List<EventDelegate> OnClick;
+	public const string FixedOptionSubject = "Tùy chọn cố định";
 
-		public string Label;
-	}
-
-	private static readonly Dictionary<UIButton, SavedButton> saved = new Dictionary<UIButton, SavedButton>();
-
-	private static bool busy;
+	/// <summary>Upgrade buttons hidden for a ring, shown again for other gear.</summary>
+	private static readonly HashSet<UIButton> hiddenUpgrade = new HashSet<UIButton>();
 
 	/// <summary>The popup's stat area for a ring. Returns false for anything else.</summary>
 	public static bool SetupStat(StatListComponent list, UILabel mainType, UILabel mainValue, EquipItemInfo ring, CachedHeroInfo hero)
@@ -59,7 +54,7 @@ public static class SprkRingPanel
 		string sub = SprkWeddingRing.SubText(ring, out string subValue);
 		if (sub != null)
 		{
-			list.AddOptionSubject("Dòng phụ");
+			list.AddOptionSubject(FixedOptionSubject);
 			list.AddCustomStat(sub, subValue);
 		}
 		List<string> lines = SprkWeddingRing.EffectLines(ring, out string subject);
@@ -71,169 +66,71 @@ public static class SprkRingPanel
 				list.AddStringStat(line);
 			}
 		}
-		int level = SprkWeddingRing.Level(ring);
-		list.AddOptionSubject("Lv." + level + "/" + SprkWeddingRing.MaxLevel + " · " + SprkWeddingRing.StarOfLevel(level) + " sao");
-		if (Cost(level, out int stones, out int bond))
-		{
-			list.AddStringStat("Nâng Lv." + (level + 1) + ": " + stones + " " + SprkWeddingRing.MaterialName + " + " + bond + " điểm tình nghĩa");
-		}
-		else
-		{
-			list.AddStringStat("Đã đạt Lv tối đa");
-		}
 		return true;
 	}
 
-	/// <summary>Same table as the server's wedding_rings::cost.</summary>
-	public static bool Cost(int level, out int stones, out int bond)
+	/// <summary>Same table as the server's wedding_rings::cost: stones and gold.</summary>
+	public static bool Cost(int level, out int stones, out long gold)
 	{
 		stones = 0;
-		bond = 0;
+		gold = 0L;
 		if (level < 1 || level >= SprkWeddingRing.MaxLevel)
 		{
 			return false;
 		}
 		int tier = level / 10 + 1;
 		stones = tier;
-		bond = 50 * tier;
+		gold = 100000 * tier;
 		return true;
 	}
 
-	/// <summary>Points the popup's upgrade button at the ring's level-up while a ring is
-	/// shown, and gives the button back as it was for anything else.</summary>
-	public static void Bind(BaseWindow window, UIButton button, EquipItemInfo shown, Action refresh)
+	/// <summary>The popup's big upgrade button is not used by a ring (its anvil icon opens
+	/// the forge instead): hidden while a ring is shown, back for other gear.</summary>
+	public static void ShowUpgrade(UIButton button, bool ring)
 	{
 		if (button == null)
 		{
 			return;
 		}
-		bool ring = shown != null && SprkWeddingRing.Is(shown.ItemIndex);
-		UILabel label = button.GetComponentInChildren<UILabel>(includeInactive: true);
-		if (!ring)
+		if (ring)
 		{
-			if (saved.TryGetValue(button, out SavedButton old))
+			if (button.gameObject.activeSelf)
 			{
-				button.onClick = old.OnClick;
-				if (label != null)
-				{
-					label.text = old.Label;
-				}
-				saved.Remove(button);
+				hiddenUpgrade.Add(button);
 			}
-			return;
+			UIHelper.EnableGameObject(button, enable: false);
 		}
-		if (!saved.ContainsKey(button))
+		else if (hiddenUpgrade.Remove(button))
 		{
-			saved[button] = new SavedButton
-			{
-				OnClick = button.onClick,
-				Label = label != null ? label.text : null
-			};
+			UIHelper.EnableGameObject(button, enable: true);
 		}
-		int slot = shown.SlotIndex;
-		button.onClick = new List<EventDelegate>
-		{
-			new EventDelegate(delegate
-			{
-				LevelUp(slot, refresh);
-			})
-		};
-		if (label != null)
-		{
-			label.text = "Nâng Lv";
-		}
-		UIHelper.EnableGameObject(button, enable: true);
-		UIHelper.EnableButton(button, enable: true);
 	}
 
-	private static void LevelUp(int slot, Action refresh)
+	public static long Long(IDictionary reply, string key)
 	{
-		if (busy)
-		{
-			return;
-		}
-		busy = true;
-		Post("ring_info", slot, delegate(IDictionary info)
-		{
-			busy = false;
-			int level = Int(info, "Level");
-			if (Int(info, "CostMaterial") <= 0)
-			{
-				CenterMessage.Open("Nhẫn đã đạt Lv tối đa.");
-				return;
-			}
-			string text = "Lv." + level + " → Lv." + (level + 1) + "\n" + SprkWeddingRing.MaterialName + ": " + Int(info, "Material") + "/" + Int(info, "CostMaterial") + "\nĐiểm tình nghĩa: " + Int(info, "Bond") + "/" + Int(info, "CostBond");
-			if (Int(info, "Material") < Int(info, "CostMaterial") || Int(info, "Bond") < Int(info, "CostBond"))
-			{
-				MessagePopup.Open("Nâng Lv nhẫn", text + "\n\nChưa đủ để nâng Lv.");
-				return;
-			}
-			MessagePopup.Open("Nâng Lv nhẫn", text, delegate
-			{
-				Confirm(slot, refresh);
-			}, delegate
-			{
-			});
-		});
+		return reply != null && reply.Contains(key) && reply[key] != null ? Convert.ToInt64(reply[key]) : 0L;
 	}
 
-	private static void Confirm(int slot, Action refresh)
-	{
-		if (busy)
-		{
-			return;
-		}
-		busy = true;
-		Post("ring_level_up", slot, delegate(IDictionary reply)
-		{
-			busy = false;
-			string reason = reply["Reason"] as string ?? "";
-			if (reason != "")
-			{
-				CenterMessage.Open(reason == "NotEnoughBond" ? "Chưa đủ điểm tình nghĩa." : reason == "NotEnoughMaterial" ? "Chưa đủ " + SprkWeddingRing.MaterialName + "." : reason == "MaxLevel" ? "Nhẫn đã đạt Lv tối đa." : "Chưa nâng được Lv.");
-				return;
-			}
-			AccountManager account = GlobalAutoBehaviour<AccountManager>.instance;
-			EquipItemInfo ring = account.EquipItemManager.GetEquipItemBySlotIndex(slot);
-			int level = Int(reply, "Level");
-			if (ring != null)
-			{
-				account.EquipItemManager.ApplyLevel(new UpdatedEquipItemInfo
-				{
-					SlotIndex = slot,
-					ItemIndex = ring.ItemIndex,
-					Level = level
-				});
-			}
-			account.ItemManager.Apply(new ItemResultInfo
-			{
-				ItemIndex = SprkWeddingRing.Material,
-				AddCount = 0,
-				NewCount = Int(reply, "Material")
-			});
-			CenterMessage.Open("Nhẫn lên Lv." + level + "!");
-			refresh?.Invoke();
-		});
-	}
-
-	private static int Int(IDictionary reply, string key)
+	public static int Int(IDictionary reply, string key)
 	{
 		return reply != null && reply.Contains(key) && reply[key] != null ? Convert.ToInt32(reply[key]) : 0;
 	}
 
-	private static void Post(string action, int slot, Action<IDictionary> onSuccess)
+	/// <summary>POSTs /sprk/wedding/{action} for the ring in `slot`; onSuccess gets the
+	/// reply, onFail runs after a failed call (a message is already shown).</summary>
+	public static void Post(string action, int slot, Action<IDictionary> onSuccess, Action onFail = null)
 	{
 		WebServiceRequester requester = SingletonUpdater<WebServiceManager>.isValidInstance ? SingletonUpdater<WebServiceManager>.instance.Requester : null;
 		if (requester == null || string.IsNullOrEmpty(requester.SessionKey) || string.IsNullOrEmpty(requester.Host))
 		{
-			busy = false;
 			CenterMessage.Open("Chưa đăng nhập.");
+			onFail?.Invoke();
 			return;
 		}
-		VespaCoroutine.Start(Send(requester.Host, requester.SessionKey, action, slot, onSuccess));
+		VespaCoroutine.Start(Send(requester.Host, requester.SessionKey, action, slot, onSuccess, onFail));
 	}
 
-	private static IEnumerator Send(string host, string key, string action, int slot, Action<IDictionary> onSuccess)
+	private static IEnumerator Send(string host, string key, string action, int slot, Action<IDictionary> onSuccess, Action onFail)
 	{
 		using UnityWebRequest web = new UnityWebRequest(host.TrimEnd('/') + "/sprk/wedding/" + action, "POST");
 		web.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes("SessionKey=" + UnityWebRequest.EscapeURL(key) + "&EquipItemSlotIndex=" + slot));
@@ -247,9 +144,9 @@ public static class SprkRingPanel
 		}
 		else
 		{
-			busy = false;
 			Debug.LogWarning("SPRK: wedding/" + action + " failed: " + web.responseCode + " " + web.error);
 			CenterMessage.Open("Chưa thực hiện được, thử lại nhé.");
+			onFail?.Invoke();
 		}
 	}
 }

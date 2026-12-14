@@ -163,7 +163,15 @@ public class ForgeShortCutWindow : BaseWindow, SubEntryMenuButtonComponent.Liste
 				};
 				SubEntryMenuButtonComponent subEntryMenuButtonComponent = SubEntryMenuButtonComponent.PrefabAuto.Factory.Create(Table_SubMenu_Root.transform);
 				subEntryMenuButtonComponent.Open(this, menu, action.GetType(), openEntryMenu, onClickDepth, onClickDepth2);
-				Vespa_System_Action_Extension_Method.fire(Vespa_Generic_IDictionary_Extension_Method.GETVALUE(_actionsForMenuButton, valueString2, null), subEntryMenuButtonComponent, _targetInfo);
+				if (_targetInfo != null && SprkWeddingRing.Is(_targetInfo.ItemIndex))
+				{
+					// SPRK: a wedding ring only awakens (its level, SprkRingAwaken), until Lv50.
+					UIHelper.EnableButton(subEntryMenuButtonComponent.GetComponent<UIButton>(), valueString2 == "OpenEquipAwaken" && SprkRingAwaken.CanLevelUp(_targetInfo), grayscaleIfDisable: true);
+				}
+				else
+				{
+					Vespa_System_Action_Extension_Method.fire(Vespa_Generic_IDictionary_Extension_Method.GETVALUE(_actionsForMenuButton, valueString2, null), subEntryMenuButtonComponent, _targetInfo);
+				}
 				_componentDic.Add(valueString2, subEntryMenuButtonComponent);
 			}
 		}

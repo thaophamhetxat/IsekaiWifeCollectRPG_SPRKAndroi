@@ -343,6 +343,12 @@ public static class SprkWeddingRing
 	/// Kept by the ring whoever wears it.</summary>
 	public static List<string> EffectLines(EquipItemInfo ring, out string subject)
 	{
+		return EffectLines(ring, Level(ring), out subject);
+	}
+
+	/// <summary>The same lines at another level (the awakening screen's before/after).</summary>
+	public static List<string> EffectLines(EquipItemInfo ring, int level, out string subject)
+	{
 		List<string> lines = new List<string>();
 		subject = string.Empty;
 		if (ring == null || !Is(ring.ItemIndex))
@@ -350,7 +356,7 @@ public static class SprkWeddingRing
 			return lines;
 		}
 		int hero = ring.ItemIndex - First;
-		int level = Level(ring);
+		level = System.Math.Max(1, System.Math.Min(MaxLevel, level));
 		KinLine kin = KinLines[(int)KinOf(hero)];
 		lines.Add(string.Format(kin.Format, PermilleText(EffectPermille(kin.Coefficient10, level))));
 		CreatureTagType tag = GameRoot.Instance.CreatureDataContainer.GetData(hero)?.TagType ?? CreatureTagType.None;

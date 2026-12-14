@@ -47,6 +47,10 @@ public static class SprkHomeProbe
 		{
 			return SprkRingBattleProbe.Run();
 		}
+		if (mode == "ring-awaken" || mode == "ring-awaken-show" || mode == "ring-popup-show" || mode == "ring-forge-show")
+		{
+			return SprkRingAwakenProbe.Run(mode);
+		}
 		if (mode == "vietnamese")
 		{
 			// The phone's language and font (Tahoma) on a client running in another one.

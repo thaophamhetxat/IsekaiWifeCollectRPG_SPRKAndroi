@@ -135,9 +135,35 @@ public static class SprkHeroInfoLayoutProbe
 		Rect armor = Box(rootT, "EquipSlotGroup/EquipIcon_Armor");
 		Rect weapon = Box(rootT, "EquipSlotGroup/EquipIcon_Weapon");
 		report.Add("ring=" + Fmt(ring) + " treasure=" + Fmt(treasure) + " armor=" + Fmt(armor) + " weapon=" + Fmt(weapon));
-		Check(Mathf.Abs(ring.center.y - treasure.center.y) < 1f, "ring level with treasure " + Fmt(ring) + " vs " + Fmt(treasure) + " armor " + Fmt(armor));
 		Check(Mathf.Abs(ring.center.x - armor.center.x) < 1f, "ring in the armor column");
-		Check(ring.yMin > weapon.yMax, "ring above the weapon slot");
+		List<UIWidget> column = SprkHeroInfoLayout.Column(panel, rootT.Find("EquipSlotGroup"));
+		Check(column != null && column.Count == 4, "column has Weapon, Armor, Helmet, Ring");
+		Check(column[0].name == "EquipIcon_Weapon" && column[1].name == "EquipIcon_Armor" && column[3].name == SprkHeroInfoLayout.RingSlotName, "column order " + column[0].name + "," + column[1].name + "," + column[2].name + "," + column[3].name);
+		List<Rect> boxes = new List<Rect>();
+		foreach (UIWidget w in column)
+		{
+			boxes.Add(Box(w.transform));
+		}
+		report.Add("column=" + Fmt(boxes[0]) + " " + Fmt(boxes[1]) + " " + Fmt(boxes[2]) + " " + Fmt(boxes[3]) + " helmet=" + column[2].name);
+		List<UIWidget> right = SprkHeroInfoLayout.RightColumn(panel, rootT.Find("EquipSlotGroup"));
+		Check(right != null && right.Count >= 4, "right column has 4 rows (" + ((right == null) ? 0 : right.Count) + ")");
+		Check(right[0].name == "EquipIcon_Tresure", "right column starts with Treasure: " + right[0].name);
+		float gap = boxes[0].center.y - boxes[1].center.y;
+		List<string> rows = new List<string>();
+		for (int i = 0; i < 4; i++)
+		{
+			Rect r = Box(right[i].transform);
+			rows.Add(column[i].name + "~" + right[i].name + " " + boxes[i].center.y.ToString("0.0") + "/" + r.center.y.ToString("0.0"));
+			Check(Mathf.Abs(boxes[i].center.y - r.center.y) < 1.5f, column[i].name + " level with " + right[i].name + " (" + boxes[i].center.y.ToString("0.0") + " vs " + r.center.y.ToString("0.0") + ")");
+			Check(Mathf.Abs(boxes[i].center.x - boxes[0].center.x) < 1f, column[i].name + " in the column");
+			if (i > 0)
+			{
+				Check(boxes[i - 1].yMin > boxes[i].yMax, column[i - 1].name + " above " + column[i].name);
+			}
+		}
+		report.Add("rows=" + string.Join("; ", rows.ToArray()));
+		Check(boxes[3].yMin >= 0f, "ring on screen at the bottom");
+		report.Add("sizes=" + boxes[0].width.ToString("0") + "," + boxes[1].width.ToString("0") + "," + boxes[2].width.ToString("0") + "," + boxes[3].width.ToString("0") + " gap=" + gap.ToString("0.0"));
 		Check(ring.xMin >= 0f && ring.yMax <= root.height, "ring on screen");
 		Check(!ring.Overlaps(expRect), "ring clears the EXP cluster");
 		ItemIconComponent icon = layout.RingIcon;

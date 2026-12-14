@@ -199,7 +199,7 @@ public class InvenEquipInfo : HeroEquipInfo
 
 	protected override void SetupEquipState()
 	{
-		SprkRingPanel.Bind(this, UpgradeButton, (EquipItemData != null && EquipItemData.PartType == EquipPartType.Ring) ? EquipItemInfo : null, Refresh);
+		SprkRingPanel.ShowUpgrade(UpgradeButton, EquipItemData != null && EquipItemData.PartType == EquipPartType.Ring);
 		UIHelper.EnableGameObject(MoveButton, _inventoryMode);
 		UIHelper.EnableGameObject(LabelEquip, !EquipItemInfo.IsEquipped);
 		UIHelper.EnableGameObject(LabelUnEquip, EquipItemInfo.IsEquipped);
@@ -225,12 +225,14 @@ public class InvenEquipInfo : HeroEquipInfo
 		if (EquipItemData != null && EquipItemData.PartType == EquipPartType.Ring)
 		{
 			// SPRK: rings are worn from the hero screen; never broken, sold or stored.
+			// The chest icon stays in its place, grey like worn gear's.
 			UIHelper.EnableGameObject(BreakButton, enable: false);
 			UIHelper.EnableGameObject(SellButton, enable: false);
 			UIHelper.EnableGameObject(MoveButton, enable: false);
-			UIHelper.EnableGameObject(Button_Keep, enable: false);
-			// Its upgrade button raises the ring's level (SprkRingPanel).
-			UIHelper.EnableGameObject(UpgradeButton, enable: true);
+			UIHelper.EnableGameObject(Button_Keep, enable: true);
+			UIHelper.EnableButton(Button_Keep, enable: false);
+			// No upgrade button: the anvil icon opens the forge (SprkRingAwaken).
+			UIHelper.EnableGameObject(UpgradeButton, enable: false);
 			UIHelper.EnableGameObject(UpgradeButtonTween, enable: false);
 		}
 	}

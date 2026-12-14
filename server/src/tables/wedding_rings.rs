@@ -42,14 +42,18 @@ pub(crate) const SUBS: [(i32, i32); 6] = [(60, 120), (120, 240), (60, 120), (60,
 pub(crate) const MAX_LEVEL: i64 = 50;
 
 /// What raising a ring from `level` to the next costs: material stones and
-/// the wife's Điểm tình nghĩa. 1 + 50 per level at 1-9, 2 + 100 at 10-19, ...
+/// gold, like an ordinary T10 awakening (100 000 gold a star). 1 stone +
+/// 100 000 gold per level at 1-9, 2 + 200 000 at 10-19, ... 149 stones and
+/// 14 900 000 gold from Lv1 to Lv50. The wife's Điểm tình nghĩa is not spent.
 pub(crate) fn cost(level: i64) -> Option<(i32, i64)> {
     if !(1..MAX_LEVEL).contains(&level) {
         return None;
     }
     let tier = level / 10 + 1;
-    Some((tier as i32, 50 * tier))
+    Some((tier as i32, GOLD_PER_TIER * tier))
 }
+
+pub(crate) const GOLD_PER_TIER: i64 = 100_000;
 
 /// [main kind, main value, sub line, sub value], fixed for the ring's life.
 pub(crate) fn roll(rng: &mut impl rand::RngExt) -> [i32; 4] {

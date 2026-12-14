@@ -1235,6 +1235,13 @@ public class StatListComponent : LinkFactoryComponent, NVespa.NPrefab2.InitOnCre
 		return CreatePetStatChange(optionName, optionValue, optionValue2, optionStatTypeColor, optionStatValueColor, renewOptionStatValueColor);
 	}
 
+	/// <summary>SPRK: a before → after text line in the awakening screens' style (the wedding
+	/// ring's PvE lines, SprkRingAwaken).</summary>
+	public StatWidget<StatChangeInfo> SprkAddTextChange(string beforeText, string afterText, ColorInfo beforeValueColor, ColorInfo afterValueColor, EOptionChangeTemplate useTemplate)
+	{
+		return CreateSkillOptionChange(beforeText, afterText, beforeValueColor, afterValueColor, useTemplate);
+	}
+
 	public StatWidget<StatChangeInfo> AddPetStatChange(string beforeText, string afterText)
 	{
 		_ = OptionStatTypeColor;
