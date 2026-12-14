@@ -912,7 +912,7 @@ pub(crate) async fn raid_enter(
 }
 // Native EndCampaign leaves TotalDamage at zero. A killable raid boss instead
 // reports remaining HP in CreatureInfoString (strings, escaped once by Unity).
-fn raid_damage(r: &Request, start_hp: i64) -> Result<i64> {
+pub(crate) fn raid_damage(r: &Request, start_hp: i64) -> Result<i64> {
     let raw = r.text("CreatureInfoString");
     if raw.is_empty() { return r.number("TotalDamage", 0); }
     let creatures: Vec<Value> = serde_json::from_str(raw).or_else(|_| {

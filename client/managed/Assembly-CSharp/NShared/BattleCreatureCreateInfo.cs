@@ -395,6 +395,8 @@ public class BattleCreatureCreateInfo
 				}
 			}
 		}
+		// SPRK Hero Info 5B: the worn wedding ring's two lines (dropped in PvP by SkillController).
+		list.AddRange(SprkWeddingRing.EffectSkills(heroInfo.GetEquipItemInfoByPartIndex(SprkWeddingRing.Slot)));
 		return list.ToArray();
 	}
 }

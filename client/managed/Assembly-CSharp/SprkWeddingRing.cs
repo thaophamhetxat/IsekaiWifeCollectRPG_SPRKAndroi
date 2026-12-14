@@ -226,11 +226,20 @@ public static class SprkWeddingRing
 		return value.ToString("0.#", CultureInfo.InvariantCulture).Replace('.', ',') + "%";
 	}
 
-	/// <summary>A line's percent: coefficient x (1 + (Lv-1) x 0.1 + stars x 0.5).</summary>
-	public static double EffectPercent(double coefficient, int level)
+	/// <summary>A line's value in per-mille, as the battle uses it: coefficient x (1 + (Lv-1) x 0.1
+	/// + stars x 0.5), rounded half up to whole per-mille. <paramref name="coefficient10"/> is the
+	/// coefficient in tenths of a percent (1.5 -> 15).</summary>
+	public static int EffectPermille(int coefficient10, int level)
 	{
 		level = System.Math.Max(1, System.Math.Min(MaxLevel, level));
-		return System.Math.Round(coefficient * (1.0 + (level - 1) * 0.1 + StarOfLevel(level) * 0.5), 2);
+		int factor = 100 + (level - 1) * 10 + StarOfLevel(level) * 50;
+		return (coefficient10 * factor + 50) / 100;
+	}
+
+	/// <summary>"3,8%" for 38 per-mille: the text the popup shows is the battle's number.</summary>
+	public static string PermilleText(int permille)
+	{
+		return Percent(permille / 10.0);
 	}
 
 	public enum Kin
@@ -249,28 +258,29 @@ public static class SprkWeddingRing
 	{
 		public string Name;
 
-		public double Coefficient;
+		/// <summary>Tenths of a percent at Lv1 (1.5% -> 15).</summary>
+		public int Coefficient10;
 
 		public string Format;
 
-		public KinLine(string name, double coefficient, string format)
+		public KinLine(string name, int coefficient10, string format)
 		{
 			Name = name;
-			Coefficient = coefficient;
+			Coefficient10 = coefficient10;
 			Format = format;
 		}
 	}
 
 	private static readonly KinLine[] KinLines = new KinLine[8]
 	{
-		new KinLine("Nhân tộc", 1.0, "Sát thương lên quái vật +{0}"),
-		new KinLine("Tiên tộc", 1.5, "Sát thương lên Ác quỷ/bóng tối +{0}"),
-		new KinLine("Ác quỷ", 2.0, "Sát thương lên Thiên thần/thần thánh +{0}"),
-		new KinLine("Thú lai", 1.5, "Sát thương lên Dã thú +{0}"),
-		new KinLine("Bất tử", 0.5, "Hút máu {0} sát thương gây ra"),
-		new KinLine("Đặc biệt", 1.0, "Sát thương lên mọi địch +{0}"),
-		new KinLine("Thiên thần", 1.5, "Sát thương lên Ác quỷ và Xác sống +{0}"),
-		new KinLine("Rồng", 2.0, "Sát thương lên Rồng +{0}")
+		new KinLine("Nhân tộc", 10, "Sát thương lên quái vật +{0}"),
+		new KinLine("Tiên tộc", 15, "Sát thương lên Ác quỷ/bóng tối +{0}"),
+		new KinLine("Ác quỷ", 20, "Sát thương lên Thiên thần/thần thánh/linh hồn +{0}"),
+		new KinLine("Thú lai", 15, "Sát thương lên Dã thú +{0}"),
+		new KinLine("Bất tử", 5, "Hút máu {0} sát thương gây ra"),
+		new KinLine("Đặc biệt", 10, "Sát thương lên mọi địch +{0}"),
+		new KinLine("Thiên thần", 15, "Sát thương lên Ác quỷ và Xác sống +{0}"),
+		new KinLine("Rồng", 20, "Sát thương lên Rồng +{0}")
 	};
 
 	/// <summary>The 63 female Heroes of HeroProfileTable, by kin group (Hero Info 5 table,
@@ -342,15 +352,215 @@ public static class SprkWeddingRing
 		int hero = ring.ItemIndex - First;
 		int level = Level(ring);
 		KinLine kin = KinLines[(int)KinOf(hero)];
-		lines.Add(string.Format(kin.Format, Percent(EffectPercent(kin.Coefficient, level))));
+		lines.Add(string.Format(kin.Format, PermilleText(EffectPermille(kin.Coefficient10, level))));
 		CreatureTagType tag = GameRoot.Instance.CreatureDataContainer.GetData(hero)?.TagType ?? CreatureTagType.None;
 		string className;
-		string classLine = ClassText(tag, Percent(EffectPercent(1.0, level)), out className);
+		string classLine = ClassText(tag, PermilleText(EffectPermille(ClassCoefficient10, level)), out className);
 		if (classLine != null)
 		{
 			lines.Add(classLine);
 		}
 		subject = "Hiệu ứng PvE · " + kin.Name + (className != string.Empty ? " · " + className : string.Empty);
 		return lines;
+	}
+
+	// ---- Hero Info 5B: the two lines in PvE battles ----
+
+	/// <summary>The class line's coefficient: 1.0% at Lv1.</summary>
+	private const int ClassCoefficient10 = 10;
+
+	/// <summary>Skill indices made in code, one per (line, level): EffectSkillFirst + line x 100 +
+	/// level. Lines 0-7 are the kin lines (Kin order), 8-14 the class lines (ClassLines order);
+	/// 15 x 50 = 750 skills. The SkillTable has nothing between 99,000,000 and 99,990,099.</summary>
+	public const int EffectSkillFirst = 99100000;
+
+	private const int KinLineCount = 8;
+
+	private const int LineCount = 15;
+
+	private static readonly CreatureTagType[] ClassLines = new CreatureTagType[7]
+	{
+		CreatureTagType.Knight,
+		CreatureTagType.Warrior,
+		CreatureTagType.Assassin,
+		CreatureTagType.Archer,
+		CreatureTagType.Mechanic,
+		CreatureTagType.Wizard,
+		CreatureTagType.Priest
+	};
+
+	/// <summary>The kin lines' target races (ModAttackByRace value 0). Nhân tộc hits every race
+	/// but Hero/NPC/Human (reversed); Đặc biệt every enemy (reversed "End", a race no creature
+	/// has). Bất tử (null) is life steal instead.</summary>
+	private static readonly string[] KinRaces = new string[8]
+	{
+		"Hero|NPC|Human",
+		"Devil|Darkness|DarkElf",
+		"Angel|DivineGolem|Spirit",
+		"Beast|Wolf|Boar|HornedBear|Harpy|Gnoll|Lizardman",
+		null,
+		"End",
+		"Devil|Darkness|DarkElf|Undead|Skeleton|Mummy",
+		"Dragon|Draconian|Hydra"
+	};
+
+	private static readonly bool[] KinReversed = new bool[8] { true, false, false, false, false, true, false, false };
+
+	/// <summary>Battle types against other players' teams: League of Victory (also SPRK Solo,
+	/// whose OfflineArenaContext reports Arena, and SPRK Practice, which SprkArenaPractice turns
+	/// into the Arena dungeon), League of Honor and SPRK Honor duels (ArenaBanPick), Guild War,
+	/// Battlefield of Ordeals and Lucky Arena. The ring's lines never work in them.</summary>
+	public static readonly BattleType[] PvpBattleTypes = new BattleType[5]
+	{
+		BattleType.Arena,
+		BattleType.ArenaBanPick,
+		BattleType.GuildArena,
+		BattleType.OrdealArena,
+		BattleType.LuckyArena
+	};
+
+	/// <summary>The SPRK arena chapter (server community/solo.rs, arena.rs): every dungeon in it
+	/// is a fight against a player's team, whatever its table says.</summary>
+	public const int ArenaChapter = 1000;
+
+	public static bool IsPvp(CampaignDungeonData dungeon)
+	{
+		if (dungeon == null || dungeon.ChapterIndex == ArenaChapter)
+		{
+			return true;
+		}
+		return System.Array.IndexOf(PvpBattleTypes, dungeon.BattleType) >= 0;
+	}
+
+	public static bool IsEffectSkill(int skill)
+	{
+		return skill > EffectSkillFirst && skill < EffectSkillFirst + LineCount * 100 && (skill - EffectSkillFirst) % 100 >= 1 && (skill - EffectSkillFirst) % 100 <= MaxLevel;
+	}
+
+	public static int EffectSkillIndex(int line, int level)
+	{
+		return EffectSkillFirst + line * 100 + System.Math.Max(1, System.Math.Min(MaxLevel, level));
+	}
+
+	/// <summary>The skills of the ring the hero wears: its wife's kin line and class line at the
+	/// ring's level. Empty without a ring; the battle drops them in PvP (SkillController).</summary>
+	public static ExtraSkillInfo[] EffectSkills(EquipItemInfo ring)
+	{
+		if (ring == null || !Is(ring.ItemIndex))
+		{
+			return new ExtraSkillInfo[0];
+		}
+		int hero = ring.ItemIndex - First;
+		int level = Level(ring);
+		List<ExtraSkillInfo> skills = new List<ExtraSkillInfo>(2);
+		skills.Add(new ExtraSkillInfo(EffectSkillIndex((int)KinOf(hero), level), 1));
+		CreatureTagType tag = GameRoot.Instance.CreatureDataContainer.GetData(hero)?.TagType ?? CreatureTagType.None;
+		int classLine = System.Array.IndexOf(ClassLines, tag);
+		if (classLine >= 0)
+		{
+			skills.Add(new ExtraSkillInfo(EffectSkillIndex(KinLineCount + classLine, level), 1));
+		}
+		return skills.ToArray();
+	}
+
+	private static readonly Dictionary<int, SkillData> effectSkills = new Dictionary<int, SkillData>();
+
+	private static readonly Dictionary<OperationDataKey, OperationData> effectOperations = new Dictionary<OperationDataKey, OperationData>();
+
+	/// <summary>The passive skill for an effect index, made like the game's artifacts (OnStart,
+	/// on its owner, lasting the whole battle; OnStart operations are not dispelled).</summary>
+	public static SkillData EffectSkill(int skill)
+	{
+		if (!IsEffectSkill(skill))
+		{
+			return null;
+		}
+		lock (effectSkills)
+		{
+			if (!effectSkills.TryGetValue(skill, out SkillData data))
+			{
+				data = new SkillData
+				{
+					Index = skill,
+					TriggerType = SkillTriggerType.OnStart,
+					TriggerRatio = 1000,
+					TargetCount = 1,
+					IgnoreBlock = true,
+					Name = "Vật định tình"
+				};
+				effectSkills.Add(skill, data);
+				OperationData.LoadData[] loads = EffectLoads(skill);
+				for (int i = 0; i < loads.Length; i++)
+				{
+					effectOperations[new OperationDataKey(skill, loads[i].OperationNo)] = new OperationData(loads[i]);
+				}
+			}
+			return data;
+		}
+	}
+
+	public static OperationData EffectOperation(int skill, int operationNo)
+	{
+		if (EffectSkill(skill) == null)
+		{
+			return null;
+		}
+		lock (effectSkills)
+		{
+			return effectOperations.TryGetValue(new OperationDataKey(skill, operationNo), out OperationData data) ? data : null;
+		}
+	}
+
+	/// <summary>The line's operations with their per-mille value (see EffectPermille).</summary>
+	public static OperationData.LoadData[] EffectLoads(int skill)
+	{
+		int line = (skill - EffectSkillFirst) / 100;
+		int level = (skill - EffectSkillFirst) % 100;
+		if (line < KinLineCount)
+		{
+			string value = EffectPermille(KinLines[line].Coefficient10, level).ToString(CultureInfo.InvariantCulture);
+			if (KinRaces[line] == null)
+			{
+				return new OperationData.LoadData[1] { Load(skill, 1, OperationType.ModHpStealPower, value) };
+			}
+			return new OperationData.LoadData[1] { Load(skill, 1, OperationType.ModAttackByRace, KinRaces[line], value, "0", KinReversed[line] ? "True" : "False") };
+		}
+		int permille = EffectPermille(ClassCoefficient10, level);
+		string text = permille.ToString(CultureInfo.InvariantCulture);
+		switch (ClassLines[line - KinLineCount])
+		{
+		case CreatureTagType.Knight:
+			// Toughness is the game's damage-taken reduction; a negative Weakness would be
+			// clamped to 0 (StatAttributeTable: Weakness does not allow negative values).
+			return new OperationData.LoadData[1] { Load(skill, 1, OperationType.ModToughness, text) };
+		case CreatureTagType.Warrior:
+			return new OperationData.LoadData[1] { Load(skill, 1, OperationType.ModPowerR, text) };
+		case CreatureTagType.Assassin:
+			return new OperationData.LoadData[1] { Load(skill, 1, OperationType.ModCriticalPower, text) };
+		case CreatureTagType.Archer:
+			return new OperationData.LoadData[1] { Load(skill, 1, OperationType.ModCriticalChance, text) };
+		case CreatureTagType.Mechanic:
+			return new OperationData.LoadData[1] { Load(skill, 1, OperationType.ModAttackSpeed, text) };
+		case CreatureTagType.Wizard:
+			return new OperationData.LoadData[1] { Load(skill, 1, OperationType.ModAttackByRace, "End", text, "0", "True") };
+		default:
+			return new OperationData.LoadData[2]
+			{
+				Load(skill, 1, OperationType.ModHealPower, text),
+				Load(skill, 2, OperationType.ModShieldPowerR, text)
+			};
+		}
+	}
+
+	private static OperationData.LoadData Load(int skill, int operationNo, OperationType type, params string[] values)
+	{
+		return new OperationData.LoadData
+		{
+			SkillIndex = skill,
+			OperationNo = operationNo,
+			Type = type,
+			Value = values,
+			DurationMs = 9999999
+		};
 	}
 }

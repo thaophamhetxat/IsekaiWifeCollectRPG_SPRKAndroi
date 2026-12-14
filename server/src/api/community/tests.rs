@@ -931,3 +931,43 @@ async fn cached_hero_snapshot_carries_ring_slot_eleven() {
         assert_eq!(hero[&key], empty[&key], "{key} changed");
     }
 }
+
+/// Hero Info 5B: Hero 1 is a wife (sprk_home Married), the only check the reward makes.
+async fn wed_hero_one(s:&AppState,u:&Value)->i64 {
+    let a=n(&u["UserInfo"],"AccountId");
+    let mut db=s.db.acquire().await.unwrap();
+    crate::api::extensions::put(&mut db,a,"sprk_home",1,&json!({"Married":true})).await.unwrap();
+    a
+}
+async fn crystals(s:&AppState,a:i64)->i64 {
+    crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2")
+        .bind(a).bind(crate::tables::wedding_rings::MATERIAL).fetch_one(&s.db).await.unwrap()
+}
+/// A Guild Raid attack that hurt the boss pays one Linh hồn tình yêu kết tinh when a wife
+/// fought; a second ending of the same run is refused and pays nothing.
+#[tokio::test]
+async fn guild_raid_attack_with_a_wife_gives_one_crystal_once() {
+    let s = setup().await;
+    let u = login(&s, "raid-wife").await;
+    create(&s, &u, "RaidWife", 1).await;
+    let a = wed_hero_one(&s, &u).await;
+    let invoke = |path: &str, args: &str| {
+        let s = s.clone();
+        let body = Bytes::from(format!("SessionKey={}&{args}", u["UserInfo"]["SessionKey"].as_str().unwrap()));
+        let path = path.to_owned();
+        async move { super::super::battle::execute_request(&s, &path, body).await.unwrap() }
+    };
+    let first = invoke("campaign/begin_campaign", "ChapterIndex=6002&DungeonIndex=1&DungeonDifficulty=1&HeroIndices=[1]").await;
+    assert_eq!(first["Result"], "Success", "{first}");
+    // Time ran out (Completed=false) with the boss hurt: 1,000 damage.
+    let creatures = json!([{"Index":"900","Key":"900_0_1","TeamId":"1","Hp":"53372401134"}]).to_string();
+    let encoded = serde_urlencoded::to_string([("CreatureInfoString", creatures)]).unwrap();
+    let end = format!("ChapterIndex=6002&DungeonIndex=1&DungeonDifficulty=1&Completed=false&TotalDamage=1000&{encoded}");
+    let result = invoke("campaign/end_campaign", &end).await;
+    assert_eq!(result["Result"], "Success", "{result}");
+    assert_eq!(result["GuildRaidMemberTotalScoreInfo"]["Score"], 1000);
+    assert!(result["ItemResults"].as_array().unwrap().iter().any(|i| n(i, "ItemIndex") == i64::from(crate::tables::wedding_rings::MATERIAL) && n(i, "NewCount") == 1), "{result}");
+    assert_eq!(crystals(&s, a).await, 1);
+    assert_ne!(invoke("campaign/end_campaign", &end).await["Result"], "Success");
+    assert_eq!(crystals(&s, a).await, 1);
+}

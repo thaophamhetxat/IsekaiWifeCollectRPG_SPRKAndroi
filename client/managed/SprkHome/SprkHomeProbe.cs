@@ -43,6 +43,10 @@ public static class SprkHomeProbe
 			File.WriteAllText(Output("live.txt"), sb.ToString());
 			return "live written";
 		}
+		if (mode == "ring-battle")
+		{
+			return SprkRingBattleProbe.Run();
+		}
 		if (mode == "vietnamese")
 		{
 			// The phone's language and font (Tahoma) on a client running in another one.

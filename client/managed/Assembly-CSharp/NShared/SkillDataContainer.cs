@@ -51,8 +51,19 @@ public class SkillDataContainer : JitDataContainerDefault<int, SkillData>, ISnap
 		}
 	}
 
+	/// <summary>SPRK: the table's skill, or a wedding ring line made in code (SprkWeddingRing,
+	/// Hero Info 5B). Hides the base lookup so battle code finds the ring skills.</summary>
+	public new SkillData GetData(int key)
+	{
+		return base.GetData(key) ?? SprkWeddingRing.EffectSkill(key);
+	}
+
 	public OperationData GetOperationData(int skillIndex, int operationNo)
 	{
+		if (SprkWeddingRing.IsEffectSkill(skillIndex))
+		{
+			return SprkWeddingRing.EffectOperation(skillIndex, operationNo);
+		}
 		lock (_operationCache)
 		{
 			OperationDataKey key = new OperationDataKey(skillIndex, operationNo);

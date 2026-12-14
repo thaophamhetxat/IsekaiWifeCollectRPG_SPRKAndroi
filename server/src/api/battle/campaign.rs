@@ -549,6 +549,11 @@ async fn end_inner(
     if n(&entry,"ConquestGuildId")>0 {
         let mut out=response(s,"campaign/end_campaign");
         super::super::community::conquest_finish(db,s,a,r,&entry,&mut out).await?;
+        // Linh hồn tình yêu kết tinh: a boss attack is won when it hurt the boss
+        // (time running out is the normal end); the saved response stops a retry paying again.
+        if entry["ServiceOwned"] != true && (completed || super::super::community::conquest_damage(r,&entry)? > 0) {
+            crate::api::wedding::battle_reward(db, s, a, &party, &mut out).await?;
+        }
         // Monster Index entries are part of the saved response retries replay.
         super::archive::record(db,s,a,r,&mut out).await?;
         let mut settled=entry;
@@ -560,6 +565,10 @@ async fn end_inner(
     if n(&entry,"GuildId")>0 {
         let mut out=item::success();
         super::super::community::raid_finish(db,s,a,r,&entry,&mut out).await?;
+        // Linh hồn tình yêu kết tinh, as for Conquest above; `completed=1` below stops a retry.
+        if entry["ServiceOwned"] != true && (completed || super::super::community::raid_damage(r,n(&entry,"GuildBossStartHp"))? > 0) {
+            crate::api::wedding::battle_reward(db, s, a, &party, &mut out).await?;
+        }
         super::treasure::record_time(db, s, a, r, saved.get("started"), n(dungeon(s, r)?, "BattleType"), &mut out).await?;
         super::archive::record(db, s, a, r, &mut out).await?;
         crate::db::query("UPDATE battle_runs SET completed=1 WHERE account=$1 AND completed=0").bind(a).execute(db).await?;

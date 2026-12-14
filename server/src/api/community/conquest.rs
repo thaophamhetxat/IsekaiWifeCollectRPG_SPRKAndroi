@@ -427,7 +427,7 @@ pub(crate) async fn finish(
     out["StaminaResult"]=tickets(db,s,a,0).await?;
     Ok(())
 }
-fn damage(r: &Request, entry: &Value) -> Result<i64> {
+pub(crate) fn damage(r: &Request, entry: &Value) -> Result<i64> {
     let raw=r.text("CreatureInfoString");
     if raw.is_empty() {return Err(rule("InvalidValue"));}
     let creatures:Vec<Value>=serde_json::from_str(raw).or_else(|_| {

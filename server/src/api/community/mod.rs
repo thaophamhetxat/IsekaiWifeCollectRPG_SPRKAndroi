@@ -43,8 +43,8 @@ mod warfare;
 pub(crate) mod conquest;
 #[cfg(test)]
 mod conquest_tests;
-pub(crate) use conquest::{enter as conquest_enter, finish as conquest_finish, validate as conquest_validate, tickets as conquest_tickets};
-pub(crate) use warfare::{raid_enter, raid_finish, raid_validate};
+pub(crate) use conquest::{enter as conquest_enter, finish as conquest_finish, validate as conquest_validate, tickets as conquest_tickets, damage as conquest_damage};
+pub(crate) use warfare::{raid_enter, raid_finish, raid_validate, raid_damage};
 
 pub(crate) async fn guild_reward_boost(db: &mut DbConn, s: &AppState, a: i64) -> Result<(i64, i64)> {
     // Membership, the guild's existence and its stored info in one read; the

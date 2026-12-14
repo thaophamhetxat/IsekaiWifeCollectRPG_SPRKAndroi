@@ -381,6 +381,12 @@ public class SkillController : SnapshotObject
 		{
 			list2.AddRange(Owner.CreateInfo.AddExtraSkill);
 		}
+		// SPRK Hero Info 5B: wedding ring lines are PvE only. Dropping them here also covers
+		// opponents built from snapshots and replays, whatever their create info carries.
+		if (SprkWeddingRing.IsPvp(Owner.BattleInstance.DungeonData))
+		{
+			list2.RemoveAll((ExtraSkillInfo extra) => extra != null && SprkWeddingRing.IsEffectSkill(extra.SkillIndex));
+		}
 		for (int k = 0; k < list2.Count; k++)
 		{
 			ExtraSkillInfo extraSkillInfo = list2[k];

@@ -158,3 +158,42 @@ async fn conquest_entry_enforces_the_current_weeks_bans() {
         assert_eq!(start["Result"]=="Success",expected,"week {target}, boss {level}: {start}");
     }
 }
+
+/// Hero Info 5B: Hero 1 is a wife (sprk_home Married), the only check the reward makes.
+async fn wed_hero_one(s:&AppState,u:&Value)->i64 {
+    let a=n(&u["UserInfo"],"AccountId");
+    let mut db=s.db.acquire().await.unwrap();
+    crate::api::extensions::put(&mut db,a,"sprk_home",1,&json!({"Married":true})).await.unwrap();
+    a
+}
+async fn crystals(s:&AppState,a:i64)->i64 {
+    crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2")
+        .bind(a).bind(crate::tables::wedding_rings::MATERIAL).fetch_one(&s.db).await.unwrap()
+}
+/// A Conquest attack that hurt the boss pays one Linh hồn tình yêu kết tinh when a wife
+/// fought, even when time ran out; its retry replays the saved reply without paying again.
+#[tokio::test]
+async fn conquest_attack_with_a_wife_gives_one_crystal_once() {
+    let (s,u,_)=prepared().await;
+    let a=wed_hero_one(&s,&u).await;
+    let start=battle(&s,&u,"campaign/begin_campaign",&begin(101)).await;
+    assert_eq!(start["Result"],"Success","{start}");
+    let hp=n(&start["GuildSuppressInfo"],"MonsterHp0");
+    let end=battle(&s,&u,"campaign/end_campaign",&ending(101,hp-12345,12345,false)).await;
+    assert_eq!(end["Result"],"Success","{end}");
+    assert!(end["ItemResults"].as_array().unwrap().iter().any(|i| n(i,"ItemIndex")==i64::from(crate::tables::wedding_rings::MATERIAL) && n(i,"NewCount")==1),"{end}");
+    assert_eq!(crystals(&s,a).await,1);
+    assert_eq!(battle(&s,&u,"campaign/end_campaign",&ending(101,hp-12345,12345,false)).await,replayed(&end));
+    assert_eq!(crystals(&s,a).await,1);
+}
+/// Without a wife in the party a Conquest attack pays no crystal.
+#[tokio::test]
+async fn conquest_attack_without_a_wife_gives_no_crystal() {
+    let (s,u,_)=prepared().await;
+    let a=n(&u["UserInfo"],"AccountId");
+    let start=battle(&s,&u,"campaign/begin_campaign",&begin(101)).await;
+    let hp=n(&start["GuildSuppressInfo"],"MonsterHp0");
+    let end=battle(&s,&u,"campaign/end_campaign",&ending(101,hp-12345,12345,false)).await;
+    assert_eq!(end["Result"],"Success","{end}");
+    assert_eq!(crystals(&s,a).await,0);
+}
