@@ -13,7 +13,7 @@
 //! `daily` runs once when the server starts and again whenever the UTC day
 //! changes. A bot catches up at most `MAX_CATCH_UP_DAYS` of PvP at once.
 use super::*;
-use super::{bot_events, bot_gear, bot_guilds};
+use super::{bot_events, bot_gear, bot_guilds, bot_life};
 
 const MAX_CATCH_UP_DAYS: i64 = 7;
 const PVP_ROUNDS_PER_DAY: usize = 3;
@@ -65,7 +65,7 @@ impl Tier {
         match self { Tier::Weak => (0.4, 0.1), Tier::Medium => (0.6, 0.25), Tier::Strong => (0.85, 0.7), Tier::Elite => (1.0, 0.95) }
     }
     /// Boss score relative to the player's best.
-    fn boss(self) -> f64 { match self { Tier::Weak => 0.45, Tier::Medium => 0.8, Tier::Strong => 1.1, Tier::Elite => 1.8 } }
+    pub(super) fn boss(self) -> f64 { match self { Tier::Weak => 0.45, Tier::Medium => 0.8, Tier::Strong => 1.1, Tier::Elite => 1.8 } }
 }
 
 /// splitmix64: deterministic per bot and day, so a day's teams are stable.
@@ -113,7 +113,7 @@ pub(super) async fn bots(db: &mut DbConn) -> Result<Vec<Bot>> {
 
 /// The player the bots measure themselves against: the non-bot account with
 /// the highest team level. (level of best Hero, team level, account)
-async fn player(db: &mut DbConn) -> Result<(i64, i64, i64)> {
+pub(super) async fn player(db: &mut DbConn) -> Result<(i64, i64, i64)> {
     let row: Option<(i64, i64)> = crate::db::query_as("SELECT account_id,team_level FROM user_info WHERE account_id NOT IN (SELECT account_id FROM bot_accounts) ORDER BY team_level DESC,account_id LIMIT 1")
         .fetch_optional(&mut *db).await?;
     let Some((account, team)) = row else { return Ok((1, 1, 0)); };
@@ -173,7 +173,8 @@ pub(crate) async fn daily(s: &AppState) -> Result<usize> {
         let mut tx = crate::database::begin(&s.db).await?;
         let mark = get(&mut tx, bot.account, "bot_gear", 0).await?;
         if n(&mark, "Day") >= day && n(&mark, "Version") >= bot_gear::GEAR_VERSION { continue; }
-        bot_gear::equip(&mut tx, s, &gear, bot, day).await?;
+        let worn = bot_gear::equip(&mut tx, s, &gear, bot, day).await?;
+        super::bot_life::gear_news(&mut tx, bot, &worn, day).await?;
         put(&mut tx, bot.account, "bot_gear", 0, &json!({"Day": day, "Version": bot_gear::GEAR_VERSION})).await?;
         tx.commit().await?;
     }
@@ -196,7 +197,8 @@ async fn tick(s: &AppState) -> Result<()> {
     let list = { let mut db = s.db.acquire().await?; bots(&mut db).await? };
     let played = bot_guilds::run(s, &list, today()).await?;
     let points = bot_events::run(s, &list, today()).await?;
-    if played > 0 || points > 0 { tracing::info!(played, points, "SPRK bots: guild duties and event contributions"); }
+    let said = bot_life::run(s, &list).await?;
+    if played > 0 || points > 0 || said > 0 { tracing::info!(played, points, said, "SPRK bots: guild duties, event contributions and chat"); }
     Ok(())
 }
 
@@ -291,6 +293,31 @@ async fn grow(db: &mut DbConn, s: &AppState, catalog: &Catalog, bot: &Bot, playe
     Ok(())
 }
 
+/// A costume a Hero of the bot does not wear yet, from the verified catalog,
+/// put on through the same ownership row and `check_costume` rule as `dress`.
+/// Returns (Hero, costume).
+pub(super) async fn new_costume(db: &mut DbConn, s: &AppState, bot: &Bot, rng: &mut Rng) -> Result<Option<(i64, i64)>> {
+    static CATALOG_CACHE: std::sync::OnceLock<Catalog> = std::sync::OnceLock::new();
+    let catalog = CATALOG_CACHE.get_or_init(|| catalog().unwrap_or(Catalog { heroes: vec![], costumes: HashMap::new() }));
+    let mut heroes = bot.pool.clone();
+    rng.shuffle(&mut heroes);
+    for hero in heroes {
+        let Some(list) = catalog.costumes.get(&hero) else { continue };
+        let mut details = hero::details(db, bot.account, hero as i32).await?;
+        let current = details["CostumeIndex"].as_i64().unwrap_or(0);
+        let options: Vec<i64> = list.iter().map(|c| c.0).filter(|id| *id != current && s.tables.hero_shop.costumes.contains_key(&(*id as i32))).collect();
+        if options.is_empty() { continue; }
+        let id = options[rng.below(options.len())];
+        crate::db::query("INSERT INTO costumes(account_id,costume_index) VALUES($1,$2) ON CONFLICT DO NOTHING").bind(bot.account).bind(id).execute(&mut *db).await?;
+        let h = hero::info(db, bot.account, hero as i32).await?;
+        if hero::check_costume(db, s, bot.account, &h, id as i32).await.is_err() { continue; }
+        details["CostumeIndex"] = json!(id);
+        hero::save_details(db, bot.account, hero as i32, &details).await?;
+        return Ok(Some((hero, id)));
+    }
+    Ok(None)
+}
+
 /// The day's teams: Victory and Honor formations and Guild Arena decks are
 /// drawn from the bot's pool, so they change every day.
 pub(super) async fn rotate(db: &mut DbConn, s: &AppState, bot: &Bot, day: i64) -> Result<()> {
@@ -324,7 +351,7 @@ fn power(rows: &[(i64, i64, i64, f64)]) -> f64 {
     rows.iter().map(|(level, star, transcend, gear)| (*level as f64) * (*star + 2 * *transcend) as f64 * (1.0 + gear / 60.0)).sum::<f64>().max(1.0)
 }
 
-async fn team_power(db: &mut DbConn, gear: &bot_gear::Gear, a: i64, kind: i64) -> Result<f64> {
+pub(super) async fn team_power(db: &mut DbConn, gear: &bot_gear::Gear, a: i64, kind: i64) -> Result<f64> {
     let deck = arena::defense_heroes_kind(db, a, kind).await?;
     heroes_power(db, gear, a, &deck).await
 }

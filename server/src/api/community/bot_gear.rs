@@ -73,6 +73,12 @@ impl Gear {
         gear
     }
 
+    /// An ordinary piece (not a unique weapon, whose level follows its Hero).
+    pub(super) fn is_ordinary(&self, item: i64) -> bool { self.rank.get(&item).is_some_and(|(tier, _)| (1..=MAX_TIER).contains(tier)) }
+
+    /// Gear tier of a piece (10 for a unique weapon, 0 when unknown).
+    pub(super) fn tier_of(&self, item: i64) -> i64 { self.rank.get(&item).map_or(0, |r| r.0) }
+
     /// Gear strength of one piece, for bot-versus-bot matches.
     pub(super) fn score(&self, item: i64, star: i64) -> f64 {
         let (tier, grade) = self.rank.get(&item).copied().unwrap_or((0, 0));
@@ -98,10 +104,14 @@ fn target(tier: Tier, level: i64, age: i64) -> (i64, i64, i64, i64) {
     }
 }
 
-/// Dress every pool Hero of `bot`. Returns the number of pieces put on.
-pub(super) async fn equip(db: &mut DbConn, s: &AppState, gear: &Gear, bot: &Bot, day: i64) -> Result<usize> {
+/// A piece a bot put on: Hero, item, awakening star, gear tier and grade.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Worn { pub hero: i64, pub item: i64, pub star: i64, pub tier: i64, pub grade: i64 }
+
+/// Dress every pool Hero of `bot`. Returns the pieces put on.
+pub(super) async fn equip(db: &mut DbConn, s: &AppState, gear: &Gear, bot: &Bot, day: i64) -> Result<Vec<Worn>> {
     let age = (day - bot.born).max(0);
-    let mut changed = 0;
+    let mut changed = vec![];
     for &hero in &bot.pool {
         let row = crate::db::query("SELECT level,equip_item_slot_index_1,equip_item_slot_index_2,equip_item_slot_index_3,equip_item_slot_index_4 FROM heroes WHERE account_id=$1 AND hero_index=$2")
             .bind(bot.account).bind(hero).fetch_optional(&mut *db).await?;
@@ -167,10 +177,17 @@ pub(super) async fn equip(db: &mut DbConn, s: &AppState, gear: &Gear, bot: &Bot,
                 crate::db::query("DELETE FROM equip_items WHERE account_id=$1 AND slot_index=$2 AND account_id IN (SELECT account_id FROM bot_accounts)")
                     .bind(bot.account).bind(current_slot).execute(&mut *db).await?;
             }
-            changed += 1;
+            changed.push(Worn { hero, item, star, tier, grade });
         }
     }
     Ok(changed)
+}
+
+/// What `hero_score` counts for one worn piece, for the bot's chat line:
+/// (item, star, gear tier, grade).
+pub(super) fn describe(gear: &Gear, item: i64, star: i64) -> (i64, i64, i64, i64) {
+    let (tier, grade) = gear.rank.get(&item).copied().unwrap_or((0, 0));
+    (item, star, tier, grade)
 }
 
 /// Raise rolled option steps: 1 to one below the maximum, 2 to the maximum.

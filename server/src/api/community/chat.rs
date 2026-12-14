@@ -448,6 +448,30 @@ pub(crate) async fn send_chat(
     Ok(message)
 }
 
+/// SPRK smart bots: store a Guild chat line from a bot like a member's own, with
+/// the send time `at` (`YYYY-MM-DD HH:MM:SS`). Returns the packet to hand to
+/// `push_guild` once the transaction is committed.
+pub(crate) async fn bot_guild_line(db: &mut crate::database::DbConn, sender: i64, guild_id: i64, text: &str, at: &str) -> Result<Value> {
+    let user = crate::db::query("SELECT a.nick, u.avatar_hero_index, u.team_level FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id = $1")
+        .bind(sender).fetch_one(&mut *db).await?;
+    let content = json!({"Chat": text, "AdminLevel": 0, "ChatIconList": [], "SendTime": at, "LinkedItem": [],
+        "SenderName": user.get::<String, _>("nick"), "SenderAvatarIndex": user.get::<i32, _>("avatar_hero_index"),
+        "SenderTeamLevel": user.get::<i32, _>("team_level"), "ReceiverId": 0, "ReceiverName": ""});
+    crate::db::query("INSERT INTO chat_messages (sender_id, group_type, channel, guild_id, receiver_id, protocol, content, created_at) VALUES ($1, 'Guild', 1, $2, 0, 'GuildChat', $3, $4)")
+        .bind(sender).bind(guild_id).bind(content.to_string()).bind(at).execute(&mut *db).await?;
+    Ok(notification(sender, "Guild", &[], "GuildChat", content))
+}
+
+/// Hand a bot's Guild chat packet to the guild members that are connected now.
+pub(crate) async fn push_guild(state: &AppState, guild_id: i64, message: &Value) {
+    let peers: Vec<_> = state.chat.peers.iter().map(|p| p.value().clone()).collect();
+    for peer in peers {
+        if guild(state, peer.account).await.is_ok_and(|g| g == guild_id) {
+            let _ = peer.sender.try_send(message.clone());
+        }
+    }
+}
+
 async fn history(state: &AppState, account: i64, channel: i32, limit: i64) -> Result<Value> {
     let guild_id = guild(state, account).await?;
     let rows = crate::db::query("SELECT * FROM (SELECT * FROM chat_messages WHERE group_type = 'World' OR (group_type = 'Channel' AND channel = $1) OR (group_type = 'Guild' AND guild_id = $2 AND guild_id > 0) OR (protocol = 'WhisperChat' AND (sender_id = $3 OR receiver_id = $4)) ORDER BY message_id DESC LIMIT $5) ORDER BY message_id")

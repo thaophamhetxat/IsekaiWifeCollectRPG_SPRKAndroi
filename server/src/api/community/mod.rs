@@ -22,6 +22,7 @@ pub(crate) mod arena;
 pub(crate) mod bots;
 mod bot_events;
 mod bot_gear;
+mod bot_life;
 mod bot_guilds;
 pub(crate) mod solo;
 pub(crate) mod rank100;

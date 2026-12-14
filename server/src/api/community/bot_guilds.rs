@@ -235,6 +235,18 @@ async fn open_events(db: &mut DbConn, s: &AppState, g: i64) -> Result<()> {
     Ok(())
 }
 
+/// One gem contribution to the guild fund, paid for by the bot itself; false
+/// when the guild refuses it (daily limit reached).
+pub(super) async fn contribute_once(db: &mut DbConn, s: &AppState, bot: &Bot) -> Result<bool> {
+    let cost = constant(s, "ReqGemContributeGuild", 100);
+    hero::currency(db, bot.account, "Gem", cost).await?;
+    if refused(guild::execute(db, s, bot.account, &form(&[]), "contribute_guild").await)?.is_none() {
+        hero::currency(db, bot.account, "Gem", -cost).await?;
+        return Ok(false);
+    }
+    Ok(true)
+}
+
 async fn check_in(db: &mut DbConn, s: &AppState, bot: &Bot, rng: &mut Rng) -> Result<()> {
     refused(guild::execute(db, s, bot.account, &form(&[]), "set_guild_attendance").await)?;
     let cost = constant(s, "ReqGemContributeGuild", 100);
@@ -250,7 +262,8 @@ async fn check_in(db: &mut DbConn, s: &AppState, bot: &Bot, rng: &mut Rng) -> Re
 
 /// The guild concentrates on one raid boss: the lowest step open, and there
 /// the one with the least HP left.
-async fn raid(db: &mut DbConn, s: &AppState, bot: &Bot, g: i64, day: i64, rng: &mut Rng) -> Result<()> {
+pub(super) async fn raid(db: &mut DbConn, s: &AppState, bot: &Bot, g: i64, day: i64, rng: &mut Rng) -> Result<i64> {
+    let mut hits = 0;
     for _ in 0..GUILD_RAID_TICKETS {
         if n(&super::guild_ticket(db, s, bot.account, 0).await?, "NewValue") < 1 { break; }
         let bosses = warfare::raid_list(db, s, g).await?;
@@ -266,8 +279,9 @@ async fn raid(db: &mut DbConn, s: &AppState, bot: &Bot, g: i64, day: i64, rng: &
         let mut out = json!({});
         warfare::raid_enter(db, s, bot.account, &request, &mut entry, &mut out).await?;
         warfare::raid_finish(db, s, bot.account, &request, &entry, &mut out).await?;
+        hits += 1;
     }
-    Ok(())
+    Ok(hits)
 }
 
 async fn conquest_attacks(db: &mut DbConn, s: &AppState, bot: &Bot, g: i64, day: i64, rng: &mut Rng) -> Result<()> {

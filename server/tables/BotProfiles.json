@@ -1,0 +1,1791 @@
+{
+ "Profiles": [
+  {
+   "slot": 1,
+   "trait": "pvp_lover",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "goal": "leo hạng Đấu trường",
+   "preferred_archetype": 1,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 2,
+   "trait": "tower_climber",
+   "play_hours": [
+    [
+     11,
+     13
+    ],
+    [
+     14,
+     16
+    ]
+   ],
+   "goal": "mỗi ngày một tầng mới",
+   "preferred_archetype": 4,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 3,
+   "trait": "gear_lover",
+   "play_hours": [
+    [
+     11,
+     13
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "lên đồ đẹp cho cả đội hình",
+   "preferred_archetype": 3,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 4,
+   "trait": "tower_climber",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     18,
+     20
+    ]
+   ],
+   "goal": "không dừng cho tới tầng cuối",
+   "preferred_archetype": 6,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 5,
+   "trait": "friendly",
+   "play_hours": [
+    [
+     19,
+     21
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "làm quen với cả guild",
+   "preferred_archetype": 1,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 6,
+   "trait": "hothead",
+   "play_hours": [
+    [
+     12,
+     14
+    ],
+    [
+     14,
+     16
+    ]
+   ],
+   "goal": "phải thắng bằng được",
+   "preferred_archetype": 7,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 7,
+   "trait": "gear_lover",
+   "play_hours": [
+    [
+     14,
+     16
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "gom trang bị xịn nhất",
+   "preferred_archetype": 7,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 8,
+   "trait": "friendly",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     14,
+     16
+    ]
+   ],
+   "goal": "làm quen với cả guild",
+   "preferred_archetype": 3,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 9,
+   "trait": "lazy",
+   "play_hours": [
+    [
+     11,
+     13
+    ],
+    [
+     19,
+     21
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "goal": "mỗi ngày làm một chút thôi",
+   "preferred_archetype": 5,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 10,
+   "trait": "map_farmer",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     16,
+     18
+    ]
+   ],
+   "goal": "cày đủ các ải kiếm vàng",
+   "preferred_archetype": 4,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 11,
+   "trait": "world_boss_lover",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     14,
+     16
+    ]
+   ],
+   "goal": "đánh Boss Thế giới mỗi khi mở",
+   "preferred_archetype": 6,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 12,
+   "trait": "guild_lover",
+   "play_hours": [
+    [
+     19,
+     21
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "giúp guild thắng Chiến tranh guild",
+   "preferred_archetype": 3,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 13,
+   "trait": "guild_lover",
+   "play_hours": [
+    [
+     14,
+     16
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "góp quỹ và đánh Raid mỗi ngày",
+   "preferred_archetype": 7,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 14,
+   "trait": "trash_talker",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "goal": "gáy to rồi chứng minh bằng chiến thắng",
+   "preferred_archetype": 3,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 15,
+   "trait": "lazy",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     20,
+     22
+    ]
+   ],
+   "goal": "không vội, cứ từ từ mà mạnh",
+   "preferred_archetype": 7,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 16,
+   "trait": "collector",
+   "play_hours": [
+    [
+     19,
+     21
+    ],
+    [
+     21,
+     23
+    ],
+    [
+     23,
+     24
+    ]
+   ],
+   "goal": "mỗi anh hùng một bộ trang phục riêng",
+   "preferred_archetype": 2,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 17,
+   "trait": "hothead",
+   "play_hours": [
+    [
+     12,
+     14
+    ],
+    [
+     16,
+     18
+    ]
+   ],
+   "goal": "không chịu thua ai",
+   "preferred_archetype": 6,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 18,
+   "trait": "lazy",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     11,
+     13
+    ]
+   ],
+   "goal": "không vội, cứ từ từ mà mạnh",
+   "preferred_archetype": 1,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 19,
+   "trait": "tower_climber",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     14,
+     16
+    ]
+   ],
+   "goal": "mỗi ngày một tầng mới",
+   "preferred_archetype": 2,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 20,
+   "trait": "world_boss_lover",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     12,
+     14
+    ]
+   ],
+   "goal": "đánh Boss Thế giới mỗi khi mở",
+   "preferred_archetype": 1,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 21,
+   "trait": "pvp_lover",
+   "play_hours": [
+    [
+     19,
+     21
+    ],
+    [
+     21,
+     22
+    ]
+   ],
+   "goal": "đánh bại mọi đối thủ cùng hạng",
+   "preferred_archetype": 1,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 22,
+   "trait": "hothead",
+   "play_hours": [
+    [
+     16,
+     18
+    ],
+    [
+     19,
+     21
+    ]
+   ],
+   "goal": "thua là đòi đấu lại ngay",
+   "preferred_archetype": 1,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 23,
+   "trait": "diligent",
+   "play_hours": [
+    [
+     19,
+     21
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "goal": "đều đặn từng ngày để mạnh dần",
+   "preferred_archetype": 2,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 24,
+   "trait": "world_boss_lover",
+   "play_hours": [
+    [
+     12,
+     14
+    ],
+    [
+     19,
+     21
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "goal": "đứng top Boss Thế giới",
+   "preferred_archetype": 4,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 25,
+   "trait": "collector",
+   "play_hours": [
+    [
+     12,
+     14
+    ],
+    [
+     16,
+     18
+    ]
+   ],
+   "goal": "sưu tầm đủ trang phục đẹp",
+   "preferred_archetype": 1,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 26,
+   "trait": "guild_lover",
+   "play_hours": [
+    [
+     11,
+     13
+    ],
+    [
+     19,
+     21
+    ]
+   ],
+   "goal": "giúp guild thắng Chiến tranh guild",
+   "preferred_archetype": 4,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 27,
+   "trait": "collector",
+   "play_hours": [
+    [
+     14,
+     16
+    ],
+    [
+     19,
+     21
+    ]
+   ],
+   "goal": "mặc đồ đẹp nhất server",
+   "preferred_archetype": 4,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 28,
+   "trait": "tower_climber",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "goal": "leo hết các tầng tháp",
+   "preferred_archetype": 2,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 29,
+   "trait": "tower_climber",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     11,
+     13
+    ]
+   ],
+   "goal": "mỗi ngày một tầng mới",
+   "preferred_archetype": 4,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 30,
+   "trait": "gear_lover",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     18,
+     20
+    ]
+   ],
+   "goal": "gom trang bị xịn nhất",
+   "preferred_archetype": 4,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 31,
+   "trait": "world_boss_lover",
+   "play_hours": [
+    [
+     12,
+     14
+    ],
+    [
+     14,
+     16
+    ],
+    [
+     16,
+     18
+    ]
+   ],
+   "goal": "đứng top Boss Thế giới",
+   "preferred_archetype": 1,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 32,
+   "trait": "guild_lover",
+   "play_hours": [
+    [
+     18,
+     20
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "đưa guild lên cấp cao",
+   "preferred_archetype": 3,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 33,
+   "trait": "enhancer",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     12,
+     14
+    ]
+   ],
+   "goal": "thử vận may cường hoá mỗi ngày",
+   "preferred_archetype": 6,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 34,
+   "trait": "world_boss_lover",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     12,
+     14
+    ]
+   ],
+   "goal": "phá kỷ lục sát thương",
+   "preferred_archetype": 2,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 35,
+   "trait": "lazy",
+   "play_hours": [
+    [
+     16,
+     18
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "không vội, cứ từ từ mà mạnh",
+   "preferred_archetype": 4,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 36,
+   "trait": "diligent",
+   "play_hours": [
+    [
+     11,
+     13
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "goal": "xong hết nhiệm vụ rồi mới nghỉ",
+   "preferred_archetype": 5,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 37,
+   "trait": "hothead",
+   "play_hours": [
+    [
+     12,
+     14
+    ],
+    [
+     19,
+     21
+    ],
+    [
+     21,
+     22
+    ]
+   ],
+   "goal": "không chịu thua ai",
+   "preferred_archetype": 3,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 38,
+   "trait": "enhancer",
+   "play_hours": [
+    [
+     14,
+     16
+    ],
+    [
+     19,
+     21
+    ]
+   ],
+   "goal": "nâng sao cho cả bộ đồ",
+   "preferred_archetype": 3,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 39,
+   "trait": "hothead",
+   "play_hours": [
+    [
+     12,
+     14
+    ],
+    [
+     16,
+     18
+    ]
+   ],
+   "goal": "không chịu thua ai",
+   "preferred_archetype": 2,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 40,
+   "trait": "pvp_lover",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "đánh bại mọi đối thủ cùng hạng",
+   "preferred_archetype": 1,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 41,
+   "trait": "gear_lover",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "goal": "gom trang bị xịn nhất",
+   "preferred_archetype": 5,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 42,
+   "trait": "lazy",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     18,
+     20
+    ]
+   ],
+   "goal": "mỗi ngày làm một chút thôi",
+   "preferred_archetype": 1,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 43,
+   "trait": "guild_lover",
+   "play_hours": [
+    [
+     11,
+     13
+    ],
+    [
+     14,
+     16
+    ],
+    [
+     16,
+     18
+    ]
+   ],
+   "goal": "giúp guild thắng Chiến tranh guild",
+   "preferred_archetype": 2,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 44,
+   "trait": "gear_lover",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "goal": "săn trang bị bậc cao",
+   "preferred_archetype": 6,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 45,
+   "trait": "diligent",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "xong hết nhiệm vụ rồi mới nghỉ",
+   "preferred_archetype": 1,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 46,
+   "trait": "enhancer",
+   "play_hours": [
+    [
+     11,
+     13
+    ],
+    [
+     18,
+     20
+    ]
+   ],
+   "goal": "nâng sao cho cả bộ đồ",
+   "preferred_archetype": 5,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 47,
+   "trait": "trash_talker",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     11,
+     13
+    ],
+    [
+     19,
+     21
+    ]
+   ],
+   "goal": "gáy to rồi chứng minh bằng chiến thắng",
+   "preferred_archetype": 2,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 48,
+   "trait": "map_farmer",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     20,
+     22
+    ]
+   ],
+   "goal": "farm ải đều tay mỗi ngày",
+   "preferred_archetype": 6,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 49,
+   "trait": "tower_climber",
+   "play_hours": [
+    [
+     18,
+     20
+    ],
+    [
+     20,
+     21
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "goal": "leo hết các tầng tháp",
+   "preferred_archetype": 3,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 50,
+   "trait": "gear_lover",
+   "play_hours": [
+    [
+     12,
+     14
+    ],
+    [
+     14,
+     16
+    ],
+    [
+     19,
+     21
+    ]
+   ],
+   "goal": "lên đồ đẹp cho cả đội hình",
+   "preferred_archetype": 1,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 51,
+   "trait": "enhancer",
+   "play_hours": [
+    [
+     11,
+     13
+    ],
+    [
+     20,
+     22
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "cường hoá hết trang bị lên cao",
+   "preferred_archetype": 6,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 52,
+   "trait": "trash_talker",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     11,
+     13
+    ]
+   ],
+   "goal": "gáy to rồi chứng minh bằng chiến thắng",
+   "preferred_archetype": 3,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 53,
+   "trait": "collector",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     12,
+     14
+    ]
+   ],
+   "goal": "sưu tầm đủ trang phục đẹp",
+   "preferred_archetype": 7,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 54,
+   "trait": "pvp_lover",
+   "play_hours": [
+    [
+     16,
+     18
+    ],
+    [
+     19,
+     21
+    ]
+   ],
+   "goal": "giữ vững top Đấu trường",
+   "preferred_archetype": 2,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 55,
+   "trait": "trash_talker",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     12,
+     14
+    ]
+   ],
+   "goal": "gáy to rồi chứng minh bằng chiến thắng",
+   "preferred_archetype": 5,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 56,
+   "trait": "trash_talker",
+   "play_hours": [
+    [
+     12,
+     14
+    ],
+    [
+     16,
+     18
+    ]
+   ],
+   "goal": "thách đấu cả guild",
+   "preferred_archetype": 3,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 57,
+   "trait": "map_farmer",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     6,
+     8
+    ],
+    [
+     12,
+     14
+    ]
+   ],
+   "goal": "cày đủ các ải kiếm vàng",
+   "preferred_archetype": 6,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 58,
+   "trait": "friendly",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     20,
+     22
+    ]
+   ],
+   "goal": "giúp đồng đội khi cần",
+   "preferred_archetype": 3,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 59,
+   "trait": "friendly",
+   "play_hours": [
+    [
+     11,
+     13
+    ],
+    [
+     14,
+     16
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "goal": "làm quen với cả guild",
+   "preferred_archetype": 6,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 60,
+   "trait": "collector",
+   "play_hours": [
+    [
+     11,
+     13
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "sưu tầm đủ trang phục đẹp",
+   "preferred_archetype": 1,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 61,
+   "trait": "trash_talker",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     19,
+     21
+    ]
+   ],
+   "goal": "thách đấu cả guild",
+   "preferred_archetype": 2,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 62,
+   "trait": "diligent",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "goal": "xong hết nhiệm vụ rồi mới nghỉ",
+   "preferred_archetype": 1,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 63,
+   "trait": "hothead",
+   "play_hours": [
+    [
+     11,
+     13
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "phải thắng bằng được",
+   "preferred_archetype": 6,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 64,
+   "trait": "enhancer",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     16,
+     18
+    ]
+   ],
+   "goal": "cường hoá hết trang bị lên cao",
+   "preferred_archetype": 7,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 65,
+   "trait": "enhancer",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     16,
+     18
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "thử vận may cường hoá mỗi ngày",
+   "preferred_archetype": 4,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 66,
+   "trait": "guild_lover",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     19,
+     21
+    ]
+   ],
+   "goal": "giúp guild thắng Chiến tranh guild",
+   "preferred_archetype": 2,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 67,
+   "trait": "map_farmer",
+   "play_hours": [
+    [
+     11,
+     13
+    ],
+    [
+     18,
+     20
+    ]
+   ],
+   "goal": "đi hết bản đồ các chương",
+   "preferred_archetype": 3,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 68,
+   "trait": "friendly",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     12,
+     14
+    ]
+   ],
+   "goal": "giúp đồng đội khi cần",
+   "preferred_archetype": 5,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 69,
+   "trait": "gear_lover",
+   "play_hours": [
+    [
+     12,
+     14
+    ],
+    [
+     19,
+     21
+    ],
+    [
+     21,
+     22
+    ]
+   ],
+   "goal": "săn trang bị bậc cao",
+   "preferred_archetype": 2,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 70,
+   "trait": "diligent",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     18,
+     20
+    ]
+   ],
+   "goal": "đều đặn từng ngày để mạnh dần",
+   "preferred_archetype": 6,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 71,
+   "trait": "enhancer",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     8,
+     10
+    ],
+    [
+     12,
+     14
+    ]
+   ],
+   "goal": "cường hoá hết trang bị lên cao",
+   "preferred_archetype": 7,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 72,
+   "trait": "lazy",
+   "play_hours": [
+    [
+     20,
+     22
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "không vội, cứ từ từ mà mạnh",
+   "preferred_archetype": 6,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 73,
+   "trait": "friendly",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     16,
+     18
+    ]
+   ],
+   "goal": "làm quen với cả guild",
+   "preferred_archetype": 7,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 74,
+   "trait": "world_boss_lover",
+   "play_hours": [
+    [
+     14,
+     16
+    ],
+    [
+     19,
+     21
+    ]
+   ],
+   "goal": "đánh Boss Thế giới mỗi khi mở",
+   "preferred_archetype": 7,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 75,
+   "trait": "diligent",
+   "play_hours": [
+    [
+     12,
+     14
+    ],
+    [
+     18,
+     20
+    ]
+   ],
+   "goal": "đều đặn từng ngày để mạnh dần",
+   "preferred_archetype": 2,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 76,
+   "trait": "world_boss_lover",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     12,
+     14
+    ]
+   ],
+   "goal": "phá kỷ lục sát thương",
+   "preferred_archetype": 4,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 77,
+   "trait": "world_boss_lover",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "goal": "phá kỷ lục sát thương",
+   "preferred_archetype": 1,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 78,
+   "trait": "tower_climber",
+   "play_hours": [
+    [
+     12,
+     14
+    ],
+    [
+     19,
+     21
+    ]
+   ],
+   "goal": "không dừng cho tới tầng cuối",
+   "preferred_archetype": 1,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 79,
+   "trait": "guild_lover",
+   "play_hours": [
+    [
+     16,
+     18
+    ],
+    [
+     20,
+     22
+    ]
+   ],
+   "goal": "giúp guild thắng Chiến tranh guild",
+   "preferred_archetype": 2,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 80,
+   "trait": "hothead",
+   "play_hours": [
+    [
+     14,
+     16
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "phải thắng bằng được",
+   "preferred_archetype": 4,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 81,
+   "trait": "diligent",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     20,
+     22
+    ]
+   ],
+   "goal": "xong hết nhiệm vụ rồi mới nghỉ",
+   "preferred_archetype": 4,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 82,
+   "trait": "collector",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     8,
+     10
+    ]
+   ],
+   "goal": "sưu tầm đủ trang phục đẹp",
+   "preferred_archetype": 2,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 83,
+   "trait": "pvp_lover",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     18,
+     20
+    ]
+   ],
+   "goal": "leo hạng Đấu trường",
+   "preferred_archetype": 4,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 84,
+   "trait": "diligent",
+   "play_hours": [
+    [
+     20,
+     22
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "đều đặn từng ngày để mạnh dần",
+   "preferred_archetype": 2,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 85,
+   "trait": "lazy",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "goal": "chơi nhẹ nhàng, thong thả",
+   "preferred_archetype": 2,
+   "voice_style": "ngan_gon"
+  },
+  {
+   "slot": 86,
+   "trait": "collector",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     19,
+     21
+    ],
+    [
+     21,
+     22
+    ]
+   ],
+   "goal": "mỗi anh hùng một bộ trang phục riêng",
+   "preferred_archetype": 3,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 87,
+   "trait": "collector",
+   "play_hours": [
+    [
+     14,
+     16
+    ],
+    [
+     19,
+     21
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "goal": "mặc đồ đẹp nhất server",
+   "preferred_archetype": 1,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 88,
+   "trait": "gear_lover",
+   "play_hours": [
+    [
+     11,
+     13
+    ],
+    [
+     14,
+     16
+    ]
+   ],
+   "goal": "lên đồ đẹp cho cả đội hình",
+   "preferred_archetype": 7,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 89,
+   "trait": "trash_talker",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "goal": "gáy to rồi chứng minh bằng chiến thắng",
+   "preferred_archetype": 7,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 90,
+   "trait": "map_farmer",
+   "play_hours": [
+    [
+     14,
+     16
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "farm ải đều tay mỗi ngày",
+   "preferred_archetype": 2,
+   "voice_style": "lem_linh"
+  },
+  {
+   "slot": 91,
+   "trait": "pvp_lover",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     20,
+     22
+    ]
+   ],
+   "goal": "giữ vững top Đấu trường",
+   "preferred_archetype": 5,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 92,
+   "trait": "tower_climber",
+   "play_hours": [
+    [
+     19,
+     21
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "mỗi ngày một tầng mới",
+   "preferred_archetype": 6,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 93,
+   "trait": "lazy",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     14,
+     16
+    ]
+   ],
+   "goal": "chơi nhẹ nhàng, thong thả",
+   "preferred_archetype": 3,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 94,
+   "trait": "map_farmer",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     14,
+     16
+    ],
+    [
+     18,
+     20
+    ]
+   ],
+   "goal": "đi hết bản đồ các chương",
+   "preferred_archetype": 2,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 95,
+   "trait": "hothead",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     12,
+     14
+    ]
+   ],
+   "goal": "thua là đòi đấu lại ngay",
+   "preferred_archetype": 7,
+   "voice_style": "soi_noi"
+  },
+  {
+   "slot": 96,
+   "trait": "guild_lover",
+   "play_hours": [
+    [
+     6,
+     8
+    ],
+    [
+     14,
+     16
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "giúp guild thắng Chiến tranh guild",
+   "preferred_archetype": 7,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 97,
+   "trait": "map_farmer",
+   "play_hours": [
+    [
+     18,
+     20
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "goal": "cày đủ các ải kiếm vàng",
+   "preferred_archetype": 5,
+   "voice_style": "vui_ve"
+  },
+  {
+   "slot": 98,
+   "trait": "friendly",
+   "play_hours": [
+    [
+     8,
+     10
+    ],
+    [
+     16,
+     18
+    ]
+   ],
+   "goal": "giúp đồng đội khi cần",
+   "preferred_archetype": 6,
+   "voice_style": "dieu_dam"
+  },
+  {
+   "slot": 99,
+   "trait": "map_farmer",
+   "play_hours": [
+    [
+     0,
+     2
+    ],
+    [
+     11,
+     13
+    ]
+   ],
+   "goal": "đi hết bản đồ các chương",
+   "preferred_archetype": 5,
+   "voice_style": "dieu_dam"
+  }
+ ]
+}

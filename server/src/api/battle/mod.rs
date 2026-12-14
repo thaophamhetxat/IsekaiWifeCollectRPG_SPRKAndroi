@@ -595,6 +595,8 @@ pub(crate) use dungeons::set_event_ticket_chapter;
 pub(crate) use campaign::end_authoritative;
 pub(crate) use seasons::set_world_boss_override;
 pub(crate) use seasons::{bot_world_boss_score, world_boss_target};
+mod bot_progress;
+pub(crate) use bot_progress::{bot_map_clear, bot_tower_climb};
 
 /// Without a battle worker (the phone server), hand dispatches still waiting
 /// for one to the client's own simulator; they would otherwise wait forever.
