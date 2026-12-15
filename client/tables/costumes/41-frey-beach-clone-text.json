@@ -1,0 +1,44 @@
+{
+  "localization": {
+    "English": {
+      "COSTUME_NAME_9900207": "Beachside Frey (New)",
+      "COSTUME_OBTAIN_DESC_9900207": "Purchasable if player owns Hero"
+    },
+    "Korean": {
+      "COSTUME_NAME_9900207": "Beachside Frey (New)",
+      "COSTUME_OBTAIN_DESC_9900207": "영웅보유 시 구입가능"
+    },
+    "Japanese": {
+      "COSTUME_NAME_9900207": "Beachside Frey (New)",
+      "COSTUME_OBTAIN_DESC_9900207": "英雄所持時に購入可能"
+    },
+    "ChineseSimplified": {
+      "COSTUME_NAME_9900207": "Beachside Frey (New)",
+      "COSTUME_OBTAIN_DESC_9900207": "持有英雄时可购买"
+    },
+    "ChineseTraditional": {
+      "COSTUME_NAME_9900207": "Beachside Frey (New)",
+      "COSTUME_OBTAIN_DESC_9900207": "持有英雄時可購買"
+    },
+    "French": {
+      "COSTUME_NAME_9900207": "Beachside Frey (New)",
+      "COSTUME_OBTAIN_DESC_9900207": "Achetez d'abord le Héros"
+    },
+    "German": {
+      "COSTUME_NAME_9900207": "Beachside Frey (New)",
+      "COSTUME_OBTAIN_DESC_9900207": "Kaufbar, wenn Spieler den Helden besitzt."
+    },
+    "Russian": {
+      "COSTUME_NAME_9900207": "Beachside Frey (New)",
+      "COSTUME_OBTAIN_DESC_9900207": "Можно купить при наличии героя"
+    },
+    "Thai": {
+      "COSTUME_NAME_9900207": "Beachside Frey (New)",
+      "COSTUME_OBTAIN_DESC_9900207": "สามารถซื้อได้เมื่อมีฮีโร่"
+    },
+    "Vietnamese": {
+      "COSTUME_NAME_9900207": "Frey bãi biển (bản mới)",
+      "COSTUME_OBTAIN_DESC_9900207": "Có thể mua khi sở hữu anh hùng"
+    }
+  }
+}

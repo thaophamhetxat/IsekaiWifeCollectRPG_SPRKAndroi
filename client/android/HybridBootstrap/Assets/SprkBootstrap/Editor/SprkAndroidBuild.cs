@@ -298,6 +298,7 @@ public static class SprkAndroidBuild
         index = index.Concat(StageContent().Select(f => "content:" + f)).Concat(new[] { "start:Login" });
         StageLoginAtlas();
         StagePatchAssets();
+        StageTableUpdate();
         File.WriteAllLines(Path.Combine(ProjectDir, Streaming, "index.txt"), index);
         // Verifies servers' signed release manifests (SprkUpdater). Same key as SprkLauncher.
         File.Copy(Path.Combine(ProjectDir, "../../../config/client-update-public.pem"),
@@ -391,6 +392,102 @@ public static class SprkAndroidBuild
         }
         File.WriteAllLines(Path.Combine(ProjectDir, Streaming, "patch-assets.txt"), lines);
         Debug.Log("[SprkAndroidBuild] bundled patch assets: " + string.Join(", ", lines));
+    }
+
+    // Table files the offline APK carries itself (Prompt Trang phục Frey 1): an APK installed
+    // over an older one keeps the device's tables, so SprkOfflineBoot.ApplyBundledTableUpdate
+    // copies these over the device copies (backing those up first) when this version is newer
+    // than the one the device last applied. Bump TableUpdateVersion whenever the listed files
+    // change (table-update.lock makes the build fail when they changed without a bump), and
+    // never lower it: an older APK must not write its older tables over newer ones.
+    const int TableUpdateVersion = 1;
+
+    // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
+    static readonly string[] TableUpdatePatchFiles =
+    {
+        "TableJit/CostumeTable.jit",
+        "LocalizationJit/LocalizationAll_ChineseSimplified.jit",
+        "LocalizationJit/LocalizationAll_ChineseTraditional.jit",
+        "LocalizationJit/LocalizationAll_English.jit",
+        "LocalizationJit/LocalizationAll_French.jit",
+        "LocalizationJit/LocalizationAll_German.jit",
+        "LocalizationJit/LocalizationAll_Japanese.jit",
+        "LocalizationJit/LocalizationAll_Korean.jit",
+        "LocalizationJit/LocalizationAll_Russian.jit",
+        "LocalizationJit/LocalizationAll_Thai.jit",
+        "LocalizationJit/LocalizationAll_Vietnamese.jit",
+        "SPRK-NativeData.json",
+        "SPRK-NativeLocalization.json",
+    };
+
+    // Server tables (server/tables), also refreshed in StreamingAssets/tables so a first
+    // install extracts the same file.
+    static readonly string[] TableUpdateServerFiles =
+    {
+        "HeroShopSupport.json",
+    };
+
+    static string RepoDir => Path.GetFullPath(Path.Combine(ProjectDir, "..", "..", ".."));
+
+    static string Sha256Of(string path)
+    {
+        using (var hash = System.Security.Cryptography.SHA256.Create())
+        using (var stream = File.OpenRead(path))
+            return string.Concat(hash.ComputeHash(stream).Select(b => b.ToString("x2")));
+    }
+
+    static void StageTableUpdate()
+    {
+        string overrides = Path.Combine(RepoDir, "client", "overrides", "files", "King's Raid_Data", "Documents", "Patch", "StandaloneWindows");
+        string dstRoot = Path.Combine(ProjectDir, Streaming, "table-update");
+        if (Directory.Exists(dstRoot)) Directory.Delete(dstRoot, true);
+        var entries = new List<string>();
+        foreach (var rel in TableUpdatePatchFiles)
+        {
+            string src = Path.Combine(overrides, rel);
+            if (!File.Exists(src)) throw new Exception($"{src} missing; run python client/scripts/build/build_tables.py");
+            string dst = Path.Combine(dstRoot, "patch", rel);
+            Directory.CreateDirectory(Path.GetDirectoryName(dst));
+            File.Copy(src, dst, true);
+            entries.Add("patch\t" + rel + "\t" + new FileInfo(dst).Length + "\t" + Sha256Of(dst));
+        }
+        foreach (var name in TableUpdateServerFiles)
+        {
+            string src = Path.Combine(RepoDir, "server", "tables", name);
+            if (!File.Exists(src)) throw new Exception($"{src} missing");
+            // The device reads it from StreamingAssets/tables (the first-install extraction).
+            string dst = Path.Combine(ProjectDir, "Assets", "StreamingAssets", "tables", name);
+            File.Copy(src, dst, true);
+            entries.Add("server\t" + name + "\t" + new FileInfo(dst).Length + "\t" + Sha256Of(dst));
+        }
+        CheckTableUpdateLock(entries);
+        var lines = new List<string> { "version\t" + TableUpdateVersion };
+        lines.AddRange(entries);
+        File.WriteAllLines(Path.Combine(ProjectDir, Streaming, "table-update.txt"), lines);
+        Debug.Log($"[SprkAndroidBuild] bundled table update v{TableUpdateVersion}: " + string.Join(", ", entries));
+    }
+
+    // table-update.lock records the version and a hash of the bundled table files, so changed
+    // files under an unchanged version (which devices would never apply) fail the build.
+    static void CheckTableUpdateLock(List<string> entries)
+    {
+        string digest;
+        using (var hash = System.Security.Cryptography.SHA256.Create())
+            digest = string.Concat(hash.ComputeHash(System.Text.Encoding.UTF8.GetBytes(string.Join("\n", entries)))
+                .Select(b => b.ToString("x2")));
+        string lockFile = Path.Combine(ProjectDir, "table-update.lock");
+        if (File.Exists(lockFile))
+        {
+            string[] parts = File.ReadAllText(lockFile).Trim().Split('\t');
+            if (parts.Length != 2 || !int.TryParse(parts[0], out int locked))
+                throw new Exception($"{lockFile} is malformed (expected: version<TAB>sha256)");
+            if (TableUpdateVersion < locked)
+                throw new Exception($"TableUpdateVersion {TableUpdateVersion} is lower than the locked {locked}; never lower it");
+            if (TableUpdateVersion == locked && parts[1] != digest)
+                throw new Exception($"The bundled table files changed but TableUpdateVersion is still {locked}; " +
+                                    "raise TableUpdateVersion in SprkAndroidBuild.cs so devices apply them");
+        }
+        File.WriteAllText(lockFile, TableUpdateVersion + "\t" + digest + "\n");
     }
 
     static List<string> AOTGenericReferencesList()

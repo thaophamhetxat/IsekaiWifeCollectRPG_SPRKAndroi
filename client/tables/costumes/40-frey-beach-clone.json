@@ -1,0 +1,31 @@
+{
+  "table": "CostumeTable",
+  "upsert": [
+    {
+      "CostumeIndex": 9900207,
+      "CostumeCode": "",
+      "Group": "Vacance",
+      "HeroIndex": 2,
+      "ReplaceNameKey": "",
+      "ReplaceObtainKey": "",
+      "ReqBuyGem": 1,
+      "Mileage": 0,
+      "IsOpen": true,
+      "IsBuy": true,
+      "BodyPrefix": "Cos17Summer",
+      "WeaponPrefix": "Cos17Summer",
+      "PortraitPath": "Portrait/Costume/Hero/Frey_Frey_Cos17Summer",
+      "IconPortraitPath": "Icon/Creature/Costume/Hero/Frey_Frey_Cos17Summer",
+      "BattlePortraitPath": "Battle/Portrait/Costume/Hero/Frey_Frey_Cos17Summer",
+      "VoicePostfix": "",
+      "AbilityType1": "Booster",
+      "AbilityValue1": [
+        "BonusGold",
+        "3"
+      ],
+      "IllustPath": "Portrait/Illust/Frey_Frey_Cos17Summer",
+      "CostumeType": "Normal",
+      "BattlePortraitEffectPath": ""
+    }
+  ]
+}

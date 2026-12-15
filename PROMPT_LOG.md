@@ -51,3 +51,24 @@ không ghi ở đây; xem `git log`.
   `bots.rs` xoay đội chuẩn + đội khắc chế, vòng làm mới 60 s; `bot_life.rs` mở vài hàm cho
   bot_mind.
 - Test: 50 test bot (`cargo test bot_`) đạt. Nghiệm thu trên điện thoại đạt.
+
+## 2026-12-15 — Trang phục Frey 1 (Frey bãi biển bản mới, mã 9900207)
+
+- Clone trang phục 207 (Cos17Summer, Frey bãi biển) thành 9900207, chỉ cho Frey: chép nguyên dòng
+  207 ở server (`server/tables/HeroShopSupport.json`) và client (patch
+  `client/tables/costumes/40-frey-beach-clone.json`), chỉ đổi CostumeIndex, ReqBuyGem = 1,
+  Mileage = 0; giữ HeroIndex 2, nhóm Vacance, Body/WeaponPrefix Cos17Summer, đường dẫn ảnh,
+  BonusGold 3, các cờ như bộ gốc. Đã dump dòng 207 bảng gốc client đối chiếu server trước khi viết.
+- Tên `COSTUME_NAME_9900207`: tiếng Việt "Frey bãi biển (bản mới)", 9 ngôn ngữ còn lại "Beachside
+  Frey (New)"; `COSTUME_OBTAIN_DESC_9900207` chép đúng mô tả của 207 từng ngôn ngữ
+  (`41-frey-beach-clone-text.json`). Sinh lại CostumeTable.jit, 10 LocalizationAll_*.jit,
+  SPRK-NativeData.json, SPRK-NativeLocalization.json bằng `build_tables.py`; `--check` đạt.
+- APK offline tự mang bảng mới (`StreamingAssets/sprk/table-update/` + `table-update.txt`, dấu phiên
+  bản bảng 1, khóa `table-update.lock` chặn build hạ phiên bản). Lần mở đầu sau cài đè,
+  `SprkOfflineBoot` chỉ ghi đè đúng các file đó vào Patch/StandaloneWindows và
+  `sprk-offline/tables/` khi bản APK mới hơn máy, sao lưu file cũ vào `sprk-offline/table-backups/`
+  (giữ 2 bản), APK cũ không ghi đè ngược; lỗi ghi log `[SPRK-TABLES]`, không kẹt màn tải; không
+  đụng DB, bản sao lưu hay file Patch khác.
+- Test: `cargo test` heroes/tables/costume 64 test đạt.
+- APK `sprk-frey-costume1-20261215-1713.apk` (Drive), ký cùng chứng chỉ, cài đè giữ data. Nghiệm
+  thu trên điện thoại đạt (trang phục và sát thương OK).

@@ -373,6 +373,17 @@ public static class SprkOfflineBoot
         yield return ApplyBundledPatchAssets(resolvedPatchDir, setStatus, log);
 
         // --------------------------------------------------------------------
+        // BƯỚC 2C: BẢNG MANG THEO APK (Prompt Trang phục Frey 1)
+        // Cài đè APK giữ nguyên bảng trên máy (bảng server chỉ giải nén lần đầu, TableJit /
+        // LocalizationJit không đến từ APK), nên APK mang các file bảng đã đổi trong
+        // `StreamingAssets/sprk/table-update/` + `tables/`, danh sách `table-update.txt` có số
+        // phiên bản tăng dần. Chỉ khi phiên bản trong APK lớn hơn phiên bản máy đã áp dụng mới
+        // sao lưu file cũ rồi ghi đè đúng các file đó (APK cũ không ghi ngược bảng mới).
+        // Chạy trước `start_server` để server nạp bảng mới. Lỗi chỉ ghi log, không chặn vào game.
+        // --------------------------------------------------------------------
+        yield return ApplyBundledTableUpdate(resolvedPatchDir, tablesDir, offlineRoot, setStatus, log);
+
+        // --------------------------------------------------------------------
         // BƯỚC 3: CHUẨN BỊ VÉ AUTO-LOGIN TẠM THỜI CHO `AccountID = 1`
         // Thực hiện trước `start_server` và đóng kết nối SQLite ngay lập tức để không
         // tranh chấp khóa ghi với pool SQLite WAL của Rust.
@@ -632,6 +643,224 @@ public static class SprkOfflineBoot
             {
                 log("bundled patch asset " + rel + " not written: " + e.Message, true);
             }
+        }
+    }
+
+    /// <summary>Danh sách bảng mang theo APK (SprkAndroidBuild.StageTableUpdate).</summary>
+    public const string TableUpdateList = "sprk/table-update.txt";
+
+    /// <summary>Phiên bản bảng máy đã áp dụng xong, trong `persistentDataPath/sprk-offline/`.</summary>
+    private const string TableUpdateMarkerName = ".table-update-version";
+
+    /// <summary>Thư mục sao lưu file bảng cũ trước khi ghi đè (giữ 2 lần gần nhất).</summary>
+    private const string TableBackupDirName = "table-backups";
+
+    private const int TableBackupsKept = 2;
+
+    /// <summary>
+    /// Ghi đè các file bảng mang theo APK khi phiên bản trong APK lớn hơn phiên bản máy đã áp dụng:
+    /// `patch` → thư mục Patch (TableJit / LocalizationJit / SPRK-Native*.json),
+    /// `server` → `sprk-offline/tables/`. File trên máy đã đúng (kích thước + sha256) thì giữ nguyên;
+    /// file khác thì sao lưu vào `sprk-offline/table-backups/` rồi ghi file tạm và thay thế.
+    /// Chỉ ghi số phiên bản khi mọi file đều xong; lỗi ghi log rõ từng file và lần mở sau thử lại.
+    /// Không đụng DB, bản sao lưu DB hay file Patch nào khác.
+    /// </summary>
+    private static IEnumerator ApplyBundledTableUpdate(string patchDir, string tablesDir, string offlineRoot,
+        Action<string> setStatus, Action<string, bool> log)
+    {
+        byte[] listBytes = null;
+        string listErr = null;
+        yield return ReadStreamingFile(TableUpdateList, (b, err) => { listBytes = b; listErr = err; });
+        if (listBytes == null)
+        {
+            log("table update: no list in APK (" + listErr + "); skipped", false);
+            yield break;
+        }
+
+        int apkVersion = -1;
+        var entries = new List<(string root, string rel, long size, string sha)>();
+        foreach (string raw in Encoding.UTF8.GetString(listBytes).Split('\n'))
+        {
+            string[] parts = raw.Trim().Split('\t');
+            if (parts.Length == 2 && parts[0] == "version" && int.TryParse(parts[1], out int v))
+            {
+                apkVersion = v;
+                continue;
+            }
+            if (parts.Length != 4 || (parts[0] != "patch" && parts[0] != "server") || !long.TryParse(parts[2], out long size))
+            {
+                continue;
+            }
+            string rel = parts[1];
+            if (rel.Length == 0 || rel.StartsWith("/") || rel.Contains("..") || rel.Contains("\\")
+                || (parts[0] == "server" && rel.Contains("/")))
+            {
+                log("[SPRK-TABLES] table update: bad path " + parts[0] + "/" + rel + "; skipped", true);
+                continue;
+            }
+            entries.Add((parts[0], rel, size, parts[3].ToLowerInvariant()));
+        }
+        if (apkVersion <= 0 || entries.Count == 0)
+        {
+            log("[SPRK-TABLES] table update: list has no version or files; skipped", true);
+            yield break;
+        }
+
+        string markerPath = Path.Combine(offlineRoot, TableUpdateMarkerName);
+        int deviceVersion = 0;
+        try
+        {
+            if (File.Exists(markerPath))
+            {
+                int.TryParse(File.ReadAllText(markerPath).Trim(), out deviceVersion);
+            }
+        }
+        catch (Exception e)
+        {
+            log("table update: could not read " + markerPath + ": " + e.Message, false);
+        }
+        if (apkVersion <= deviceVersion)
+        {
+            log($"table update: APK v{apkVersion} <= device v{deviceVersion}; tables kept", false);
+            yield break;
+        }
+
+        // Thư mục Patch phải có sẵn dữ liệu game (TableJit + LocalizationJit); chưa có thì
+        // không ghi lẻ vài file vào thư mục trống, để lần mở sau (khi đã chép dữ liệu) áp dụng.
+        bool patchReady = !string.IsNullOrEmpty(patchDir)
+            && Directory.Exists(Path.Combine(patchDir, "TableJit"))
+            && Directory.Exists(Path.Combine(patchDir, "LocalizationJit"));
+
+        log($"table update: applying APK v{apkVersion} over device v{deviceVersion} ({entries.Count} files, patchDir={patchDir})", false);
+        string backupDir = Path.Combine(offlineRoot, TableBackupDirName,
+            $"v{deviceVersion}-to-v{apkVersion}-{DateTime.Now:yyyyMMdd-HHmmss}");
+        var failed = new List<string>();
+        int written = 0, current = 0, backedUp = 0;
+        foreach (var entry in entries)
+        {
+            string label = entry.root + "/" + entry.rel;
+            if (entry.root == "patch" && !patchReady)
+            {
+                failed.Add(label);
+                log("[SPRK-TABLES] table update " + label + ": no TableJit/LocalizationJit in " + patchDir + "; not written", true);
+                continue;
+            }
+            string baseDir = entry.root == "patch" ? patchDir : tablesDir;
+            string dest = Path.Combine(baseDir, entry.rel.Replace('/', Path.DirectorySeparatorChar));
+            bool exists = false;
+            try
+            {
+                var info = new FileInfo(dest);
+                exists = info.Exists;
+                if (exists && info.Length == entry.size && Sha256File(dest) == entry.sha)
+                {
+                    current++;
+                    continue;
+                }
+            }
+            catch (Exception e)
+            {
+                log("table update check " + label + ": " + e.Message, false);
+            }
+
+            setStatus?.Invoke("Đang cập nhật bảng dữ liệu…");
+            byte[] bytes = null;
+            string err = null;
+            string source = entry.root == "patch" ? "sprk/table-update/patch/" + entry.rel : "tables/" + entry.rel;
+            yield return ReadStreamingFile(source, (b, e) => { bytes = b; err = e; });
+            if (bytes == null || bytes.Length != entry.size || Sha256Hex(bytes) != entry.sha)
+            {
+                failed.Add(label);
+                log("[SPRK-TABLES] table update " + label + ": unreadable or corrupt in APK (" + (err ?? "size/hash") + "); not written", true);
+                continue;
+            }
+
+            if (exists)
+            {
+                try
+                {
+                    string backup = Path.Combine(backupDir, entry.root, entry.rel.Replace('/', Path.DirectorySeparatorChar));
+                    Directory.CreateDirectory(Path.GetDirectoryName(backup));
+                    File.Copy(dest, backup, true);
+                    backedUp++;
+                }
+                catch (Exception e)
+                {
+                    // Không có bản sao lưu thì không ghi đè.
+                    failed.Add(label);
+                    log("[SPRK-TABLES] table update " + label + ": backup failed (" + e.Message + "); not written", true);
+                    continue;
+                }
+            }
+
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                string tmp = dest + ".sprk-tmp";
+                File.WriteAllBytes(tmp, bytes);
+                if (File.Exists(dest))
+                {
+                    File.Delete(dest);
+                }
+                File.Move(tmp, dest);
+                written++;
+                log($"table update installed: {label} ({entry.size} bytes)", false);
+            }
+            catch (Exception e)
+            {
+                failed.Add(label);
+                log("[SPRK-TABLES] table update " + label + ": write failed (" + e.Message + ")", true);
+            }
+        }
+
+        if (failed.Count > 0)
+        {
+            log($"[SPRK-TABLES] table update v{apkVersion}: {failed.Count} file(s) failed ({string.Join(", ", failed)}); " +
+                $"device stays v{deviceVersion}, retried next launch. written={written} current={current} backups={backedUp} in {backupDir}", true);
+            yield break;
+        }
+        try
+        {
+            string tmpMarker = markerPath + ".tmp";
+            File.WriteAllText(tmpMarker, apkVersion + "\n", Encoding.UTF8);
+            if (File.Exists(markerPath))
+            {
+                File.Delete(markerPath);
+            }
+            File.Move(tmpMarker, markerPath);
+            log($"table update v{apkVersion} applied: written={written} current={current} backups={backedUp}" +
+                (backedUp > 0 ? " in " + backupDir : string.Empty), false);
+        }
+        catch (Exception e)
+        {
+            log("[SPRK-TABLES] table update: could not write " + markerPath + ": " + e.Message, true);
+        }
+        PruneTableBackups(Path.Combine(offlineRoot, TableBackupDirName), log);
+    }
+
+    /// <summary>Giữ lại <see cref="TableBackupsKept"/> thư mục sao lưu bảng mới nhất.</summary>
+    private static void PruneTableBackups(string root, Action<string, bool> log)
+    {
+        try
+        {
+            if (!Directory.Exists(root))
+            {
+                return;
+            }
+            // Tên thư mục kết thúc bằng thời điểm `yyyyMMdd-HHmmss`: sắp theo đó, mới nhất trước.
+            var old = new DirectoryInfo(root).GetDirectories()
+                .OrderByDescending(d => d.Name.Length >= 15 ? d.Name.Substring(d.Name.Length - 15) : string.Empty, StringComparer.Ordinal)
+                .Skip(TableBackupsKept)
+                .ToList();
+            foreach (var dir in old)
+            {
+                dir.Delete(true);
+                log("table backup pruned: " + dir.Name, false);
+            }
+        }
+        catch (Exception e)
+        {
+            log("table backup prune: " + e.Message, false);
         }
     }
 
