@@ -25,6 +25,20 @@ public static class SprkHeroInfoLayoutProbe
 			Screen.SetResolution(int.Parse(size[0]), int.Parse(size[1]), false);
 			return "resized to " + mode.Substring(7);
 		}
+		if (mode != null && mode.StartsWith("ring-look:"))
+		{
+			// "ring-look:<fill>,<r>,<g>,<b>,<a>" (0..1): tries an empty ring look live.
+			string[] v = mode.Substring(10).Split(',');
+			SprkHeroInfoLayout.EmptyIconFill = float.Parse(v[0], System.Globalization.CultureInfo.InvariantCulture);
+			if (v.Length >= 5)
+			{
+				SprkHeroInfoLayout.EmptyIconColor = new Color(float.Parse(v[1], System.Globalization.CultureInfo.InvariantCulture), float.Parse(v[2], System.Globalization.CultureInfo.InvariantCulture), float.Parse(v[3], System.Globalization.CultureInfo.InvariantCulture), float.Parse(v[4], System.Globalization.CultureInfo.InvariantCulture));
+			}
+			HeroList lookList = UnityEngine.Object.FindObjectOfType<HeroList>();
+			Check(lookList != null, "run show first");
+			SprkHeroInfoLayout.RefreshRing(lookList.Hero3DViewPanel);
+			return "ring look fill=" + SprkHeroInfoLayout.EmptyIconFill + " color=" + SprkHeroInfoLayout.EmptyIconColor;
+		}
 		if (mode == "slots" || mode == "slots-report")
 		{
 			// An empty Helmet slot exactly as Hero3DViewEquipImpl opens one, next to
@@ -43,7 +57,10 @@ public static class SprkHeroInfoLayoutProbe
 				probe.Open(null, EquipPartType.SecondGear, null);
 				return "helmet opened";
 			}
+			// The silhouette sprite's atlas is not loaded on the Login screen: load it
+			// (a frame after "slots", once the parts-type sub-component exists).
 			StringBuilder sb = new StringBuilder();
+			sb.Append(LoadSelectorAtlases(group.gameObject)).Append(" ringFrame=").Append(SprkHeroInfoLayout.FrameSource ?? "-").Append('\n');
 			foreach (string slot in new string[2] { "EquipIcon_SubGear", SprkHeroInfoLayout.RingSlotName })
 			{
 				sb.Append("== ").Append(slot).Append(' ').Append(Fmt(Box(group.Find(slot)))).Append('\n');
@@ -62,7 +79,8 @@ public static class SprkHeroInfoLayoutProbe
 						.Append(" col=").Append(ColorUtility.ToHtmlStringRGBA(w.color)).Append(" a=").Append(w.finalAlpha.ToString("0.00"));
 					if (w is UISprite sp)
 					{
-						sb.Append(" sprite=").Append(sp.spriteName).Append('@').Append(sp.atlas != null ? sp.atlas.name : "-");
+						sb.Append(" sprite=").Append(sp.spriteName).Append('@').Append(sp.atlas != null ? sp.atlas.name + "#" + sp.atlas.GetInstanceID() + " px=" + sp.atlas.pixelSize : "-")
+							.Append(" type=").Append(sp.type).Append(" fill=").Append(sp.centerType).Append(" size=").Append(sp.width).Append('x').Append(sp.height).Append(" scale=").Append(sp.transform.lossyScale.x.ToString("0.0000"));
 					}
 					if (w is UITexture tx)
 					{
@@ -283,6 +301,91 @@ public static class SprkHeroInfoLayoutProbe
 		Vector3 a = root.transform.InverseTransformPoint(corners[0]) - rc[0];
 		Vector3 b = root.transform.InverseTransformPoint(corners[2]) - rc[0];
 		return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+	}
+
+	/// <summary>Loads the atlases the sprite selectors under root name (as the game's
+	/// atlas assigners do after login) and gives their sprites the selected atlas.</summary>
+	private static string LoadSelectorAtlases(GameObject root)
+	{
+		StringBuilder log = new StringBuilder("atlases:");
+		foreach (NGame2.NUI.NAtlasAssignComponent.UISpriteSelectorAtlasAssigner assigner in root.GetComponentsInChildren<NGame2.NUI.NAtlasAssignComponent.UISpriteSelectorAtlasAssigner>(true))
+		{
+			NNguiExtension.UISpriteSelector selector = assigner.Target;
+			if (selector == null)
+			{
+				continue;
+			}
+			// Entries without a name share the selector's named atlas (HearGear).
+			string shared = null;
+			foreach (NGame2.NUI.NAtlasAssignComponent.UISpriteSelectorAtlasAssigner.AtlasSaveData save in assigner.SelectList)
+			{
+				if (!string.IsNullOrEmpty(save.AtlasName))
+				{
+					shared = save.AtlasName;
+				}
+			}
+			for (int i = 0; i < assigner.SelectList.Count && i < selector.SelectList.Count; i++)
+			{
+				string atlasName = string.IsNullOrEmpty(assigner.SelectList[i].AtlasName) ? shared : assigner.SelectList[i].AtlasName;
+				log.Append(' ').Append(assigner.SelectList[i].SpriteName).Append('@').Append(atlasName).Append(selector.SelectList[i].Atlas != null ? "(set)" : "");
+				if (selector.SelectList[i].Atlas == null && !string.IsNullOrEmpty(atlasName))
+				{
+					selector.SelectList[i].Atlas = LoadAtlas(atlasName, assigner.SelectList[i].SpriteName);
+				}
+			}
+			UISprite sprite = selector.GetTargetSprite();
+			if (sprite != null && sprite.atlas == null && !string.IsNullOrEmpty(sprite.spriteName))
+			{
+				string name = sprite.spriteName;
+				foreach (NNguiExtension.UISpriteSelector.SelectData data in selector.SelectList)
+				{
+					if (data.SpriteName == name && data.Atlas != null)
+					{
+						sprite.atlas = data.Atlas;
+						sprite.spriteName = name;
+						break;
+					}
+				}
+			}
+			log.Append(" -> ").Append(sprite != null ? sprite.spriteName + "@" + (sprite.atlas != null ? sprite.atlas.name : "-") : "no sprite");
+		}
+		return log.ToString();
+	}
+
+	private static readonly Dictionary<string, UIAtlas> loadedAtlases = new Dictionary<string, UIAtlas>();
+
+	private static UIAtlas LoadAtlas(string atlasName, string spriteName)
+	{
+		if (loadedAtlases.TryGetValue(atlasName, out UIAtlas cached))
+		{
+			return cached;
+		}
+		UIAtlas found = null;
+		foreach (UIAtlas a in Resources.FindObjectsOfTypeAll<UIAtlas>())
+		{
+			if (a != null && a.name == atlasName)
+			{
+				found = a;
+			}
+		}
+		if (found == null)
+		{
+			string path = System.IO.Path.Combine(Application.dataPath, "Documents/Patch/StandaloneWindows/Assetbundle/HighAndMidSpec/NguiAtlas_UI_Prefab_" + atlasName + ".unity3d");
+			AssetBundle bundle = System.IO.File.Exists(path) ? AssetBundle.LoadFromFile(path) : null;
+			if (bundle != null)
+			{
+				foreach (GameObject go in bundle.LoadAllAssets<GameObject>())
+				{
+					UIAtlas a = go.GetComponent<UIAtlas>();
+					if (a != null && (found == null || a.GetSprite(spriteName) != null))
+					{
+						found = a;
+					}
+				}
+			}
+		}
+		loadedAtlases[atlasName] = found;
+		return found;
 	}
 
 	private static UIWidget FindRoot(Transform t)

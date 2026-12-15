@@ -46,18 +46,24 @@ public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listen
 
 	/// <summary>The empty ring slot, built like the game's empty Helmet/Armor slots
 	/// (PartsTypeIconSubComponent): the Common_Slot frame and, in place of the grey
-	/// silhouette, the grey diamond ring picture (124x124) at the silhouette's size.</summary>
+	/// silhouette, the diamond ring silhouette (SprkRingEmpty.png: white, transparent
+	/// around it, cropped to the ring) drawn at the Helmet silhouette's size and grey.</summary>
 	private GameObject ringEmpty;
 
-	/// <summary>Sizes of an empty slot's frame and silhouette, as a part of the slot
+	/// <summary>Sizes of an empty slot's frame and silhouette area, as a part of the slot
 	/// widget (measured on the game's empty Helmet slot: Sprite_Slot, Sprite_Icon).</summary>
 	private const float EmptyFrameScale = 1.197f;
 
 	private const float EmptyIconScale = 1.111f;
 
-	/// <summary>The silhouettes are grey at 70 % over the frame; at half opacity the
-	/// picture's ring has their grey (about 104,107,109) and its background the frame's.</summary>
-	private const float EmptyIconAlpha = 0.5f;
+	/// <summary>The part of the silhouette area the Helmet silhouette's drawing fills:
+	/// at 1280x720 it is 59 of the 79 px frame, centred; the ring picture (cropped to
+	/// the ring) drawn at 0.81 of the area is as tall. Automation may change it.</summary>
+	internal static float EmptyIconFill = 0.81f;
+
+	/// <summary>The Helmet silhouette's grey (104,107,109), opaque over the frame's
+	/// inside (42,54,61), as measured on screen. Automation may change it.</summary>
+	internal static Color EmptyIconColor = new Color32(104, 107, 109, 255);
 
 	private static Texture2D ringEmptyPicture;
 
@@ -152,7 +158,6 @@ public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listen
 			UITexture icon = NGUITools.AddChild<UITexture>(ringEmpty);
 			icon.name = "Sprite_Icon";
 			icon.mainTexture = picture;
-			icon.color = new Color(1f, 1f, 1f, EmptyIconAlpha);
 		}
 		int depth = 0;
 		foreach (UIWidget w in ringIcon.GetComponentsInChildren<UIWidget>(includeInactive: false))
@@ -161,7 +166,7 @@ public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listen
 		}
 		// Square, at the sizes of the other empty slots in the column.
 		int frameSize = Mathf.RoundToInt(slot.width * EmptyFrameScale);
-		int iconSize = Mathf.RoundToInt(slot.width * EmptyIconScale);
+		int iconSize = Mathf.RoundToInt(slot.width * EmptyIconScale * EmptyIconFill);
 		UISprite slotFrame = ringEmpty.transform.Find("Sprite_Slot").GetComponent<UISprite>();
 		slotFrame.width = frameSize;
 		slotFrame.height = frameSize;
@@ -170,21 +175,33 @@ public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listen
 		slotIcon.width = iconSize;
 		slotIcon.height = iconSize;
 		slotIcon.depth = depth + 2;
+		slotIcon.color = EmptyIconColor;
 		ringEmpty.SetActive(true);
 		ringIcon.SetupPartsTypeIcon(EquipPartType.None);
 	}
 
-	/// <summary>The empty slot frame of the game (Common_Slot of the Common atlas),
-	/// copied from a loaded one so it is drawn the same way.</summary>
+	/// <summary>The empty slot frame of the game: the Sprite_Slot of the
+	/// PartsTypeIconSubComponent prefab the empty Helmet/Armor slots use, copied so
+	/// it is drawn the same way (another loaded Common_Slot may be drawn another way).</summary>
 	private static bool CopySlotFrame(UISprite frame)
 	{
-		UISprite model = null;
-		foreach (UISprite s in Resources.FindObjectsOfTypeAll<UISprite>())
+		UISprite model = PartsTypeSlotFrame();
+		FrameSource = (model != null) ? "prefab" : null;
+		if (model == null)
 		{
-			if (s != null && s.spriteName == "Common_Slot" && s.atlas != null)
+			// The prefab's atlas is assigned on its instances: an empty Helmet/Armor
+			// slot's frame then, else any loaded Common_Slot.
+			foreach (UISprite s in Resources.FindObjectsOfTypeAll<UISprite>())
 			{
-				model = s;
-				break;
+				if (s != null && s.spriteName == "Common_Slot" && s.atlas != null && (model == null || s.GetComponentInParent<NGame2.NUI.NComponent2.NItemIconSub.PartsTypeIconSubComponent>() != null))
+				{
+					model = s;
+					FrameSource = (s.GetComponentInParent<NGame2.NUI.NComponent2.NItemIconSub.PartsTypeIconSubComponent>() != null) ? "parts-type slot" : "Common_Slot";
+					if (FrameSource == "parts-type slot")
+					{
+						break;
+					}
+				}
 			}
 		}
 		if (model != null)
@@ -193,6 +210,8 @@ public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listen
 			frame.type = model.type;
 			frame.centerType = model.centerType;
 			frame.flip = model.flip;
+			frame.color = model.color;
+			frame.fillDirection = model.fillDirection;
 		}
 		else
 		{
@@ -212,6 +231,26 @@ public sealed class SprkHeroInfoLayout : MonoBehaviour, ItemIconComponent.Listen
 		}
 		frame.spriteName = "Common_Slot";
 		return true;
+	}
+
+	/// <summary>Automation only: where the empty ring frame's look was copied from.</summary>
+	internal static string FrameSource;
+
+	private static UISprite PartsTypeSlotFrame()
+	{
+		GameObject prefab = NGame2.NUI.NComponent2.NItemIconSub.PartsTypeIconSubComponent.PrefabAuto.Value?.LoadGo;
+		if (prefab == null)
+		{
+			return null;
+		}
+		foreach (UISprite s in prefab.GetComponentsInChildren<UISprite>(includeInactive: true))
+		{
+			if (s.name == "Sprite_Slot" && s.atlas != null)
+			{
+				return s;
+			}
+		}
+		return null;
 	}
 
 	private static Texture2D RingEmptyPicture()
