@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Text;
+using NGame2.NUI;
 using NGame2.NUI.NWindow;
 using NVespa;
 using NVespa.NNGUIExtension;
@@ -41,6 +42,64 @@ public sealed class SprkOfflineDataSettings : MonoBehaviour
 		component.window = view;
 		component.fontTemplate = view.EtcInfo.Label_GameVersionNum;
 		component.EnsureEntryButtons(view);
+		DisableAccountButtons(view);
+	}
+
+	/// <summary>Nút tài khoản bị khóa trên APK Offline (Prompt Fix Cài đặt).</summary>
+	public static readonly string[] LockedAccountButtons = new string[4] { "Button_Logout", "Button_DeleteAccount", "Button_SwitchAccount", "Button_ChangePassword" };
+
+	private static readonly Color LockedLabelColor = new Color(0.78f, 0.78f, 0.78f);
+
+	/// <summary>
+	/// APK Offline chỉ có một tài khoản trên máy: Đăng xuất / Xóa tài khoản / Đổi tài khoản /
+	/// Đổi mật khẩu bị khóa. Kiểu khóa của game: `UIHelper.EnableButton(..., grayscaleIfDisable)`
+	/// (tắt collider → bấm không có tác dụng, trạng thái Disabled) và xám toàn bộ nút
+	/// (nền + chữ). Gọi sau `ArrangeAccountButtons`, mỗi lần tab Khác được dựng lại.
+	/// </summary>
+	public static int DisableAccountButtons(GameOptionWindow view)
+	{
+		GameOptionWindow.GameOptionEtc etcInfo = view?.EtcInfo;
+		if (etcInfo == null || etcInfo.Button_Logout == null)
+		{
+			return 0;
+		}
+		Transform parent = etcInfo.Button_Logout.parent;
+		int locked = 0;
+		foreach (string name in LockedAccountButtons)
+		{
+			Transform button = name == "Button_Logout" ? etcInfo.Button_Logout : parent.Find(name);
+			if (button == null)
+			{
+				continue;
+			}
+			UIButton uiButton = button.GetComponent<UIButton>();
+			UIHelper.EnableButton(uiButton, enable: false, grayscaleIfDisable: true);
+			foreach (Collider c in button.GetComponentsInChildren<Collider>(includeInactive: true))
+			{
+				c.enabled = false;
+			}
+			foreach (UIWidget w in button.GetComponentsInChildren<UIWidget>(includeInactive: true))
+			{
+				w.SetGrayscaleRecursive(isGrayscale: true);
+				if (w is UILabel label)
+				{
+					label.color = LockedLabelColor;
+				}
+			}
+			locked++;
+		}
+		return locked;
+	}
+
+	/// <summary>Nút còn bấm được (collider bật, UIButton enabled).</summary>
+	public static bool IsClickable(Transform button)
+	{
+		if (button == null || !button.gameObject.activeInHierarchy)
+		{
+			return false;
+		}
+		UIButton uiButton = button.GetComponent<UIButton>();
+		return uiButton != null && uiButton.isEnabled;
 	}
 
 	private void EnsureEntryButtons(GameOptionWindow view)

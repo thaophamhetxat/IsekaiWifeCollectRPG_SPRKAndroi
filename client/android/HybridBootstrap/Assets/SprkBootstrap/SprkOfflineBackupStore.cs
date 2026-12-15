@@ -25,7 +25,9 @@ public interface ISprkSqliteOps
 ///
 /// Tên file: `kr-&lt;auto|manual|prerestore&gt;-&lt;yyyyMMdd-HHmmss&gt;-v&lt;apkVersion&gt;-m&lt;migration&gt;.db`.
 /// - Ghi tạm `*.partial`, `quick_check` đạt mới đổi tên thành tên chính thức; `*.partial` cũ dọn lúc boot.
-/// - Giữ 5 bản `auto`, 3 bản `prerestore`; bản `manual` không bao giờ tự xóa; DB gốc không bao giờ bị xóa.
+/// - Xoay vòng (Prompt Fix Cài đặt): giữ 1 bản `manual` mới nhất và 2 bản tự động mới nhất
+///   (`auto` + `prerestore` tính chung). Chỉ dọn SAU khi bản mới đã ghi xong; bản đang hẹn khôi phục
+///   không bao giờ bị dọn; DB gốc không bao giờ bị xóa.
 /// - Khôi phục theo kiểu đặt lịch: `restore-pending.json`, áp dụng ở lần boot sau trước khi server mở DB.
 /// </summary>
 public sealed class SprkOfflineBackupStore
@@ -34,8 +36,10 @@ public sealed class SprkOfflineBackupStore
     public const string KindAuto = "auto";
     public const string KindManual = "manual";
     public const string KindPreRestore = "prerestore";
-    public const int AutoKeep = 5;
-    public const int PreRestoreKeep = 3;
+    /// <summary>Số bản tự động giữ lại (`auto` và `prerestore` tính chung).</summary>
+    public const int AutoKeep = 2;
+    /// <summary>Số bản sao lưu tay giữ lại: bản mới ghi xong thay bản cũ.</summary>
+    public const int ManualKeep = 1;
 
     private const string PartialSuffix = ".partial";
     private const string PendingFileName = "restore-pending.json";
@@ -187,18 +191,40 @@ public sealed class SprkOfflineBackupStore
         }
     }
 
-    /// <summary>Giữ lại `keep` bản mới nhất của loại `kind`; chỉ áp dụng cho `auto` và `prerestore`.</summary>
-    public void Prune(string kind, int keep)
+    public static bool IsAutomatic(string kind) => kind == KindAuto || kind == KindPreRestore;
+
+    /// <summary>
+    /// Xoay vòng: giữ <see cref="ManualKeep"/> bản tay và <see cref="AutoKeep"/> bản tự động mới nhất,
+    /// xóa phần còn lại. Không bao giờ xóa bản đang hẹn khôi phục (`restore-pending.json`) hay
+    /// <paramref name="keepFile"/>. Trả số file đã xóa.
+    /// </summary>
+    public int PruneAll(string keepFile = null)
     {
-        if (kind == KindManual)
+        int removed = 0;
+        try
         {
-            return; // bản sao lưu tay không bao giờ tự xóa
+            string pending = PendingRestoreFile();
+            List<Entry> all = List();
+            var doomed = all.Where(e => e.Kind == KindManual).Skip(ManualKeep)
+                .Concat(all.Where(e => IsAutomatic(e.Kind)).Skip(AutoKeep))
+                .Where(e => e.FileName != pending && e.FileName != keepFile)
+                .ToList();
+            foreach (Entry e in doomed)
+            {
+                string path = Path.Combine(BackupDir, e.FileName);
+                DeleteWithSidecars(path);
+                if (!File.Exists(path))
+                {
+                    removed++;
+                    log("backup: rotated out " + e.FileName, false);
+                }
+            }
         }
-        foreach (Entry e in List().Where(x => x.Kind == kind).Skip(keep).ToList())
+        catch (Exception e)
         {
-            DeleteWithSidecars(Path.Combine(BackupDir, e.FileName));
-            log("backup: pruned old " + e.FileName, false);
+            log("backup: rotation failed (backups kept): " + e.Message, true);
         }
+        return removed;
     }
 
     // ------------------------------------------------------------------
@@ -314,7 +340,7 @@ public sealed class SprkOfflineBackupStore
         if (r.Ok)
         {
             File.WriteAllText(marker, apkVersion ?? string.Empty, new UTF8Encoding(false));
-            Prune(KindAuto, AutoKeep);
+            PruneAll();
             WriteEvent("Đã tự động sao lưu trước khi cập nhật: " + r.Entry.FileName);
         }
         else
@@ -420,8 +446,19 @@ public sealed class SprkOfflineBackupStore
         {
             return Result.Fail("không tạo được bản trước-khôi-phục (" + pre.Message + ")");
         }
-        Prune(KindPreRestore, PreRestoreKeep);
+        // Xoay vòng chỉ sau khi đã chép xong bản nguồn (không bao giờ xóa nguồn trước khi dùng).
+        try
+        {
+            return CopyRestore(name, source, target, pre);
+        }
+        finally
+        {
+            PruneAll(keepFile: name);
+        }
+    }
 
+    private Result CopyRestore(string name, string source, Entry target, Result pre)
+    {
         string tmp = RestoreTmpPath;
         try
         {

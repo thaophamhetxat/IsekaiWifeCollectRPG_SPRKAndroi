@@ -66,6 +66,7 @@ public class EventCalendarDayComponent : MonoBehaviour, InitOnCreate
 		SetSelected(selected: false);
 		SetDay(day);
 		SetupEventList();
+		SprkEventCalendar.AfterOpen(this);
 	}
 
 	void InitOnCreate.OnCreate()
@@ -106,6 +107,7 @@ public class EventCalendarDayComponent : MonoBehaviour, InitOnCreate
 			UIHelper.EnableGameObject(SpriteDayUnderbar1, enable: false);
 			UIHelper.EnableGameObject(SpriteDayUnderbar2, selected);
 		}
+		SprkEventCalendar.AfterSelected(this, selected);
 	}
 
 	public void SetDay(int day)

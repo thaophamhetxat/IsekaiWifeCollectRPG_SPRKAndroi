@@ -721,6 +721,21 @@ public sealed class SprkAutomation : MonoBehaviour
 				Write(reply);
 				return;
 			}
+			if (command.action == "event-calendar-probe" || command.action == "settings-fix-probe")
+			{
+				string calendarProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");
+				if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Login" || string.IsNullOrEmpty(calendarProfile) || !calendarProfile.StartsWith("settings-fix-"))
+				{
+					throw new InvalidOperationException("Settings fix fixtures require isolated Login and settings-fix profile");
+				}
+				string calendarResult = command.action == "settings-fix-probe"
+					? (string)Assembly.Load("SprkAccounts").GetType("SprkSettingsFixProbe").GetMethod("Run").Invoke(null, new object[1] { command.text })
+					: (string)Assembly.Load("SprkEventCalendar").GetType("SprkEventCalendarProbe").GetMethod("Run").Invoke(null, new object[1] { command.text });
+				reply = Snapshot(command.id);
+				reply.materials.Add(calendarResult);
+				Write(reply);
+				return;
+			}
 			if (command.action == "assistant-probe")
 			{
 				string assistantProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");

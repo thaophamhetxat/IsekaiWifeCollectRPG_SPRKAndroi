@@ -19,12 +19,14 @@ using UnityEngine;
 /// - Không mở DB trực tiếp: mọi thao tác đi qua bridge `AppDomain` "SPRK_OFFLINE_BACKUP_API" do
 ///   bootstrap APK cung cấp (sao lưu tay = `VACUUM INTO` trên pool ghi của server Rust).
 /// - Khôi phục chỉ đặt lịch; dữ liệu được thay ở lần mở game sau, sau khi tự sao lưu bản hiện tại.
+/// - Xoay vòng (Prompt Fix Cài đặt): kho chỉ giữ 1 bản tay + 2 bản tự động, nên cửa sổ hiện tối đa
+///   <see cref="MaxRows"/> dòng, không phân trang.
 /// </summary>
 public sealed class SprkOfflineBackupWindow : MonoBehaviour
 {
 	private const string ApiDomainKey = "SPRK_OFFLINE_BACKUP_API";
 	private const string Title = "Sao lưu dữ liệu";
-	private const int RowsPerPage = 6;
+	private const int MaxRows = 3;
 
 	private static readonly Color GoldTop = new Color(1f, 0.933f, 0.471f);     // #FFEE78
 	private static readonly Color GoldBottom = new Color(1f, 0.659f, 0f);      // #FFA800
@@ -46,11 +48,10 @@ public sealed class SprkOfflineBackupWindow : MonoBehaviour
 	private GameObject modalRoot;
 	private UILabel statusLabel;
 	private UILabel pendingLabel;
-	private UILabel pageLabel;
+	private UILabel countLabel;
 	private GameObject cancelPendingButton;
 	private readonly List<GameObject> rows = new List<GameObject>();
 	private List<BackupInfo> backups = new List<BackupInfo>();
-	private int page;
 	private bool closedByUser;
 	private bool busy;
 
@@ -99,7 +100,7 @@ public sealed class SprkOfflineBackupWindow : MonoBehaviour
 		}
 		closedByUser = false;
 		modalRoot.SetActive(value: true);
-		Refresh(resetPage: true);
+		Refresh();
 		string lastEvent = Call("event");
 		SetStatus(string.IsNullOrEmpty(lastEvent) || lastEvent.StartsWith("ERR|") ? "Chọn [Sao lưu ngay] để tạo bản sao lưu tay." : lastEvent);
 	}
@@ -108,17 +109,16 @@ public sealed class SprkOfflineBackupWindow : MonoBehaviour
 	// Dữ liệu
 	// ------------------------------------------------------------------
 
-	private void Refresh(bool resetPage)
+	private void Refresh()
 	{
 		backups = ParseList(Call("list"));
-		int pages = Mathf.Max(1, (backups.Count + RowsPerPage - 1) / RowsPerPage);
-		page = resetPage ? 0 : Mathf.Clamp(page, 0, pages - 1);
 		for (int i = 0; i < rows.Count; i++)
 		{
-			int index = page * RowsPerPage + i;
-			FillRow(rows[i], index < backups.Count ? backups[index] : null);
+			FillRow(rows[i], i < backups.Count ? backups[i] : null);
 		}
-		pageLabel.text = backups.Count == 0 ? "Chưa có bản sao lưu" : $"Trang {page + 1}/{pages} · {backups.Count} bản";
+		countLabel.text = backups.Count == 0
+			? "Chưa có bản sao lưu"
+			: "Giữ 1 bản tay + 2 bản tự động mới nhất";
 
 		string pending = Call("pending");
 		bool hasPending = !string.IsNullOrEmpty(pending) && !pending.StartsWith("ERR|");
@@ -155,7 +155,7 @@ public sealed class SprkOfflineBackupWindow : MonoBehaviour
 		{
 			case "auto": return "Tự động";
 			case "manual": return "Tay";
-			case "prerestore": return "Trước khôi phục";
+			case "prerestore": return "Tự động";
 			default: return kind;
 		}
 	}
@@ -197,7 +197,7 @@ public sealed class SprkOfflineBackupWindow : MonoBehaviour
 			long.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out long size);
 			DateTime.TryParseExact(p[3], "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime time);
 			string message = "Đã sao lưu dữ liệu lúc " + time.ToString("HH:mm:ss dd/MM/yyyy", CultureInfo.InvariantCulture) + "\nDung lượng: " + SizeText(size);
-			Refresh(resetPage: true);
+			Refresh();
 			SetStatus(message.Replace('\n', ' '));
 			ShowPopup(message, null);
 		}
@@ -216,7 +216,7 @@ public sealed class SprkOfflineBackupWindow : MonoBehaviour
 			return;
 		}
 		string message = "Thay toàn bộ dữ liệu hiện tại bằng bản sao lưu lúc " + Describe(backup) + "?\n"
-			+ "Dữ liệu hiện tại sẽ được tự sao lưu (Trước khôi phục) trước khi ghi đè.\n"
+			+ "Dữ liệu hiện tại sẽ được tự sao lưu (bản Tự động) trước khi ghi đè.\n"
 			+ "Việc khôi phục chỉ thực hiện khi mở lại game.";
 		ShowPopup(message, () => StageRestore(backup), confirm: true);
 	}
@@ -231,7 +231,7 @@ public sealed class SprkOfflineBackupWindow : MonoBehaviour
 			ShowPopup("Không hẹn được khôi phục.\n" + reason, null);
 			return;
 		}
-		Refresh(resetPage: false);
+		Refresh();
 		SetStatus("Đã hẹn khôi phục bản " + Describe(backup) + ".");
 		// Không chạy tiếp trên DB sắp thay: yêu cầu thoát hẳn game.
 		ShowPopup(
@@ -243,7 +243,7 @@ public sealed class SprkOfflineBackupWindow : MonoBehaviour
 	private void OnClickCancelPending()
 	{
 		Call("cancel");
-		Refresh(resetPage: false);
+		Refresh();
 		SetStatus("Đã hủy lịch khôi phục. Dữ liệu hiện tại giữ nguyên.");
 	}
 
@@ -251,24 +251,6 @@ public sealed class SprkOfflineBackupWindow : MonoBehaviour
 	{
 		// `OnApplicationQuit` → `stop_server` dừng server, checkpoint WAL và đóng DB.
 		Application.Quit();
-	}
-
-	private void OnClickPrev()
-	{
-		if (page > 0)
-		{
-			page--;
-			Refresh(resetPage: false);
-		}
-	}
-
-	private void OnClickNext()
-	{
-		if ((page + 1) * RowsPerPage < backups.Count)
-		{
-			page++;
-			Refresh(resetPage: false);
-		}
 	}
 
 	private void OnClickClose()
@@ -312,7 +294,7 @@ public sealed class SprkOfflineBackupWindow : MonoBehaviour
 		if (!closedByUser && modalRoot != null && window != null && window.gameObject.activeInHierarchy)
 		{
 			modalRoot.SetActive(value: true);
-			Refresh(resetPage: false);
+			Refresh();
 		}
 	}
 
@@ -368,33 +350,31 @@ public sealed class SprkOfflineBackupWindow : MonoBehaviour
 		shadeTex.depth = -2;
 		shade.AddComponent<BoxCollider>().size = new Vector3(4000f, 4000f, 1f);
 
-		AddKitSprite("Frame", modalRoot.transform, frameKit, 0f, 0f, 1180, 760, 0);
+		AddKitSprite("Frame", modalRoot.transform, frameKit, 0f, 0f, 1180, 560, 0);
 
-		UILabel title = AddLabel("Title", modalRoot.transform, Title.ToUpperInvariant(), 0f, 330f, 1000, 56, 40);
+		UILabel title = AddLabel("Title", modalRoot.transform, Title.ToUpperInvariant(), 0f, 230f, 1000, 56, 40);
 		StyleGold(title);
 
-		statusLabel = AddLabel("Status", modalRoot.transform, string.Empty, 0f, 272f, 1080, 52, 22);
+		statusLabel = AddLabel("Status", modalRoot.transform, string.Empty, 0f, 172f, 1080, 52, 22);
 		statusLabel.color = DimColor;
 		statusLabel.overflowMethod = UILabel.Overflow.ShrinkContent;
 
-		for (int i = 0; i < RowsPerPage; i++)
+		for (int i = 0; i < MaxRows; i++)
 		{
-			rows.Add(BuildRow(i, 196f - i * 78f));
+			rows.Add(BuildRow(i, 96f - i * 78f));
 		}
 
-		AddGameButton("BtnPrev", "◀", -470f, -262f, 0.42f, OnClickPrev);
-		pageLabel = AddLabel("Page", modalRoot.transform, string.Empty, -300f, -262f, 260, 40, 22);
-		pageLabel.color = DimColor;
-		AddGameButton("BtnNext", "▶", -130f, -262f, 0.42f, OnClickNext);
+		countLabel = AddLabel("Count", modalRoot.transform, string.Empty, -300f, -162f, 460, 40, 22);
+		countLabel.color = DimColor;
 
-		pendingLabel = AddLabel("Pending", modalRoot.transform, string.Empty, 170f, -262f, 560, 56, 20);
+		pendingLabel = AddLabel("Pending", modalRoot.transform, string.Empty, 170f, -162f, 560, 56, 20);
 		pendingLabel.color = GoldTop;
 		pendingLabel.alignment = NGUIText.Alignment.Left;
 		pendingLabel.overflowMethod = UILabel.Overflow.ShrinkContent;
 
-		AddGameButton("BtnBackupNow", "Sao lưu ngay", -200f, -334f, 0.8f, OnClickBackup);
-		cancelPendingButton = AddGameButton("BtnCancelPending", "Hủy hẹn khôi phục", 120f, -334f, 0.8f, OnClickCancelPending).gameObject;
-		AddGameButton("BtnClose", "Đóng", 420f, -334f, 0.6f, OnClickClose);
+		AddGameButton("BtnBackupNow", "Sao lưu ngay", -200f, -234f, 0.8f, OnClickBackup);
+		cancelPendingButton = AddGameButton("BtnCancelPending", "Hủy hẹn khôi phục", 120f, -234f, 0.8f, OnClickCancelPending).gameObject;
+		AddGameButton("BtnClose", "Đóng", 420f, -234f, 0.6f, OnClickClose);
 	}
 
 	private GameObject BuildRow(int index, float y)
@@ -421,7 +401,7 @@ public sealed class SprkOfflineBackupWindow : MonoBehaviour
 		}
 		Transform t = row.transform;
 		t.Find("Time").GetComponent<UILabel>().text = b.Time.ToString("HH:mm:ss  dd/MM/yyyy", CultureInfo.InvariantCulture);
-		t.Find("Meta").GetComponent<UILabel>().text = "APK " + b.ApkVersion + " · DB m" + b.Migration;
+		t.Find("Meta").GetComponent<UILabel>().text = "APK " + b.ApkVersion + " · DB m" + b.Migration + (b.Kind == "prerestore" ? " · trước khôi phục" : string.Empty);
 		UILabel kind = t.Find("Kind").GetComponent<UILabel>();
 		kind.text = KindText(b.Kind);
 		kind.color = b.Kind == "manual" ? GoldTop : BodyColor;

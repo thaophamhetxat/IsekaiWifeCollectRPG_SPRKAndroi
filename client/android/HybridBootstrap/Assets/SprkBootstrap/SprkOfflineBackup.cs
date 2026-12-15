@@ -45,6 +45,8 @@ public static class SprkOfflineBackup
                 setStatus?.Invoke("Đang kiểm tra sao lưu dữ liệu…");
                 store.RunAutoIfNeeded(Application.version, freshTemplate);
             }
+            // Xoay vòng 1 tay + 2 tự động, kể cả các bản thừa từ phiên bản trước.
+            store.PruneAll();
         }
         catch (Exception e)
         {
@@ -95,6 +97,8 @@ public static class SprkOfflineBackup
                         logSink?.Invoke("backup: manual backup failed: " + r.Message, true);
                         return "ERR|" + r.Message;
                     }
+                    // Bản tay mới đã ghi xong và qua quick_check: giờ mới thay bản tay cũ.
+                    store.PruneAll();
                     store.WriteEvent("Đã sao lưu tay: " + r.Entry.FileName);
                     return "OK|" + r.Entry.FileName + "|" + r.Entry.Size.ToString(CultureInfo.InvariantCulture)
                         + "|" + r.Entry.Time.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);

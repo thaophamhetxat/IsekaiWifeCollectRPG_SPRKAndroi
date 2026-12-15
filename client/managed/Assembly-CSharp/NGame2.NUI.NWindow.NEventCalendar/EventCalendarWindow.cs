@@ -218,6 +218,7 @@ public class EventCalendarWindow : BaseWindow
 			eventCalendarDayComponent.SetSelected(selected: true);
 			CalendarDayGrid.ScrollTo(eventCalendarDayComponent, 0f, 0f);
 		}
+		SprkEventCalendar.AfterSetupCalendar(CalendarDayGrid, eventCalendarDayComponent);
 		SetMoveMonthButton(_year, _month);
 	}
 

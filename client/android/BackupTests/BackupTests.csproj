@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Checks the offline backup rotation (SprkOfflineBackupStore.cs, shared with the APK) without Unity.
+       Run from the repository root: dotnet run, project client/android/BackupTests -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../HybridBootstrap/Assets/SprkBootstrap/SprkOfflineBackupStore.cs" Link="SprkOfflineBackupStore.cs" />
+  </ItemGroup>
+</Project>
