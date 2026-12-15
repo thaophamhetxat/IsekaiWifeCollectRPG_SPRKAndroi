@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "server/tables/BotDialogues.json"
 TRAITS = ["diligent", "lazy", "pvp_lover", "guild_lover", "collector", "hothead", "friendly", "gear_lover",
           "enhancer", "trash_talker", "world_boss_lover", "tower_climber", "map_farmer"]
-PLACEHOLDERS = {"player", "guild", "boss", "rank", "item", "stat", "floor", "stage", "hero", "gold"}
+PLACEHOLDERS = {"player", "guild", "boss", "rank", "item", "stat", "floor", "stage", "hero", "gold", "mode"}
 FORBIDDEN = re.compile(r"\b(online|offline|bot|server|máy chủ)\b|\bAI\b", re.I)
 # "ai" is also a Vietnamese word ("có ai không"): only the capitals AI are banned.
 
@@ -218,6 +218,51 @@ MAIL = {
     ],
 }
 
+# Mails after a memorable match against the player (Arena or Solo). `player_won`:
+# the bot lost; `bot_won`: the bot won. Lines name the real result.
+REMATCH = {
+    "player_won": {
+        "titles": ["Trận {mode} vừa rồi", "{nick} muốn đấu lại", "Hẹn {player} một trận nữa", "Thua rồi, nhưng chưa xong đâu"],
+        "bodies": {
+            "common": [
+                "{player} ơi, {nick} vừa thua bạn ở {mode}. {hero} của bạn đánh hay thật, hẹn trận sau mình gỡ lại nhé.",
+                "Mình là {nick}. Trận {mode} vừa rồi {player} thắng, mình ghi nhớ rồi. Lần sau {hero} chưa chắc đã dễ như vậy đâu.",
+                "Thua {player} một trận ở {mode}, mình đang nghĩ cách đấu lại. Hẹn gặp lại nhé!",
+            ],
+            "traits": {
+                "friendly": ["{player} giỏi quá, {nick} xin chúc mừng trận thắng ở {mode}! {hero} của bạn mạnh thật, lần sau đấu tiếp nhé.",
+                             "Chúc mừng {player} thắng {nick} ở {mode}! Mình học được nhiều lắm, hẹn bạn một trận nữa."],
+                "hothead": ["{player}, trận {mode} vừa rồi mình lỡ thua, nhưng đừng mừng sớm! {nick} sẽ đòi lại ngay lần sau.",
+                            "Thua một trận chưa là gì, {player}. {nick} thách bạn đấu lại ở {mode}, lần này mình không nhường {hero} đâu!"],
+                "trash_talker": ["{player} may mắn thôi, thắng {nick} một trận ở {mode} mà đã vội vui à? Hẹn trận sau mình cho {hero} biết tay.",
+                                 "Hứ, {nick} chỉ lỡ chân ở {mode} thôi nhé {player}. Đấu lại đi, mình sẽ gỡ cho bằng được!"],
+                "pvp_lover": ["{player} ơi, trận {mode} vừa rồi hay lắm, {nick} mê quá. Đấu lại ngay khi bạn rảnh nhé!",
+                              "Thua {player} ở {mode} mà {nick} lại thấy vui, vì {hero} của bạn đánh quá hay. Mình rút kinh nghiệm rồi, đấu lại thôi!"],
+            },
+        },
+    },
+    "bot_won": {
+        "titles": ["Trận {mode} hôm nay", "{nick} chào {player}", "Một trận đáng nhớ", "Gỡ lại được rồi nhé"],
+        "bodies": {
+            "common": [
+                "Chào {player}, {nick} đây. Trận {mode} vừa rồi mình thắng sát nút, cảm ơn bạn đã đấu cùng. {hero} của bạn rất đáng gờm!",
+                "{player} ơi, mình thắng bạn một trận ở {mode}, nhưng {hero} của bạn khiến mình toát mồ hôi đấy. Hẹn trận sau!",
+                "Mình là {nick}, vừa thắng {player} ở {mode}. Đấu vui lắm, hẹn gặp lại!",
+            ],
+            "traits": {
+                "friendly": ["Cảm ơn {player} đã đấu một trận hay ở {mode}! {nick} may mắn thắng thôi, lần sau chưa biết ai hơn ai đâu.",
+                             "{player} ơi, trận {mode} vừa rồi {nick} thắng nhưng bạn đánh rất đẹp. Mình mời bạn đấu tiếp nhé!"],
+                "hothead": ["{player}, trận {mode} vừa rồi {nick} thắng rồi nhé! Muốn đòi lại thì cứ đến, mình luôn sẵn sàng.",
+                            "Thắng {player} một trận ở {mode} thấy sướng thật. {nick} thách bạn đấu lại bất cứ lúc nào!"],
+                "trash_talker": ["{player} này, {nick} vừa thắng bạn ở {mode} đấy. {hero} mạnh thì mạnh, nhưng vẫn chưa đủ đâu nhé!",
+                                 "Hehe, {nick} thắng {player} ở {mode} rồi nha. Muốn gỡ thì luyện thêm đi!"],
+                "pvp_lover": ["{player} ơi, trận {mode} vừa rồi {nick} thắng, nhưng mình học được nhiều từ {hero} của bạn. Đấu thêm trận nữa nhé!",
+                              "{nick} thắng {player} ở {mode} và thấy rất đã. Hẹn bạn một trận nữa thật sớm!"],
+            },
+        },
+    },
+}
+
 # A phrase ending per voice_style, added to a line that does not end in ! or ?
 ENDINGS = {
     "vui_ve": [" nhé!", " nha!", " hihi."],
@@ -246,6 +291,12 @@ def validate(data):
             assert block["lost"]["common"] and set(block["lost"].get("traits", {})) <= set(TRAITS)
             texts += list(lines_of(block["lost"]))
     texts += data["Mail"]["titles"] + data["Mail"]["bodies"]
+    for side in data["Rematch"].values():
+        assert len(side["titles"]) >= 3 and side["bodies"]["common"]
+        assert set(side["bodies"]["traits"]) <= set(TRAITS)
+        texts += side["titles"] + list(lines_of(side["bodies"]))
+        # A mail names the player and the real mode of the match.
+        assert all("{player}" in t and "{mode}" in t for t in lines_of(side["bodies"])), side
     for t in texts:
         assert len(t) < 200, t
         assert not (re.search(r"\b(online|offline|bot|server|máy chủ)\b", t, re.I) or re.search(r"\bAI\b", t)), t
@@ -262,7 +313,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    data = {"Situations": SITUATIONS, "Mail": MAIL, "Endings": ENDINGS}
+    data = {"Situations": SITUATIONS, "Mail": MAIL, "Rematch": REMATCH, "Endings": ENDINGS}
     count = validate(data)
     body = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
     if args.check:

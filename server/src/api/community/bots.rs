@@ -13,7 +13,7 @@
 //! `daily` runs once when the server starts and again whenever the UTC day
 //! changes. A bot catches up at most `MAX_CATCH_UP_DAYS` of PvP at once.
 use super::*;
-use super::{bot_events, bot_gear, bot_guilds, bot_life};
+use super::{bot_events, bot_gear, bot_guilds, bot_life, bot_mind};
 
 const MAX_CATCH_UP_DAYS: i64 = 7;
 const PVP_ROUNDS_PER_DAY: usize = 3;
@@ -27,17 +27,18 @@ const NICK_TAIL: [&str; 16] = ["blade", "frost", "wind", "fang", "storm", "light
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Tier { Weak, Medium, Strong, Elite }
 impl Tier {
-    fn parse(v: &str) -> Tier {
+    pub(super) fn parse(v: &str) -> Tier {
         match v { "medium" => Tier::Medium, "strong" => Tier::Strong, "elite" => Tier::Elite, _ => Tier::Weak }
     }
     fn pool(self) -> usize { match self { Tier::Weak => 12, Tier::Medium => 13, Tier::Strong => 14, Tier::Elite => 16 } }
     /// Highest Hero level: relative to the player's best Hero.
-    fn level_cap(self, player: i64) -> i64 {
+    pub(super) fn level_cap(self, player: i64) -> i64 {
         match self {
             Tier::Weak => player - 8,
             Tier::Medium => player,
             Tier::Strong => player + 4,
-            Tier::Elite => (player + 15).max(70),
+            // Early game the elite is not out of reach: 1.5x the player, up to 70.
+            Tier::Elite => (player + 15).max((player * 3 / 2).min(70)),
         }.clamp(1, MAX_LEVEL)
     }
     /// Levels gained per day until the cap (a new bot starts 6 below it).
@@ -83,7 +84,7 @@ impl Rng {
     }
     pub(super) fn below(&mut self, n: usize) -> usize { if n == 0 { 0 } else { (self.next() % n as u64) as usize } }
     pub(super) fn unit(&mut self) -> f64 { (self.next() >> 11) as f64 / (1u64 << 53) as f64 }
-    fn shuffle<T>(&mut self, v: &mut [T]) {
+    pub(super) fn shuffle<T>(&mut self, v: &mut [T]) {
         for i in (1..v.len()).rev() { let j = self.below(i + 1); v.swap(i, j); }
     }
 }
@@ -205,6 +206,14 @@ async fn tick(s: &AppState) -> Result<()> {
 /// Run `daily` at start and whenever the UTC day changes, then `tick` (an
 /// hourly check).
 pub(crate) fn spawn(s: AppState) {
+    // A bot that lost to the player answers with a new team within a minute.
+    let quick = s.clone();
+    tokio::spawn(async move {
+        loop {
+            tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+            if let Err(e) = bot_mind::refresh(&quick).await { tracing::warn!(error = %e, "SPRK bots: new team after a defeat failed"); }
+        }
+    });
     tokio::spawn(async move {
         let mut done = -1;
         loop {
@@ -275,15 +284,21 @@ async fn dress(db: &mut DbConn, s: &AppState, catalog: &Catalog, bot: &Bot, hero
 async fn grow(db: &mut DbConn, s: &AppState, catalog: &Catalog, bot: &Bot, player_level: i64, player_team: i64, day: i64) -> Result<()> {
     let age = (day - bot.born).max(0);
     let cap = bot.tier.level_cap(player_level);
+    let trait_ = bot_mind::trait_for(bot);
+    // Personality sets the pace; a bot that fell behind catches up, one far
+    // ahead of the player slows down (see bot_mind::adjusted_pace).
+    let best: Option<i64> = crate::db::query_scalar("SELECT MAX(level) FROM heroes WHERE account_id=$1").bind(bot.account).fetch_one(&mut *db).await?;
+    let pace = bot_mind::adjusted_pace(bot.tier, trait_, best.unwrap_or(0), player_level);
+    let transcend_cap = bot_mind::transcend_limit(player_level);
     let mut rng = Rng::new(bot.account, day, 0x6E0);
     for &hero in &bot.pool {
         let start = n(s.tables.hero_shop.heroes.get(&(hero as i32)).ok_or_else(|| rule("HeroDataNotFound"))?, "StartHeroStar");
         let star = bot.tier.star(age).max(start);
-        let transcend = if star == 5 { bot.tier.transcend(age) } else { 0 };
-        let level = (cap - 6 + age * bot.tier.growth() - (hero % 3)).clamp(1, cap);
+        let transcend = if star == 5 { bot.tier.transcend(age).min(transcend_cap.max(1)) } else { 0 };
+        let level = bot_mind::target_level(cap, bot.tier.growth(), age, pace, hero);
         crate::db::query("UPDATE heroes SET level=MAX(level,$1),star=MAX(star,$2),transcend=CASE WHEN MAX(star,$3)=5 THEN MAX(transcend,$4) ELSE transcend END WHERE account_id=$5 AND hero_index=$6")
             .bind(level).bind(star).bind(star).bind(transcend).bind(bot.account).bind(hero).execute(&mut *db).await?;
-        if rng.unit() < 0.15 { dress(db, s, catalog, bot, hero, &mut rng).await?; }
+        if rng.unit() < bot_mind::costume_rate(trait_) { dress(db, s, catalog, bot, hero, &mut rng).await?; }
     }
     let lead: Option<(i64, i64)> = crate::db::query_as("SELECT hero_index,star FROM heroes WHERE account_id=$1 ORDER BY level DESC,star DESC,hero_index LIMIT 1")
         .bind(bot.account).fetch_optional(&mut *db).await?;
@@ -321,11 +336,24 @@ pub(super) async fn new_costume(db: &mut DbConn, s: &AppState, bot: &Bot, rng: &
 /// The day's teams: Victory and Honor formations and Guild Arena decks are
 /// drawn from the bot's pool, so they change every day.
 pub(super) async fn rotate(db: &mut DbConn, s: &AppState, bot: &Bot, day: i64) -> Result<()> {
-    let mut rng = Rng::new(bot.account, day, 0x7EA);
+    // The bot's own memory of the player may add a counter to the standard
+    // team; a new revision (after a defeat) draws the order again.
+    let (rev, counter) = bot_mind::plan(db, bot, day).await?;
+    let mut rng = Rng::new(bot.account, day, 0x7EA ^ rev.wrapping_mul(0x2545_F491));
     let mut order = bot.pool.clone();
     rng.shuffle(&mut order);
-    let victory: Vec<i64> = order.iter().take(4).copied().collect();
-    let honor: Vec<i64> = order.iter().skip(4).take(4).copied().collect();
+    // Standard teams (front line, healer, two damage dealers), one after the
+    // other from what is left of the pool; the first two take the counter.
+    let mut left = order.clone();
+    let mut teams: Vec<Vec<i64>> = vec![];
+    for i in 0..3 {
+        if left.len() < 4 { break; }
+        let team = bot_mind::standard_team(&left, if i < 2 { counter.as_ref() } else { None });
+        left.retain(|h| !team.contains(h));
+        teams.push(team);
+    }
+    let victory: Vec<i64> = teams.first().cloned().unwrap_or_default();
+    let honor: Vec<i64> = teams.get(1).cloned().unwrap_or_default();
     arena::bot_register(db, s, bot.account, 0, &victory, &victory).await?;
     if bot.pool.len() >= constant(s, "MatchingBanPickHeroCountMin", 12) as usize {
         arena::bot_register(db, s, bot.account, 1, &bot.pool, &honor).await?;
@@ -333,7 +361,7 @@ pub(super) async fn rotate(db: &mut DbConn, s: &AppState, bot: &Bot, day: i64) -
     if guild::membership(db, bot.account).await.is_ok() {
         let mut fields = HashMap::new();
         fields.insert("SeasonIndex".to_owned(), "0".to_owned());
-        for (i, team) in order.chunks(4).take(3).enumerate() {
+        for (i, team) in teams.iter().enumerate() {
             fields.insert(format!("HeroIndices{}", i + 1), json!(team).to_string());
         }
         // Decks are fixed once the guild is paired for the season.

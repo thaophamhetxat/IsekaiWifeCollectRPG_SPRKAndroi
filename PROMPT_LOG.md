@@ -35,3 +35,19 @@ không ghi ở đây; xem `git log`.
 - Probe màn Login (`home-probe` "vietnamese" + "menu"): 9 nút đúng sprite, chữ dài nhất
   "Danh sách bạn đời" 239/300 ở cỡ 28 không co.
 - APK `sprk-shopbtn-20261215-1518.apk` (Drive).
+
+## 2026-12-15 — Bot thông minh Bước 2+3 (bộ nhớ, thư, khắc chế, tăng trưởng)
+
+- Module mới `server/src/api/community/bot_mind.rs` (+ `bot_mind_tests.rs`): bot nhớ từng trận
+  với người chơi (`extension_state` kind `bot_memory`, idx = người chơi) sau Đấu trường
+  (`arena.rs complete_match`) và Solo (`solo.rs`).
+- Thư bot: tối đa 2 thư/ngày cho mỗi người chơi, mỗi bot ≤ 1 thư/2 ngày, hết hạn 7 ngày, không
+  quà, dừng khi có ≥ 4 thư bot chưa đọc. Lời thoại mục Rematch mới trong `BotDialogues.json`
+  (sinh bằng `server/scripts/bots/build_bot_dialogues.py`).
+- Khắc chế: bot mạnh/elite hoặc tính cách pvp_lover/hothead/trash_talker có thể đổi đội/tướng
+  khắc chế người chơi (Solo: tướng ≥ 85% sức mạnh tướng mạnh nhất của bot). Dữ liệu lớp/hệ tướng
+  `server/tables/HeroMeta.json` sinh từ BattleHero bằng `server/scripts/bots/build_hero_meta.py`.
+- Tăng trưởng theo tính cách, đuổi kịp người chơi, có phanh; trần Elite (p+15).max(min(1.5p,70));
+  `bots.rs` xoay đội chuẩn + đội khắc chế, vòng làm mới 60 s; `bot_life.rs` mở vài hàm cho
+  bot_mind.
+- Test: 50 test bot (`cargo test bot_`) đạt. Nghiệm thu trên điện thoại đạt.

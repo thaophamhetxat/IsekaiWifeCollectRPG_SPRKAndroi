@@ -315,7 +315,16 @@ pub(crate) async fn start_for(s: &AppState, a: i64, hero: i64, roll: u32, near: 
     crate::postgres::lock_account(&mut *tx, a).await?;
     let gear = bot_gear::Gear::load(s);
     let Some(mine) = hero_power(&mut tx, &gear, a, hero).await? else { return Err(rule("HeroDataNotFound")) };
-    let Some((bot, bot_hero, tier)) = pick(&mut tx, s, mine, roll, near).await? else { return Err(rule("SoloNoOpponent")) };
+    let Some((bot, mut bot_hero, tier)) = pick(&mut tx, s, mine, roll, near).await? else { return Err(rule("SoloNoOpponent")) };
+    // The bot may field a counter to the player's Hero (it remembers losing)
+    // or one of its favourite classes, never one much weaker than its best.
+    if let Some(best) = hero_power(&mut tx, &gear, bot, bot_hero).await? {
+        for hero in super::bot_mind::solo_choices(&mut tx, bot, a, hero, roll.rotate_left(7)).await? {
+            if let Some(p) = hero_power(&mut tx, &gear, bot, hero).await? {
+                if p >= best * 0.85 && hero != bot_hero { bot_hero = hero; break; }
+            }
+        }
+    }
     let mut npc = arena::account(&mut tx, bot, &[bot_hero], true).await?;
     let battle = arena::battle_info(&mut tx, s, bot).await?;
     npc["TierIndex"] = battle["TierIndex"].clone();
@@ -390,8 +399,10 @@ pub(crate) async fn result_for(s: &AppState, a: i64, uid: i64, win: bool, day: i
     if win { state["Wins"] = json!(n(&state, "Wins") + 1); } else { state["Losses"] = json!(n(&state, "Losses") + 1); }
     state["Streak"] = json!(if win { n(&state, "Streak") + 1 } else { 0 });
     state["Last"] = json!({"MatchUid": uid, "Win": win, "Gold": gold, "Points": points, "Opponent": state["Pending"]["Opponent"].clone()});
+    let (rival, fielded) = (state["Pending"]["Opponent"].as_i64().unwrap_or(0), n(&state["Pending"], "Hero"));
     state["Pending"] = Value::Null;
     crate::api::extensions::put(&mut tx, a, KIND, 0, &state).await?;
+    if rival > 0 { super::bot_mind::after_match_quiet(&mut tx, s, a, rival, super::bot_mind::Mode::Solo, win, &[fielded]).await; }
     let balance: i64 = crate::db::query_scalar("SELECT gold FROM user_info WHERE account_id=$1").bind(a).fetch_one(&mut *tx).await?;
     let mut out = standing(&mut tx, s, a, &state, 10, day).await?;
     tx.commit().await?;

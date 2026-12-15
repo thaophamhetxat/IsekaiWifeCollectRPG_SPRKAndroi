@@ -35,7 +35,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 const PROFILES: &str = include_str!("../../../tables/BotProfiles.json");
-const DIALOGUES: &str = include_str!("../../../tables/BotDialogues.json");
+pub(super) const DIALOGUES: &str = include_str!("../../../tables/BotDialogues.json");
 const NAMES: &str = include_str!("../../../tables/BotNames.json");
 
 const VN_OFFSET: i64 = 7 * 3600;
@@ -64,7 +64,7 @@ impl Trait {
             _ => return None,
         })
     }
-    fn key(self) -> &'static str {
+    pub(super) fn key(self) -> &'static str {
         match self {
             Trait::Diligent => "diligent", Trait::Lazy => "lazy", Trait::PvpLover => "pvp_lover", Trait::GuildLover => "guild_lover",
             Trait::Collector => "collector", Trait::Hothead => "hothead", Trait::Friendly => "friendly", Trait::GearLover => "gear_lover",
@@ -199,7 +199,7 @@ pub(super) async fn gear_news(db: &mut DbConn, bot: &Bot, worn: &[bot_gear::Worn
 
 // ---- lines -------------------------------------------------------------
 
-type Vars = Vec<(&'static str, String)>;
+pub(super) type Vars = Vec<(&'static str, String)>;
 struct Speech { situation: &'static str, lost: bool, vars: Vars }
 /// An action that was really done; `speech` when it is worth telling.
 struct Done { speech: Option<Speech> }
@@ -212,7 +212,7 @@ impl Done {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Line { pub(super) guild: i64, pub(super) sender: i64, pub(super) text: String, pub(super) at: i64 }
 
-fn fill(template: &str, vars: &Vars) -> Option<String> {
+pub(super) fn fill(template: &str, vars: &Vars) -> Option<String> {
     let mut out = template.to_owned();
     for (k, v) in vars { out = out.replace(&format!("{{{k}}}"), v); }
     (!out.contains('{')).then_some(out)
@@ -262,7 +262,7 @@ fn thousands(v: i64) -> String {
 }
 
 fn item_name(life: &Life, item: i64) -> String { life.names.items.get(&item).cloned().unwrap_or_else(|| "trang bị mới".to_owned()) }
-fn hero_name(life: &Life, hero: i64) -> String { life.names.heroes.get(&hero).cloned().unwrap_or_else(|| "anh hùng".to_owned()) }
+pub(super) fn hero_name(life: &Life, hero: i64) -> String { life.names.heroes.get(&hero).cloned().unwrap_or_else(|| "anh hùng".to_owned()) }
 fn stage_name(life: &Life, chapter: i64, dungeon: i64) -> String {
     match life.names.chapters.get(&chapter) {
         Some(name) => format!("{name} {chapter}-{dungeon}"),

@@ -996,6 +996,11 @@ async fn complete_match(db:&mut DbConn,s:&AppState,a:i64,r:&Request,trusted:bool
             &[mine,data["Wait"]["MatchedNpcInfo"].clone()],
             &[a],win==1,int(r,"PlayTime")?.saturating_mul(1000),r.text("BattleLogs")).await?;
     }
+    // A bot remembers the match (and may answer it with a mail and a new team).
+    if let Some(bot) = data["Opponent"].as_i64().filter(|b| *b != a) {
+        let team: Vec<i64> = if data["OfflineHonorDeck"].is_array() { serde_json::from_value(data["OfflineHonorDeck"].clone()).unwrap_or_default() } else { heroes.clone() };
+        super::bot_mind::after_match_quiet(db, s, a, bot, super::bot_mind::Mode::Arena(kind), win == 1, &team).await;
+    }
     // Offline Honor fought with four Heroes of the registered collection:
     // keep those four as the run's formation (rankings, defense).
     if data["OfflineHonorDeck"].is_array() {
