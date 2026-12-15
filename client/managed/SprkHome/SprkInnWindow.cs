@@ -7,6 +7,7 @@ using NGame2.NAccount;
 using NGame2.NUI;
 using NGame2.NUI.NAtlasAssignComponent;
 using NGame2.NUI.NComponent2;
+using NGame2.NUI.NComponent2.NPayShop;
 using NGame2.NUI.NManager;
 using NGame2.NUI.NWindow;
 using NGameAsset.NSound;
@@ -54,10 +55,20 @@ public abstract class SprkInnWindow : HeroRecruitView, IUserObserver<UserManager
 		public UISprite FriendshipBar;
 	}
 
-	/// <summary>A menu button that is not the current one.</summary>
-	protected static readonly Color Dim = new Color(0.5f, 0.52f, 0.6f);
-
 	private const string InnPrefab = "Resources/Prefab2/Window/FullScene/HeroInnView";
+
+	/// <summary>The Shop's (PayShop) category button, the left column's model.</summary>
+	private const string MenuPrefab = "Resources/Prefab2/Component/PayShop2/PayShopCategoryComponent";
+
+	/// <summary>The left column's button: frame, text box, and how far above the
+	/// window's other objects (depth 16-19) its pictures are drawn.</summary>
+	internal const int MenuWidth = 440;
+
+	internal const int MenuHeight = 92;
+
+	internal const int MenuTextWidth = 300;
+
+	private const int MenuDepth = 20;
 
 	[NonSerialized]
 	private UILabel gold;
@@ -221,6 +232,93 @@ public abstract class SprkInnWindow : HeroRecruitView, IUserObserver<UserManager
 		return button;
 	}
 
+	/// <summary>
+	/// A left-column button in the Shop's style: a copy of the Shop's category
+	/// button, brown, or blue while selected (<see cref="Select"/>), with its text
+	/// in the Shop's font and colours, without the icon and the ribbon. Its own
+	/// behaviour and opening animation go, so it shows at once, fully opaque.
+	/// </summary>
+	protected internal static UIButton MenuButton(Transform parent, string name, string text, float x, float y, EventDelegate.Callback action)
+	{
+		GameObject go = Instantiate(VespaResource.Load<GameObject>(MenuPrefab), parent, worldPositionStays: false);
+		go.name = name;
+		foreach (OpenAnimationClass animation in go.GetComponentsInChildren<OpenAnimationClass>(includeInactive: true))
+		{
+			DestroyImmediate(animation);
+		}
+		foreach (PayShopCategoryComponent category in go.GetComponentsInChildren<PayShopCategoryComponent>(includeInactive: true))
+		{
+			DestroyImmediate(category);
+		}
+		foreach (AtlasAssignerBase assigner in go.GetComponentsInChildren<AtlasAssignerBase>(includeInactive: true))
+		{
+			try
+			{
+				assigner.Assign();
+			}
+			catch (Exception ex)
+			{
+				Debug.LogWarning("SPRK home: atlas " + assigner.name + ": " + ex.Message);
+			}
+		}
+		go.SetActive(value: true);
+		Fit(go.GetComponent<UIWidget>(), new Vector3(x, y, 0f));
+		Transform root = Find(go.transform, "Root");
+		root.localScale = Vector3.one;
+		Fit(root.GetComponent<UIWidget>(), Vector3.zero).alpha = 1f;
+		Find(root, "Sprite_MenuIcon").gameObject.SetActive(value: false);
+		Find(root, "Flag").gameObject.SetActive(value: false);
+		foreach (string state in new string[2] { "Group_Off", "Group_On" })
+		{
+			Fit(Find(root, state).GetComponent<UIWidget>(), Vector3.zero);
+			UILabel label = Find(root, state + "/Label_Name").GetComponent<UILabel>();
+			label.SetAnchor((Transform)null);
+			label.pivot = UIWidget.Pivot.Center;
+			label.alignment = NGUIText.Alignment.Center;
+			label.transform.localPosition = Vector3.zero;
+			label.width = MenuTextWidth;
+			label.height = MenuHeight - 20;
+			label.overflowMethod = UILabel.Overflow.ShrinkContent;
+			label.multiLine = false;
+			label.text = text;
+		}
+		foreach (UIWidget widget in go.GetComponentsInChildren<UIWidget>(includeInactive: true))
+		{
+			widget.depth += MenuDepth;
+		}
+		foreach (UIRect rect in go.GetComponentsInChildren<UIRect>(includeInactive: true))
+		{
+			rect.ResetAndUpdateAnchors();
+		}
+		BoxCollider box = go.GetComponent<BoxCollider>();
+		box.center = Vector3.zero;
+		box.size = new Vector3(MenuWidth, MenuHeight, 0f);
+		UIButton button = go.GetComponent<UIButton>();
+		OnClick(button, action);
+		Select(button, selected: false);
+		return button;
+	}
+
+	/// <summary>A menu button's look: blue while it is the current one, else brown.</summary>
+	protected internal static void Select(UIButton button, bool selected)
+	{
+		Transform root = Find(button.transform, "Root");
+		Find(root, "Group_On").gameObject.SetActive(selected);
+		Find(root, "Group_Off").gameObject.SetActive(!selected);
+	}
+
+	/// <summary>A menu button's part as large as the button, centred on its place,
+	/// held by nothing. (A new pivot moves the widget, so the place comes last.)</summary>
+	private static UIWidget Fit(UIWidget widget, Vector3 place)
+	{
+		widget.SetAnchor((Transform)null);
+		widget.pivot = UIWidget.Pivot.Center;
+		widget.width = MenuWidth;
+		widget.height = MenuHeight;
+		widget.transform.localPosition = place;
+		return widget;
+	}
+
 	protected internal static Transform Find(Transform parent, string path)
 	{
 		return parent.Find(path) ?? throw new InvalidOperationException("The Inn window has no " + path);
@@ -257,14 +355,6 @@ public abstract class SprkInnWindow : HeroRecruitView, IUserObserver<UserManager
 		{
 			DestroyImmediate(localize);
 		}
-	}
-
-	protected internal static void Tint(UIButton button, Color color)
-	{
-		button.defaultColor = color;
-		button.hover = color;
-		button.pressed = color * 0.85f;
-		button.GetComponent<UISprite>().color = color;
 	}
 
 	// ---- The window ---------------------------------------------------------

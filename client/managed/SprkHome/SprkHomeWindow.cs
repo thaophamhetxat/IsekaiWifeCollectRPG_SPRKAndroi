@@ -90,14 +90,14 @@ public sealed class SprkHomeWindow : SprkInnWindow
 		heartIcon = Find(kit.Right, "WidgetFriendshipPoint/Sprite_FriendshipPoint").GetComponent<UISprite>();
 		effects = Find(kit.Root, "WidgetFriendly");
 		BuildTouch(kit.Root);
-		BuildMenu(kit.Blue, kit.Left);
+		BuildMenu(kit.Left);
 		BuildInteract(kit.Actions);
 		BuildChoices(kit.Blue, kit.Bottom);
 		heroPanel = new SprkHeroPanel(kit, "SprkHeroPanel", OnChoose, OnClickChange);
 		heroPanel.Name("Chọn anh hùng", "Đổi");
 	}
 
-	private void BuildMenu(Transform template, Transform parent)
+	private void BuildMenu(Transform parent)
 	{
 		string[] keys = new string[5] { SprkHomeBackground.Living, SprkHomeBackground.Bedroom, SprkHomeBackground.Dressing, "interact", "change" };
 		string[] names = new string[5] { "Phòng khách", "Phòng ngủ", "Phòng thay đồ", "Tương tác", "Đổi hero" };
@@ -111,7 +111,7 @@ public sealed class SprkHomeWindow : SprkInnWindow
 		};
 		for (int i = 0; i < keys.Length; i++)
 		{
-			menu[keys[i]] = BlueButton(template, parent, "Button_Home_" + keys[i], names[i], 232f, 850f - 98f * i, 340, 80, actions[i]);
+			menu[keys[i]] = MenuButton(parent, "Button_Home_" + keys[i], names[i], 232f, 850f - 98f * i, actions[i]);
 		}
 	}
 
@@ -293,7 +293,7 @@ public sealed class SprkHomeWindow : SprkInnWindow
 		foreach (KeyValuePair<string, UIButton> item in menu)
 		{
 			bool lit = item.Key == room || (item.Key == "interact" && interact.activeSelf) || (item.Key == "change" && heroPanel.IsShown);
-			Tint(item.Value, lit ? Color.white : Dim);
+			Select(item.Value, lit);
 		}
 	}
 

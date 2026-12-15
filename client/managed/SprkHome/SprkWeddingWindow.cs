@@ -156,10 +156,10 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 
 		UIAtlas frames = kit.Frame.GetComponent<UISprite>().atlas;
 
-		propose = BlueButton(kit.Blue, kit.Left, "Button_Wedding_propose", "Cầu hôn", 232f, 850f, 340, 80, () => OnClickList(List.Eligible));
-		enter = BlueButton(kit.Blue, kit.Left, "Button_Wedding_enter", "Vào lễ đường", 232f, 850f, 340, 80, () => Go(state.Fiancee));
-		spouses = BlueButton(kit.Blue, kit.Left, "Button_Wedding_spouses", "Danh sách bạn đời", 232f, 752f, 340, 80, () => OnClickList(List.Spouses));
-		interact = BlueButton(kit.Blue, kit.Left, "Button_Wedding_interact", "Tương tác", 232f, 850f, 340, 80, OnClickInteract);
+		propose = MenuButton(kit.Left, "Button_Wedding_propose", "Cầu hôn", 232f, 850f, () => OnClickList(List.Eligible));
+		enter = MenuButton(kit.Left, "Button_Wedding_enter", "Vào lễ đường", 232f, 850f, () => Go(state.Fiancee));
+		spouses = MenuButton(kit.Left, "Button_Wedding_spouses", "Danh sách bạn đời", 232f, 752f, () => OnClickList(List.Spouses));
+		interact = MenuButton(kit.Left, "Button_Wedding_interact", "Tương tác", 232f, 850f, OnClickInteract);
 		marry = BlueButton(kit.Blue, kit.Root, "Button_Wedding_marry", "Cầu hôn", 32f, -60f, 480, 120, OnClickMarry);
 		marry.GetComponent<UISprite>().depth = 90;
 		UILabel big = marry.GetComponentInChildren<UILabel>(includeInactive: true);
@@ -450,8 +450,8 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 		shown = list;
 		propose.gameObject.SetActive(partner == 0 && state.Fiancee == 0);
 		enter.gameObject.SetActive(partner == 0 && state.Fiancee != 0);
-		Tint(propose, list == List.Eligible ? Color.white : Dim);
-		Tint(spouses, list == List.Spouses ? Color.white : Dim);
+		Select(propose, list == List.Eligible);
+		Select(spouses, list == List.Spouses);
 		panel.Show(list != List.None);
 		if (list == List.None)
 		{

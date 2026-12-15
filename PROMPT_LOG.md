@@ -20,3 +20,18 @@ không ghi ở đây; xem `git log`.
 - APK offline tự mang atlas Battle4 Android (`StreamingAssets/sprk/patch/` + `patch-assets.txt`);
   bootstrap chép đè đúng file đó vào thư mục Patch khi sha256 khác, không đụng DB/file khác.
 - Nghiệm thu trên điện thoại qua APK `sprk-sleepbtn-20261215-1401.apk` (Drive).
+
+## 2026-12-15 — Đồng bộ nút trái Phòng Nhà + Lễ đường với nút Cửa hàng
+
+- Cột nút trái của Phòng Nhà (Phòng khách, Phòng ngủ, Phòng thay đồ, Tương tác, Đổi hero) và Lễ
+  đường (Cầu hôn / Vào lễ đường / Tương tác, Danh sách bạn đời) dùng chính nút danh mục của Cửa
+  hàng: prefab gốc `PayShopCategoryComponent`, atlas `PayShop`, khung nâu `Btn_PayShop_Meun_01`
+  khi thường, xanh `Btn_PayShop_Meun_02` khi đang chọn; không icon, không ruy băng.
+- Khung 440×92, ô chữ 300, chữ Default cỡ 28 màu be/trắng không viền như Cửa hàng; giữ vị trí
+  cột (x=232) và khoảng cách 98. Gỡ script gốc và `OpenAnimationClass` để nút hiện ngay, đủ sáng;
+  lớp hình nâng depth +20. `SprkInnWindow.MenuButton` / `Select` thay `Tint` / `Dim`.
+- Giữ kiểu cũ: nút lớn Cầu hôn giữa màn, 2 nút lựa chọn trả lời, nút xác nhận bảng chọn hero.
+- Không sửa atlas, không đăng asset version (sprite có sẵn trong bản gốc Windows + Android).
+- Probe màn Login (`home-probe` "vietnamese" + "menu"): 9 nút đúng sprite, chữ dài nhất
+  "Danh sách bạn đời" 239/300 ở cỡ 28 không co.
+- APK `sprk-shopbtn-20261215-1518.apk` (Drive).

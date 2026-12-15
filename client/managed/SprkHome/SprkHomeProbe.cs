@@ -51,6 +51,10 @@ public static class SprkHomeProbe
 		{
 			return SprkRingAwakenProbe.Run(mode);
 		}
+		if (mode == "menu" || mode == "menu-off")
+		{
+			return SprkHomeMenuProbe.Run(mode);
+		}
 		if (mode.StartsWith("chapel-"))
 		{
 			return SprkChapelProbe.Run(mode);
