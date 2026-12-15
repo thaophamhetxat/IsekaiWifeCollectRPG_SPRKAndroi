@@ -430,6 +430,7 @@ async fn game_router_with_config(config: &ServerConfig) -> anyhow::Result<(Route
 
     api::extensions::schema::migrate_technomagic(&db, &tables).await?;
     api::wedding::adopt_rings(&db).await?;
+    api::wedding::backfill_rings(&db).await?;
     let reads = database::open_read_pool_at(&config.read_db_path).await?;
     let offline_mode = config.offline_mode;
     tracing::info!(offline_mode, "Game service mode configured");

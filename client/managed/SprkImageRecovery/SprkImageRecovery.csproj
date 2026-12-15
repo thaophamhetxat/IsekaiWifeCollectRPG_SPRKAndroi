@@ -5,5 +5,9 @@
     <EmbeddedResource Include="SprkTpIcons.9900001.png" LogicalName="SprkTpIcons.9900001.png" />
     <EmbeddedResource Include="SprkIcons.*.png" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="SprkPortraits.*.png" LogicalName="%(Filename)%(Extension)" />
+    <!-- Prompt 7: one row per wife's ring (icon, name) and the enemy forms of the wives
+         that ModelCode does not name (SprkWeddingRing reads both). -->
+    <EmbeddedResource Include="SprkWeddingRings.csv" LogicalName="SprkWeddingRings.csv" />
+    <EmbeddedResource Include="SprkWeddingRingVariants.csv" LogicalName="SprkWeddingRingVariants.csv" />
   </ItemGroup>
 </Project>

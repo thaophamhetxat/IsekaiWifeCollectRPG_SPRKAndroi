@@ -8,6 +8,7 @@ using NGame2.NRender;
 using NGame2.NRender.NRenderFacade;
 using NGame2.NUI;
 using NGame2.NUI.NWindow;
+using NGame2.NUI.NWindow.NBattle;
 using NGame2.NUI.NWorldMap;
 using NGameAsset;
 using NGameAsset.NCreature;
@@ -138,6 +139,18 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 	/// <summary>When to leave after the wedding, or 0.</summary>
 	private float leaveTime;
 
+	/// <summary>When the game's reward popup for the new ring opens (Prompt 7), or 0.</summary>
+	private float rewardTime;
+
+	/// <summary>The ring the wedding gave, shown in the reward popup.</summary>
+	private EquipItemInfo[] rewardRings;
+
+	/// <summary>The reward popup is open: Orvel waits until it is closed.</summary>
+	private bool rewardOpen;
+
+	/// <summary>The ring scene is shown this long before the reward popup opens.</summary>
+	private const float RewardDelay = 1.5f;
+
 	/// <summary>When the priest began the blessing before a wedding, or 0.</summary>
 	private float blessStart;
 
@@ -152,7 +165,7 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 	{
 		ringPicture = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: false);
 		ringPicture.wrapMode = TextureWrapMode.Clamp;
-		ringPicture.LoadImage(SprkEmbeddedResources.Read(typeof(SprkImageRecovery).Assembly, "SprkIcons.Item.SPRK_WEDDING_RING.png"), markNonReadable: true);
+		ringPicture.LoadImage(SprkEmbeddedResources.Read(typeof(SprkImageRecovery).Assembly, "SprkIcons.Item." + SprkWeddingRing.FallbackIcon + ".png"), markNonReadable: false);
 
 		UIAtlas frames = kit.Frame.GetComponent<UISprite>().atlas;
 
@@ -272,6 +285,8 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 		marry.gameObject.SetActive(value: false);
 		ring.SetActive(value: false);
 		leaveTime = 0f;
+		rewardTime = 0f;
+		rewardRings = null;
 		blessStart = 0f;
 		EndTalk();
 		ShowList(List.None);
@@ -384,6 +399,11 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 		{
 			Leave();
 		}
+		if (rewardTime > 0f && Time.unscaledTime >= rewardTime)
+		{
+			rewardTime = 0f;
+			OpenReward();
+		}
 		if (blessStart > 0f && Blessed(Time.unscaledTime - blessStart))
 		{
 			blessStart = 0f;
@@ -395,12 +415,53 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 	private void Leave()
 	{
 		leaveTime = 0f;
+		rewardTime = 0f;
 		OnClickClose();
+	}
+
+	/// <summary>The game's reward popup with the wife's ring; closing it leads back to Orvel.
+	/// Without a ring in the reply (she held hers already) Orvel comes after RingTime.</summary>
+	private void OpenReward()
+	{
+		EquipItemInfo[] rings = rewardRings;
+		rewardRings = null;
+		if (rings == null || rings.Length == 0 || !IsOpen())
+		{
+			leaveTime = Time.unscaledTime + RingTime - RewardDelay;
+			return;
+		}
+		rewardOpen = true;
+		BaseRewardPopup popup = BaseRewardPopup.OpenPopup(new BaseRewardPopup.PopupOpenData().SetTitle(SprkWeddingRing.Name(rings[0].ItemIndex)).SetEquipResultInfos(rings), isGlobal: true, delegate
+		{
+			rewardOpen = false;
+			if (IsOpen())
+			{
+				leaveTime = Time.unscaledTime + 0.3f;
+			}
+		});
+		if (popup == null)
+		{
+			rewardOpen = false;
+		}
+	}
+
+	/// <summary>Automation only: the reward popup for the new ring is open.</summary>
+	internal bool RewardOpen => rewardOpen;
+
+	/// <summary>The wife's ring icon in the ring scene (her own, or the shared one).</summary>
+	private void ShowRingPicture(int hero)
+	{
+		byte[] png = SprkEmbeddedResources.Read(typeof(SprkImageRecovery).Assembly, SprkWeddingRing.IconResource(SprkWeddingRing.First + hero))
+			?? SprkEmbeddedResources.Read(typeof(SprkImageRecovery).Assembly, "SprkIcons.Item." + SprkWeddingRing.FallbackIcon + ".png");
+		if (png != null)
+		{
+			ringPicture.LoadImage(png, markNonReadable: false);
+		}
 	}
 
 	protected override void OnClickExit()
 	{
-		if (leaveTime > 0f || (partner == 0 && !waiting))
+		if (leaveTime > 0f || rewardTime > 0f || rewardOpen || (partner == 0 && !waiting))
 		{
 			Leave();
 		}
@@ -631,12 +692,15 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 		{
 			marry.gameObject.SetActive(value: false);
 			interact.gameObject.SetActive(value: false);
+			ShowRingPicture(hero);
 			ringText.text = SprkWeddingLines.Ring(HeroName(hero));
 			ring.SetActive(value: true);
 			Gesture(FriendlyActionType.Gift);
-			// Nothing more to press: the way back to Orvel comes by itself.
+			// Nothing more to press: the reward popup opens, then the way back to Orvel
+			// comes by itself once it is closed.
 			waiting = true;
-			leaveTime = Time.unscaledTime + RingTime;
+			rewardRings = Rings(state, hero);
+			rewardTime = Time.unscaledTime + RewardDelay;
 		}, delegate
 		{
 			// Not married: the buttons come back and the priest still talks.
@@ -675,6 +739,24 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 				onFail?.Invoke();
 			}
 		});
+	}
+
+	/// <summary>The wife's ring in a marry reply (none when she held it already).</summary>
+	private static EquipItemInfo[] Rings(SprkWeddingState reply, int hero)
+	{
+		List<EquipItemInfo> rings = new List<EquipItemInfo>();
+		if (reply != null)
+		{
+			foreach (IDictionary item in reply.EquipItems)
+			{
+				EquipItemInfo info = JM_NShared_EquipItemInfo.Parse(item);
+				if (info != null && info.ItemIndex == SprkWeddingRing.First + hero)
+				{
+					rings.Add(info);
+				}
+			}
+		}
+		return rings.ToArray();
 	}
 
 	/// <summary>The ring goes to the bag and the buff to the wives' stats.</summary>

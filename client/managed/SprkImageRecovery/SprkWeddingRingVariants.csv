@@ -1,0 +1,20 @@
+creature_index,hero_id,ghi_chu
+824,49,NPC.Ophelia
+826,47,NPC.Yuria
+827,72,NPC.Pancironne
+832,101,NPC.Estelle
+835,85,NPC.Frey.Fallen (Frey sa nga la vo rieng)
+837,81,NPC.Hilda
+845,45,NPC.Yanne
+846,111,NPC.Valance2
+847,111,NPC.Valance
+898,89,Hero.RiheetRipine (cap Riheet + Ripine)
+902,11,Hero.MariaPast
+906,11,Hero.LegendMaria
+907,45,Hero.LegendYanne
+6699,85,Raid.FallenFrey
+7799,85,Raid.Rank.FallenFrey
+33039,85,Boss.Frey.Fallen
+33041,85,Boss.Frey.Fallen2
+50031,10,Hero.Selene (NPC)
+50032,11,Hero.Maria (NPC)

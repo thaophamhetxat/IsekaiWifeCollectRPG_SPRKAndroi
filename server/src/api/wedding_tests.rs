@@ -452,3 +452,136 @@ fn the_client_ring_matches_the_server() {
     assert_eq!(women.len(), 63);
     assert_eq!(heroes, women);
 }
+
+// ---- Prompt 7: each wife's own ring, given once ----
+
+async fn wed_record(s: &AppState, a: i64, hero: i64, extra: Value) {
+    let mut db = s.db.acquire().await.unwrap();
+    let mut state = json!({"Point": MAX_POINT, "Married": true, "MarriedDay": 20_800});
+    for (k, v) in extra.as_object().unwrap() {
+        state[k] = v.clone();
+    }
+    extensions::put(&mut db, a, KIND, hero, &state).await.unwrap();
+}
+
+async fn ring_given(s: &AppState, a: i64, hero: i64) -> bool {
+    let mut db = s.db.acquire().await.unwrap();
+    extensions::get(&mut db, a, KIND, hero).await.unwrap()[RING_GIVEN] == true
+}
+
+/// A wife married before Prompt 7 without her ring gets exactly one, rolled at level 1;
+/// starting again gives nothing more, and a wife who is not married gets nothing.
+#[tokio::test]
+async fn a_wife_without_her_ring_gets_exactly_one_once() {
+    let s = setup().await;
+    let (a, _) = account(&s, "ring-backfill", &[(FREY, MAX_POINT), (ARTEMIA, MAX_POINT)]).await;
+    wed_record(&s, a, FREY, json!({})).await;
+    for _ in 0..3 {
+        adopt_rings(&s.db).await.unwrap();
+        backfill_rings(&s.db).await.unwrap();
+        assert_eq!(rings(&s, a).await, vec![(9_910_002, 1)], "Frey's ring only, never doubled");
+    }
+    let rows = ring_stats(&s, a).await;
+    assert_rolled(rows[0]);
+    assert!(ring_given(&s, a, FREY).await);
+    assert!(!ring_given(&s, a, ARTEMIA).await);
+    // The mark is the trace: a ring gone after it was given is not given again.
+    crate::db::query("DELETE FROM equip_items WHERE account_id=$1 AND item_index=9910002").bind(a).execute(&s.db).await.unwrap();
+    backfill_rings(&s.db).await.unwrap();
+    assert_eq!(rings(&s, a).await, vec![]);
+}
+
+/// Seria's ring from before Prompt 7 (9910055, Lv2, rolled): kept as it is, only marked.
+#[tokio::test]
+async fn a_wife_who_holds_her_ring_keeps_it_untouched() {
+    let s = setup().await;
+    let (a, _) = account(&s, "ring-keep", &[(55, MAX_POINT)]).await;
+    wed_record(&s, a, 55, json!({})).await;
+    crate::db::query("INSERT INTO equip_items(account_id,item_index,level,enchant_option_index_1,enchant_option_step_1,enchant_option_index_2,enchant_option_step_2,created_time) VALUES($1,9910055,2,1,833,4,63,'2026-12-13 06:00:02')")
+        .bind(a).execute(&s.db).await.unwrap();
+    let before = ring_stats(&s, a).await;
+    assert_eq!(before, vec![(2, 0, 1, 833, 4, 63)]);
+    for _ in 0..3 {
+        adopt_rings(&s.db).await.unwrap();
+        backfill_rings(&s.db).await.unwrap();
+        assert_eq!(ring_stats(&s, a).await, before, "same ring, same level and stats");
+    }
+    assert!(ring_given(&s, a, 55).await);
+}
+
+/// The wedding gives her ring and marks it in the same transaction: a second marry, a
+/// start of the server, or the backfill never adds another.
+#[tokio::test]
+async fn a_wedding_ring_is_never_doubled() {
+    let s = setup().await;
+    let (a, _) = account(&s, "ring-once", &[(ARTEMIA, MAX_POINT)]).await;
+    let mut db = s.db.acquire().await.unwrap();
+    do_propose(&mut db, a, ARTEMIA, 1).await.unwrap();
+    let v = do_marry(&mut db, &s, a, ARTEMIA, 1).await.unwrap();
+    assert_eq!((v["Reason"].clone(), n(&v["EquipItems"][0], "ItemIndex")), (json!(""), 9_910_064));
+    for _ in 0..3 {
+        let again = do_marry(&mut db, &s, a, ARTEMIA, 1).await.unwrap();
+        assert_eq!((again["Reason"].clone(), again["EquipItems"].clone()), (json!("Married"), json!([])));
+    }
+    drop(db);
+    assert!(ring_given(&s, a, ARTEMIA).await);
+    backfill_rings(&s.db).await.unwrap();
+    assert_eq!(rings(&s, a).await, vec![(9_910_064, 1)]);
+}
+
+/// SprkWeddingRings.csv: one row per Hero who can be married, her ring's index and name,
+/// and either her own icon (a real 124x124 PNG, embedded) or the shared fallback.
+#[test]
+fn the_ring_catalog_covers_every_wife() {
+    let csv = include_str!("../../../client/managed/SprkImageRecovery/SprkWeddingRings.csv");
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../client/managed/SprkImageRecovery");
+    let mut heroes = vec![];
+    let mut icons = 0;
+    for line in csv.lines().skip(1).filter(|l| !l.trim().is_empty()) {
+        let cells: Vec<&str> = line.split(',').collect();
+        assert_eq!(cells.len(), 6, "{line}");
+        let hero: i64 = cells[0].parse().unwrap();
+        assert_eq!(cells[3].parse::<i32>().unwrap(), wedding_rings::index(hero), "{line}");
+        assert_eq!(cells[5], format!("Vật định tình {}", cells[1]), "{line}");
+        if cells[4].is_empty() {
+            assert!(cells[2].is_empty(), "{line}");
+        } else {
+            assert_eq!(cells[4], format!("SPRK_RING_{hero}"));
+            let png = std::fs::read(dir.join(format!("SprkIcons.Item.{}.png", cells[4]))).unwrap();
+            assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n");
+            assert_eq!((u32::from_be_bytes(png[16..20].try_into().unwrap()), u32::from_be_bytes(png[20..24].try_into().unwrap())), (124, 124));
+            let n: i64 = cells[2].parse().unwrap();
+            assert!((1..=50).contains(&n), "{line}");
+            icons += 1;
+        }
+        heroes.push(hero);
+    }
+    let mut allowed = crate::api::home::allowed().to_vec();
+    allowed.sort();
+    assert_eq!(heroes, allowed, "one row per Hero who can be married, in order");
+    assert_eq!(icons, 32);
+    assert!(dir.join("SprkIcons.Item.SPRK_WEDDING_RING.png").exists(), "the fallback icon");
+    let project = std::fs::read_to_string(dir.join("SprkImageRecovery.csproj")).unwrap();
+    assert!(project.contains("SprkWeddingRings.csv") && project.contains("SprkWeddingRingVariants.csv") && project.contains("SprkIcons.*.png"));
+}
+
+/// SprkWeddingRingVariants.csv: enemy forms named by hand belong to wives, Frey sa ngã's to
+/// her (85, not Frey), and Ophelia's three cards to nobody.
+#[test]
+fn the_enemy_forms_name_real_wives() {
+    let csv = include_str!("../../../client/managed/SprkImageRecovery/SprkWeddingRingVariants.csv");
+    let allowed = crate::api::home::allowed();
+    let rows: Vec<(i64, i64)> = csv.lines().skip(1).filter(|l| !l.trim().is_empty())
+        .map(|l| { let c: Vec<&str> = l.split(',').collect(); (c[0].parse().unwrap(), c[1].parse().unwrap()) }).collect();
+    assert_eq!(rows.len(), 19);
+    for (creature, hero) in &rows {
+        assert!(allowed.contains(hero), "{creature} -> {hero}");
+        assert!(!allowed.contains(creature), "{creature} is a Hero, matched by its own index");
+        assert!(!(50_064..=50_066).contains(creature), "Ophelia's cards are not her");
+    }
+    for fallen in [835, 6699, 7799, 33039, 33041] {
+        assert!(rows.contains(&(fallen, 85)), "{fallen}");
+    }
+    let ring = include_str!("../../../client/managed/Assembly-CSharp/SprkWeddingRing.cs");
+    assert!(ring.contains("WifeSkillFirst = 99200000;") && ring.contains("WifeCoefficient10 = 10;"));
+}

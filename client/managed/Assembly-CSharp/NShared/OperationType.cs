@@ -431,5 +431,7 @@ public enum OperationType
 	AddStateStackByHealR,
 	UseSkillByDamageStackFixed,
 	[OperationType(IsPercent = true)]
-	OverrideCalcMaxHpR
+	OverrideCalcMaxHpR,
+	/// <summary>SPRK Prompt 7 (appended last: no table uses it, existing values unchanged).</summary>
+	SprkModDamageFromWife
 }

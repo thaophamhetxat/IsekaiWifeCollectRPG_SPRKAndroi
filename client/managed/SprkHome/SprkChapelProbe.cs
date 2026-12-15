@@ -66,6 +66,39 @@ public static class SprkChapelProbe
 			SprkSpouseCard.Open(SprkWeddingRing.First + 55, "Seria", "Tình trạng hôn nhân: Đã kết hôn\nNgày kết hôn: 13/12/2026\nThời gian đã kết hôn: 1 ngày\nBuff hôn nhân: ATK +1.000 / HP +10.000 / DEF +500");
 			return "card opened";
 		}
+		if (mode == "chapel-card-artemia")
+		{
+			// Prompt 7: a wife with her own ring icon (SPRK_RING_64).
+			Setup();
+			SprkSpouseCard.Open(SprkWeddingRing.First + 64, "Artemia", "Tình trạng hôn nhân: Đã kết hôn\nNgày kết hôn: 15/12/2026\nThời gian đã kết hôn: 0 ngày\nBuff hôn nhân: ATK +1.000 / HP +10.000 / DEF +500");
+			return "card opened icon=" + SprkWeddingRing.IconPathOf(SprkWeddingRing.First + 64) + " name=" + SprkWeddingRing.Name(SprkWeddingRing.First + 64);
+		}
+		if (mode == "chapel-reward" || mode == "chapel-reward-seria")
+		{
+			// Prompt 7: the game's reward popup for a new ring (Artemia's own icon, or
+			// Seria's on the shared one), as SprkWeddingWindow opens it after a wedding.
+			Setup();
+			int wife = mode == "chapel-reward" ? 64 : 55;
+			NGame2.NUI.NWindow.NBattle.BaseRewardPopup popup = NGame2.NUI.NWindow.NBattle.BaseRewardPopup.OpenPopup(new NGame2.NUI.NWindow.NBattle.BaseRewardPopup.PopupOpenData().SetTitle(SprkWeddingRing.Name(SprkWeddingRing.First + wife)).SetEquipResultInfos(new EquipItemInfo[1]
+			{
+				new EquipItemInfo
+				{
+					SlotIndex = 990000 + wife,
+					ItemIndex = SprkWeddingRing.First + wife,
+					Level = 1,
+					EnchantOptionIndex1 = SprkWeddingRing.MainAtk,
+					EnchantOptionStep1 = 900,
+					EnchantOptionIndex2 = 1,
+					EnchantOptionStep2 = 90
+				}
+			}), isGlobal: true);
+			Check(popup != null, "reward popup did not open");
+			foreach (UIPanel p in popup.GetComponentsInChildren<UIPanel>(includeInactive: true))
+			{
+				p.alpha = 1f;
+			}
+			return "reward popup opened icon=" + SprkWeddingRing.IconPathOf(SprkWeddingRing.First + wife) + " name=" + SprkWeddingRing.Name(SprkWeddingRing.First + wife);
+		}
 		if (mode == "chapel-card-check")
 		{
 			SprkSpouseCard card = SprkSpouseCard.Shown;

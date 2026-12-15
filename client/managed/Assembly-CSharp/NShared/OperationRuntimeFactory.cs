@@ -272,6 +272,7 @@ public class OperationRuntimeFactory
 		RegisterCreator<Provoke>(OperationType.Provoke);
 		RegisterCreator<UseSkillByDamageStackFixed>(OperationType.UseSkillByDamageStackFixed);
 		RegisterCreator<OverrideCalcMaxHpR>(OperationType.OverrideCalcMaxHpR);
+		RegisterCreator<SprkModDamageFromWife>(OperationType.SprkModDamageFromWife);
 	}
 
 	private void RegisterCreator<T>(OperationType operationType) where T : class, IOperationRuntime, new()

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using NGame2.NUI.NComponent2;
@@ -405,7 +406,7 @@ public static class SprkRingAwakenProbe
 		string all = string.Join(" | ", lines.ToArray());
 		List<string> was = SprkWeddingRing.EffectLines(ring, 1, out string _);
 		List<string> now = SprkWeddingRing.EffectLines(ring, 2, out string _);
-		Check(was.Count == 2 && all.Contains(was[0]) && all.Contains(now[0]) && all.Contains(was[1]) && all.Contains(now[1]), "before/after lines: " + all);
+		Check(was.Count == 3 && now.Count == 3 && was.All((string l) => all.Contains(l)) && now.All((string l) => all.Contains(l)), "before/after lines (kin, class, wife): " + all);
 		Check(all.Contains("Lv"), "level line: " + all);
 		report.Append("awaken: crystal 7/1, " + window.PriceLabel.text + " gold, 100%, no fail bonus, lines [" + all + "]; ");
 		if (keep)

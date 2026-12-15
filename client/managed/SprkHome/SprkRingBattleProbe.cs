@@ -34,7 +34,10 @@ public static class SprkRingBattleProbe
 		Skills(report);
 		PvpTypes(report);
 		PopupMatchesBattle(report);
+		Catalog(report);
+		Wives(report);
 		Battles(report);
+		WifeLine(report);
 		return "PASS: " + report;
 	}
 
@@ -175,18 +178,175 @@ public static class SprkRingBattleProbe
 				EquipItemInfo ring = Ring(wife, level);
 				List<string> lines = SprkWeddingRing.EffectLines(ring, out string subject);
 				ExtraSkillInfo[] skills = SprkWeddingRing.EffectSkills(ring);
-				Check(lines.Count == 2 && skills.Length == 2, "hero " + wife + " Lv" + level + ": " + lines.Count + " lines, " + skills.Length + " skills (" + subject + ")");
-				for (int i = 0; i < 2; i++)
+				Check(lines.Count == 3 && skills.Length == 3, "hero " + wife + " Lv" + level + ": " + lines.Count + " lines, " + skills.Length + " skills (" + subject + ")");
+				for (int i = 0; i < 3; i++)
 				{
 					OperationData op = GameRoot.Instance.SkillDataContainer.GetData(skills[i].SkillIndex).GetOperationData(1);
-					int value = Math.Abs(int.Parse(op.Values[op.Type == OperationType.ModAttackByRace ? 1 : 0]));
+					int value = Math.Abs(int.Parse(op.Values[(op.Type == OperationType.ModAttackByRace || op.Type == OperationType.SprkModDamageFromWife) ? 1 : 0]));
 					string text = SprkWeddingRing.PermilleText(value);
 					Check(lines[i].EndsWith(" " + text) || lines[i].EndsWith("+" + text) || lines[i].Contains(" " + text + " "), "hero " + wife + " Lv" + level + " line '" + lines[i] + "' but battle " + value + " per-mille");
 				}
 			}
 		}
 		Check(women == 63, "women " + women);
-		report.Append("popup text = battle per-mille for 63 wives x Lv1/11/37/50; ");
+		report.Append("popup text = battle per-mille for 63 wives x Lv1/11/37/50 (3 lines); ");
+	}
+
+	// ---- Prompt 7 ----
+
+	/// <summary>SprkWeddingRings.csv: 42 wives, 32 own icons that decode at 124x124, the rest
+	/// on the shared icon; names "Vật định tình &lt;tên&gt;".</summary>
+	private static void Catalog(StringBuilder report)
+	{
+		Dictionary<int, SprkWeddingRing.CatalogRow> rows = SprkWeddingRing.Catalog;
+		Check(rows.Count == 42, "catalog rows " + rows.Count);
+		int own = 0;
+		foreach (SprkWeddingRing.CatalogRow row in rows.Values)
+		{
+			int item = SprkWeddingRing.First + row.Hero;
+			Check(SprkWeddingRing.Name(item) == "Vật định tình " + row.HeroName && row.RingName == SprkWeddingRing.Name(item), "name of " + row.Hero + ": " + SprkWeddingRing.Name(item));
+			Check(NGame2.NUI.UIHelper.GetItemIconPath("SPRK_RING_" + row.Hero) == SprkWeddingRing.IconPathOf(item), "UIHelper icon path of " + row.Hero);
+			byte[] png = SprkEmbeddedResources.Read(typeof(SprkImageRecovery).Assembly, SprkWeddingRing.IconResource(item));
+			Check(png != null, "icon resource " + SprkWeddingRing.IconResource(item));
+			UnityEngine.Texture2D texture = new UnityEngine.Texture2D(2, 2);
+			Check(UnityEngine.ImageConversion.LoadImage(texture, png) && texture.width == 124 && texture.height == 124, "icon of " + row.Hero + " is " + texture.width + "x" + texture.height);
+			UnityEngine.Object.Destroy(texture);
+			if (row.Icon != string.Empty)
+			{
+				Check(SprkWeddingRing.IconPathOf(item) == "Icon/Item/SPRK_RING_" + row.Hero && SprkImageRecovery.TryIconTexture(SprkWeddingRing.IconPathOf(item), out UnityEngine.Texture2D atlas) && atlas != null, "own icon of " + row.Hero);
+				own++;
+			}
+			else
+			{
+				Check(SprkWeddingRing.IconPathOf(item) == SprkWeddingRing.IconPath, "fallback icon of " + row.Hero);
+			}
+		}
+		Check(own == 32, "own icons " + own);
+		Check(SprkWeddingRing.IconPathOf(SprkWeddingRing.First + 55) == SprkWeddingRing.IconPath && SprkWeddingRing.Name(SprkWeddingRing.First + 55) == "Vật định tình Seria", "Seria keeps the shared icon");
+		Check(SprkWeddingRing.IconPathOf(SprkWeddingRing.First + 64) == "Icon/Item/SPRK_RING_64" && SprkWeddingRing.Name(SprkWeddingRing.First + 64) == "Vật định tình Artemia", "Artemia's own ring");
+		report.Append("catalog 42 wives, " + own + " own icons 124x124 + " + (rows.Count - own) + " on SPRK_WEDDING_RING; ");
+	}
+
+	/// <summary>Who counts as each wife among all CreatureTable rows.</summary>
+	private static void Wives(StringBuilder report)
+	{
+		CreatureDataContainer creatures = GameRoot.Instance.CreatureDataContainer;
+		int[][] cases = new int[][]
+		{
+			new int[2] { 64, 64 }, new int[2] { 564, 64 }, new int[2] { 40039, 64 },
+			new int[2] { 502, 2 }, new int[2] { 6699, 85 }, new int[2] { 33039, 85 }, new int[2] { 835, 85 },
+			new int[2] { 902, 11 }, new int[2] { 906, 11 }, new int[2] { 907, 45 }, new int[2] { 50067, 49 },
+			new int[2] { 25504, 14 }, new int[2] { 37002, 51 },
+			new int[2] { 50064, 0 }, new int[2] { 50065, 0 }, new int[2] { 50066, 0 }, new int[2] { 40095, 0 }, new int[2] { 1, 0 }, new int[2] { 3, 0 }, new int[2] { 911055, 0 }
+		};
+		foreach (int[] c in cases)
+		{
+			CreatureData data = creatures.GetData(c[0]);
+			Check(data != null, "creature " + c[0] + " missing");
+			Check(SprkWeddingRing.WifeOf(data) == c[1], "creature " + c[0] + " (" + data.CodeName + ", " + data.ModelCode + ") is wife " + SprkWeddingRing.WifeOf(data) + ", expected " + c[1]);
+		}
+		Dictionary<int, int> forms = new Dictionary<int, int>();
+		foreach (CreatureData data in creatures.GetAllData())
+		{
+			int wife = SprkWeddingRing.WifeOf(data);
+			if (wife != 0)
+			{
+				forms[wife] = (forms.TryGetValue(wife, out int n) ? n : 0) + 1;
+			}
+		}
+		Check(forms.Count == 42 && forms.Values.All((int n) => n >= 2), "every wife has her hero and an enemy form: " + forms.Count);
+		foreach (KeyValuePair<int, int> variant in SprkWeddingRing.Variants)
+		{
+			Check(creatures.GetData(variant.Key) != null, "variant creature " + variant.Key + " missing from CreatureTable");
+		}
+		report.Append("wife forms in CreatureTable: " + forms.Values.Sum() + " creatures for " + forms.Count + " wives (" + SprkWeddingRing.Variants.Count + " by hand); ");
+	}
+
+	/// <summary>The third line in a PvE battle: Kasel wears Artemia's ring against an enemy
+	/// Artemia and an enemy Selene; 1,000,000 damage through the line's runtime.</summary>
+	private static void WifeLine(StringBuilder report)
+	{
+		int chapter = GameRoot.Instance.ConstantDataContainer.GetValueInt("HeroTryUseChapterIndex");
+		int dungeon = GameRoot.Instance.ConstantDataContainer.GetValueInt("HeroTryUseDungeonIndex");
+		StringBuilder line = new StringBuilder();
+		foreach (int level in new int[2] { 1, 50 })
+		{
+			List<BattleCreature> all = Duel(chapter, dungeon, 1, Ring(64, level), new int[2] { 64, 10 });
+			BattleCreature wearer = all.First((BattleCreature c) => c.PlayerId == Me);
+			BattleCreature artemia = all.First((BattleCreature c) => c.PlayerId != Me && c.CreatureData.Index == 64);
+			BattleCreature selene = all.First((BattleCreature c) => c.PlayerId != Me && c.CreatureData.Index == 10);
+			IDamageModifier cut = null;
+			IndexableSnapshotDictionary<long, OperationInfo> ops = wearer.OperationController.OperationDictionary;
+			for (int i = 0; i < ops.Count; i++)
+			{
+				OperationInfo op = ops.GetValueByIndex(i);
+				if (SprkWeddingRing.IsWifeSkill(op.SkillIndex) && op.Runtime is SprkModDamageFromWife modifier)
+				{
+					cut = modifier;
+				}
+			}
+			Check(cut != null, "Lv" + level + ": no wife line on the wearer");
+			long expected = level == 1 ? 990000L : 916000L;
+			Check(Apply(cut, artemia, DamageFlag.Physical) == expected && Apply(cut, artemia, DamageFlag.Magical | DamageFlag.Critical) == expected, "Lv" + level + " hit from enemy Artemia");
+			Check(Apply(cut, artemia, DamageFlag.Dot) == expected && Apply(cut, artemia, DamageFlag.Reflected | DamageFlag.Physical) == expected, "Lv" + level + " DoT / reflect from enemy Artemia");
+			Check(Apply(cut, artemia, DamageFlag.DerivedDamage) == 1000000L, "Lv" + level + " derived damage is not cut");
+			Check(Apply(cut, selene, DamageFlag.Physical) == 1000000L, "Lv" + level + " another enemy wife is not cut");
+			Check(Apply(cut, wearer, DamageFlag.Physical) == 1000000L && Apply(cut, null, DamageFlag.Physical) == 1000000L, "Lv" + level + " own side / no attacker is not cut");
+			line.Append("Lv" + level + " Artemia " + Apply(cut, artemia, DamageFlag.Physical) + " / Selene " + Apply(cut, selene, DamageFlag.Physical) + ", ");
+		}
+		CampaignDungeonData arena = GameRoot.Instance.CampaignDungeonDataContainer.GetAllData().First((CampaignDungeonData d) => d.ChapterIndex == SprkWeddingRing.ArenaChapter);
+		List<BattleCreature> pvp = Duel(arena.ChapterIndex, arena.DungeonIndex, 1, Ring(64, 50), new int[1] { 64 });
+		BattleCreature pvpWearer = pvp.First((BattleCreature c) => c.PlayerId == Me);
+		IndexableSnapshotDictionary<long, OperationInfo> pvpOps = pvpWearer.OperationController.OperationDictionary;
+		for (int i = 0; i < pvpOps.Count; i++)
+		{
+			Check(!SprkWeddingRing.IsEffectSkill(pvpOps.GetValueByIndex(i).SkillIndex), "PvP wearer keeps ring skill " + pvpOps.GetValueByIndex(i).SkillIndex);
+		}
+		report.Append("wife line on 1.000.000 dmg (hit/crit/DoT/reflect cut, derived not): " + line + "PvP none; ");
+	}
+
+	private static long Apply(IDamageModifier modifier, BattleCreature attacker, DamageFlag flag)
+	{
+		long amount = 1000000L;
+		modifier.Modify(attacker, ref amount, ref flag);
+		return amount;
+	}
+
+	/// <summary>The wearer on the left, the given heroes on the right (no ring), a few ticks.</summary>
+	private static List<BattleCreature> Duel(int chapter, int dungeon, int hero, EquipItemInfo ring, int[] enemies)
+	{
+		List<IBattleLogRuntime> players = new List<IBattleLogRuntime>
+		{
+			new PlayerEnterBattleLog
+			{
+				PlayerCreateInfo = new BattlePlayerCreateInfo
+				{
+					Id = Me,
+					TeamType = TeamType.Left
+				},
+				CreatureCreateInfos = new BattleCreatureCreateInfo[1] { Creature(hero, ring, leader: true) }
+			},
+			new PlayerEnterBattleLog
+			{
+				PlayerCreateInfo = new BattlePlayerCreateInfo
+				{
+					Id = 0L,
+					TeamType = TeamType.Right
+				},
+				CreatureCreateInfos = enemies.Select((int e, int i) => Creature(e, null, i == 0)).ToArray()
+			}
+		};
+		BattleInstanceBuilder builder = new BattleInstanceBuilder();
+		builder.SetCampaignDungeon(chapter, dungeon, 0);
+		builder.SetEnterPlayerBattleLogList(players);
+		CampaignUpdater updater = builder.BuildUpdater<BattleInstance>(7, 1);
+		updater.StartBattle();
+		for (int i = 0; i < 10; i++)
+		{
+			updater.Update();
+			updater.BattleInstance.UpdateTick(snapshotEnabled: false);
+		}
+		return updater.BattleInstance.CreatureContainer.GetAllCreatures();
 	}
 
 	private static int Find(SprkWeddingRing.Kin kin, CreatureTagType tag)
@@ -359,7 +519,7 @@ public static class SprkRingBattleProbe
 		}
 		Check(ringed.Dummy != null, "no dummy spawned");
 		CreatureRaceType dummyRace = ringed.Dummy.CreatureData.Race;
-		Check(ringed.RingSkills.Distinct().Count() == 2, "PvE wearer has " + ringed.RingSkills.Count + " ring skills");
+		Check(ringed.RingSkills.Distinct().Count() == 3, "PvE wearer has " + ringed.RingSkills.Count + " ring skills");
 		// Exact: the ring's own modifiers on 1,000,000 damage to the dummy.
 		Check(ringed1.RingAmplified() == 1010000L && ringed.RingAmplified() == 1084000L, "Đặc biệt modifier on the dummy: Lv1 " + ringed1.RingAmplified() + ", Lv50 " + ringed.RingAmplified() + " (expected 1010000 / 1084000)");
 		int dragon = Find(SprkWeddingRing.Kin.Dragon, CreatureTagType.None);
@@ -398,7 +558,7 @@ public static class SprkRingBattleProbe
 			int wife = Find(line.Kin, line.Tag);
 			Check(wife != 0, "no wife for " + line.Name);
 			Fight fight = Battle(chapter, dungeon, wearer, Ring(wife, 50), 60, opponent: false);
-			Check(fight.RingSkills.Distinct().Count() == 2, line.Name + " (wife " + wife + "): " + fight.RingSkills.Count + " ring skills after 60 ticks");
+			Check(fight.RingSkills.Distinct().Count() == 3, line.Name + " (wife " + wife + "): " + fight.RingSkills.Count + " ring skills after 60 ticks");
 			long delta = fight.Wearer.StatController.GetAddedStat(line.Stat) - start.Wearer.StatController.GetAddedStat(line.Stat);
 			Check(delta == line.Delta, line.Name + " (wife " + wife + "): " + line.Stat + " changed by " + delta + ", expected " + line.Delta);
 		}
@@ -416,7 +576,7 @@ public static class SprkRingBattleProbe
 		Fight pvp = Battle(arena.ChapterIndex, arena.DungeonIndex, wearer, Ring(special, 50), 60, opponent: true);
 		Check(pvp.Type == BattleType.Arena || SprkWeddingRing.IsPvp(GameRoot.Instance.CampaignDungeonDataContainer.GetData(arena.ChapterIndex, arena.DungeonIndex)), "arena dungeon type " + pvp.Type);
 		Check(pvp.RingSkills.Count == 0, "PvP battle has ring skills " + string.Join(",", pvp.RingSkills.Select((int s) => s.ToString()).ToArray()));
-		Check(pvp.Info.AddExtraSkill.Count((ExtraSkillInfo e) => SprkWeddingRing.IsEffectSkill(e.SkillIndex)) == 2, "create info lost the ring skills before the battle dropped them");
+		Check(pvp.Info.AddExtraSkill.Count((ExtraSkillInfo e) => SprkWeddingRing.IsEffectSkill(e.SkillIndex)) == 3, "create info lost the ring skills before the battle dropped them");
 		Fight practice;
 		Type practiceType = Assembly.Load("SprkArenaPractice").GetType("SprkArenaPractice");
 		practiceType.GetProperty("Active").GetSetMethod(nonPublic: true).Invoke(null, new object[1] { true });

@@ -93,3 +93,25 @@ không ghi ở đây; xem `git log`.
 - Build: `python client/dev.py build` exit 0; `python client/android/dev.py build` exit 0.
 - APK `sprk-frey-costume2-20261215-2027.apk` (Drive), ký cùng chứng chỉ, cài đè giữ data. Nghiệm
   thu trên điện thoại đạt, không lỗi.
+
+## 2026-12-16 — Prompt 7 (nhẫn riêng từng vợ)
+
+- Mỗi vợ cưới được (42 hero theo luật `allowed()` người trưởng thành, giữ nguyên) có nhẫn riêng
+  "Vật định tình <tên>" (9910000+hero). Catalog duy nhất
+  `client/managed/SprkImageRecovery/SprkWeddingRings.csv` (từ BANG_GAN_TEN_NHAN.csv): 32 vợ có
+  icon riêng `SprkIcons.Item.SPRK_RING_<hero>.png` (PNG 124x124 dùng nguyên byte), 10 vợ (gồm
+  Seria) dùng icon dự phòng SPRK_WEDDING_RING. Thêm icon sau này = 1 dòng CSV + 1 PNG.
+  18 nhân vật trong bộ icon không cưới được (dưới 18 tuổi, chiều cao, không phải nữ) không mở.
+- Dòng hiệu ứng thứ 3: giảm sát thương nhận từ chính vợ đó ở phe địch, Lv1 1,0% → Lv50 8,4%
+  theo công thức cũ, chỉ PvE. Runtime mới `SprkModDamageFromWife` (OperationType thêm cuối enum):
+  giảm đòn thường/chí mạng/DoT/phản đòn và đòn vật triệu hồi (tính cho người triệu hồi), không
+  giảm DerivedDamage. Nhận diện vợ phía địch qua Index, ModelCode `Hero.<Code>` và bảng tay
+  `SprkWeddingRingVariants.csv` (19 dòng; Frey sa ngã là hero 85 riêng; 50064-66 Ophelia không tính).
+- Lễ đường: cảnh nhẫn hiện ảnh nhẫn đúng vợ, sau đó BaseRewardPopup tiêu đề tên nhẫn; đóng popup
+  mới về Orvel. `UIHelper.GetItemIconPath` lấy icon theo catalog.
+- Server: cờ `RingGiven` ghi khi kết hôn; `backfill_rings` lúc khởi động bù lặng lẽ đúng 1 nhẫn
+  cho vợ cũ chưa có, có cờ chống chạy lại; vợ đã có nhẫn (Seria 9910055 Lv2) giữ nguyên chỉ số.
+- Test: `cargo test` wedding 24/24 (5 test mới); `python client/dev.py build` exit 0; probe
+  ring-battle, ring-awaken, chapel-card PASS; bước bù chạy thử trên bản sao DB.
+- `libkr_server.so` build lại bản release; APK `sprk-wiferings-20261216-0547.apk` (Drive), build
+  exit 0, ký cùng chứng chỉ, cài đè giữ data. Lúc build adb không thấy máy nên chưa sao lưu DB mới.

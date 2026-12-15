@@ -91,13 +91,12 @@ async fn do_marry(db: &mut DbConn, s: &AppState, a: i64, hero: i64, day: i64) ->
         let mut f = Friendship::load(&mut *db, a, hero, day).await?;
         f.state["Married"] = json!(true);
         f.state["MarriedDay"] = json!(day);
+        // Her ring is given below in this same transaction (or she holds it already).
+        f.state[RING_GIVEN] = json!(true);
         f.save(&mut *db, a).await?;
         set_fiancee(&mut *db, a, 0).await?;
         let index = wedding_rings::index(hero);
-        // The items row is where rings lived before they were equipment.
-        let held: i64 = crate::db::query_scalar("SELECT (SELECT COUNT(*) FROM equip_items WHERE account_id=$1 AND item_index=$2)+(SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2)")
-            .bind(a).bind(index).fetch_one(&mut *db).await?;
-        if held == 0 {
+        if held(&mut *db, a, index).await? == 0 {
             item::give(&mut *db, s, a, ItemGrant { index, count: 1, star: 0, custom: 0 }, &mut rewards).await?;
             for ring in rewards.equipment.iter_mut().filter(|e| e.item_index == index) {
                 roll_ring(&mut *db, a, i64::from(ring.slot_index)).await?;
@@ -110,6 +109,49 @@ async fn do_marry(db: &mut DbConn, s: &AppState, a: i64, hero: i64, day: i64) ->
     out["Items"] = json!(rewards.items);
     out["EquipItems"] = json!(rewards.equipment);
     Ok(out)
+}
+
+/// The wife's record says her own ring was given (`do_marry`, `backfill_rings`).
+pub(crate) const RING_GIVEN: &str = "RingGiven";
+
+/// How many of this ring the account holds. The items row is where rings
+/// lived before they were equipment.
+async fn held(db: &mut DbConn, a: i64, index: i32) -> Result<i64> {
+    Ok(crate::db::query_scalar("SELECT (SELECT COUNT(*) FROM equip_items WHERE account_id=$1 AND item_index=$2)+(SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2)")
+        .bind(a).bind(index).fetch_one(db).await?)
+}
+
+/// Prompt 7: every wife gets her own ring exactly once. A wife married without
+/// `RingGiven` in her record gets one ring (level 1, rolled stats) if she has
+/// none, and the mark either way, so running again gives nothing; a wife who
+/// already holds her ring (Seria's 9910055) keeps it untouched. The ring goes
+/// to the bag without a reward popup. Runs at every start, after `adopt_rings`.
+pub(crate) async fn backfill_rings(db: &DbPool) -> anyhow::Result<()> {
+    let mut tx = db.begin().await?;
+    let records: Vec<(i64, i64, String)> = crate::db::query_as("SELECT account_id,idx,data FROM extension_state WHERE kind=$1 AND idx>0")
+        .bind(KIND).fetch_all(&mut *tx).await?;
+    let (mut given, mut marked) = (0, 0);
+    for (a, hero, data) in records {
+        let Ok(mut state) = serde_json::from_str::<Value>(&data) else { continue };
+        let index = wedding_rings::index(hero);
+        if state["Married"] != true || state[RING_GIVEN] == true || !wedding_rings::is(index) {
+            continue;
+        }
+        if held(&mut tx, a, index).await? == 0 {
+            let slot: i64 = crate::db::query_scalar("INSERT INTO equip_items(account_id,item_index,created_time) VALUES($1,$2,datetime('now')) RETURNING slot_index")
+                .bind(a).bind(index).fetch_one(&mut *tx).await?;
+            roll_ring(&mut tx, a, slot).await?;
+            given += 1;
+        }
+        state[RING_GIVEN] = json!(true);
+        extensions::put(&mut tx, a, KIND, hero, &state).await?;
+        marked += 1;
+    }
+    tx.commit().await?;
+    if marked > 0 {
+        tracing::info!(given, marked, "Wedding rings given to wives married without one");
+    }
+    Ok(())
 }
 
 /// Rings given before they were equipment sit in `items`, where nothing can

@@ -380,6 +380,8 @@ public static class SprkImageRecovery
 		{ "Icon/Emoticon/SprkXdd", "SprkIcons.Emoticon.SprkXdd.png" }
 	};
 
+	private const string RingIconPrefix = "Icon/Item/SPRK_RING_";
+
 	private static Texture2D LoadEmbedded(string resource, string name)
 	{
 		byte[] bytes = SprkEmbeddedResources.Read(typeof(SprkImageRecovery).Assembly, resource);
@@ -400,9 +402,18 @@ public static class SprkImageRecovery
 
 	private static bool TryBundleImage(UIBundleLoader loader, string assetPath)
 	{
-		if (assetPath == null || !bundleImages.TryGetValue(assetPath, out var resource))
+		if (assetPath == null)
 		{
 			return false;
+		}
+		if (!bundleImages.TryGetValue(assetPath, out var resource))
+		{
+			// A wife's own ring icon (SprkWeddingRings.csv): SprkIcons.Item.SPRK_RING_<hero>.png.
+			if (!assetPath.StartsWith(RingIconPrefix, StringComparison.OrdinalIgnoreCase))
+			{
+				return false;
+			}
+			resource = "SprkIcons.Item." + assetPath.Substring("Icon/Item/".Length) + ".png";
 		}
 		if (!iconOverrides.TryGetValue(resource, out var texture) || texture == null)
 		{

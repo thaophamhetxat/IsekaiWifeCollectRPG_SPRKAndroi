@@ -1377,9 +1377,10 @@ public static class UIHelper
 		{
 			return string.Empty;
 		}
-		if (SprkWeddingRing.IsCode(itemCode, out _))
+		if (SprkWeddingRing.IsCode(itemCode, out int ring))
 		{
-			return SprkWeddingRing.IconPath;
+			// The wife's own icon (SprkWeddingRings.csv), or the shared one.
+			return SprkWeddingRing.IconPathOf(ring);
 		}
 		string text = itemCode.Replace('.', '/');
 		return "Icon/Item/" + text;

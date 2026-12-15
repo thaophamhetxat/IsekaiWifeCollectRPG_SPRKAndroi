@@ -79,7 +79,220 @@ public static class SprkWeddingRing
 
 	public static string Name(int item)
 	{
-		return "Vật định tình " + HeroName(item);
+		CatalogRow row = Row(item - First);
+		return row != null && row.RingName != string.Empty ? row.RingName : "Vật định tình " + HeroName(item);
+	}
+
+	// ---- Prompt 7: each wife's own ring, from SprkWeddingRings.csv ----
+
+	/// <summary>One row of SprkWeddingRings.csv (embedded in SprkImageRecovery). A new ring
+	/// icon is one more row's icon plus SprkIcons.Item.&lt;icon&gt;.png; nothing else changes.</summary>
+	public sealed class CatalogRow
+	{
+		public int Hero;
+
+		public string HeroName;
+
+		/// <summary>The icon's number in the 50-icon set (0 without one).</summary>
+		public int IconNumber;
+
+		/// <summary>The sprite name under Icon/Item, or "" for the shared fallback icon.</summary>
+		public string Icon;
+
+		public string RingName;
+	}
+
+	public const string CatalogResource = "SprkWeddingRings.csv";
+
+	public const string VariantsResource = "SprkWeddingRingVariants.csv";
+
+	public const string FallbackIcon = "SPRK_WEDDING_RING";
+
+	private static Dictionary<int, CatalogRow> catalog;
+
+	private static Dictionary<int, int> variants;
+
+	private static Dictionary<string, int> modelCodes;
+
+	private static readonly object catalogLock = new object();
+
+	private static List<string[]> ReadCsv(string resource)
+	{
+		List<string[]> rows = new List<string[]>();
+		byte[] bytes = SprkEmbeddedResources.Read(typeof(SprkImageRecovery).Assembly, resource);
+		if (bytes == null)
+		{
+			UnityEngine.Debug.LogError("[SPRK-RING] missing " + resource);
+			return rows;
+		}
+		string[] lines = System.Text.Encoding.UTF8.GetString(bytes).TrimStart('﻿').Split('\n');
+		for (int i = 1; i < lines.Length; i++)
+		{
+			string line = lines[i].Trim();
+			if (line.Length > 0)
+			{
+				rows.Add(line.Split(','));
+			}
+		}
+		return rows;
+	}
+
+	private static int ParseInt(string text)
+	{
+		int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value);
+		return value;
+	}
+
+	/// <summary>Every wife's row by hero index.</summary>
+	public static Dictionary<int, CatalogRow> Catalog
+	{
+		get
+		{
+			lock (catalogLock)
+			{
+				if (catalog == null)
+				{
+					Dictionary<int, CatalogRow> rows = new Dictionary<int, CatalogRow>();
+					foreach (string[] cells in ReadCsv(CatalogResource))
+					{
+						if (cells.Length < 6 || ParseInt(cells[0]) <= 0)
+						{
+							continue;
+						}
+						rows[ParseInt(cells[0])] = new CatalogRow
+						{
+							Hero = ParseInt(cells[0]),
+							HeroName = cells[1].Trim(),
+							IconNumber = ParseInt(cells[2]),
+							Icon = cells[4].Trim(),
+							RingName = cells[5].Trim()
+						};
+					}
+					catalog = rows;
+				}
+				return catalog;
+			}
+		}
+	}
+
+	public static CatalogRow Row(int hero)
+	{
+		return Catalog.TryGetValue(hero, out CatalogRow row) ? row : null;
+	}
+
+	/// <summary>The ring's icon sprite path: the wife's own, or the shared one.</summary>
+	public static string IconPathOf(int item)
+	{
+		CatalogRow row = Row(item - First);
+		return row != null && row.Icon != string.Empty ? "Icon/Item/" + row.Icon : IconPath;
+	}
+
+	/// <summary>The embedded PNG of the ring's icon (SprkImageRecovery).</summary>
+	public static string IconResource(int item)
+	{
+		return "SprkIcons.Item." + IconPathOf(item).Substring("Icon/Item/".Length) + ".png";
+	}
+
+	/// <summary>Creature indices of the wives' enemy forms that ModelCode does not name
+	/// (SprkWeddingRingVariants.csv).</summary>
+	public static Dictionary<int, int> Variants
+	{
+		get
+		{
+			lock (catalogLock)
+			{
+				if (variants == null)
+				{
+					Dictionary<int, int> rows = new Dictionary<int, int>();
+					foreach (string[] cells in ReadCsv(VariantsResource))
+					{
+						if (cells.Length >= 2 && ParseInt(cells[0]) > 0 && ParseInt(cells[1]) > 0)
+						{
+							rows[ParseInt(cells[0])] = ParseInt(cells[1]);
+						}
+					}
+					variants = rows;
+				}
+				return variants;
+			}
+		}
+	}
+
+	/// <summary>"Hero.Frey" (and her pet's "Hero.Maya.Pet") -> the wife. Monster, boss and
+	/// event forms of a hero use her code as their ModelCode; "Hero.Frey.Fallen" is not
+	/// "Hero.Frey", so Frey sa ngã stays her own wife (variants table).</summary>
+	private static Dictionary<string, int> ModelCodes
+	{
+		get
+		{
+			Dictionary<int, CatalogRow> rows = Catalog;
+			lock (catalogLock)
+			{
+				if (modelCodes == null)
+				{
+					Dictionary<string, int> codes = new Dictionary<string, int>(System.StringComparer.Ordinal);
+					foreach (int hero in rows.Keys)
+					{
+						string code = GameRoot.Instance.CreatureDataContainer.GetData(hero)?.CodeName;
+						if (!string.IsNullOrEmpty(code))
+						{
+							codes[code] = hero;
+							codes[code + ".Pet"] = hero;
+						}
+					}
+					if (codes.Count == 0)
+					{
+						// Creature data not loaded yet: try again next time.
+						return codes;
+					}
+					modelCodes = codes;
+				}
+				return modelCodes;
+			}
+		}
+	}
+
+	/// <summary>The wife a creature is (her hero index), or 0. Costume, level and stars do
+	/// not change a creature's data, so they do not change the answer.</summary>
+	public static int WifeOf(CreatureData data)
+	{
+		if (data == null)
+		{
+			return 0;
+		}
+		if (Catalog.ContainsKey(data.Index))
+		{
+			return data.Index;
+		}
+		if (Variants.TryGetValue(data.Index, out int hero))
+		{
+			return hero;
+		}
+		return !string.IsNullOrEmpty(data.ModelCode) && ModelCodes.TryGetValue(data.ModelCode, out hero) ? hero : 0;
+	}
+
+	/// <summary>The attacker is <paramref name="wife"/> on the other team, or a summon of hers.</summary>
+	public static bool IsEnemyWife(BattleCreature owner, BattleCreature attacker, int wife)
+	{
+		if (owner == null || attacker == null || wife <= 0 || attacker == owner)
+		{
+			return false;
+		}
+		if (owner.TeamController != null && attacker.TeamController != null && owner.TeamController.TeamType == attacker.TeamController.TeamType)
+		{
+			return false;
+		}
+		if (WifeOf(attacker.CreatureData) == wife)
+		{
+			return true;
+		}
+		int summoner = attacker.SummonerUid;
+		if (summoner == 0 || attacker.BattleInstance?.CreatureContainer == null)
+		{
+			return false;
+		}
+		BattleCreature master = attacker.BattleInstance.CreatureContainer.GetCreature(summoner);
+		return master != null && master != attacker && WifeOf(master.CreatureData) == wife;
 	}
 
 	public static string Description(int item)
@@ -89,6 +302,11 @@ public static class SprkWeddingRing
 
 	private static string HeroName(int item)
 	{
+		CatalogRow row = Row(item - First);
+		if (row != null && row.HeroName != string.Empty)
+		{
+			return row.HeroName;
+		}
 		return GameRoot.Instance.CreatureDataContainer.GetData(item - First)?.Name ?? string.Empty;
 	}
 
@@ -366,6 +584,11 @@ public static class SprkWeddingRing
 		{
 			lines.Add(classLine);
 		}
+		string wife = HeroName(ring.ItemIndex);
+		if (wife != string.Empty)
+		{
+			lines.Add("Giảm sát thương nhận từ " + wife + " phía địch " + PermilleText(EffectPermille(WifeCoefficient10, level)));
+		}
 		subject = "Hiệu ứng PvE · " + kin.Name + (className != string.Empty ? " · " + className : string.Empty);
 		return lines;
 	}
@@ -440,7 +663,26 @@ public static class SprkWeddingRing
 
 	public static bool IsEffectSkill(int skill)
 	{
-		return skill > EffectSkillFirst && skill < EffectSkillFirst + LineCount * 100 && (skill - EffectSkillFirst) % 100 >= 1 && (skill - EffectSkillFirst) % 100 <= MaxLevel;
+		return (skill > EffectSkillFirst && skill < EffectSkillFirst + LineCount * 100 && (skill - EffectSkillFirst) % 100 >= 1 && (skill - EffectSkillFirst) % 100 <= MaxLevel) || IsWifeSkill(skill);
+	}
+
+	/// <summary>Prompt 7: the third line, one skill per (wife, level): WifeSkillFirst + hero x 100
+	/// + level, 99,200,101..99,299,950. The SkillTable has nothing between 99,000,000 and
+	/// 99,990,099.</summary>
+	public const int WifeSkillFirst = 99200000;
+
+	/// <summary>The third line's coefficient: 1.0% at Lv1, 8.4% at Lv50 (EffectPermille).</summary>
+	public const int WifeCoefficient10 = 10;
+
+	public static bool IsWifeSkill(int skill)
+	{
+		int rest = skill - WifeSkillFirst;
+		return rest > 100 && rest < 1000 * 100 && rest % 100 >= 1 && rest % 100 <= MaxLevel;
+	}
+
+	public static int WifeSkillIndex(int hero, int level)
+	{
+		return WifeSkillFirst + hero * 100 + System.Math.Max(1, System.Math.Min(MaxLevel, level));
 	}
 
 	public static int EffectSkillIndex(int line, int level)
@@ -466,6 +708,9 @@ public static class SprkWeddingRing
 		{
 			skills.Add(new ExtraSkillInfo(EffectSkillIndex(KinLineCount + classLine, level), 1));
 		}
+		// Built here, before the battle thread asks who an attacker is.
+		WifeOf(GameRoot.Instance.CreatureDataContainer.GetData(hero));
+		skills.Add(new ExtraSkillInfo(WifeSkillIndex(hero, level), 1));
 		return skills.ToArray();
 	}
 
@@ -520,6 +765,12 @@ public static class SprkWeddingRing
 	/// <summary>The line's operations with their per-mille value (see EffectPermille).</summary>
 	public static OperationData.LoadData[] EffectLoads(int skill)
 	{
+		if (IsWifeSkill(skill))
+		{
+			int wife = (skill - WifeSkillFirst) / 100;
+			int cut = EffectPermille(WifeCoefficient10, (skill - WifeSkillFirst) % 100);
+			return new OperationData.LoadData[1] { Load(skill, 1, OperationType.SprkModDamageFromWife, wife.ToString(CultureInfo.InvariantCulture), cut.ToString(CultureInfo.InvariantCulture)) };
+		}
 		int line = (skill - EffectSkillFirst) / 100;
 		int level = (skill - EffectSkillFirst) % 100;
 		if (line < KinLineCount)
