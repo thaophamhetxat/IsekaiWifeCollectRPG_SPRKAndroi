@@ -108,6 +108,11 @@ public struct CreatureStock
 		{
 			return false;
 		}
+		// SPRK: a reworked costume shares its original's prefixes but not its mesh (SprkCostumeMeshes).
+		if (SprkCostumeMeshes.Differs(CostumeIndex, rhs.CostumeIndex))
+		{
+			return false;
+		}
 		if (HairPrefix != rhs.HairPrefix)
 		{
 			return false;

@@ -182,6 +182,8 @@ public class CreatureInstance : ICreature, IAnimationLoadMonitor, ExtraRenderFxC
 		{
 			return false;
 		}
+		// SPRK: reworked costumes show a cleaned copy of the body mesh on this instance only.
+		SprkCostumeMeshes.Apply(OpenData.GetStock(), ModelCache.Go);
 		Animation component = ModelCache.Go.GetComponent<Animation>();
 		if (component == null)
 		{

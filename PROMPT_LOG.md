@@ -72,3 +72,24 @@ không ghi ở đây; xem `git log`.
 - Test: `cargo test` heroes/tables/costume 64 test đạt.
 - APK `sprk-frey-costume1-20261215-1713.apk` (Drive), ký cùng chứng chỉ, cài đè giữ data. Nghiệm
   thu trên điện thoại đạt (trang phục và sát thương OK).
+
+## 2026-12-15 — Trang phục Frey 2 (bỏ váy quấn + cụm lá cho 9900207 bằng vá runtime)
+
+- Vá runtime cho riêng trang phục 9900207 "Frey bãi biển (bản mới)" (cách C, hook theo
+  CostumeIndex): không đổi bundle, BundlePack.bin, texture, bảng, BodyPrefix, TableUpdateVersion,
+  BotCatalog hay DB.
+- `client/managed/SprkAccessories/SprkCostumeMeshes.cs` (mới): khi CostumeIndex 9900207,
+  Code Hero.Frey, BodyPrefix Cos17Summer, thay sharedMesh của renderer
+  `Hero_Frey_Cos17Summer_Body` trên đúng bản model vừa tạo bằng một bản clone đã bỏ trong submesh
+  Fabric: váy quấn (2 đảo, 344 tam giác) và cụm lá/nút hông trái (13 đảo, 328 tam giác). Đảo
+  nhận diện theo vị trí (gộp đỉnh trùng ở đường nối UV); kiểm chứng cứng readable, 3924 đỉnh,
+  3 submesh, đúng 344/2 + 328/13, sai thì không vá và ghi log `[SPRK-COSTUME]`. Quần bơi (đảo
+  134), áo ngực, dây chuyền vàng (submesh Metal), hoa tóc, vũ khí giữ nguyên. Clone một lần cho
+  mỗi mesh nguồn, xóa khi mesh nguồn bị hủy.
+- `CreatureInstance.cs`: gọi `SprkCostumeMeshes.Apply` ngay sau `InstantiateModel` (model nhân vật
+  không có pool: mỗi lần tạo là Instantiate mới, nên bộ gốc 207 và Frey bộ gốc cùng trận giữ mesh
+  gốc). `CreatureStock.cs`: `IsEquals` coi 9900207 khác bộ khác để màn xem trước nạp lại.
+- Khảo sát mesh thật ở Android Low/Mid/OriginalSpec và Windows: cùng một mesh, readable.
+- Build: `python client/dev.py build` exit 0; `python client/android/dev.py build` exit 0.
+- APK `sprk-frey-costume2-20261215-2027.apk` (Drive), ký cùng chứng chỉ, cài đè giữ data. Nghiệm
+  thu trên điện thoại đạt, không lỗi.
