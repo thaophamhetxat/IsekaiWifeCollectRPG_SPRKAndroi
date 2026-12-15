@@ -117,6 +117,7 @@ public class SystemButtonAuto : BaseWindowUpdater, IAutoBattle
 		_speedType.Value = (SprkBattleSpeed.Restore(_speedType.Value == ESpeedType.Fast) ? ESpeedType.Fast : ESpeedType.Normal);
 		SprkBattleSpeed.Attach(SpeedSpriteSelector);
 		_listener.OnChangeAuto();
+		SprkBattleSleep.AttachAuto(this, _buttonAuto, _buttonSpeed, _autoPlayerable, IsAuto, OnClickAuto);
 	}
 
 	private void AdjustOldTypeToNewType()

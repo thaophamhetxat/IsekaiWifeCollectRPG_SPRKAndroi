@@ -447,7 +447,8 @@ public class LobbyScene2 : BaseScene, IInspectorGuiDrawer
 		{
 			SceneAutoBehaviour<PayShopManagement>.instance.OpenNewPayShop();
 		}
-		if (Input.GetKeyUp(KeyCode.Escape))
+		// SPRK: Back is ignored while the screen is faked asleep (SprkBattleSleep).
+		if (Input.GetKeyUp(KeyCode.Escape) && !SprkBattleSleep.Sleeping)
 		{
 			using (new SystemBackButtonBlock())
 			{

@@ -178,7 +178,8 @@ public class BattleScene : BaseScene, IInspectorGuiDrawer
 		public override void Update()
 		{
 			base.Update();
-			if (Input.GetKeyUp(KeyCode.Escape))
+			// SPRK: Back is ignored while the screen is faked asleep (SprkBattleSleep).
+			if (Input.GetKeyUp(KeyCode.Escape) && !SprkBattleSleep.Sleeping)
 			{
 				if (SingletonUpdater<TutorialManager>.instance.IsProgressing || (SceneAutoBehaviour<CutSceneManager>.isValidInstance && SceneAutoBehaviour<CutSceneManager>.instance.IsPlaying))
 				{

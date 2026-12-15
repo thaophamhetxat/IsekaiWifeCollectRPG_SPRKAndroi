@@ -86,6 +86,7 @@ public class SystemButtonAutoSimple : BaseWindow, IAutoBattle
 		UIHelper.EnableGameObject(_buttonAuto, _autoPlayerable);
 		ApplyAutoType(EAutoType.Manual, force: true);
 		_listener.OnChangeAuto();
+		SprkBattleSleep.AttachSimple(this, _buttonAuto, _autoPlayerable, IsAuto, OnClickAuto);
 	}
 
 	public bool IsInitAutoButton()

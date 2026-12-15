@@ -185,6 +185,7 @@ public class SystemButtonAutoFastContinue : BaseWindow, IAutoBattle
 			{
 				info.Listener.OnChangeAuto();
 			}
+			SprkBattleSleep.AttachFastContinue(this, _buttonSpeed, _buttonContinue, info.AutoPlayerable, IsAuto, OnClickAuto);
 		}
 	}
 

@@ -363,6 +363,16 @@ public static class SprkOfflineBoot
         UpdateOfflineServerConfig(Path.Combine(configDir, "server-offline.json"), resolvedPatchDir, log);
 
         // --------------------------------------------------------------------
+        // BƯỚC 2B: ASSET MANG THEO APK (Prompt Nút Ngủ màn hình)
+        // APK offline không nhận phiên bản asset mới qua mạng, nên vài bundle SPRK đã sửa
+        // (atlas Battle4 có nút ngủ) đi kèm APK trong `StreamingAssets/sprk/patch/` với
+        // danh sách `patch-assets.txt` (đường dẫn, kích thước, sha256). Bản trên máy khác
+        // bản trong APK thì ghi đè đúng file đó; DB người chơi và các file Patch khác giữ nguyên.
+        // Lỗi ở bước này chỉ ghi log, không chặn vào game.
+        // --------------------------------------------------------------------
+        yield return ApplyBundledPatchAssets(resolvedPatchDir, setStatus, log);
+
+        // --------------------------------------------------------------------
         // BƯỚC 3: CHUẨN BỊ VÉ AUTO-LOGIN TẠM THỜI CHO `AccountID = 1`
         // Thực hiện trước `start_server` và đóng kết nối SQLite ngay lập tức để không
         // tranh chấp khóa ghi với pool SQLite WAL của Rust.
@@ -545,6 +555,104 @@ public static class SprkOfflineBoot
         {
             log("warn: could not pre-mint AccountID=1 ticket via Android SQLite: " + e.Message, false);
         }
+    }
+
+    /// <summary>Tên danh sách asset mang theo APK trong `StreamingAssets/sprk/` (SprkAndroidBuild.StagePatchAssets).</summary>
+    public const string PatchAssetsList = "sprk/patch-assets.txt";
+
+    /// <summary>
+    /// Chép các asset mang theo APK vào thư mục Patch khi bản trên máy khác bản trong APK
+    /// (so kích thước + sha256). Ghi ra file tạm rồi thay thế, không đụng file nào khác.
+    /// </summary>
+    private static IEnumerator ApplyBundledPatchAssets(string patchDir, Action<string> setStatus, Action<string, bool> log)
+    {
+        if (string.IsNullOrEmpty(patchDir) || !Directory.Exists(Path.Combine(patchDir, "Assetbundle")))
+        {
+            log("bundled patch assets: no Assetbundle/ in " + patchDir + "; skipped", false);
+            yield break;
+        }
+        byte[] listBytes = null;
+        string listErr = null;
+        yield return ReadStreamingFile(PatchAssetsList, (b, err) => { listBytes = b; listErr = err; });
+        if (listBytes == null)
+        {
+            log("bundled patch assets: no list (" + listErr + ")", false);
+            yield break;
+        }
+        foreach (string raw in Encoding.UTF8.GetString(listBytes).Split('\n'))
+        {
+            string[] parts = raw.Trim().Split('\t');
+            if (parts.Length != 3 || !long.TryParse(parts[1], out long size))
+            {
+                continue;
+            }
+            string rel = parts[0];
+            string sha = parts[2].ToLowerInvariant();
+            if (rel.Length == 0 || rel.StartsWith("/") || rel.Contains("..") || rel.Contains("\\"))
+            {
+                log("bundled patch assets: bad path " + rel, true);
+                continue;
+            }
+            string dest = Path.Combine(patchDir, rel.Replace('/', Path.DirectorySeparatorChar));
+            try
+            {
+                var info = new FileInfo(dest);
+                if (info.Exists && info.Length == size && Sha256File(dest) == sha)
+                {
+                    log("bundled patch asset up to date: " + rel, false);
+                    continue;
+                }
+            }
+            catch (Exception e)
+            {
+                log("bundled patch asset check " + rel + ": " + e.Message, false);
+            }
+            setStatus?.Invoke("Đang cập nhật dữ liệu trận đấu…");
+            byte[] bytes = null;
+            string err = null;
+            yield return ReadStreamingFile("sprk/patch/" + rel, (b, e) => { bytes = b; err = e; });
+            if (bytes == null || bytes.Length != size || Sha256Hex(bytes) != sha)
+            {
+                log("bundled patch asset " + rel + " unreadable or corrupt in APK (" + (err ?? "hash") + ")", true);
+                continue;
+            }
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(dest));
+                string tmp = dest + ".sprk-tmp";
+                File.WriteAllBytes(tmp, bytes);
+                if (File.Exists(dest))
+                {
+                    File.Delete(dest);
+                }
+                File.Move(tmp, dest);
+                log($"bundled patch asset installed: {rel} ({size} bytes)", false);
+            }
+            catch (Exception e)
+            {
+                log("bundled patch asset " + rel + " not written: " + e.Message, true);
+            }
+        }
+    }
+
+    private static string Sha256File(string path)
+    {
+        using var sha = SHA256.Create();
+        using var stream = File.OpenRead(path);
+        return Hex(sha.ComputeHash(stream));
+    }
+
+    private static string Sha256Hex(byte[] bytes)
+    {
+        using var sha = SHA256.Create();
+        return Hex(sha.ComputeHash(bytes));
+    }
+
+    private static string Hex(byte[] hash)
+    {
+        var sb = new StringBuilder(hash.Length * 2);
+        foreach (byte b in hash) sb.Append(b.ToString("x2"));
+        return sb.ToString();
     }
 
     private static string StreamingUrl(string relativePath)

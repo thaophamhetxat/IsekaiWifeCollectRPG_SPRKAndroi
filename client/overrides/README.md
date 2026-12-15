@@ -30,6 +30,15 @@ once from the native `btn_x1.5_on/off` art and the label art in
 used; every original sprite and pixel is unchanged. Android gets the atlas through
 `client/android/dev.py assets`.
 
+The same atlas also holds `btn_sprk_sleep_off/on` (248x128), the in-battle screen
+sleep button of `SprkBattleSleep`: the native `Btn_Continue_Off/On` frame with its icon
+removed and the carbon weave filled back in, plus the minimize/crossed-swords icon
+`sources/battle-sleep/icon_ngu_kiem_cheo_trong_suot.png` (white background cut out of
+the supplied art). `client/scripts/build/bake_battle_sleep_sprites.py bake` renders them
+(previews in `sources/battle-sleep/`) and packs them into transparent rows of this
+override atlas, refusing to change any other pixel; `bake --check` reports whether the
+atlas is up to date.
+
 ## Android bundles in the Windows asset set
 
 A scan of every Windows bundle (28,896) found 649 Android builds (build target 13) in

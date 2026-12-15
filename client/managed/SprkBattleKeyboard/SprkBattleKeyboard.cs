@@ -143,7 +143,7 @@ public static class SprkBattleKeyboard
 
 	public static bool IsPressed(int heroIndex, int actionIndex)
 	{
-		if (!ValidSlot(heroIndex, actionIndex) || !ControlsEnabled || SettingsOpen
+		if (!ValidSlot(heroIndex, actionIndex) || !ControlsEnabled || SettingsOpen || SprkBattleSleep.Sleeping
 			|| Time.frameCount <= suppressedThroughFrame || !Application.isFocused
 			|| UICamera.inputHasFocus || UIInput.selection != null || TouchScreenKeyboard.visible)
 		{

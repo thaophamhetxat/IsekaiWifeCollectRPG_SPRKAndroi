@@ -297,6 +297,7 @@ public static class SprkAndroidBuild
         // on its own (a device-pushed copy still takes precedence; SprkBootstrap.LoadContent).
         index = index.Concat(StageContent().Select(f => "content:" + f)).Concat(new[] { "start:Login" });
         StageLoginAtlas();
+        StagePatchAssets();
         File.WriteAllLines(Path.Combine(ProjectDir, Streaming, "index.txt"), index);
         // Verifies servers' signed release manifests (SprkUpdater). Same key as SprkLauncher.
         File.Copy(Path.Combine(ProjectDir, "../../../config/client-update-public.pem"),
@@ -358,6 +359,38 @@ public static class SprkAndroidBuild
             Directory.CreateDirectory(Path.GetDirectoryName(dst));
             File.Copy(src, dst, true);
         }
+    }
+
+    // Changed game assets the offline APK carries itself (it never downloads asset versions):
+    // SprkOfflineBoot.ApplyBundledPatchAssets copies each one into the device's patch folder
+    // when the device copy differs. Paths are patch-relative, from the maintained Android set.
+    static readonly string[] PatchAssets =
+    {
+        // Battle UI atlas with the screen-sleep button sprites (SprkBattleSleep).
+        "Assetbundle/NguiAtlas_UI_Prefab_Battle4.unity3d",
+    };
+
+    static void StagePatchAssets()
+    {
+        string root = Path.GetFullPath(Path.Combine(ProjectDir, "..", "..", "..", "..", "sprk-android", "build"));
+        string dstRoot = Path.Combine(ProjectDir, Streaming, "patch");
+        if (Directory.Exists(dstRoot)) Directory.Delete(dstRoot, true);
+        var lines = new List<string>();
+        foreach (var rel in PatchAssets)
+        {
+            string src = Path.Combine(root, rel);
+            if (!File.Exists(src)) throw new Exception($"{src} missing; run client/android/dev.py assets");
+            string dst = Path.Combine(dstRoot, rel);
+            Directory.CreateDirectory(Path.GetDirectoryName(dst));
+            File.Copy(src, dst, true);
+            string sha;
+            using (var hash = System.Security.Cryptography.SHA256.Create())
+            using (var stream = File.OpenRead(dst))
+                sha = string.Concat(hash.ComputeHash(stream).Select(b => b.ToString("x2")));
+            lines.Add(rel + "\t" + new FileInfo(dst).Length + "\t" + sha);
+        }
+        File.WriteAllLines(Path.Combine(ProjectDir, Streaming, "patch-assets.txt"), lines);
+        Debug.Log("[SprkAndroidBuild] bundled patch assets: " + string.Join(", ", lines));
     }
 
     static List<string> AOTGenericReferencesList()
