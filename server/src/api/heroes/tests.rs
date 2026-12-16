@@ -750,6 +750,78 @@ async fn siegfried_untainted_costume_is_sold_equipped_and_matches_the_client_row
     assert_ne!(other["Result"], "Success");
 }
 #[tokio::test]
+async fn siegfried_perks_and_extra_skills_match_the_client_creature_row() {
+    // Prompt Siegfried 3B2: the server validates perk choices against Heroes.103, so its T3/T5 perks
+    // and extra skills (S2 sweep 10301, its Mana 10346) must equal client/tables/siegfried/10-creature.json.
+    let (s, _u) = setup().await;
+    let h = &s.tables.hero_shop.heroes[&103];
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../client/tables/siegfried/10-creature.json");
+    let patch: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let client = &patch["upsert"][0];
+    for key in ["ExtraSkill", "TranscendSkill1", "TranscendSkill2", "TranscendSkill3", "ReqSkillPoint3", "TranscendSkill5", "ReqSkillPoint5", "TranscendRecommend1", "TranscendRecommend3"] {
+        assert_eq!(h[key], client[key], "{key}");
+    }
+    assert_eq!(h["TranscendSkill3"].as_array().unwrap().len(), 8);
+    assert_eq!(h["TranscendSkill5"], serde_json::json!([60010350, 60010351]));
+}
+#[tokio::test]
+async fn siegfried_awakens_from_three_to_five_stars_and_transcends_through_his_trial() {
+    // Prompt Siegfried 3B2 fix: hero 103 had no Awake row, so awakening failed (AwakeDataNotFound,
+    // shown by the client as a connection error). His trial is chapter 10103 (Priscilla's dungeons,
+    // forced hero 103); his materials are DARKNESS_SIEGFRIED_4/5 and LIGHTNESS_SIEGFRIED_1-5.
+    let (s, u) = setup().await;
+    let account = u.user_info.account_id;
+    {
+        let mut db = s.db.acquire().await.unwrap();
+        hero::recruit_at(&mut db, &s, account, 103, 3, 60, 0).await.unwrap();
+    }
+    crate::db::query("UPDATE user_info SET gold=2000000000 WHERE account_id=$1").bind(account).execute(&s.db).await.unwrap();
+    let awake = s.tables.hero_shop.awake.iter().find(|r| r["HeroIndex"] == 103).unwrap().clone();
+    assert_eq!(item::n(&awake, "AwakeChapter"), 10103);
+    let challenge = s.tables.hero_shop.challenges.iter()
+        .find(|r| r["TagType"] == s.tables.hero_shop.heroes[&103]["TagType"]).unwrap().clone();
+    for (star, transcended) in [(3, 0), (4, 0), (5, 0), (5, 1), (5, 2), (5, 3), (5, 4)] {
+        let trans = star == 5;
+        for i in 1..=3 {
+            let key = if trans { format!("TranscendItemIndex{i}") } else { format!("ItemIndex{i}") };
+            put(&s, &u, item::n(&challenge, &key) as i32, 10000).await;
+        }
+        let next = s.tables.hero_shop.stars.iter().find(|r| {
+            r["Star"] == if trans { 5 } else { star + 1 } && r["Transcended"] == if trans { transcended + 1 } else { 0 }
+        }).unwrap();
+        let extra = item::n(next, "HeroTranscendItemIndex") as i32;
+        if trans && extra > 0 { put(&s, &u, extra, 10000).await; }
+        let r = hero::get_awake_material_challenge(State(s.clone()), form(&u, "HeroIndex=103")).await.unwrap().0;
+        assert_eq!(r["Result"], "Success", "{star}/{transcended}: {r}");
+        let (dungeon, essence) = if trans {
+            (item::n(&awake, &format!("TranscendDungeon{transcended}")), item::n(&awake, &format!("TranscendMaterialItemIndex{transcended}")))
+        } else {
+            (item::n(&awake, &format!("AwakeDungeon{star}")), item::n(&awake, &format!("AwakeMaterialItemIndex{star}")))
+        };
+        let dungeon_row = s.tables.battle.find("CampaignDungeon", &[("ChapterIndex", 10103), ("DungeonIndex", dungeon)]).unwrap();
+        assert_eq!(dungeon_row["ForcedHeroIndex"], serde_json::json!([103]));
+        let begin = format!("ChapterIndex=10103&DungeonIndex={dungeon}");
+        let _ = campaign::begin_campaign(State(s.clone()), form(&u, &begin)).await.unwrap();
+        let won = campaign::end_campaign(State(s.clone()), form(&u, &format!("{begin}&Completed=true"))).await.unwrap().0;
+        assert_eq!(won["ItemResults"][0]["ItemIndex"], essence, "{star}/{transcended}: {won}");
+        let r = hero::max_purify_hero(State(s.clone()), form(&u, "HeroIndex=103")).await.unwrap().0;
+        assert_eq!(r["Result"], "Success", "{r}");
+        let r = if trans {
+            hero::transcend_hero(State(s.clone()), form(&u, "HeroIndex=103")).await.unwrap().0
+        } else {
+            hero::upgrade_hero_star(State(s.clone()), form(&u, "HeroIndex=103")).await.unwrap().0
+        };
+        assert_eq!(r["Result"], "Success", "{star}/{transcended}: {r}");
+        assert_eq!(count(&s, &u, essence as i32).await, 0);
+        let h = get(&s, &u, 103).await;
+        assert_eq!((h["Star"].clone(), h["Transcended"].clone()),
+            (serde_json::json!(if trans { 5 } else { star + 1 }), serde_json::json!(if trans { transcended + 1 } else { 0 })));
+    }
+    let h = get(&s, &u, 103).await;
+    assert_eq!((h["Star"].clone(), h["Transcended"].clone()), (serde_json::json!(5), serde_json::json!(5)));
+}
+
+#[tokio::test]
 async fn forged_hero_prices_mismatched_items_and_insufficient_funds_are_atomic() {
     let (s, u) = setup().await;
     let (id, item, cost) = buy_data(&s);

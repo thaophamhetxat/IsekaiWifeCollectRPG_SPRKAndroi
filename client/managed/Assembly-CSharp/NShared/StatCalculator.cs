@@ -123,6 +123,14 @@ public class StatCalculator
 					OperationType optionType = item3.OptionType;
 					int optionValue = item3.OptionValue;
 					ApplyModifiedStat(optionType, optionValue, filteredTypes, indexableDictionay, indexableDictionay2);
+					// SPRK: unique-weapon skills whose stat effects are hero stats (SprkUniqueGearStats).
+					if (optionType == OperationType.UseSkill)
+					{
+						SprkUniqueGearStats.ForEachStat(optionValue, delegate(OperationType statOperation, int statValue)
+						{
+							ApplyModifiedStat(statOperation, statValue, filteredTypes, indexableDictionay, indexableDictionay2);
+						});
+					}
 				}
 				// SPRK: the wedding ring's sub line, through the same option operations.
 				if (SprkWeddingRing.SubOption(cachedHeroInfo.GetEquipItemInfoByPartIndex(SprkWeddingRing.Slot), out OperationType ringOperation, out int ringOptionValue))

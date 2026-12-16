@@ -1320,8 +1320,8 @@ async fn class_unique_weapon_selector_is_dedicated_and_regular_pools_are_restore
     }
     assert_eq!(count(&state, &u, ticket).await, 0);
     for ticket in [2000,700066,700314,700338,700308,700067,700335,700334,700333,700316] {
-        // 91 archived weapons plus Maya's (1014), enabled by SPRK.
-        assert_eq!(state.tables.inventory.equipment_selectors[&ticket]["ItemIndices"].as_array().unwrap().len(), 92);
+        // 91 archived weapons plus Maya's (1014) and Siegfried's (1103), enabled by SPRK.
+        assert_eq!(state.tables.inventory.equipment_selectors[&ticket]["ItemIndices"].as_array().unwrap().len(), 93);
         put(&state, &u, ticket, 1).await;
         let result = item::use_weapon_unique_select_item(State(state.clone()),
             form(&u, &format!("ItemIndex={ticket}&WeaponUniqueItemIndex=900001&ItemCount=1")))
@@ -2638,11 +2638,11 @@ async fn restored_selectors_grant_late_hero_weapons_treasures_and_souls() {
     let (s, u) = setup().await;
     // The archived normal UW ticket excludes NPC-only weapons. Universal
     // treasure/soul selectors keep their separate archived pools.
-    // Both also offer Maya's weapon and four treasures, enabled by SPRK.
-    assert_eq!(s.tables.inventory.equipment_selectors[&2000]["ItemIndices"].as_array().unwrap().len(), 92);
+    // Both also offer Maya's and Siegfried's weapon and four treasures, enabled by SPRK.
+    assert_eq!(s.tables.inventory.equipment_selectors[&2000]["ItemIndices"].as_array().unwrap().len(), 93);
     assert!(!s.tables.inventory.equipment_selectors[&2000]["ItemIndices"].as_array().unwrap().contains(&json!(1111)));
     assert!(s.tables.inventory.equipment_selectors[&2000]["ItemIndices"].as_array().unwrap().contains(&json!(1014)));
-    assert_eq!(s.tables.inventory.equipment_selectors[&2017]["ItemIndices"].as_array().unwrap().len(), 412);
+    assert_eq!(s.tables.inventory.equipment_selectors[&2017]["ItemIndices"].as_array().unwrap().len(), 416);
     for maya in [101014, 102014, 103014, 104014] {
         assert!(s.tables.inventory.equipment_selectors[&2017]["ItemIndices"].as_array().unwrap().contains(&json!(maya)));
     }
@@ -3185,4 +3185,79 @@ async fn ring_slot_eleven_equips_unequips_and_counts_as_worn() {
         form(&u, &format!("HeroIndex=1&HeroPartIndex=[{too_many}]&EquipItemSlotIndex=[{twelve}]"))).await.is_err());
     assert_eq!(column(1, 11).await, 0);
     for part in 1..=10 { assert_eq!(column(1, part).await, slots[part as usize - 1], "part {part}"); }
+}
+
+#[tokio::test]
+async fn siegfried_unique_gear_is_in_the_full_selectors_and_matches_the_client_patches() {
+    // Prompt Siegfried 3B2: his weapon (1103) and four treasures (101103-104103) join the 25 full
+    // unique-gear tickets (11 weapon, 10 treasure, 4 both) and the 6 GACHA selectors, never sold.
+    let (s, u) = setup().await;
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../client/tables/siegfried");
+    let read = |name: &str| -> Value { serde_json::from_str(&std::fs::read_to_string(dir.join(name)).unwrap()).unwrap() };
+    let unique = read("72-unique-selectors.json");
+    let gacha = read("73-unique-gacha-selectors.json");
+    let uw = [2000, 2016, 700066, 700067, 700308, 700314, 700316, 700333, 700334, 700335, 700338];
+    let ut = [2017, 700068, 700069, 700309, 700329, 700330, 700331, 700336, 700337, 700339];
+    let all = [700071, 700099, 700134, 700303];
+    let gear = [1103, 101103, 102103, 103103, 104103];
+    let mut gacha_rows = 0;
+    for ticket in uw.iter().chain(ut.iter()).chain(all.iter()).copied() {
+        let server = &s.tables.inventory.equipment_selectors[&ticket];
+        let code = server["ItemCode"].clone();
+        let client = unique["upsert"].as_array().unwrap().iter().find(|r| r["ItemCode"] == code).unwrap();
+        assert_eq!(server["ItemIndices"], client["ItemIndices"], "client/server pool of {ticket}");
+        let pool = server["ItemIndices"].as_array().unwrap();
+        let expected: &[i32] = if uw.contains(&ticket) { &gear[..1] } else if ut.contains(&ticket) { &gear[1..] } else { &gear };
+        for id in gear {
+            assert_eq!(pool.iter().filter(|v| **v == json!(id)).count(), usize::from(expected.contains(&id)), "{ticket} {id}");
+        }
+        let size = if ticket == 2016 { 104 } else if uw.contains(&ticket) { 93 } else if ut.contains(&ticket) { 416 } else { 509 };
+        assert_eq!(pool.len(), size, "{ticket}");
+        if let Some(row) = gacha["upsert"].as_array().unwrap().iter().find(|r| r["ItemCode"] == code) {
+            assert_eq!(s.tables.inventory.selectors[&ticket]["ItemIndices"], row["ItemIndices"], "GACHA {ticket}");
+            gacha_rows += 1;
+        }
+    }
+    assert_eq!(gacha_rows, 6);
+    // No other ticket offers them.
+    for (ticket, pool) in &s.tables.inventory.equipment_selectors {
+        if uw.contains(ticket) || ut.contains(ticket) || all.contains(ticket) { continue; }
+        assert!(!pool["ItemIndices"].as_array().unwrap().iter().any(|v| gear.iter().any(|id| *v == json!(*id))), "{ticket}");
+    }
+    for id in gear {
+        assert_eq!(s.tables.inventory.items[&id]["NotForSale"], true);
+    }
+    for (ticket, selected) in [(2000, 1103), (2017, 103103), (700071, 104103)] {
+        put(&s, &u, ticket, 1).await;
+        let result = item::use_weapon_unique_select_item(State(s.clone()), form(&u,
+            &format!("ItemIndex={ticket}&ItemCount=1&WeaponUniqueItemIndex={selected}"))).await.unwrap().0;
+        assert_eq!(result["Result"], "Success", "{result}");
+        assert_eq!(result["EquipItemResults"][0]["ItemIndex"], selected);
+        assert_eq!(count(&s, &u, ticket).await, 0);
+    }
+}
+
+#[tokio::test]
+async fn siegfried_unique_gear_levels_with_his_hero_like_other_unique_gear() {
+    // Prompt Siegfried 3B2 fix: his UW/UT had no ExtensionSupport EquipItem rows, so they stayed at
+    // level 0 (low base stats) while other heroes' unique gear follows the hero's level.
+    let (s,u)=setup().await;
+    let a=u.user_info.account_id;
+    {
+        let mut db=s.db.acquire().await.unwrap();
+        crate::api::heroes::recruit_at(&mut db,&s,a,103,5,70,0).await.unwrap();
+    }
+    let mut slots=Vec::new();
+    for item in [1103,101103,102103,103103,104103] {
+        slots.push(crate::db::query_scalar::<i64>("INSERT INTO equip_items(account_id,item_index,level,star,locked) VALUES($1,$2,0,5,1) RETURNING slot_index")
+            .bind(a).bind(item).fetch_one(&s.db).await.unwrap());
+    }
+    // UW and one UT worn; the other three stay in the bag and still follow him.
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_1=$1,equip_item_slot_index_7=$2 WHERE account_id=$3 AND hero_index=103")
+        .bind(slots[0]).bind(slots[1]).bind(a).execute(&s.db).await.unwrap();
+    let again=login(&s).await;
+    for slot in &slots {
+        let gear=again.equip_items.iter().find(|e|e.slot_index as i64==*slot).unwrap();
+        assert_eq!((gear.level,gear.star),(70,5),"slot {slot}");
+    }
 }

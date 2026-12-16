@@ -83,12 +83,19 @@ def baseline_input() -> Path:
 # skill rows (in the patches) must not contain the boss operations that make a raid
 # boss: revives, stat locks, skill seals, stage growth, CC immunity, or effects lasting
 # "forever" on others. OnStart passives on the hero itself (like every hero's S4) may
-# last forever. See docs/heroes/siegfried.md.
+# last forever. The scan covers the hero's kit and its unique weapon, unique treasures and
+# perks (Prompt 3B2). See docs/heroes/siegfried.md.
 BOSS_HERO_KITS = {
-    "Siegfried (103)": range(10300, 10400),
+    "Siegfried (103)": (range(10300, 10400), range(90001030, 90001036), range(91010310, 91010346),
+                        range(60010310, 60010352)),
 }
 BOSS_OPERATIONS = ("EscapeDeath", "OverrideStat", "DisableSkillSlotToTarget", "SetSkill", "IgnoreStateType")
 FOREVER_MS = 999999
+# Narrow exceptions, each a normal hero mechanic copied from Priscilla:
+# - perk S1 Dark (60010311) removes S1's forced crit with SetSkill, only on Siegfried's own skills;
+# - perk T5 Dark (60010351) buffs every ally's ATK and P.DEF for the whole battle.
+SET_SKILL_ALLOWED = {60010311: range(10300, 10400)}
+FOREVER_ON_OTHERS_ALLOWED = {60010351: ("ModPower", "ModPhysicalDefence")}
 
 
 def boss_kit_problems(rows: list[dict], kits: dict = BOSS_HERO_KITS) -> list[str]:
@@ -97,17 +104,25 @@ def boss_kit_problems(rows: list[dict], kits: dict = BOSS_HERO_KITS) -> list[str
     for name, indexes in kits.items():
         for row in rows:
             index = row.get("Index")
-            if index not in indexes:
+            if not any(index in part for part in indexes):
                 continue
             where = f"{name} SkillTable {index}"
             if row.get("IgnoreStateType"):
                 problems.append(f"{where}: IgnoreStateType {row['IgnoreStateType']}")
             for key, value in row.items():
                 if key.startswith("OperationType") and value in BOSS_OPERATIONS:
+                    target_skill = (row.get("OperationValue" + key[len("OperationType"):]) or [""])[0]
+                    allowed = SET_SKILL_ALLOWED.get(index)
+                    if value == "SetSkill" and allowed is not None and str(target_skill).isdigit() \
+                            and int(target_skill) in allowed:
+                        continue
                     problems.append(f"{where}: {key} {value}")
                 if key.startswith("OperationDurationMs") and isinstance(value, int) and value >= FOREVER_MS:
                     number = key[len("OperationDurationMs"):]
                     target = row.get("OperationTargetType" + number, "Self")
+                    if row.get("OperationType" + number) in FOREVER_ON_OTHERS_ALLOWED.get(index, ()) \
+                            and row.get("TriggerType") == "OnStart":
+                        continue
                     if row.get("TriggerType") != "OnStart" or target not in ("", "Self"):
                         problems.append(f"{where}: {key} {value} on {target}")
                 if key.startswith("OperationValue") and isinstance(value, list) and any(str(v).strip().startswith("3591") for v in value):

@@ -250054,6 +250054,47 @@
     },
     {
       "EquipCode": [
+        "WEAPON_UNIQUE_SIEGFRIED_1",
+        "ACCESSORY_NECKLACE_7_4_1"
+      ],
+      "PartType": 1,
+      "TagType": [
+        1
+      ],
+      "SubType": 0,
+      "IsOpenSoulWeapon": true,
+      "CreatureIndex": [
+        103
+      ],
+      "Tier": 10,
+      "ReqLevel": 1,
+      "OptionIndex": null,
+      "OptionGroupIndex": null,
+      "EnableDuplicationOption": false,
+      "FixedOptionIndex1": 11103,
+      "FixedOptionIndex2": 0,
+      "FixedOptionIndex3": 0,
+      "FixedOptionIndex4": 0,
+      "FixedOptionIndex5": 0,
+      "SetIndex": 0,
+      "BodyPrefix": 0,
+      "WeaponPrefix": 0,
+      "MinRuneCount": 3,
+      "MaxRuneCount": 3,
+      "Artifact": 0,
+      "EnchantOptionItemCodes": null,
+      "DetailIndex": 90001,
+      "UniqueOptionIndex": null,
+      "UniqueOptionGroupIndex": null,
+      "EnableDuplicationUniqueOption": false,
+      "WorkPlace": 0,
+      "EquipType": 0,
+      "EquipGrade": 0,
+      "SetGroupType": 0,
+      "ItemIndex": 1103
+    },
+    {
+      "EquipCode": [
         "TECHNOMAGIC_ASSASSIN_9_4_3",
         "TECHNOMAGIC_LEGEND_8_1_4"
       ],
@@ -345496,6 +345537,49 @@
     },
     {
       "EquipCode": [
+        "TREASURE_UNIQUE_SIEGFRIED_4",
+        "RESTORE_TECHNOMAGIC_ASSASSIN_9_3_3"
+      ],
+      "PartType": 7,
+      "TagType": [
+        1
+      ],
+      "SubType": 18,
+      "IsOpenSoulWeapon": false,
+      "CreatureIndex": [
+        103
+      ],
+      "Tier": 10,
+      "ReqLevel": 1,
+      "OptionIndex": null,
+      "OptionGroupIndex": [
+        11
+      ],
+      "EnableDuplicationOption": false,
+      "FixedOptionIndex1": 15103,
+      "FixedOptionIndex2": 0,
+      "FixedOptionIndex3": 0,
+      "FixedOptionIndex4": 0,
+      "FixedOptionIndex5": 0,
+      "SetIndex": 0,
+      "BodyPrefix": 0,
+      "WeaponPrefix": 0,
+      "MinRuneCount": 0,
+      "MaxRuneCount": 0,
+      "Artifact": 0,
+      "EnchantOptionItemCodes": null,
+      "DetailIndex": 90004,
+      "UniqueOptionIndex": null,
+      "UniqueOptionGroupIndex": null,
+      "EnableDuplicationUniqueOption": false,
+      "WorkPlace": 0,
+      "EquipType": 0,
+      "EquipGrade": 0,
+      "SetGroupType": 0,
+      "ItemIndex": 104103
+    },
+    {
+      "EquipCode": [
         "TREASURE_UNIQUE_PRISCILLA_3",
         "RESTORE_TECHNOMAGIC_ASSASSIN_9_3_3"
       ],
@@ -345539,6 +345623,49 @@
     },
     {
       "EquipCode": [
+        "TREASURE_UNIQUE_SIEGFRIED_3",
+        "RESTORE_TECHNOMAGIC_ASSASSIN_9_3_3"
+      ],
+      "PartType": 7,
+      "TagType": [
+        1
+      ],
+      "SubType": 15,
+      "IsOpenSoulWeapon": false,
+      "CreatureIndex": [
+        103
+      ],
+      "Tier": 10,
+      "ReqLevel": 1,
+      "OptionIndex": null,
+      "OptionGroupIndex": [
+        11
+      ],
+      "EnableDuplicationOption": false,
+      "FixedOptionIndex1": 14103,
+      "FixedOptionIndex2": 0,
+      "FixedOptionIndex3": 0,
+      "FixedOptionIndex4": 0,
+      "FixedOptionIndex5": 0,
+      "SetIndex": 0,
+      "BodyPrefix": 0,
+      "WeaponPrefix": 0,
+      "MinRuneCount": 0,
+      "MaxRuneCount": 0,
+      "Artifact": 0,
+      "EnchantOptionItemCodes": null,
+      "DetailIndex": 90004,
+      "UniqueOptionIndex": null,
+      "UniqueOptionGroupIndex": null,
+      "EnableDuplicationUniqueOption": false,
+      "WorkPlace": 0,
+      "EquipType": 0,
+      "EquipGrade": 0,
+      "SetGroupType": 0,
+      "ItemIndex": 103103
+    },
+    {
+      "EquipCode": [
         "TREASURE_UNIQUE_PRISCILLA_2",
         "RESTORE_TECHNOMAGIC_ASSASSIN_9_3_3"
       ],
@@ -345579,6 +345706,49 @@
       "EquipGrade": 0,
       "SetGroupType": 0,
       "ItemIndex": 102044
+    },
+    {
+      "EquipCode": [
+        "TREASURE_UNIQUE_SIEGFRIED_2",
+        "RESTORE_TECHNOMAGIC_ASSASSIN_9_3_3"
+      ],
+      "PartType": 7,
+      "TagType": [
+        1
+      ],
+      "SubType": 16,
+      "IsOpenSoulWeapon": false,
+      "CreatureIndex": [
+        103
+      ],
+      "Tier": 10,
+      "ReqLevel": 1,
+      "OptionIndex": null,
+      "OptionGroupIndex": [
+        11
+      ],
+      "EnableDuplicationOption": false,
+      "FixedOptionIndex1": 13103,
+      "FixedOptionIndex2": 0,
+      "FixedOptionIndex3": 0,
+      "FixedOptionIndex4": 0,
+      "FixedOptionIndex5": 0,
+      "SetIndex": 0,
+      "BodyPrefix": 0,
+      "WeaponPrefix": 0,
+      "MinRuneCount": 0,
+      "MaxRuneCount": 0,
+      "Artifact": 0,
+      "EnchantOptionItemCodes": null,
+      "DetailIndex": 90004,
+      "UniqueOptionIndex": null,
+      "UniqueOptionGroupIndex": null,
+      "EnableDuplicationUniqueOption": false,
+      "WorkPlace": 0,
+      "EquipType": 0,
+      "EquipGrade": 0,
+      "SetGroupType": 0,
+      "ItemIndex": 102103
     },
     {
       "EquipCode": [
@@ -345747,6 +345917,49 @@
       "EquipGrade": 0,
       "SetGroupType": 0,
       "ItemIndex": 101044
+    },
+    {
+      "EquipCode": [
+        "TREASURE_UNIQUE_SIEGFRIED_1",
+        "RESTORE_TECHNOMAGIC_ASSASSIN_9_3_3"
+      ],
+      "PartType": 7,
+      "TagType": [
+        1
+      ],
+      "SubType": 17,
+      "IsOpenSoulWeapon": false,
+      "CreatureIndex": [
+        103
+      ],
+      "Tier": 10,
+      "ReqLevel": 1,
+      "OptionIndex": null,
+      "OptionGroupIndex": [
+        11
+      ],
+      "EnableDuplicationOption": false,
+      "FixedOptionIndex1": 12103,
+      "FixedOptionIndex2": 0,
+      "FixedOptionIndex3": 0,
+      "FixedOptionIndex4": 0,
+      "FixedOptionIndex5": 0,
+      "SetIndex": 0,
+      "BodyPrefix": 0,
+      "WeaponPrefix": 0,
+      "MinRuneCount": 0,
+      "MaxRuneCount": 0,
+      "Artifact": 0,
+      "EnchantOptionItemCodes": null,
+      "DetailIndex": 90004,
+      "UniqueOptionIndex": null,
+      "UniqueOptionGroupIndex": null,
+      "EnableDuplicationUniqueOption": false,
+      "WorkPlace": 0,
+      "EquipType": 0,
+      "EquipGrade": 0,
+      "SetGroupType": 0,
+      "ItemIndex": 101103
     },
     {
       "EquipCode": [

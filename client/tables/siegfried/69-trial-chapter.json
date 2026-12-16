@@ -1,0 +1,26 @@
+{
+  "table": "CampaignChapterTable",
+  "upsert": [
+    {
+      "Index": 10103,
+      "Type": "Trial",
+      "IsOpen": true,
+      "Name": "HERO_SIEGFRIED",
+      "Map": "Map01",
+      "MapSizeX": 4096,
+      "MapSizeY": 4096,
+      "UserStatType": [
+        "Gold"
+      ],
+      "BgmCode": "",
+      "Description": "TRIAL_HERO_SIEGFRIED_TEXT",
+      "BasePortalImageName": "",
+      "BeforeEnterMap": "",
+      "EnterCheckerName": "",
+      "EasyRewardCode": "",
+      "NormalRewardCode": "",
+      "HardRewardCode": "",
+      "HellRewardCode": ""
+    }
+  ]
+}

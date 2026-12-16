@@ -1,0 +1,305 @@
+{
+  "table": "SkillTable",
+  "upsert": [
+    {
+      "Index": 90001030,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModAttackPower",
+      "OperationValue1": [
+        "350"
+      ],
+      "OperationDurationMs1": 9999999,
+      "OperationState1": "",
+      "OperationType2": "ModPiercePower",
+      "OperationValue2": [
+        "200"
+      ],
+      "OperationDurationMs2": 9999999,
+      "OperationState2": "",
+      "OperationFlags2": [
+        "Disabled"
+      ],
+      "OperationType3": "ModCriticalChance",
+      "OperationValue3": [
+        "200"
+      ],
+      "OperationDurationMs3": 9999999,
+      "OperationState3": "",
+      "OperationFlags3": [
+        "Disabled"
+      ],
+      "OperationType4": "ModSkillEnabled",
+      "OperationValue4": [
+        "10320",
+        "5"
+      ],
+      "OperationState4": "",
+      "OperationType5": "ModSkill",
+      "OperationValue5": [
+        "10320",
+        "5",
+        "Value",
+        "100",
+        "0"
+      ],
+      "OperationState5": ""
+    },
+    {
+      "Index": 90001031,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModAttackPower",
+      "OperationValue1": [
+        "480"
+      ],
+      "OperationDurationMs1": 9999999,
+      "OperationState1": "",
+      "OperationType2": "ModPiercePower",
+      "OperationValue2": [
+        "260"
+      ],
+      "OperationDurationMs2": 9999999,
+      "OperationState2": "",
+      "OperationFlags2": [
+        "Disabled"
+      ],
+      "OperationType3": "ModCriticalChance",
+      "OperationValue3": [
+        "260"
+      ],
+      "OperationDurationMs3": 9999999,
+      "OperationState3": "",
+      "OperationFlags3": [
+        "Disabled"
+      ],
+      "OperationType4": "ModSkillEnabled",
+      "OperationValue4": [
+        "10320",
+        "5"
+      ],
+      "OperationState4": "",
+      "OperationType5": "ModSkill",
+      "OperationValue5": [
+        "10320",
+        "5",
+        "Value",
+        "120",
+        "0"
+      ],
+      "OperationState5": ""
+    },
+    {
+      "Index": 90001032,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModAttackPower",
+      "OperationValue1": [
+        "610"
+      ],
+      "OperationDurationMs1": 9999999,
+      "OperationState1": "",
+      "OperationType2": "ModPiercePower",
+      "OperationValue2": [
+        "320"
+      ],
+      "OperationDurationMs2": 9999999,
+      "OperationState2": "",
+      "OperationFlags2": [
+        "Disabled"
+      ],
+      "OperationType3": "ModCriticalChance",
+      "OperationValue3": [
+        "320"
+      ],
+      "OperationDurationMs3": 9999999,
+      "OperationState3": "",
+      "OperationFlags3": [
+        "Disabled"
+      ],
+      "OperationType4": "ModSkillEnabled",
+      "OperationValue4": [
+        "10320",
+        "5"
+      ],
+      "OperationState4": "",
+      "OperationType5": "ModSkill",
+      "OperationValue5": [
+        "10320",
+        "5",
+        "Value",
+        "140",
+        "0"
+      ],
+      "OperationState5": ""
+    },
+    {
+      "Index": 90001033,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModAttackPower",
+      "OperationValue1": [
+        "740"
+      ],
+      "OperationDurationMs1": 9999999,
+      "OperationState1": "",
+      "OperationType2": "ModPiercePower",
+      "OperationValue2": [
+        "380"
+      ],
+      "OperationDurationMs2": 9999999,
+      "OperationState2": "",
+      "OperationFlags2": [
+        "Disabled"
+      ],
+      "OperationType3": "ModCriticalChance",
+      "OperationValue3": [
+        "380"
+      ],
+      "OperationDurationMs3": 9999999,
+      "OperationState3": "",
+      "OperationFlags3": [
+        "Disabled"
+      ],
+      "OperationType4": "ModSkillEnabled",
+      "OperationValue4": [
+        "10320",
+        "5"
+      ],
+      "OperationState4": "",
+      "OperationType5": "ModSkill",
+      "OperationValue5": [
+        "10320",
+        "5",
+        "Value",
+        "160",
+        "0"
+      ],
+      "OperationState5": ""
+    },
+    {
+      "Index": 90001034,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModAttackPower",
+      "OperationValue1": [
+        "870"
+      ],
+      "OperationDurationMs1": 9999999,
+      "OperationState1": "",
+      "OperationType2": "ModPiercePower",
+      "OperationValue2": [
+        "440"
+      ],
+      "OperationDurationMs2": 9999999,
+      "OperationState2": "",
+      "OperationFlags2": [
+        "Disabled"
+      ],
+      "OperationType3": "ModCriticalChance",
+      "OperationValue3": [
+        "440"
+      ],
+      "OperationDurationMs3": 9999999,
+      "OperationState3": "",
+      "OperationFlags3": [
+        "Disabled"
+      ],
+      "OperationType4": "ModSkillEnabled",
+      "OperationValue4": [
+        "10320",
+        "5"
+      ],
+      "OperationState4": "",
+      "OperationType5": "ModSkill",
+      "OperationValue5": [
+        "10320",
+        "5",
+        "Value",
+        "180",
+        "0"
+      ],
+      "OperationState5": ""
+    },
+    {
+      "Index": 90001035,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModAttackPower",
+      "OperationValue1": [
+        "1000"
+      ],
+      "OperationDurationMs1": 9999999,
+      "OperationState1": "",
+      "OperationType2": "ModPiercePower",
+      "OperationValue2": [
+        "500"
+      ],
+      "OperationDurationMs2": 9999999,
+      "OperationState2": "",
+      "OperationFlags2": [
+        "Disabled"
+      ],
+      "OperationType3": "ModCriticalChance",
+      "OperationValue3": [
+        "500"
+      ],
+      "OperationDurationMs3": 9999999,
+      "OperationState3": "",
+      "OperationFlags3": [
+        "Disabled"
+      ],
+      "OperationType4": "ModSkillEnabled",
+      "OperationValue4": [
+        "10320",
+        "5"
+      ],
+      "OperationState4": "",
+      "OperationType5": "ModSkill",
+      "OperationValue5": [
+        "10320",
+        "5",
+        "Value",
+        "200",
+        "0"
+      ],
+      "OperationState5": ""
+    }
+  ]
+}

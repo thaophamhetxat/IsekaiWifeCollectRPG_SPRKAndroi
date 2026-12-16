@@ -2,13 +2,16 @@
 
 Frames: pixels shared by three of Selene's Light (or Dark) perk icons (60001010/20/50, 60001011/21/51).
 Tint: per-channel linear fit from Selene's skill icon 1010 to her perk 60001010 / 60001011 inside the frame.
-Usage: python make_perk_icons.py <dir with extracted sprites> <out dir>
+Usage: python make_perk_icons.py <dir with extracted sprites> <out dir> [maya|siegfried]
+Siegfried (Prompt 3B2): his T3 perks frame the raid boss's skill icons (3591010/30/20/42), both T5
+perks his boss icon (SiegFried); the sprites carry those names in the source folder.
 """
 import os, sys
 import numpy as np
 from PIL import Image
 
 src, out = sys.argv[1], sys.argv[2]
+hero = sys.argv[3] if len(sys.argv) > 3 else "maya"
 os.makedirs(out, exist_ok=True)
 load = lambda n: np.asarray(Image.open(os.path.join(src, n + ".png")).convert("RGBA")).astype(np.float32)
 
@@ -65,10 +68,17 @@ dark_tint = tint_fit(base, load("60001011")[..., :3], dark_mask)
 print("light tint", [(round(a, 2), round(b, 1)) for a, b in light_tint])
 print("dark tint", [(round(a, 2), round(b, 1)) for a, b in dark_tint])
 
-jobs = {f"6000{s}": (str(s), "light") for s in (1410, 1420, 1430, 1440)}
-jobs.update({f"6000{s + 1}": (str(s), "dark") for s in (1410, 1420, 1430, 1440)})
-jobs["60001450"] = ("Maya_5", "light")
-jobs["60001451"] = ("DARKNESS_MAYA_5", "dark")
+if hero == "siegfried":
+    art = {1: "3591010", 2: "3591030", 3: "3591020", 4: "3591042"}
+    jobs = {f"600103{slot}0": (art[slot], "light") for slot in art}
+    jobs.update({f"600103{slot}1": (art[slot], "dark") for slot in art})
+    jobs["60010350"] = ("SiegFried", "light")
+    jobs["60010351"] = ("SiegFried", "dark")
+else:
+    jobs = {f"6000{s}": (str(s), "light") for s in (1410, 1420, 1430, 1440)}
+    jobs.update({f"6000{s + 1}": (str(s), "dark") for s in (1410, 1420, 1430, 1440)})
+    jobs["60001450"] = ("Maya_5", "light")
+    jobs["60001451"] = ("DARKNESS_MAYA_5", "dark")
 for name, (art, kind) in jobs.items():
     a = load(art)
     if a.shape[:2] != light_mask.shape:
@@ -80,5 +90,5 @@ names = sorted(jobs)
 sheet = Image.new("RGBA", (130 * len(names), 130), (40, 40, 40, 255))
 for i, n in enumerate(names):
     sheet.paste(Image.open(os.path.join(out, f"SprkIcons.Skill.{n}.png")), (i * 130 + 3, 3))
-sheet.resize((sheet.width * 2, sheet.height * 2)).save(os.path.join(src, "maya_perks.png"))
+sheet.resize((sheet.width * 2, sheet.height * 2)).save(os.path.join(src, f"{hero}_perks.png"))
 print("wrote", len(jobs))

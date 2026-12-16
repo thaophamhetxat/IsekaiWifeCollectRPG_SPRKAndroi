@@ -356,6 +356,16 @@ public static class SprkImageRecovery
 	public static bool TryIconTexture(string spritePath, out Texture2D texture)
 	{
 		texture = null;
+		if (spritePath != null && spritePath.StartsWith("Battle/Portrait/", StringComparison.OrdinalIgnoreCase)
+			&& bundleImages.TryGetValue(spritePath, out string portrait))
+		{
+			if (!iconOverrides.TryGetValue(portrait, out texture) || texture == null)
+			{
+				texture = LoadEmbedded(portrait, spritePath);
+				iconOverrides[portrait] = texture;
+			}
+			return texture != null;
+		}
 		if (spritePath == null || !spritePath.StartsWith("Icon/", StringComparison.OrdinalIgnoreCase))
 		{
 			return false;
@@ -377,8 +387,21 @@ public static class SprkImageRecovery
 		{ "Icon/Item/SPRK_LOVE_CRYSTAL", "SprkIcons.Item.SPRK_LOVE_CRYSTAL.png" },
 		{ "Icon/Item/ACCESSORY_HEAD_SPRKXDD", "SprkIcons.Item.ACCESSORY_HEAD_SPRKXDD.png" },
 		{ "Customize/Product/Portrait/Accessory_Head_SprkXdd", "SprkPortraits.Accessory_Head_SprkXdd.png" },
-		{ "Icon/Emoticon/SprkXdd", "SprkIcons.Emoticon.SprkXdd.png" }
+		{ "Icon/Emoticon/SprkXdd", "SprkIcons.Emoticon.SprkXdd.png" },
+		// Siegfried (hero 103, Prompt 3B2): unique weapon and treasures (Sư Huynh's art) and his battle
+		// portrait, cut out of the raid boss's UI portrait (the boss icon he used had a square background).
+		{ "Icon/Item/WEAPON_UNIQUE_SIEGFRIED_1", "SprkIcons.Item.WEAPON_UNIQUE_SIEGFRIED_1.png" },
+		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_1", "SprkIcons.Item.TREASURE_UNIQUE_SIEGFRIED_1.png" },
+		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_2", "SprkIcons.Item.TREASURE_UNIQUE_SIEGFRIED_2.png" },
+		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_3", "SprkIcons.Item.TREASURE_UNIQUE_SIEGFRIED_3.png" },
+		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_4", "SprkIcons.Item.TREASURE_UNIQUE_SIEGFRIED_4.png" },
+		{ "Battle/Portrait/Hero/Siegfried", BattlePortraitSiegfried },
+		{ "Battle/Portrait/Hero/Siegfried_3", BattlePortraitSiegfried },
+		{ "Battle/Portrait/Hero/Siegfried_4", BattlePortraitSiegfried },
+		{ "Battle/Portrait/Hero/Siegfried_5", BattlePortraitSiegfried }
 	};
+
+	private const string BattlePortraitSiegfried = "SprkPortraits.Battle_Siegfried.png";
 
 	private const string RingIconPrefix = "Icon/Item/SPRK_RING_";
 

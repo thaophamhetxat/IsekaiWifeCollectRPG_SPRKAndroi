@@ -58,7 +58,32 @@ public static class SprkAtlasAliases
 		{ "Icon/Skill/10341", ("NguiAtlas.Icon.Skill15", "3591042") },
 		{ "Icon/Skill/10342", ("NguiAtlas.Icon.Skill15", "3591042") },
 		{ "Icon/Skill/10343", ("NguiAtlas.Icon.Skill15", "3591042") },
-		{ "Icon/Item/HERO_SIEGFRIED", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") }
+		{ "Icon/Item/HERO_SIEGFRIED", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") },
+		// Prompt 3B2: his unique weapon/treasures and perks draw embedded PNGs (SprkImageRecovery); these
+		// entries are the atlas fallbacks the UI needs (UIHelper.GetSkillIcon2 requires an atlas entry).
+		{ "Icon/Item/WEAPON_UNIQUE_SIEGFRIED_1", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") },
+		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_1", ("NguiAtlas.Icon.Skill15", "3591020") },
+		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_2", ("NguiAtlas.Icon.Skill15", "3591030") },
+		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_3", ("NguiAtlas.Icon.Skill15", "3591010") },
+		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_4", ("NguiAtlas.Icon.Skill15", "3591042") },
+		{ "Icon/Skill/60010310", ("NguiAtlas.Icon.Skill15", "3591010") },
+		{ "Icon/Skill/60010311", ("NguiAtlas.Icon.Skill15", "3591010") },
+		{ "Icon/Skill/60010320", ("NguiAtlas.Icon.Skill15", "3591030") },
+		{ "Icon/Skill/60010321", ("NguiAtlas.Icon.Skill15", "3591030") },
+		{ "Icon/Skill/60010330", ("NguiAtlas.Icon.Skill15", "3591020") },
+		{ "Icon/Skill/60010331", ("NguiAtlas.Icon.Skill15", "3591020") },
+		{ "Icon/Skill/60010340", ("NguiAtlas.Icon.Skill15", "3591042") },
+		{ "Icon/Skill/60010341", ("NguiAtlas.Icon.Skill15", "3591042") },
+		{ "Icon/Skill/60010350", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") },
+		{ "Icon/Skill/60010351", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") },
+		// Awakening/transcendence materials (3B2 fix): no art exists; his boss icon.
+		{ "Icon/Item/DARKNESS_SIEGFRIED_4", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") },
+		{ "Icon/Item/DARKNESS_SIEGFRIED_5", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") },
+		{ "Icon/Item/LIGHTNESS_SIEGFRIED_1", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") },
+		{ "Icon/Item/LIGHTNESS_SIEGFRIED_2", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") },
+		{ "Icon/Item/LIGHTNESS_SIEGFRIED_3", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") },
+		{ "Icon/Item/LIGHTNESS_SIEGFRIED_4", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") },
+		{ "Icon/Item/LIGHTNESS_SIEGFRIED_5", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") }
 	};
 
 	// Path prefixes (with every star/costume suffix) that SPRK draws from one sprite. Seves, Maya's
@@ -76,7 +101,12 @@ public static class SprkAtlasAliases
 		("Battle/Portrait/Hero/Siegfried", "NguiAtlas.Icon.Creature.Boss1", "SiegFried"),
 		("Portrait/Hero/Siegfried", "NguiAtlas.UI.Portrait.Boss3", "SiegFried"),
 		("Portrait/Illust/Siegfried", "NguiAtlas.UI.Portrait.Boss3", "SiegFried"),
-		("Portrait/Circle/Hero/Siegfried", "NguiAtlas.Portrait.Circle.Party4", "SiegFried")
+		("Portrait/Circle/Hero/Siegfried", "NguiAtlas.Portrait.Circle.Party4", "SiegFried"),
+		// His Room of Ordeals bosses (creatures 9103/9104, Monster.Ordeal.Dark/LightSiegfried).
+		("Icon/Creature/Monster/Ordeal/DarkSiegfried", "NguiAtlas.Icon.Creature.Boss1", "SiegFried"),
+		("Icon/Creature/Monster/Ordeal/LightSiegfried", "NguiAtlas.Icon.Creature.Boss1", "SiegFried"),
+		("Portrait/Monster/Ordeal/DarkSiegfried", "NguiAtlas.UI.Portrait.Boss3", "SiegFried"),
+		("Portrait/Monster/Ordeal/LightSiegfried", "NguiAtlas.UI.Portrait.Boss3", "SiegFried")
 	};
 
 	public static bool TryGet(string spritePath, out AtlasDataContainer.AtlasLink link)

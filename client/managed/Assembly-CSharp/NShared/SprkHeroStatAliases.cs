@@ -14,7 +14,11 @@ public static class SprkHeroStatAliases
 	private static readonly Dictionary<int, int> Peers = new Dictionary<int, int>
 	{
 		// Siegfried (Warrior, Physical) -> Priscilla.
-		{ 103, 44 }
+		{ 103, 44 },
+		// His Room of Ordeals bosses (Prompt 3B2 fix) -> Priscilla's (monster growth factors):
+		// awakening 9103 -> Dark Priscilla 544, transcendence 9104 -> Light Priscilla 644.
+		{ 9103, 544 },
+		{ 9104, 644 }
 	};
 
 	public static bool TryGetPeer(int creatureIndex, out int peerIndex)

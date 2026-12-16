@@ -32,6 +32,38 @@
       "OperationState1": ""
     },
     {
+      "Index": 10301,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnAuto",
+      "TriggerRatio": 1000,
+      "TriggerDisabled": true,
+      "ActingTimeMs": 200,
+      "DurationTimeMs": [
+        1400
+      ],
+      "CancelOnWaveEnd": true,
+      "TickTimeValue": [
+        "200",
+        "400",
+        "900"
+      ],
+      "AttrType": "Physical",
+      "BaseAttack": true,
+      "TargetType": "Enemy",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "MaxRangeMm": 3000,
+      "IgnoreBlock": true,
+      "RetargetOnFire": true,
+      "OperationType1": "GetPhysicalDamageR",
+      "OperationRadiusMm1": 6500,
+      "OperationValue1": [
+        "900"
+      ],
+      "OperationState1": ""
+    },
+    {
       "Index": 10310,
       "ReplaceNameKey": "",
       "ReplaceDescKey": "",
@@ -157,7 +189,7 @@
       ],
       "CancelOnWaveEnd": true,
       "TickTimeValue": [
-        "1200[1:2]"
+        "1200[1:2:3:4:5:6]"
       ],
       "AttrType": "Physical",
       "TargetCount": 1,
@@ -170,7 +202,41 @@
       "OperationDurationMs1": 10000,
       "OperationState1": "Positive",
       "OperationType2": "Cleanse",
-      "OperationState2": ""
+      "OperationState2": "",
+      "OperationType3": "EnablePassiveSkill",
+      "OperationValue3": [
+        "10301",
+        "True"
+      ],
+      "OperationDurationMs3": 10000,
+      "OperationState3": "",
+      "OperationType4": "ModAttackSpeed",
+      "OperationValue4": [
+        "0"
+      ],
+      "OperationDurationMs4": 10000,
+      "OperationState4": "10320_4",
+      "OperationFlags4": [
+        "Disabled"
+      ],
+      "OperationType5": "ModWeakness",
+      "OperationValue5": [
+        "0"
+      ],
+      "OperationDurationMs5": 10000,
+      "OperationState5": "10320_5",
+      "OperationFlags5": [
+        "Disabled"
+      ],
+      "OperationType6": "ModCriticalPower",
+      "OperationValue6": [
+        "500"
+      ],
+      "OperationDurationMs6": 10000,
+      "OperationState6": "10320_6",
+      "OperationFlags6": [
+        "Disabled"
+      ]
     },
     {
       "Index": 10321,
@@ -512,6 +578,28 @@
         "300"
       ],
       "OperationDurationMs1": 10000,
+      "OperationState1": ""
+    },
+    {
+      "Index": 10346,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnAttack",
+      "TriggerValue": [
+        "10301",
+        "None",
+        "Dot"
+      ],
+      "TriggerRatio": 1000,
+      "CoolTimeMs": 50,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "GetMana",
+      "OperationValue1": [
+        "35"
+      ],
       "OperationState1": ""
     }
   ]

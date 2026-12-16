@@ -21,6 +21,9 @@ public class ClipInstance
 
 	private int _addVolume;
 
+	// SPRK: volume when a shaped clip's fade-out began (SprkSoundAliases.UpdateClip), -1 before.
+	private float _sprkFadeFrom = -1f;
+
 	public EStatus Status { get; private set; }
 
 	public ClipData Data { get; private set; }
@@ -38,6 +41,7 @@ public class ClipInstance
 		BeginTickMs = beginTickMs;
 		_elapsedTick = 0;
 		_addVolume = addVolume;
+		_sprkFadeFrom = -1f;
 		if (Data != null && !String_Extension_Method.IsNullOrEmpty(Data.Name))
 		{
 			_audioClipLoad = SingletonAuto<AudioClipContainer>.instance.LockAudioClip(Data.Name, Data.IsVoice);
@@ -106,6 +110,7 @@ public class ClipInstance
 						_audioInstance.Volume = 0f;
 					}
 				}
+				SprkSoundAliases.OnClipPlay(Data, _audioInstance);
 				_audioInstance.Play(Data.PlayType == ClipData.EPlayType.Loop);
 				Status = EStatus.Play;
 			}
@@ -116,6 +121,10 @@ public class ClipInstance
 		}
 		else if (Status == EStatus.Play)
 		{
+			if (_audioInstance != null)
+			{
+				SprkSoundAliases.UpdateClip(Data, _audioInstance, _elapsedTick, ref _sprkFadeFrom);
+			}
 			if (Data.PlayType == ClipData.EPlayType.Once && _audioInstance != null && !_audioInstance.IsPlaying)
 			{
 				AudioManager.ReleaseInstance(_audioInstance);

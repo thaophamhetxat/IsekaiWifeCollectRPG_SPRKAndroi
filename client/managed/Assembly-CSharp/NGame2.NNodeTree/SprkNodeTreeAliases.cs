@@ -63,17 +63,14 @@ public static class SprkNodeTreeAliases
 		public TreeAlias[] Trees;
 	}
 
-	private static readonly PackAlias[] Aliases = new PackAlias[1]
-	{
-		new PackAlias
-		{
-			Pack = "Hero/Siegfried",
-			SourcePack = "Raid/Tech/SiegFried",
-			RemoveNodeTypes = new string[2] { "Effect/CreatureScale", "Execute/WriteToExternal" },
-			Trees = new TreeAlias[7]
+	// Siegfried's kit from the boss pack; also used by his Room of Ordeals bosses (Prompt 3B2 fix:
+	// creatures 9103/9104 load the packs Monster/Ordeal/DarkSiegfried and LightSiegfried).
+	private static readonly TreeAlias[] SiegfriedTrees = new TreeAlias[8]
 			{
 				// Auto attack: Attack1 + Attack1.Casting.
 				new TreeAlias { SourceTree = "BeginFireSkill_3591000", Tree = "BeginFireSkill_10300", SourceSkill = 3591000, Skill = 10300 },
+				// S2 sweep (Prompt 3B2): the boss's phase-2 auto, Attack1 + the long Attack2.Casting slash.
+				new TreeAlias { SourceTree = "BeginFireSkill_3591001", Tree = "BeginFireSkill_10301", SourceSkill = 3591001, Skill = 10301 },
 				// S1 Divine Strike: Skill1 + Skill1.Casting, hit sound on operation 1.
 				new TreeAlias { SourceTree = "BeginFireSkill_3591010", Tree = "BeginFireSkill_10310", SourceSkill = 3591010, Skill = 10310 },
 				new TreeAlias { SourceTree = "BeginOperation_3591010_1", Tree = "BeginOperation_10310_1", SourceSkill = 3591010, Skill = 10310, SourceOperation = 1, Operation = 1 },
@@ -83,8 +80,15 @@ public static class SprkNodeTreeAliases
 				// S3 Divine Storm of Blades: the boss sequence (11.2 s) played at 0.45 x length = 5.04 s.
 				new TreeAlias { SourceTree = "BeginFireSkill_3591020", Tree = "BeginFireSkill_10330", SourceSkill = 3591020, Skill = 10330, TimeScale = SiegfriedS3TimeScale },
 				new TreeAlias { SourceTree = "BeginOperation_3591020_1", Tree = "BeginOperation_10330_1", SourceSkill = 3591020, Skill = 10330, SourceOperation = 1, Operation = 1 }
-			}
-		}
+			};
+
+	private static readonly string[] SiegfriedRemovedNodes = new string[2] { "Effect/CreatureScale", "Execute/WriteToExternal" };
+
+	private static readonly PackAlias[] Aliases = new PackAlias[3]
+	{
+		new PackAlias { Pack = "Hero/Siegfried", SourcePack = "Raid/Tech/SiegFried", RemoveNodeTypes = SiegfriedRemovedNodes, Trees = SiegfriedTrees },
+		new PackAlias { Pack = "Monster/Ordeal/DarkSiegfried", SourcePack = "Raid/Tech/SiegFried", RemoveNodeTypes = SiegfriedRemovedNodes, Trees = SiegfriedTrees },
+		new PackAlias { Pack = "Monster/Ordeal/LightSiegfried", SourcePack = "Raid/Tech/SiegFried", RemoveNodeTypes = SiegfriedRemovedNodes, Trees = SiegfriedTrees }
 	};
 
 	// Environment variable naming a folder: every pack PackLoad builds is written there as

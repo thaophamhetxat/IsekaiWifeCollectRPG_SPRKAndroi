@@ -746,7 +746,21 @@ sealed class JitTable
     {
         Type selector = row.GetType().GetInterfaces().FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition().Name == "IDataKeySelector`1");
         object key = selector?.GetProperty("Key").GetValue(row);
-        return key == null ? null : Convert.ToString(key, CultureInfo.InvariantCulture);
+        return key == null ? null : KeyText(key);
+    }
+
+    // A struct key without its own ToString (CampaignWaveKey2) would print only its type name, so
+    // every row would share one key: spell out its public fields instead.
+    static string KeyText(object key)
+    {
+        Type type = key.GetType();
+        if (type.IsValueType && !type.IsPrimitive && !type.IsEnum
+            && type.GetMethod("ToString", Type.EmptyTypes)?.DeclaringType == typeof(ValueType))
+        {
+            return type.Name + "(" + string.Join(",", type.GetFields(BindingFlags.Instance | BindingFlags.Public)
+                .Select(f => Convert.ToString(f.GetValue(key), CultureInfo.InvariantCulture))) + ")";
+        }
+        return Convert.ToString(key, CultureInfo.InvariantCulture);
     }
 
     public List<Row> DumpRows()

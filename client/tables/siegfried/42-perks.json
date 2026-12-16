@@ -1,0 +1,251 @@
+{
+  "table": "SkillTable",
+  "upsert": [
+    {
+      "Index": 60010310,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkill",
+      "OperationValue1": [
+        "10310",
+        "2",
+        "DurationMs",
+        "1000"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkill",
+      "OperationValue2": [
+        "10310",
+        "3",
+        "Value",
+        "-100",
+        "0"
+      ],
+      "OperationState2": ""
+    },
+    {
+      "Index": 60010311,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "SetSkill",
+      "OperationValue1": [
+        "10310",
+        "1",
+        "Value",
+        "None",
+        "2"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkill",
+      "OperationValue2": [
+        "10310",
+        "1",
+        "CriticalPower",
+        "1500",
+        "0"
+      ],
+      "OperationState2": ""
+    },
+    {
+      "Index": 60010320,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkill",
+      "OperationValue1": [
+        "10320",
+        "1",
+        "DurationMs",
+        "5000"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkill",
+      "OperationValue2": [
+        "10320",
+        "3",
+        "DurationMs",
+        "5000"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10320",
+        "4",
+        "DurationMs",
+        "5000"
+      ],
+      "OperationState3": "",
+      "OperationType4": "ModSkill",
+      "OperationValue4": [
+        "10320",
+        "5",
+        "DurationMs",
+        "5000"
+      ],
+      "OperationState4": ""
+    },
+    {
+      "Index": 60010321,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillEnabled",
+      "OperationValue1": [
+        "10320",
+        "6"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "Index": 60010330,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10330",
+        "2",
+        "1000"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "Index": 60010331,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "ActiveCondition": [
+        "$Me.EnemyCount<=1"
+      ],
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10330",
+        "1",
+        "600"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10330",
+        "2",
+        "600"
+      ],
+      "OperationState2": ""
+    },
+    {
+      "Index": 60010340,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModPiercePower",
+      "OperationValue1": [
+        "100"
+      ],
+      "OperationDurationMs1": 999999,
+      "OperationState1": ""
+    },
+    {
+      "Index": 60010341,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModCriticalChance",
+      "OperationValue1": [
+        "250"
+      ],
+      "OperationDurationMs1": 999999,
+      "OperationState1": ""
+    },
+    {
+      "Index": 60010350,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModMaxHpR",
+      "OperationValue1": [
+        "150"
+      ],
+      "OperationDurationMs1": 999999,
+      "OperationState1": "",
+      "OperationType2": "ModDefenceR",
+      "OperationValue2": [
+        "150"
+      ],
+      "OperationDurationMs2": 9999999,
+      "OperationState2": "",
+      "OperationType3": "ModPowerR",
+      "OperationValue3": [
+        "150"
+      ],
+      "OperationDurationMs3": 99999999,
+      "OperationState3": "",
+      "OperationType4": "ModAntiCcChance",
+      "OperationValue4": [
+        "100"
+      ],
+      "OperationDurationMs4": 99999999,
+      "OperationState4": ""
+    },
+    {
+      "Index": 60010351,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetType": "Ally",
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModPower",
+      "OperationTargetType1": "Target",
+      "OperationValue1": [
+        "$ByPhysicalAttack(30)"
+      ],
+      "OperationDurationMs1": 9999999,
+      "OperationState1": "60010351",
+      "OperationType2": "ModPhysicalDefence",
+      "OperationTargetType2": "Target",
+      "OperationValue2": [
+        "$ByPhysicalDefense(30)"
+      ],
+      "OperationDurationMs2": 999999,
+      "OperationState2": "60010351_2"
+    }
+  ]
+}

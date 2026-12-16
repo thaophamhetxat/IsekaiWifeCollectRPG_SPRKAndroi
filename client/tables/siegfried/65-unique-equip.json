@@ -1,0 +1,110 @@
+{
+  "table": "EquipItemTable",
+  "upsert": [
+    {
+      "EquipCode": "WEAPON_UNIQUE_SIEGFRIED_1",
+      "PartType": "Weapon",
+      "TagType": [
+        "Warrior"
+      ],
+      "IsOpenSoulWeapon": true,
+      "CreatureIndex": [
+        103
+      ],
+      "Tier": 10,
+      "ReqLevel": 1,
+      "FixedOptionIndex1": 11103,
+      "BodyPrefix": "",
+      "WeaponPrefix": "",
+      "MinRuneCount": 3,
+      "MaxRuneCount": 3,
+      "DetailIndex": 90001,
+      "PhysicalAttack": 442,
+      "MagicalAttack": 442
+    },
+    {
+      "EquipCode": "TREASURE_UNIQUE_SIEGFRIED_1",
+      "PartType": "Treasure",
+      "TagType": [
+        "Warrior"
+      ],
+      "SubType": "SpecialTreasure_3",
+      "CreatureIndex": [
+        103
+      ],
+      "Tier": 10,
+      "ReqLevel": 1,
+      "OptionGroupIndex": [
+        11
+      ],
+      "FixedOptionIndex1": 12103,
+      "BodyPrefix": "",
+      "WeaponPrefix": "",
+      "DetailIndex": 90004,
+      "MaxHp": 13800
+    },
+    {
+      "EquipCode": "TREASURE_UNIQUE_SIEGFRIED_2",
+      "PartType": "Treasure",
+      "TagType": [
+        "Warrior"
+      ],
+      "SubType": "SpecialTreasure_2",
+      "CreatureIndex": [
+        103
+      ],
+      "Tier": 10,
+      "ReqLevel": 1,
+      "OptionGroupIndex": [
+        11
+      ],
+      "FixedOptionIndex1": 13103,
+      "BodyPrefix": "",
+      "WeaponPrefix": "",
+      "DetailIndex": 90004,
+      "MaxHp": 13800
+    },
+    {
+      "EquipCode": "TREASURE_UNIQUE_SIEGFRIED_3",
+      "PartType": "Treasure",
+      "TagType": [
+        "Warrior"
+      ],
+      "SubType": "SpecialTreasure_1",
+      "CreatureIndex": [
+        103
+      ],
+      "Tier": 10,
+      "ReqLevel": 1,
+      "OptionGroupIndex": [
+        11
+      ],
+      "FixedOptionIndex1": 14103,
+      "BodyPrefix": "",
+      "WeaponPrefix": "",
+      "DetailIndex": 90004,
+      "MaxHp": 13800
+    },
+    {
+      "EquipCode": "TREASURE_UNIQUE_SIEGFRIED_4",
+      "PartType": "Treasure",
+      "TagType": [
+        "Warrior"
+      ],
+      "SubType": "SpecialTreasure_4",
+      "CreatureIndex": [
+        103
+      ],
+      "Tier": 10,
+      "ReqLevel": 1,
+      "OptionGroupIndex": [
+        11
+      ],
+      "FixedOptionIndex1": 15103,
+      "BodyPrefix": "",
+      "WeaponPrefix": "",
+      "DetailIndex": 90004,
+      "MaxHp": 13800
+    }
+  ]
+}

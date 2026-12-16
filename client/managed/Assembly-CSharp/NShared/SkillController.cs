@@ -728,7 +728,8 @@ public class SkillController : SnapshotObject
 		{
 			int userSkillLevel = Owner.GetUserSkillLevel(skillData.Index);
 			userSkillLevel = ((userSkillLevel <= 0) ? 1 : userSkillLevel);
-			FireSkill(skillData, userSkillLevel, null, targetCreatures);
+			// SPRK: a hero's OnAuto replacement for its base attack stays a base attack.
+			FireSkill(skillData, userSkillLevel, null, targetCreatures, null, null, isIgnoreCoolTime: false, isIgnoreSoloTime: false, isCanBeCancel: false, SprkBaseAttackVariants.IsBaseAttack(skillData.Index));
 			return true;
 		}
 		return false;

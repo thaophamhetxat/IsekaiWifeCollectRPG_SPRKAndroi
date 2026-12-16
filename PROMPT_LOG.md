@@ -196,3 +196,24 @@ không ghi ở đây; xem `git log`.
   HeroFriendlyActionTable, HeroInnRecruitment.json). Chốt thiết kế 3B2 (UW/UT/perk) ghi trong docs.
 - `build_tables.py` + `--check` 0, chặn op boss đạt; `cargo test` heroes 58/58 (cả bộ 1005 + 3 đạt). APK
   `sprk-siegfried3b1-20261216-2119.apk` (Drive, md5 khớp). Nghiệm thu trên điện thoại **đạt**.
+
+## 2026-12-17 — Prompt Siegfried 3B2 (UW/UT, perk T3/T5, chân dung trận, S2 quét, tiếng S3, sửa nâng sao; table v7)
+
+- Vũ khí riêng 1103 "Kiếm của Vị vua cuối cùng" và 4 báu vật riêng 101103-104103 (S3/S2/S1/S4), option
+  11103-15103, perk T3 60010310-41 và T5 60010350/51 theo số Sư Huynh chốt (chi tiết trong
+  `docs/heroes/siegfried.md`). Thêm vào 25 hộp chọn đồ riêng + 6 dòng GACHA `SelectItemTable`, khớp server
+  `InventorySupport.json`. Icon từ PNG của Sư Huynh (`SprkIcons.Item.*`), icon perk ghép bằng
+  `client/tools/PerkIcons/make_perk_icons.py`; không đổi asset version.
+- S2 quét: 10301 (vòng 6,5 m, mẫu 3591001 của boss) bật trong thời gian buff; `NShared/SprkBaseAttackVariants`
+  cho `SkillController.FireAutoSkill` bắn như đánh thường; 10346 cộng Mana mỗi nhát.
+- Chân dung trận `SprkPortraits.Battle_Siegfried.png` (tách nền ảnh boss). Tiếng S3: cắt mưa kiếm ở 5,04 s,
+  fade 0,6 s (`SprkSoundAliases.ClipShapes`, `ClipInstance`, `AudioManager`).
+- Sửa sau lần nghiệm thu đầu: nâng sao 3→4→5 và siêu việt (báo "không có internet" = thiếu dòng `Awake` 103):
+  thêm HeroAwake, vật phẩm 10314/10315 và 15901-15905, chương thử thách 10103 + boss 9103/9104; đồ riêng lên cấp
+  theo hero (`ExtensionSupport.json` `EquipItem`); UW Xuyên giáp/Chí mạng thành chỉ số hero
+  (`NShared/SprkUniqueGearStats`, `StatCalculator`). `JitTables` khóa struct (`CampaignWaveKey2`).
+- Test server mới: `siegfried_awakens_from_three_to_five_stars_and_transcends_through_his_trial`,
+  `siegfried_unique_gear_levels_with_his_hero_like_other_unique_gear`, gear selectors, perks.
+- Đo (chưa đổi số): nền 78,3% span / 88,5% boss so với Priscilla; full đồ 152% span.
+- Bảng qua table-update v7. APK `sprk-siegfried3b2fix-20261217-0526.apk` (md5 808c4d20…). Nghiệm thu trên
+  điện thoại **đạt**.

@@ -24,6 +24,34 @@ class BossKitTests(unittest.TestCase):
         ]
         self.assertEqual(build_tables.boss_kit_problems(rows), [])
 
+    def test_unique_gear_and_perks_are_scanned(self):
+        rows = [
+            {"Index": 90001035, "OperationType1": "EscapeDeath"},
+            {"Index": 91010345, "OperationType1": "ModSkill", "OperationValue1": ["3591040", "1", "Value", "10"]},
+            {"Index": 60010341, "TriggerType": "OnAuto", "OperationType1": "ModCriticalChance", "OperationDurationMs1": 999999},
+        ]
+        self.assertEqual(len(build_tables.boss_kit_problems(rows)), 3)
+
+    def test_set_skill_is_allowed_only_for_s1_dark_on_his_own_skills(self):
+        own = {"Index": 60010311, "TriggerType": "OnStart", "OperationType1": "SetSkill",
+               "OperationValue1": ["10310", "1", "Value", "None", "2"]}
+        self.assertEqual(build_tables.boss_kit_problems([own]), [])
+        outside = dict(own, OperationValue1=["4410", "1", "Value", "None", "2"])
+        other_perk = dict(own, Index=60010310)
+        uw = dict(own, Index=90001030)
+        for row in (outside, other_perk, uw):
+            self.assertEqual(len(build_tables.boss_kit_problems([row])), 1, row)
+
+    def test_permanent_ally_buff_is_allowed_only_for_t5_dark(self):
+        t5 = {"Index": 60010351, "TriggerType": "OnStart", "TargetType": "Ally",
+              "OperationType1": "ModPower", "OperationTargetType1": "Target", "OperationDurationMs1": 9999999,
+              "OperationType2": "ModPhysicalDefence", "OperationTargetType2": "Target", "OperationDurationMs2": 999999}
+        self.assertEqual(build_tables.boss_kit_problems([t5]), [])
+        # Another perk, another operation or a non-OnStart trigger are still refused.
+        self.assertEqual(len(build_tables.boss_kit_problems([dict(t5, Index=60010350)])), 2)
+        self.assertEqual(len(build_tables.boss_kit_problems([dict(t5, OperationType2="ModDefence")])), 1)
+        self.assertEqual(len(build_tables.boss_kit_problems([dict(t5, TriggerType="OnTimer")])), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

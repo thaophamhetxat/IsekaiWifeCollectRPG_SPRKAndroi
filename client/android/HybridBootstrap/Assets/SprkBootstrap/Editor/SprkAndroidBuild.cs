@@ -404,7 +404,11 @@ public static class SprkAndroidBuild
     // 3: Prompt Siegfried 2 (hero 103 balance: auto/S1/S3 timing, S4 books and Mana/Penetration passives, text).
     // 4: Prompt Siegfried 3A (costume 10306 untainted form, balance: S1 always crits, auto 3x90%, S3 final slash and 5.04 s timing, text).
     // 5: Prompt Siegfried 3B1 (S4 level-scaled ATK ModPower [5,73]; inn: HeroFriendly rows, lines, HeroInnRecruitment).
-    const int TableUpdateVersion = 5;
+    // 6: Prompt Siegfried 3B2 (unique weapon 1103 and treasures 101103-104103 with their options and selector
+    //    pools, perks T3/T5, S2 sweep 10301 and new S2 operations/states, text; InventorySupport for the selectors).
+    // 7: Prompt Siegfried 3B2 fix (awakening/transcendence: items, HeroAwake row, trial chapter 10103 and
+    //    its dungeons/waves; UW Penetration/Crit as hero stats; BattleSupport, CampaignDungeonTable, ExtensionSupport for UW/UT levels).
+    const int TableUpdateVersion = 7;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =
@@ -419,6 +423,15 @@ public static class SprkAndroidBuild
         "TableJit/HeroVoiceTable.jit",
         "TableJit/HeroFriendlyTable.jit",
         "TableJit/HeroFriendlyActionTable.jit",
+        "TableJit/StateTable.jit",
+        "TableJit/EquipItemTable.jit",
+        "TableJit/EquipOptionTable.jit",
+        "TableJit/WeaponUniqueSelectItemTable.jit",
+        "TableJit/SelectItemTable.jit",
+        "TableJit/HeroAwakeTable.jit",
+        "TableJit/CampaignChapterTable.jit",
+        "TableJit/CampaignDungeonTable.jit",
+        "TableJit/CampaignWaveTable.jit",
         "LocalizationJit/LocalizationAll_ChineseSimplified.jit",
         "LocalizationJit/LocalizationAll_ChineseTraditional.jit",
         "LocalizationJit/LocalizationAll_English.jit",
@@ -441,6 +454,10 @@ public static class SprkAndroidBuild
         "ItemRewardMetadata.json",
         "ItemCodeToIndex.json",
         "HeroInnRecruitment.json",
+        "InventorySupport.json",
+        "BattleSupport.json",
+        "CampaignDungeonTable.json",
+        "ExtensionSupport.json",
     };
 
     static string RepoDir => Path.GetFullPath(Path.Combine(ProjectDir, "..", "..", ".."));

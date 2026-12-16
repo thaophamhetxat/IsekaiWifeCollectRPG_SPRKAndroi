@@ -1,0 +1,141 @@
+{
+  "table": "CreatureTable",
+  "upsert": [
+    {
+      "Index": 9103,
+      "ReplaceNameKey": "",
+      "CodeName": "Monster.Ordeal.DarkSiegfried",
+      "ModelCode": "Monster.SiegFried.Corrupted",
+      "ModelPrefix": "",
+      "Race": "Hero",
+      "TagType": "Warrior",
+      "AttrType": [
+        "Physical"
+      ],
+      "ArchiveStory": "",
+      "AttackWeakType": [
+        "Fire"
+      ],
+      "PositionType": "Forward",
+      "PositionWeight": 600,
+      "SizeMm": 500,
+      "HeightMm": 1850,
+      "IgnoreCc": [
+        "False"
+      ],
+      "GradeStoneItemCode": "SKILLBOOK_WARRIOR_1",
+      "StarStoneItemCode": "NO_ITEM",
+      "BaseSkillIndex": 10300,
+      "SkillIndex1": 10310,
+      "SkillIndex2": 10320,
+      "SkillIndex3": 10330,
+      "SkillIndex4": 10340,
+      "SkillExtend1": [
+        10311,
+        10312,
+        10313
+      ],
+      "SkillExtend2": [
+        10321,
+        10322,
+        10323
+      ],
+      "SkillExtend3": [
+        10331,
+        10332,
+        10333
+      ],
+      "SkillExtend4": [
+        10341,
+        10342,
+        10343
+      ],
+      "ExtraSkill": [
+        10344,
+        10345,
+        10301,
+        10346
+      ],
+      "StartHeroStar": 3,
+      "ReplaceDescKey": "",
+      "ReplaceTitleKey": "",
+      "ClearTip": "",
+      "HeroPositionIcon1": "",
+      "HeroPositionText1": "",
+      "HeroPositionIcon2": "",
+      "HeroPositionText2": "",
+      "HeroPositionIcon3": "",
+      "HeroPositionText3": "",
+      "HeroPositionIcon4": "",
+      "HeroPositionText4": ""
+    },
+    {
+      "Index": 9104,
+      "ReplaceNameKey": "",
+      "CodeName": "Monster.Ordeal.LightSiegfried",
+      "ModelCode": "Monster.SiegFried.Corrupted",
+      "ModelPrefix": "NpcForm",
+      "Race": "Hero",
+      "TagType": "Warrior",
+      "AttrType": [
+        "Physical"
+      ],
+      "ArchiveStory": "",
+      "AttackWeakType": [
+        "Fire"
+      ],
+      "PositionType": "Forward",
+      "PositionWeight": 600,
+      "SizeMm": 500,
+      "HeightMm": 1850,
+      "IgnoreCc": [
+        "False"
+      ],
+      "GradeStoneItemCode": "SKILLBOOK_WARRIOR_1",
+      "StarStoneItemCode": "NO_ITEM",
+      "BaseSkillIndex": 10300,
+      "SkillIndex1": 10310,
+      "SkillIndex2": 10320,
+      "SkillIndex3": 10330,
+      "SkillIndex4": 10340,
+      "SkillExtend1": [
+        10311,
+        10312,
+        10313
+      ],
+      "SkillExtend2": [
+        10321,
+        10322,
+        10323
+      ],
+      "SkillExtend3": [
+        10331,
+        10332,
+        10333
+      ],
+      "SkillExtend4": [
+        10341,
+        10342,
+        10343
+      ],
+      "ExtraSkill": [
+        10344,
+        10345,
+        10301,
+        10346
+      ],
+      "StartHeroStar": 3,
+      "ReplaceDescKey": "",
+      "ReplaceTitleKey": "",
+      "ClearTip": "",
+      "HeroPositionIcon1": "",
+      "HeroPositionText1": "",
+      "HeroPositionIcon2": "",
+      "HeroPositionText2": "",
+      "HeroPositionIcon3": "",
+      "HeroPositionText3": "",
+      "HeroPositionIcon4": "",
+      "HeroPositionText4": ""
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "table": "CampaignDungeonTable",
+  "upsert": [
+    {
+      "ChapterIndex": 10103,
+      "DungeonIndex": 1,
+      "BattleField": "Tower.Ordeal",
+      "BattleType": "Trial",
+      "BattleDefineCode": "Trial",
+      "BgmCode": "Cutscene.Chaos",
+      "ForcedHeroIndex": [
+        103
+      ],
+      "MainSquardCount": 4,
+      "LocalStorageKey": "Tower.Ordeal",
+      "CreatureExp_Easy": 150,
+      "EGuildFlagDisplayType": "Mine",
+      "ScenarioBattleDefine": ""
+    },
+    {
+      "ChapterIndex": 10103,
+      "DungeonIndex": 2,
+      "BattleField": "Tower.Ordeal",
+      "BattleType": "Trial",
+      "BattleDefineCode": "Trial",
+      "BgmCode": "Cutscene.Chaos",
+      "ForcedHeroIndex": [
+        103
+      ],
+      "MainSquardCount": 4,
+      "LocalStorageKey": "Tower.Ordeal",
+      "CreatureExp_Easy": 400,
+      "EGuildFlagDisplayType": "Mine",
+      "ScenarioBattleDefine": ""
+    },
+    {
+      "ChapterIndex": 10103,
+      "DungeonIndex": 3,
+      "BattleField": "Tower.Ordeal",
+      "BattleType": "Trial",
+      "BattleDefineCode": "Trial",
+      "BgmCode": "Cutscene.Chaos",
+      "ForcedHeroIndex": [
+        103
+      ],
+      "MainSquardCount": 4,
+      "LocalStorageKey": "Tower.Ordeal",
+      "DropRewardIndex_Easy": 100443,
+      "CreatureExp_Easy": 750,
+      "EGuildFlagDisplayType": "Mine",
+      "ScenarioBattleDefine": ""
+    },
+    {
+      "ChapterIndex": 10103,
+      "DungeonIndex": 4,
+      "BattleField": "Tower.Ordeal",
+      "BattleType": "Trial",
+      "BattleDefineCode": "Trial",
+      "BgmCode": "Cutscene.Chaos",
+      "ForcedHeroIndex": [
+        103
+      ],
+      "MainSquardCount": 4,
+      "LocalStorageKey": "Tower.Ordeal",
+      "DropRewardIndex_Easy": 100444,
+      "CreatureExp_Easy": 1270,
+      "EGuildFlagDisplayType": "Mine",
+      "ScenarioBattleDefine": ""
+    },
+    {
+      "ChapterIndex": 10103,
+      "DungeonIndex": 5,
+      "BattleField": "Tower.Ordeal",
+      "BattleType": "Trial",
+      "BattleDefineCode": "Trial",
+      "BgmCode": "Cutscene.Chaos",
+      "ForcedHeroIndex": [
+        103
+      ],
+      "MainSquardCount": 4,
+      "LocalStorageKey": "Tower.Ordeal",
+      "DropRewardIndex_Easy": 100445,
+      "CreatureExp_Easy": 1950,
+      "EGuildFlagDisplayType": "Mine",
+      "ScenarioBattleDefine": ""
+    },
+    {
+      "ChapterIndex": 10103,
+      "DungeonIndex": 10,
+      "BattleField": "Transcendence.Field1",
+      "BattleType": "Trial",
+      "BattleDefineCode": "Trial",
+      "BgmCode": "Cutscene.Chaos",
+      "ForcedHeroIndex": [
+        103
+      ],
+      "MainSquardCount": 4,
+      "LocalStorageKey": "Tower.Ordeal",
+      "DropRewardIndex_Easy": 101441,
+      "CreatureExp_Easy": 2250,
+      "EGuildFlagDisplayType": "Mine",
+      "ScenarioBattleDefine": ""
+    },
+    {
+      "ChapterIndex": 10103,
+      "DungeonIndex": 11,
+      "BattleField": "Transcendence.Field1",
+      "BattleType": "Trial",
+      "BattleDefineCode": "Trial",
+      "BgmCode": "Cutscene.Chaos",
+      "ForcedHeroIndex": [
+        103
+      ],
+      "MainSquardCount": 4,
+      "LocalStorageKey": "Tower.Ordeal",
+      "DropRewardIndex_Easy": 101442,
+      "CreatureExp_Easy": 3000,
+      "EGuildFlagDisplayType": "Mine",
+      "ScenarioBattleDefine": ""
+    },
+    {
+      "ChapterIndex": 10103,
+      "DungeonIndex": 12,
+      "BattleField": "Transcendence.Field1",
+      "BattleType": "Trial",
+      "BattleDefineCode": "Trial",
+      "BgmCode": "Cutscene.Chaos",
+      "ForcedHeroIndex": [
+        103
+      ],
+      "MainSquardCount": 4,
+      "LocalStorageKey": "Tower.Ordeal",
+      "DropRewardIndex_Easy": 101443,
+      "CreatureExp_Easy": 3900,
+      "EGuildFlagDisplayType": "Mine",
+      "ScenarioBattleDefine": ""
+    },
+    {
+      "ChapterIndex": 10103,
+      "DungeonIndex": 13,
+      "BattleField": "Transcendence.Field1",
+      "BattleType": "Trial",
+      "BattleDefineCode": "Trial",
+      "BgmCode": "Cutscene.Chaos",
+      "ForcedHeroIndex": [
+        103
+      ],
+      "MainSquardCount": 4,
+      "LocalStorageKey": "Tower.Ordeal",
+      "DropRewardIndex_Easy": 101444,
+      "CreatureExp_Easy": 5050,
+      "EGuildFlagDisplayType": "Mine",
+      "ScenarioBattleDefine": ""
+    },
+    {
+      "ChapterIndex": 10103,
+      "DungeonIndex": 14,
+      "BattleField": "Transcendence.Field1",
+      "BattleType": "Trial",
+      "BattleDefineCode": "Trial",
+      "BgmCode": "Cutscene.Chaos",
+      "ForcedHeroIndex": [
+        103
+      ],
+      "MainSquardCount": 4,
+      "LocalStorageKey": "Tower.Ordeal",
+      "DropRewardIndex_Easy": 101445,
+      "CreatureExp_Easy": 6350,
+      "EGuildFlagDisplayType": "Mine",
+      "ScenarioBattleDefine": ""
+    }
+  ]
+}

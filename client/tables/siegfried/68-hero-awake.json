@@ -1,0 +1,27 @@
+{
+  "table": "HeroAwakeTable",
+  "upsert": [
+    {
+      "HeroIndex": 103,
+      "AwakeChapter": 10103,
+      "AwakeDungeon1": 2,
+      "AwakeMaterialItemCode1": "",
+      "AwakeDungeon2": 3,
+      "AwakeMaterialItemCode2": "",
+      "AwakeDungeon3": 4,
+      "AwakeMaterialItemCode3": "DARKNESS_SIEGFRIED_4",
+      "AwakeDungeon4": 5,
+      "AwakeMaterialItemCode4": "DARKNESS_SIEGFRIED_5",
+      "TranscendDungeon0": 10,
+      "TranscendMaterialItemCode0": "LIGHTNESS_SIEGFRIED_1",
+      "TranscendDungeon1": 11,
+      "TranscendMaterialItemCode1": "LIGHTNESS_SIEGFRIED_2",
+      "TranscendDungeon2": 12,
+      "TranscendMaterialItemCode2": "LIGHTNESS_SIEGFRIED_3",
+      "TranscendDungeon3": 13,
+      "TranscendMaterialItemCode3": "LIGHTNESS_SIEGFRIED_4",
+      "TranscendDungeon4": 14,
+      "TranscendMaterialItemCode4": "LIGHTNESS_SIEGFRIED_5"
+    }
+  ]
+}

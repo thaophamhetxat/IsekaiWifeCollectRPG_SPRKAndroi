@@ -389,6 +389,8 @@ public class AudioManager : SingletonUpdater<AudioManager>
 			source.Stop();
 			source.clip = null;
 			source.outputAudioMixerGroup = null;
+			// SPRK: pooled sources must not keep a clip's playback speed (SprkSoundAliases.OnClipPlay).
+			source.pitch = 1f;
 			FactoryBase.ReleaseComponent(source);
 			audioInstance._source = null;
 		}

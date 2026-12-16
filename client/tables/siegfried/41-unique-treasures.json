@@ -1,0 +1,791 @@
+{
+  "table": "SkillTable",
+  "upsert": [
+    {
+      "Index": 91010310,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10310",
+        "1",
+        "500"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkill",
+      "OperationValue2": [
+        "10310",
+        "3",
+        "Value",
+        "-50",
+        "0"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10310",
+        "0",
+        "SkillMp",
+        "-1000"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010311,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10310",
+        "1",
+        "500"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkill",
+      "OperationValue2": [
+        "10310",
+        "3",
+        "Value",
+        "-70",
+        "0"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10310",
+        "0",
+        "SkillMp",
+        "-1000"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010312,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10310",
+        "1",
+        "500"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkill",
+      "OperationValue2": [
+        "10310",
+        "3",
+        "Value",
+        "-90",
+        "0"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10310",
+        "0",
+        "SkillMp",
+        "-1000"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010313,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10310",
+        "1",
+        "500"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkill",
+      "OperationValue2": [
+        "10310",
+        "3",
+        "Value",
+        "-110",
+        "0"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10310",
+        "0",
+        "SkillMp",
+        "-1000"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010314,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10310",
+        "1",
+        "500"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkill",
+      "OperationValue2": [
+        "10310",
+        "3",
+        "Value",
+        "-130",
+        "0"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10310",
+        "0",
+        "SkillMp",
+        "-1000"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010315,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10310",
+        "1",
+        "500"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkill",
+      "OperationValue2": [
+        "10310",
+        "3",
+        "Value",
+        "-150",
+        "0"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10310",
+        "0",
+        "SkillMp",
+        "-1000"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010320,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkill",
+      "OperationValue1": [
+        "10320",
+        "1",
+        "Value",
+        "100",
+        "0"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillEnabled",
+      "OperationValue2": [
+        "10320",
+        "4"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10320",
+        "4",
+        "Value",
+        "100",
+        "0"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010321,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkill",
+      "OperationValue1": [
+        "10320",
+        "1",
+        "Value",
+        "120",
+        "0"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillEnabled",
+      "OperationValue2": [
+        "10320",
+        "4"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10320",
+        "4",
+        "Value",
+        "160",
+        "0"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010322,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkill",
+      "OperationValue1": [
+        "10320",
+        "1",
+        "Value",
+        "140",
+        "0"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillEnabled",
+      "OperationValue2": [
+        "10320",
+        "4"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10320",
+        "4",
+        "Value",
+        "220",
+        "0"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010323,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkill",
+      "OperationValue1": [
+        "10320",
+        "1",
+        "Value",
+        "160",
+        "0"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillEnabled",
+      "OperationValue2": [
+        "10320",
+        "4"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10320",
+        "4",
+        "Value",
+        "280",
+        "0"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010324,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkill",
+      "OperationValue1": [
+        "10320",
+        "1",
+        "Value",
+        "180",
+        "0"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillEnabled",
+      "OperationValue2": [
+        "10320",
+        "4"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10320",
+        "4",
+        "Value",
+        "340",
+        "0"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010325,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkill",
+      "OperationValue1": [
+        "10320",
+        "1",
+        "Value",
+        "200",
+        "0"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillEnabled",
+      "OperationValue2": [
+        "10320",
+        "4"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10320",
+        "4",
+        "Value",
+        "400",
+        "0"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010330,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10330",
+        "1",
+        "500"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10330",
+        "2",
+        "1000"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10330",
+        "0",
+        "SkillMp",
+        "1000"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010331,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10330",
+        "1",
+        "600"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10330",
+        "2",
+        "1000"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10330",
+        "0",
+        "SkillMp",
+        "1000"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010332,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10330",
+        "1",
+        "700"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10330",
+        "2",
+        "1000"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10330",
+        "0",
+        "SkillMp",
+        "1000"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010333,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10330",
+        "1",
+        "800"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10330",
+        "2",
+        "1000"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10330",
+        "0",
+        "SkillMp",
+        "1000"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010334,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10330",
+        "1",
+        "900"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10330",
+        "2",
+        "1000"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10330",
+        "0",
+        "SkillMp",
+        "1000"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010335,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10330",
+        "1",
+        "1000"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10330",
+        "2",
+        "1000"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10330",
+        "0",
+        "SkillMp",
+        "1000"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010340,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10340",
+        "1",
+        "100"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10340",
+        "2",
+        "100"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkillPowerR",
+      "OperationValue3": [
+        "10340",
+        "3",
+        "100"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010341,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10340",
+        "1",
+        "140"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10340",
+        "2",
+        "140"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkillPowerR",
+      "OperationValue3": [
+        "10340",
+        "3",
+        "140"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010342,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10340",
+        "1",
+        "180"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10340",
+        "2",
+        "180"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkillPowerR",
+      "OperationValue3": [
+        "10340",
+        "3",
+        "180"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010343,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10340",
+        "1",
+        "220"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10340",
+        "2",
+        "220"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkillPowerR",
+      "OperationValue3": [
+        "10340",
+        "3",
+        "220"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010344,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10340",
+        "1",
+        "260"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10340",
+        "2",
+        "260"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkillPowerR",
+      "OperationValue3": [
+        "10340",
+        "3",
+        "260"
+      ],
+      "OperationState3": ""
+    },
+    {
+      "Index": 91010345,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10340",
+        "1",
+        "300"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10340",
+        "2",
+        "300"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkillPowerR",
+      "OperationValue3": [
+        "10340",
+        "3",
+        "300"
+      ],
+      "OperationState3": ""
+    }
+  ]
+}

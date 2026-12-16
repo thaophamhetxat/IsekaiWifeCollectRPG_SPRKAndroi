@@ -5,10 +5,10 @@ Siegfried (`CREATURE_NAME_35910`, "Distorted Dawn", raid row 35910
 and tooling follow Maya ([maya.md](maya.md), [maya-art.md](maya-art.md),
 [jit-tables.md](../jit-tables.md)).
 
-Status: **Prompt 3B1** (balance root cause, inn). Prompt 1: data frame, obtaining, hero
-screens. Prompt 2: battle visuals from the boss pack. Prompt 3A: untainted costume, balance,
-recruit and transcendence scenes. Prompt 3B2 (next): perks T3/T5, unique weapon and
-treasures (decisions below). Later: soul weapon, bot catalogue.
+Status: **Prompt 3B2** (unique weapon and treasures, perks T3/T5, battle portrait, S2 sweep,
+S3 sound). Prompt 1: data frame, obtaining, hero screens. Prompt 2: battle visuals from the
+boss pack. Prompt 3A: untainted costume, balance, recruit and transcendence scenes. Prompt 3B1:
+balance root cause, inn. Later: idle pose on the hero screen, soul weapon, bot catalogue.
 
 ## Decisions (Prompt 1)
 
@@ -33,7 +33,8 @@ treasures (decisions below). Later: soul weapon, bot catalogue.
 | Default costumes | `CostumeTable` 10303-10305; server `Costumes` |
 | Other rows | `HeroProfileTable` 103, `ClientCreatureTable` `Hero.Siegfried` (Priscilla's framing, inn motion `Astand`), `HeroAnimationViewTable` 10300-10310 |
 | Patches | `client/tables/siegfried/` (inn: `80-inn.json`, `81-inn-actions.json`) |
-| Android | listed in `SprkAndroidBuild.cs` table update (version 2: Prompt 1, 3: Prompt 2, 4: Prompt 3A, 5: Prompt 3B1) |
+| Unique gear (3B2) | UW item 1103 `WEAPON_UNIQUE_SIEGFRIED_1`, UT items 101103-104103 `TREASURE_UNIQUE_SIEGFRIED_1-4`; options 11103-15103; skills UW 90001030-35, UT 91010310-45; perks T3 60010310-41, T5 60010350/51; S2 sweep 10301, its Mana 10346; states `10320_4/5/6`, `60010351`, `60010351_2` |
+| Android | listed in `SprkAndroidBuild.cs` table update (version 2: Prompt 1, 3: Prompt 2, 4: Prompt 3A, 5: Prompt 3B1, 6: Prompt 3B2, which also ships `InventorySupport.json`, `StateTable`, `EquipItemTable`, `EquipOptionTable`, `WeaponUniqueSelectItemTable`, `SelectItemTable`) |
 
 ## Kit (Prompt 2 balance)
 
@@ -44,7 +45,7 @@ so durations and hit times follow the boss clips.
 | --- | --- | --- | --- | --- |
 | Auto | – | `Attack1` (3591000), clip 2.8 s at 2x | 1400 ms, hits 200/400/900 | 3 x 90% ATK (Prompt 3A; Prompt 2: 72%) |
 | S1 | Cú đánh thần thánh / Divine Strike | `Skill1` (3591010), 4.0 s at 1.25x | 3200 ms, Acting 1900, hits 1120/1920 | 2 orbs, 8 s: 2 x (200% ATK + 450) in a line, always Crit (Prompt 3A, like Priscilla's S1); 2nd hit Down 2 s, P.DEF -15% 10 s |
-| S2 | Sức mạnh thần thánh / Divine Power | `Skill2` + weapon glow (3591031) | 2200 ms, tick 1200 | 3 orbs, 15 s: cleanse self, ATK +30% 10 s (glow lasts the buff) |
+| S2 | Sức mạnh thần thánh / Divine Power | `Skill2` + weapon glow (3591031) | 2200 ms, tick 1200 (all operations) | 3 orbs, 15 s: cleanse self, ATK +30% 10 s (glow lasts the buff); Prompt 3B2: the sweep (below) for 10 s; disabled operations 4 (ATK Spd, UT S2), 5 (more damage taken, UW), 6 (Crit DMG +50%, perk S2 Dark) |
 | S3 | Mưa kiếm thần thánh / Divine Storm of Blades | `Skill3_1-3` (3591020), tree x0.45 | 5040 ms, Acting 1170, 10 rain hits 1215-3645 every 270, slash 4410 | 3 orbs, 22 s: 10 x (50% ATK + 112) to all, then 300% ATK + 680 to all (Prompt 3A; Prompt 2: x0.6, 6720 ms, 40% + 90, 150% + 340) |
 | S4 | Rạng đông méo mó / Distorted Dawn | – | – | Block +15%, Penetration +100, ATK +73 level-scaled (`ModPower [5, 73]`, Prompt 3B1); 10344: +35 Mana per auto-attack hit; 10345 (boss 3591041 pattern): `OnTimer 100/100`, `ActiveCondition $Me.MpRatioM>=1000`, `CoolTime 10000`: Penetration +300 for 10 s |
 
@@ -218,20 +219,128 @@ ratio is only good to about +-7%: her last five runs alone give 89.7% at the bos
 - The server charges the gift gold from its own constants (40,000 / 25,000), not the table's
   60,000 / 45,000; this is the same for every hero.
 
-## Decisions for Prompt 3B2 (unique weapon, treasures, perks)
+## Unique weapon, treasures and perks (Prompt 3B2)
 
-| Topic | Decision |
-| --- | --- |
-| IDs | UW item 1103 `WEAPON_UNIQUE_SIEGFRIED_1`; UT items 101103-104103 `TREASURE_UNIQUE_SIEGFRIED_1-4`; options 11103-15103; skills UW 90001030-35, UT 91010310-45, perks T3 60010310/11/20/21/30/31/40/41, T5 60010350/51 (all unused when checked). `EquipOptionTable` becomes a new override (round-trip identical) |
-| Treasure order | As Priscilla: TREASURE_1 (101103) -> S3, _2 (102103) -> S2, _3 (103103) -> S1, _4 (104103) -> S4 |
-| UW | New extra skill 10314 (`TriggerDisabled`, OnAttack 10310: ATK Spd +20% for 5 s, like 4414). Stars 0-5: S1 `ModSkillPowerR` +25/30/35/40/45/50% and `EnablePassiveSkill 10314` |
-| UT S1 | S1 +50%; P.DEF reduction 15% -> 20/22/24/26/28/30% by star (`ModSkill` op 3 Value) |
-| UT S2 | S2 ATK buff +10 -> +20 points (30% -> 40-50%) |
-| UT S3 | Rain +20%; final slash +40-60% |
-| UT S4 | S4 operations (Block, Penetration, level-scaled ATK) +50%; P.DEF +10% -> +25% by star, like Priscilla |
-| Perks T3 | S1 Light: Down +1 s, P.DEF reduction 25%. S1 Dark: no forced crit, Crit DMG +150% (Priscilla's `SetSkill`). S2 Light: buff +5 s. S2 Dark: Crit DMG +50% for 10 s (disabled op 3 on 10320). S3 Light: final slash +100%. S3 Dark: +60% against a single enemy. S4 Light: Penetration +100. S4 Dark: Crit +250 |
-| Perks T5 | Copy 60004450/51 (ATK/DEF/HP +15%, CC resist +100 / team ATK and P.DEF +3%) |
-| Boss check | `SetSkill` allowed only when it targets Siegfried's own 103xx skills, with a test; the scan extends to the UW/UT/perk IDs |
-| Obtaining | The 25 current full selector pools (11 UW: 2000, 2016, 700066, 700067, 700308, 700314, 700316, 700333, 700334, 700335, 700338; 10 UT: 2017, 700068, 700069, 700309, 700329, 700330, 700331, 700336, 700337, 700339; 4 all: 700071, 700099, 700134, 700303), client `WeaponUniqueSelectItemTable` + 6 GACHA `SelectItemTable` rows, server `EquipmentSelectors` + `Selectors`; not sold. Tests: pools 92 -> 93, 412 -> 416, 504 -> 509. Never delete granted rows; hide them |
-| Icons | Sư Huynh's PNGs (124x124, `assets/heros/Siegfried`): UW `uw_siegfried_moi_124.png` -> 1103, `ut_s1_mat_day_chuyen_124.png` -> 103103, `ut_s2_ao_choang_124.png` -> 102103, `ut_s3_giap_nguc_124.png` -> 101103, `ut_s4_vuong_mien_124.png` -> 104103; embedded as `SprkImageRecovery/SprkIcons.Item.<CODE>.png` plus `SprkAtlasAliases` fallbacks (no asset version). 10 perk icons composed with `client/tools/PerkIcons/make_perk_icons.py` |
-| UW sword | `WeaponPrefix Unique01` shows the unique sword only with the NPC costume (body prefix `NpcForm`); otherwise the current sword stays. If no `SiegfriedUnique` model exists, keep the current sword and report it |
+Numbers decided by Sư Huynh (not to be changed without him). Stars 0-5:
+
+| Item | Name (vi / en) | Effect | Operations |
+| --- | --- | --- | --- |
+| UW 1103 | Kiếm của Vị vua cuối cùng / Sword of the Last King | DMG +35/48/61/74/87/100%, Penetration and Crit +200/260/.../500; while S2's buff lasts, takes +10/12/.../20% more damage | `ModAttackPower` (final DMG increase, OnStart, self); Penetration/Crit are Disabled operations 2-3 read by `NShared/SprkUniqueGearStats` into the hero's stats (status board and battle, `StatCalculator`); `ModSkillEnabled` + `ModSkill` on 10320 op 5 (`ModWeakness`, state `10320_5`, not a cleansable debuff) |
+| UT 103103 (S1) | Mặt dây chuyền Serineu / Serineu Pendant | S1 +50%, P.DEF reduction 20/22/.../30%, Mana -1 | `ModSkillPowerR`, `ModSkill` op 3 Value, `ModSkill SkillMp -1000` |
+| UT 102103 (S2) | Áo choàng Vương giả / Royal Cloak | ATK buff +10/12/.../20 points, ATK Spd +100/160/.../400 | `ModSkill` op 1 Value, `ModSkillEnabled` + `ModSkill` op 4 (`ModAttackSpeed`, state `10320_4`) |
+| UT 101103 (S3) | Giáp ngực Ngọc lục bảo / Emerald Breastplate | rain +50/60/.../100%, final slash +100%, Mana +1 | `ModSkillPowerR` ops 1 and 2, `ModSkill SkillMp +1000` |
+| UT 104103 (S4) | Vương miện vỡ / Broken Crown | S4 operations 1-3 (Block, Penetration, level-scaled ATK) +10/14/.../30%, no P.DEF; not 10344/10345 | `ModSkillPowerR` ops 1-3 |
+
+Perks: T3 S1 Light Down +1 s and P.DEF reduction +10 points (added to UT S1: 40% with UT 5 stars);
+S1 Dark no forced crit (`SetSkill` on 10310 only), Crit DMG +150%; S2 Light +5 s for operations 1,
+3, 4 and 5 (ATK, sweep, ATK Spd, UW curse); S2 Dark enables op 6; S3 Light final slash +100%;
+S3 Dark +60% to rain and slash with one enemy left; S4 Light Penetration +100; S4 Dark Crit +250.
+T5 copies Priscilla's 60004450/51 (states `60010351`, `60010351_2`).
+
+- Obtaining: the 25 full unique-gear selectors (11 weapon: 2000, 2016, 700066, 700067, 700308,
+  700314, 700316, 700333, 700334, 700335, 700338; 10 treasure: 2017, 700068, 700069, 700309,
+  700329-700331, 700336, 700337, 700339; 4 both: 700071, 700099, 700134, 700303) and the 6 GACHA
+  `SelectItemTable` rows; `NotForSale`. Client `72-unique-selectors.json` /
+  `73-unique-gacha-selectors.json` rows start from the patched rows (Maya's items included) and
+  must equal the server pools (`siegfried_unique_gear_is_in_the_full_selectors_and_matches_the_client_patches`).
+  Never delete granted rows; take them out of the pools or hide them.
+- Server perk validation reads `HeroShopSupport.json` `Heroes.103` (`TranscendSkill3/5`), kept equal
+  to `10-creature.json` (`siegfried_perks_and_extra_skills_match_the_client_creature_row`).
+- Treasure slots (game rule, unchanged): `EquipSlotTable` slots 8-10 have `IgnoreStat` and
+  `IgnoreFixedOption`, so only the treasure in slot 7 applies its UT skill, for every hero.
+- Icons: Sư Huynh's PNGs (`assets/heros/Siegfried`, byte-identical copies) as
+  `SprkImageRecovery/SprkIcons.Item.<CODE>.png` (also listed in `bundleImages` for
+  `UIBundleLoader`); perks composed with `client/tools/PerkIcons/make_perk_icons.py <src> <out>
+  siegfried` from the boss skill icons 3591010/30/20/42 and his boss icon (T5). `SprkAtlasAliases`
+  keeps atlas fallbacks. No asset version.
+- Sword: `WeaponPrefix` empty. `Creature.NPC.SiegfriedUnique` exists but its mesh and textures
+  are byte-identical to the NPC Star4 sword the untainted costume already shows.
+- `build_tables.py` scans the UW/UT/perk IDs too; exceptions are only `SetSkill` in 60010311 on
+  103xx skills and the permanent ally buffs of 60010351 (tests in `test_build_tables.py`).
+
+## S2 sweep (Prompt 3B2)
+
+The boss's S2 (3591031) swaps its auto 3591000 (3 m circle) for 3591001 (6.5 m circle around
+itself, the long `Attack2.Casting` slash). Siegfried's S2 op 3 enables 10301 (`OnAuto`,
+`TriggerDisabled`, 10300's timing, `OperationRadiusMm1` 6500, no target type = around the caster)
+for the buff; `EnablePassiveSkill` ends with the buff. `SprkNodeTreeAliases` serves
+`BeginFireSkill_3591001` as `BeginFireSkill_10301`, `SprkSoundAliases` gives it 10300's sound.
+The game fires `OnAuto` passives as skills (no `MpOnAttack`, no `OnBaseAttack`), so
+`NShared/SprkBaseAttackVariants` makes `SkillController.FireAutoSkill` fire 10301 as a base
+attack. 10346 (`OnAttack 10301`, `CoolTimeMs 50`) gives 10344's +35 Mana once per hit tick,
+however many enemies the sweep hits.
+
+## Battle portrait (Prompt 3B2)
+
+`Battle/Portrait/Hero/Siegfried` (and `_3/_4/_5`, all costumes) showed the boss's square icon
+with its background. `SprkPortraits.Battle_Siegfried.png` (301x323 like the heroes' battle
+portraits, about 51% transparent) is the bust of `NguiAtlas.UI.Portrait.Boss3 / SiegFried` cut
+out of its background (flood fill of the dark background from the edges, holes closed, 1 px
+feather); `SprkImageRecovery` serves it to `UIBundleLoader` and `AssetTexture`.
+
+## S3 sound (Prompt 3B2)
+
+The S3 alias moved only the clips' start times (x0.45); the sword rain `Swd_thunder_01` (7.448 s,
+from 1.186 s) ran to 8.6 s, 3.6 s after the 5.04 s skill. `SprkSoundAliases.ClipShapes`: the
+rain is cut at 5.04 s with a 0.6 s fade (`ClipInstance` -> `UpdateClip`). The alternative, speed
+x2.22 (`AudioSource.pitch`, reset on release in `AudioManager`), raises the pitch about 14
+semitones (spectral centroid 3.6 -> 4.4 kHz) and turns the rumble into a hiss, so cut was chosen;
+`SPRK_S3_SOUND=speed` switches on PC. The boss table's `Impact-02` at about 100 s (45 s scaled)
+moved to the final slash (4.41 s). S1, S2 and auto sounds are unchanged (their tails end 0.2-1.3 s
+after the skill).
+
+## Measuring (Prompt 3B2)
+
+Same stage and method as Prompt 3B1 (1-20, solo, level 20 reset before every run, AUTO, scratch
+database, `SPRK_DAMAGE_LOG`). Not changed by these numbers: they are for Sư Huynh's decision.
+
+| Setup | Hero | Runs | Span DPS | Boss DPS | Result |
+| --- | --- | --- | --- | --- | --- |
+| Base (5 stars, T0, no gear) with the S2 sweep | Siegfried | 3 | 6,088 (5,814-6,491) | 6,608 | 3 wins, ~110 s |
+| Base, Prompt 3B1 | Priscilla | 10 | 7,778 | 7,465 | |
+| Base ratio | | | 78.3% | 88.5% | target 75-85% |
+| Full: T5, perks 60000001/60000033, S1 Dark, S2 Light, T5 both; UW + 4 UT 5 stars (S3 UT in slot 7) | Siegfried | 3 | 20,702 (18,475-24,870) | 78,023 (boss alive 2-4.5 s) | 3 wins, ~51 s |
+| Full, same perks and gear | Priscilla | 3 | 13,625 (12,988-14,373) | 14,093 (boss 9-17 s) | 3 wins, ~70 s |
+| Full ratio | | | 152% | not meaningful | |
+
+Base runs: the sweep 10301 deals 23-34% of his damage. Full runs: stage 1-20 is too easy (the
+boss dies in seconds), so span DPS is the usable figure. Treasure slots 8-10 apply no UT skill
+(above), so in "4 UT" only the slot-7 treasure (S3 for both heroes) counts.
+
+Setup in the scratch database: `UPDATE heroes SET transcend=5`, `hero_details.data`
+`TranscendSkillPage1` `[10,14,31,32,50,51]` + `ApplySkillPage 1`, five `equip_items` rows (star 5)
+in slots 1 and 7-10. The scratch server must serve a patch index matching the installed one:
+an empty `/cdn/` patch (no `SPRK_ASSETS_CDN_URL`) rewrites the test copy's `PatchInfo` and
+`patch.bjs` and the client then cannot find `BundlePack.bin`; with `SPRK_LOCAL_PATCH_DIR` pointing
+at a folder whose `PatchInfo/patch.json` equals the installed index (`patch.bjs`), nothing is
+downloaded. Never point it at the test copy's own patch folder: its asset bundles are hard links
+to the real game's files.
+
+## Fixes after the first phone test (Prompt 3B2)
+
+- **Awakening 3 -> 4 -> 5 and transcendence** failed ("no internet"): the server found no
+  `HeroShopSupport.json` `Awake` row for hero 103 (`AwakeDataNotFound`). Added like Priscilla's:
+  client `HeroAwakeTable` (68), materials `DARKNESS_SIEGFRIED_4/5` (10314/10315) and
+  `LIGHTNESS_SIEGFRIED_1-5` (15901-15905, 67; names use the game's "Sealed Darkness/Light of {1}"),
+  his Room of Ordeals chapter **10103** (69-71: Priscilla's 10 trial dungeons, `ForcedHeroIndex
+  [103]`), server `Awake` row, `Items`, `InventorySupport`, `ItemCodeToIndex`,
+  `ItemRewardMetadata`, `BattleSupport.json` (`CampaignChapter` 10103 + 10 `CampaignDungeon`) and
+  `CampaignDungeonTable.json`. The server finds a trial by its chapter, so he cannot share 10044.
+  Trial bosses (12-ordeal-creature.json): 9103 `Monster.Ordeal.DarkSiegfried` (raid model,
+  awakening dungeons) and 9104 `Monster.Ordeal.LightSiegfried` (`ModelPrefix NpcForm`, the
+  untainted form, transcendence dungeons), his kit, stats of Priscilla's ordeal bosses 544/644
+  (`SprkHeroStatAliases`; the hero row as boss would grow like a hero and hit much harder);
+  `SprkNodeTreeAliases` serves his trees as `Monster/Ordeal/Dark|LightSiegfried`. Test
+  `siegfried_awakens_from_three_to_five_stars_and_transcends_through_his_trial` (3 -> 5, T0 -> T5).
+  On PC: 3 -> 4 -> 5 through the trial UI, T0 -> T1 through the purification UI. At 4 stars level
+  60 with only UW/UT, both Siegfried and Priscilla lose their own 4 -> 5 trial on AUTO.
+- **Low UW/UT base stats**: unique gear grows with its hero's level through
+  `ExtensionSupport.json` `EquipItem` (`server/src/api/inventory/hero_level.rs`); his five items had
+  no rows and stayed at level 0. Added (test
+  `siegfried_unique_gear_levels_with_his_hero_like_other_unique_gear`); on PC his gear bonus at
+  level 60 equals Priscilla's (ATK +42,203, HP +1,317,651).
+- **UW Penetration/Crit missing from the status board**: now hero stats (above); the status board
+  shows Penetration and Crit 650 (150 + 500) at 5 stars.
+- `client/tools/JitTables`: a struct key without `ToString` (`CampaignWaveKey2`) made every row share
+  one key ("duplicate keys after patching"); keys now spell out the struct's fields.
+
