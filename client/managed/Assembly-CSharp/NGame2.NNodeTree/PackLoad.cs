@@ -16,6 +16,9 @@ public class PackLoad : IAsyncLoad<PackData>, IAsyncLoadBase
 
 	public string Error;
 
+	// SPRK: the pack whose file was read (an alias source when PathName has no file).
+	private string _filePathName;
+
 	string IAsyncLoadBase.KeyDesc => PathName;
 
 	bool IAsyncLoadBase.IsDone => IsDone;
@@ -28,7 +31,8 @@ public class PackLoad : IAsyncLoad<PackData>, IAsyncLoadBase
 
 	public static bool IsExists(string pathName)
 	{
-		return PlainAssetJson.IsExist(String_Extension_Method.CombinePath("NodeTree/", pathName));
+		// SPRK: a hero without its own pack may borrow one (SprkNodeTreeAliases).
+		return PlainAssetJson.IsExist(String_Extension_Method.CombinePath("NodeTree/", pathName)) || SprkNodeTreeAliases.IsExists(pathName);
 	}
 
 	public void Open(string pathName)
@@ -36,7 +40,8 @@ public class PackLoad : IAsyncLoad<PackData>, IAsyncLoadBase
 		PathName = pathName;
 		IsDone = false;
 		Error = string.Empty;
-		string text = String_Extension_Method.CombinePath("NodeTree/", pathName);
+		_filePathName = SprkNodeTreeAliases.ResolveFile(pathName);
+		string text = String_Extension_Method.CombinePath("NodeTree/", _filePathName);
 		if (!text.EndsWith(".json"))
 		{
 			text += ".json";
@@ -69,7 +74,9 @@ public class PackLoad : IAsyncLoad<PackData>, IAsyncLoadBase
 			IsDone = true;
 			return;
 		}
+		SprkNodeTreeAliases.Apply(PathName, _filePathName, json);
 		SprkNodeTreeFallbacks.Apply(PathName, json);
+		SprkNodeTreeAliases.Dump(PathName, _filePathName, json);
 		PackData packData = new PackData();
 		if (!packData.LOADFROMJSON(json))
 		{

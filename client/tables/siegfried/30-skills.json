@@ -6,13 +6,15 @@
       "ReplaceNameKey": "",
       "ReplaceDescKey": "",
       "TriggerRatio": 1000,
-      "ActingTimeMs": 400,
+      "ActingTimeMs": 200,
       "DurationTimeMs": [
-        600
+        1400
       ],
       "CancelOnWaveEnd": true,
       "TickTimeValue": [
-        "400"
+        "200",
+        "400",
+        "900"
       ],
       "AttrType": "Physical",
       "BaseAttack": true,
@@ -25,7 +27,7 @@
       "OperationType1": "GetPhysicalDamageR",
       "OperationTargetType1": "Target",
       "OperationValue1": [
-        "1240"
+        "720"
       ],
       "OperationState1": ""
     },
@@ -36,13 +38,14 @@
       "TriggerRatio": 1000,
       "Mp": 2000,
       "CoolTimeMs": 8000,
-      "ActingTimeMs": 1400,
+      "ActingTimeMs": 1900,
       "DurationTimeMs": [
-        2400
+        3200
       ],
       "CancelOnWaveEnd": true,
       "TickTimeValue": [
-        "1400[1:2:3]"
+        "1120[1]",
+        "1920[1:2:3]"
       ],
       "AttrType": "Physical",
       "TargetType": "Enemy",
@@ -56,14 +59,14 @@
       "OperationRadiusMm1": 6000,
       "OperationWidth1": 2000,
       "OperationValue1": [
-        "4000",
-        "900"
+        "2000",
+        "450"
       ],
       "OperationValueFactor1": [
         0,
         0,
         5,
-        900
+        450
       ],
       "OperationState1": "",
       "OperationType2": "Down",
@@ -153,7 +156,7 @@
       ],
       "CancelOnWaveEnd": true,
       "TickTimeValue": [
-        "900[1:2]"
+        "1200[1:2]"
       ],
       "AttrType": "Physical",
       "TargetCount": 1,
@@ -229,23 +232,23 @@
       "TriggerRatio": 1000,
       "Mp": 3000,
       "CoolTimeMs": 22000,
-      "ActingTimeMs": 2700,
+      "ActingTimeMs": 1560,
       "DurationTimeMs": [
-        6500
+        6720
       ],
       "CancelOnWaveEnd": true,
       "TickTimeValue": [
+        "1620[1]",
+        "1980[1]",
+        "2340[1]",
         "2700[1]",
-        "3000[1]",
-        "3300[1]",
-        "3600[1]",
-        "3900[1]",
-        "4200[1]",
+        "3060[1]",
+        "3420[1]",
+        "3780[1]",
+        "4140[1]",
         "4500[1]",
-        "4800[1]",
-        "5100[1]",
-        "5400[1]",
-        "6000[2]"
+        "4860[1]",
+        "5880[2]"
       ],
       "AttrType": "Physical",
       "TargetType": "Enemy",
@@ -395,7 +398,14 @@
         "1",
         "100"
       ],
-      "OperationState1": ""
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10340",
+        "2",
+        "100"
+      ],
+      "OperationState2": ""
     },
     {
       "Index": 10342,
@@ -413,7 +423,14 @@
         "1",
         "150"
       ],
-      "OperationState1": ""
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10340",
+        "2",
+        "150"
+      ],
+      "OperationState2": ""
     },
     {
       "Index": 10343,
@@ -431,7 +448,14 @@
         "1",
         "250"
       ],
-      "OperationState1": ""
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10340",
+        "2",
+        "250"
+      ],
+      "OperationState2": ""
     },
     {
       "Index": 10344,
@@ -450,7 +474,7 @@
       "IgnoreBlock": true,
       "OperationType1": "GetMana",
       "OperationValue1": [
-        "100"
+        "35"
       ],
       "OperationState1": ""
     },
@@ -460,10 +484,14 @@
       "ReplaceDescKey": "",
       "TriggerType": "OnTimer",
       "TriggerValue": [
-        "10000",
-        "10000"
+        "100",
+        "100"
       ],
       "TriggerRatio": 1000,
+      "ActiveCondition": [
+        "$Me.MpRatioM>=1000"
+      ],
+      "CoolTimeMs": 10000,
       "AttrType": "Physical",
       "TargetCount": 1,
       "TargetCountState": "",
@@ -473,11 +501,6 @@
         "300"
       ],
       "OperationDurationMs1": 10000,
-      "OperationConditionType1": "MpRatio",
-      "OperationConditionValue1": [
-        "999",
-        "MoreOrEqual"
-      ],
       "OperationState1": ""
     }
   ]

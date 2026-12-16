@@ -137,3 +137,23 @@ không ghi ở đây; xem `git log`.
   và `--check` exit 0; `python client/android/dev.py build` exit 0.
 - APK `sprk-siegfried1-20261216-0731.apk` (Drive), cài đè giữ data. Nghiệm thu trên điện thoại
   đạt (kèm Prompt 7). Chưa có NodeTree nên chưa có phim nhận hero và hiệu ứng khi đánh: để Prompt 2.
+
+## 2026-12-16 — Prompt Siegfried 2 (alias NodeTree, hiệu ứng trận, âm thanh, clip, cân bằng)
+
+- Alias pack NodeTree dùng lại được `SprkNodeTreeAliases` (hook `PackLoad.IsExists/Open/LoadPack`, chỉ chạy
+  khi pack hero không có file): `Raid/Tech/SiegFried` -> `Hero/Siegfried`, danh sách trắng 7 tree
+  (10300, 10310 + op1, 10320 + op1, 10330 + op1), đổi tên tree + `SkillIndex`/`OperationNo`, loại node
+  `CreatureScale`/`WriteToExternal`, bỏ 3591001/002/032, ChildRoot, BossIntro, CH10_27; S3 co x0,6 = 6720 ms.
+  Priscilla: pack 28 tree giống hệt trước/sau hook (dump so sánh, 0 khác biệt).
+- Alias âm thanh `SprkSoundAliases`: âm hiệu ứng boss theo nhịp skill mới, voice boss thay bằng
+  `Voice.Hero.Siegfried.Casting1/2/3` (mặc định/kr/jp), `Victory.Hero.Siegfried` -> Victory1.
+  Alias clip `SprkMotionAliases` (model Monster.SiegFried.Corrupted): Victory->Advant, Lose->Down,
+  Looting->Astand, Dash->Run, Idle->Astand. Không thêm phim GetNewHero (để Prompt 3).
+- Cân bằng theo bảng mục 6 Việc 0; `OnAttack` bắn theo từng lần gây sát thương (StatController.DamageEvent)
+  nên nội tại 10344 = 35 Mana/hit. `build_tables.py` chặn op boss trong bộ 103xx (+ test). TableUpdateVersion 3.
+- Test PC (DB nháp, chapter 1): log alias/âm/clip qua `SPRK_NODETREE_DUMP`; S3 đúng hướng khi đứng đội trái.
+  Đo DPS solo cấp 20 màn boss: Siegfried khoảng 46% Priscilla (~3,4k vs ~7,5k); giữ nguyên số cân bằng,
+  chỉnh sau ở Prompt 3 nếu cần.
+- `cargo test heroes` 78/78; `build_tables.py --check` 0; `client/dev.py build` 0; Android build exit 0, APK
+  `sprk-siegfried2-20261216-1044.apk` (Drive, md5 khớp). Nghiệm thu trên điện thoại đạt: hiệu ứng đánh
+  thường/S1/S2/S3, voice, màn thắng OK.

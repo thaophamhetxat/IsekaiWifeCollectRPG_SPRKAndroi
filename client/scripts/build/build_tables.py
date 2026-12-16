@@ -79,6 +79,53 @@ def baseline_input() -> Path:
     return extracted
 
 
+# Heroes made from a raid boss keep the boss's look, never its mechanics. Their own
+# skill rows (in the patches) must not contain the boss operations that make a raid
+# boss: revives, stat locks, skill seals, stage growth, CC immunity, or effects lasting
+# "forever" on others. OnStart passives on the hero itself (like every hero's S4) may
+# last forever. See docs/heroes/siegfried.md.
+BOSS_HERO_KITS = {
+    "Siegfried (103)": range(10300, 10400),
+}
+BOSS_OPERATIONS = ("EscapeDeath", "OverrideStat", "DisableSkillSlotToTarget", "SetSkill", "IgnoreStateType")
+FOREVER_MS = 999999
+
+
+def boss_kit_problems(rows: list[dict], kits: dict = BOSS_HERO_KITS) -> list[str]:
+    """Return one message per boss mechanic found in a boss hero's skill rows."""
+    problems = []
+    for name, indexes in kits.items():
+        for row in rows:
+            index = row.get("Index")
+            if index not in indexes:
+                continue
+            where = f"{name} SkillTable {index}"
+            if row.get("IgnoreStateType"):
+                problems.append(f"{where}: IgnoreStateType {row['IgnoreStateType']}")
+            for key, value in row.items():
+                if key.startswith("OperationType") and value in BOSS_OPERATIONS:
+                    problems.append(f"{where}: {key} {value}")
+                if key.startswith("OperationDurationMs") and isinstance(value, int) and value >= FOREVER_MS:
+                    number = key[len("OperationDurationMs"):]
+                    target = row.get("OperationTargetType" + number, "Self")
+                    if row.get("TriggerType") != "OnStart" or target not in ("", "Self"):
+                        problems.append(f"{where}: {key} {value} on {target}")
+                if key.startswith("OperationValue") and isinstance(value, list) and any(str(v).strip().startswith("3591") for v in value):
+                    problems.append(f"{where}: {key} refers to a boss skill {value}")
+    return problems
+
+
+def check_boss_kits() -> None:
+    rows = []
+    for patch in sorted(PATCHES.rglob("*.json")):
+        data = json.loads(patch.read_text(encoding="utf-8"))
+        if data.get("table") == "SkillTable":
+            rows += data.get("upsert", [])
+    problems = boss_kit_problems(rows)
+    if problems:
+        raise SystemExit("Boss mechanics in a boss hero's kit:\n  " + "\n  ".join(problems))
+
+
 def tool() -> list[str]:
     subprocess.run(["dotnet", "build", str(TOOL), "-c", "Release", "-v", "q", "-nologo"], check=True, cwd=REPO / "client")
     return ["dotnet", str(TOOL / "bin/Release/net10.0/JitTables.dll")]
@@ -101,6 +148,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="Compare instead of writing; exit 1 when stale")
     args = parser.parse_args()
+    check_boss_kits()
     previous = json.loads(GENERATED.read_text(encoding="utf-8"))["files"] if GENERATED.exists() else []
     with tempfile.TemporaryDirectory(prefix="sprk-tables-") as temporary:
         output = Path(temporary)

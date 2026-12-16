@@ -401,7 +401,8 @@ public static class SprkAndroidBuild
     // change (table-update.lock makes the build fail when they changed without a bump), and
     // never lower it: an older APK must not write its older tables over newer ones.
     // 2: Prompt Siegfried 1 (hero 103: creature, skills, item, profile, framing, motions, voice, text).
-    const int TableUpdateVersion = 2;
+    // 3: Prompt Siegfried 2 (hero 103 balance: auto/S1/S3 timing, S4 books and Mana/Penetration passives, text).
+    const int TableUpdateVersion = 3;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =

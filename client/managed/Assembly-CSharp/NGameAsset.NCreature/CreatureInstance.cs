@@ -213,6 +213,8 @@ public class CreatureInstance : ICreature, IAnimationLoadMonitor, ExtraRenderFxC
 				AnimationDic.Add(key, animationData);
 			}
 		}
+		// SPRK: motions the model lacks play another of its motions (SprkMotionAliases).
+		SprkMotionAliases.AddTo(OpenData.GetStock().Code, AnimationDic);
 		for (int j = 0; j < OpenData.GetPivotCount(); j++)
 		{
 			IPivotData pivotData = OpenData.GetPivotData(j);
@@ -357,6 +359,7 @@ public class CreatureInstance : ICreature, IAnimationLoadMonitor, ExtraRenderFxC
 				}
 			}
 		}
+		SprkMotionAliases.AddTo(OpenData.GetStock().Code, AnimationDic);
 	}
 
 	private void OpenSubCreature()

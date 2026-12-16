@@ -81,7 +81,9 @@ public class SoundDataContainer : SingletonAuto<SoundDataContainer>
 
 	private string GetCreatureCode_from_SoundDefault(string code)
 	{
-		return _rootRead[code]["CreatureCode"].GETSTRING(string.Empty);
+		string text = _rootRead[code]["CreatureCode"].GETSTRING(string.Empty);
+		// SPRK: built sounds (SprkSoundAliases) follow their hero's voice language.
+		return String_Extension_Method.IsNullOrEmpty(text) ? SprkSoundAliases.GetCreatureCode(code) : text;
 	}
 
 	private SoundData GetSound_from_Default(string code)
@@ -126,7 +128,7 @@ public class SoundDataContainer : SingletonAuto<SoundDataContainer>
 		JsonRead jsonRead = _rootRead[code];
 		if (!jsonRead.IsObject())
 		{
-			return null;
+			return SprkSoundAliases.Build(code, language, SprkLoad);
 		}
 		JsonRead jsonRead2 = jsonRead["Local"];
 		if (!jsonRead2.IsObject())
@@ -148,11 +150,25 @@ public class SoundDataContainer : SingletonAuto<SoundDataContainer>
 		JsonRead json = _rootRead[code];
 		if (!json.IsObject())
 		{
-			return null;
+			return SprkSoundAliases.Build(code, null, SprkLoad);
 		}
 		SoundData soundData = new SoundData();
 		soundData.LOADFROMJSON(json);
 		return soundData;
+	}
+
+	// SPRK: reads one table entry for SprkSoundAliases (no alias recursion, no cache).
+	private SoundData SprkLoad(SystemLanguage? language, string code)
+	{
+		if (!_rootRead[code].IsObject())
+		{
+			return null;
+		}
+		if (language.HasValue)
+		{
+			return LoadSound_from_Language(language.Value, code);
+		}
+		return LoadSound_from_Default(code);
 	}
 
 	public void LoadFromJson(JsonRead json)

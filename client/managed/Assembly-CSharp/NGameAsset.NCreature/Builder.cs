@@ -130,6 +130,17 @@ public class Builder
 				return animationData;
 			}
 		}
+		// SPRK: a motion the model lacks may play another of its motions (SprkMotionAliases).
+		if (SprkMotionAliases.TryGetSource(Code, key, out var source))
+		{
+			for (int j = 0; j < __Extension_Method_ICollection__.COUNT(animationList); j++)
+			{
+				if (AnimationKeyData.Comparer.Default.Equals(animationList[j].Key, source))
+				{
+					return animationList[j];
+				}
+			}
+		}
 		return null;
 	}
 
