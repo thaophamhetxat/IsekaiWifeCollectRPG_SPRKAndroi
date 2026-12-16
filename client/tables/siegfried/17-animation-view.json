@@ -1,0 +1,93 @@
+{
+  "table": "HeroAnimationViewTable",
+  "upsert": [
+    {
+      "Index": 10300,
+      "HeroIndex": 103,
+      "Animation": "BattleIdle",
+      "AnimationText": "HERO_ACTION_BATTLEIDLE",
+      "IconType": "Icon_Idle",
+      "VoiceCode": ""
+    },
+    {
+      "Index": 10301,
+      "HeroIndex": 103,
+      "Animation": "Run",
+      "AnimationText": "HERO_ACTION_RUN",
+      "IconType": "Icon_Dash",
+      "VoiceCode": ""
+    },
+    {
+      "Index": 10302,
+      "HeroIndex": 103,
+      "Animation": "Die",
+      "AnimationText": "HERO_ACTION_DIE",
+      "IconType": "Icon_Lose",
+      "VoiceCode": ""
+    },
+    {
+      "Index": 10303,
+      "HeroIndex": 103,
+      "Animation": "Damage",
+      "AnimationText": "HERO_ACTION_DAMAGE",
+      "IconType": "Icon_Idle",
+      "VoiceCode": ""
+    },
+    {
+      "Index": 10304,
+      "HeroIndex": 103,
+      "Animation": "Stun",
+      "AnimationText": "HERO_ACTION_STUN",
+      "IconType": "Icon_Idle",
+      "VoiceCode": ""
+    },
+    {
+      "Index": 10305,
+      "HeroIndex": 103,
+      "Animation": "Down",
+      "AnimationText": "HERO_ACTION_DOWN",
+      "IconType": "Icon_Lose",
+      "VoiceCode": ""
+    },
+    {
+      "Index": 10306,
+      "HeroIndex": 103,
+      "Animation": "Getup",
+      "AnimationText": "HERO_ACTION_GETUP2",
+      "IconType": "Icon_Idle",
+      "VoiceCode": ""
+    },
+    {
+      "Index": 10307,
+      "HeroIndex": 103,
+      "Animation": "Attack1",
+      "AnimationText": "HERO_ACTION_ATTACK1",
+      "IconType": "Icon_Attack",
+      "VoiceCode": ""
+    },
+    {
+      "Index": 10308,
+      "HeroIndex": 103,
+      "Animation": "Skill1",
+      "AnimationText": "SKILL_NAME_10310",
+      "IconType": "Icon_Attack",
+      "VoiceCode": ""
+    },
+    {
+      "Index": 10309,
+      "HeroIndex": 103,
+      "Animation": "Skill2",
+      "AnimationText": "SKILL_NAME_10320",
+      "IconType": "Icon_Attack",
+      "VoiceCode": ""
+    },
+    {
+      "Index": 10310,
+      "HeroIndex": 103,
+      "Animation": "Skill3_1",
+      "AnimationText": "SKILL_NAME_10330",
+      "IconType": "Icon_Attack",
+      "VoiceCode": ""
+    }
+  ]
+}

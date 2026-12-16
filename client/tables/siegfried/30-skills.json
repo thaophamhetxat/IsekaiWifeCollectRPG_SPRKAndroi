@@ -1,0 +1,484 @@
+{
+  "table": "SkillTable",
+  "upsert": [
+    {
+      "Index": 10300,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerRatio": 1000,
+      "ActingTimeMs": 400,
+      "DurationTimeMs": [
+        600
+      ],
+      "CancelOnWaveEnd": true,
+      "TickTimeValue": [
+        "400"
+      ],
+      "AttrType": "Physical",
+      "BaseAttack": true,
+      "TargetType": "Enemy",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "MaxRangeMm": 3000,
+      "IgnoreBlock": true,
+      "RetargetOnFire": true,
+      "OperationType1": "GetPhysicalDamageR",
+      "OperationTargetType1": "Target",
+      "OperationValue1": [
+        "1240"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "Index": 10310,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerRatio": 1000,
+      "Mp": 2000,
+      "CoolTimeMs": 8000,
+      "ActingTimeMs": 1400,
+      "DurationTimeMs": [
+        2400
+      ],
+      "CancelOnWaveEnd": true,
+      "TickTimeValue": [
+        "1400[1:2:3]"
+      ],
+      "AttrType": "Physical",
+      "TargetType": "Enemy",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "MaxRangeMm": 3000,
+      "IgnoreBlock": true,
+      "RetargetOnFire": true,
+      "ViewTargetWhileUse": true,
+      "OperationType1": "GetPhysicalDamageR",
+      "OperationRadiusMm1": 6000,
+      "OperationWidth1": 2000,
+      "OperationValue1": [
+        "4000",
+        "900"
+      ],
+      "OperationValueFactor1": [
+        0,
+        0,
+        5,
+        900
+      ],
+      "OperationState1": "",
+      "OperationType2": "Down",
+      "OperationTargetType2": "Parent",
+      "OperationDurationMs2": 2000,
+      "OperationParent2": 1,
+      "OperationState2": "Down",
+      "OperationFlags2": [
+        "HasParent"
+      ],
+      "OperationType3": "ModPhysicalDefenceR",
+      "OperationTargetType3": "Parent",
+      "OperationValue3": [
+        "-150"
+      ],
+      "OperationDurationMs3": 10000,
+      "OperationParent3": 1,
+      "OperationState3": "Negative",
+      "OperationFlags3": [
+        "HasParent"
+      ]
+    },
+    {
+      "Index": 10311,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10310",
+        "1",
+        "100"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "Index": 10312,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10310",
+        "1",
+        "150"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "Index": 10313,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10310",
+        "1",
+        "250"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "Index": 10320,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerRatio": 1000,
+      "Mp": 3000,
+      "CoolTimeMs": 15000,
+      "ActingTimeMs": 900,
+      "DurationTimeMs": [
+        2200
+      ],
+      "CancelOnWaveEnd": true,
+      "TickTimeValue": [
+        "900[1:2]"
+      ],
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModPowerR",
+      "OperationValue1": [
+        "300"
+      ],
+      "OperationDurationMs1": 10000,
+      "OperationState1": "Positive",
+      "OperationType2": "Cleanse",
+      "OperationState2": ""
+    },
+    {
+      "Index": 10321,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10320",
+        "1",
+        "100"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "Index": 10322,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10320",
+        "1",
+        "150"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "Index": 10323,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10320",
+        "1",
+        "250"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "Index": 10330,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerRatio": 1000,
+      "Mp": 3000,
+      "CoolTimeMs": 22000,
+      "ActingTimeMs": 2700,
+      "DurationTimeMs": [
+        6500
+      ],
+      "CancelOnWaveEnd": true,
+      "TickTimeValue": [
+        "2700[1]",
+        "3000[1]",
+        "3300[1]",
+        "3600[1]",
+        "3900[1]",
+        "4200[1]",
+        "4500[1]",
+        "4800[1]",
+        "5100[1]",
+        "5400[1]",
+        "6000[2]"
+      ],
+      "AttrType": "Physical",
+      "TargetType": "Enemy",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "MaxRangeMm": 3000,
+      "IgnoreBlock": true,
+      "RetargetOnFire": true,
+      "OperationType1": "GetPhysicalDamageR",
+      "OperationRadiusMm1": 30000,
+      "OperationValue1": [
+        "400",
+        "90"
+      ],
+      "OperationValueFactor1": [
+        0,
+        0,
+        5,
+        90
+      ],
+      "OperationState1": "",
+      "OperationType2": "GetPhysicalDamageR",
+      "OperationRadiusMm2": 30000,
+      "OperationValue2": [
+        "1500",
+        "340"
+      ],
+      "OperationValueFactor2": [
+        0,
+        0,
+        5,
+        340
+      ],
+      "OperationState2": ""
+    },
+    {
+      "Index": 10331,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10330",
+        "1",
+        "100"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10330",
+        "2",
+        "100"
+      ],
+      "OperationState2": ""
+    },
+    {
+      "Index": 10332,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10330",
+        "1",
+        "150"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10330",
+        "2",
+        "150"
+      ],
+      "OperationState2": ""
+    },
+    {
+      "Index": 10333,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10330",
+        "1",
+        "250"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkillPowerR",
+      "OperationValue2": [
+        "10330",
+        "2",
+        "250"
+      ],
+      "OperationState2": ""
+    },
+    {
+      "Index": 10340,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModBlockChance",
+      "OperationValue1": [
+        "150"
+      ],
+      "OperationDurationMs1": 9999999,
+      "OperationState1": "",
+      "OperationType2": "ModPiercePower",
+      "OperationValue2": [
+        "100"
+      ],
+      "OperationDurationMs2": 9999999,
+      "OperationState2": ""
+    },
+    {
+      "Index": 10341,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10340",
+        "1",
+        "100"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "Index": 10342,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10340",
+        "1",
+        "150"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "Index": 10343,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnStart",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10340",
+        "1",
+        "250"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "Index": 10344,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnAttack",
+      "TriggerValue": [
+        "10300",
+        "None",
+        "Dot"
+      ],
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "GetMana",
+      "OperationValue1": [
+        "100"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "Index": 10345,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnTimer",
+      "TriggerValue": [
+        "10000",
+        "10000"
+      ],
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModPiercePower",
+      "OperationValue1": [
+        "300"
+      ],
+      "OperationDurationMs1": 10000,
+      "OperationConditionType1": "MpRatio",
+      "OperationConditionValue1": [
+        "999",
+        "MoreOrEqual"
+      ],
+      "OperationState1": ""
+    }
+  ]
+}

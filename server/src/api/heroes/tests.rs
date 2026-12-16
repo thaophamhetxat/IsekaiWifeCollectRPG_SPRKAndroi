@@ -640,6 +640,45 @@ async fn ruby_hero_purchase_uses_native_contract_prices_and_rejects_duplicates()
     assert!(login(&s).await.heroes.iter().any(|h| h.hero_index == id));
 }
 #[tokio::test]
+async fn siegfried_is_sold_in_the_special_shop_with_default_costumes() {
+    // Prompt Siegfried 1: hero 103 (from the Technomagic raid boss) is bought for 6,000 rubies
+    // (+600 mileage) at 3 stars and has default costumes for stars 3-5.
+    let (s, u) = setup().await;
+    let h = &s.tables.hero_shop.heroes[&103];
+    assert_eq!(h["CodeName"], "Hero.Siegfried");
+    assert_eq!(h["ModelCode"], "Monster.SiegFried.Corrupted");
+    assert_eq!(h["Buyable"], true);
+    assert_eq!(item::n(h, "StartHeroStar"), 3);
+    for star in 3..=5 {
+        let c = &s.tables.hero_shop.costumes[&(10300 + star as i32)];
+        assert_eq!(
+            (item::n(c, "HeroIndex"), item::n(c, "HeroStar"), c["IsDefault"].clone()),
+            (103, star, serde_json::json!(true))
+        );
+    }
+    let meta = s.tables.items.reward_item(103).expect("HERO_SIEGFRIED reward metadata");
+    assert_eq!((meta.kind.as_str(), meta.hero_index, meta.star), ("Hero", 103, 3));
+    let price = s.tables.hero_shop.prices.iter()
+        .find(|v| v["Star"] == h["StartHeroStar"] && v["OpenStatus"] == h["OpenStatus"])
+        .unwrap();
+    assert_eq!((item::n(price, "BuyGem"), item::n(price, "Mileage")), (6000, 600));
+    crate::db::query("UPDATE user_info SET gem=0,pay_gem=6000,mileage=0 WHERE account_id=$1")
+        .bind(u.user_info.account_id)
+        .execute(&s.db)
+        .await
+        .unwrap();
+    let req = "HeroIndex=103&ItemIndex=103&BuyGem=6000";
+    let r = hero::buy_hero(State(s.clone()), form(&u, req)).await.unwrap().0;
+    assert_eq!(r["Result"], "Success", "{r}");
+    assert_eq!(r["HeroResult"]["HeroInfo"]["HeroIndex"], 103);
+    assert_eq!(r["HeroResult"]["HeroInfo"]["Star"], 3);
+    assert_eq!(balance(&s, &u, "pay_gem").await, 0);
+    assert_eq!(balance(&s, &u, "mileage").await, 600);
+    let again = hero::buy_hero(State(s.clone()), form(&u, req)).await.unwrap().0;
+    assert_eq!(again["Result"], "HeroAlreadyExist");
+    assert!(login(&s).await.heroes.iter().any(|h| h.hero_index == 103));
+}
+#[tokio::test]
 async fn forged_hero_prices_mismatched_items_and_insufficient_funds_are_atomic() {
     let (s, u) = setup().await;
     let (id, item, cost) = buy_data(&s);

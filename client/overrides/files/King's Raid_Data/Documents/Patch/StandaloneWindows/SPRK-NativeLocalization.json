@@ -12,43 +12,43 @@
   ],
   "files": {
     "LocalizationJit/LocalizationAll_ChineseSimplified.jit": {
-      "sha256": "ae9ed07fa33a2ca2710317cf33376d765c418b60aad5106fcc6ef97b0b6d2d74",
+      "sha256": "969bbeaf53ba0b9a488c2a5ece1b3478a97c3802c73f64cf2f7c3f1561e8b724",
       "originalSha256": "d259ef6d142fb3a61741f954f30815a8860e7df102001b243192734ac451c662"
     },
     "LocalizationJit/LocalizationAll_ChineseTraditional.jit": {
-      "sha256": "c92f25ff2c8684deb254efadbbc790d3a4235daf51cea5de12d6ab90a85e4e5a",
+      "sha256": "80fd3d53240e0e242c18da89299a83b31c9656c21b4acf1ade7b789686ca41a5",
       "originalSha256": "4c60d885fb88713bebf24b8342db4b8fa86d61db05a49ebd0c6b74b3ad0e1c80"
     },
     "LocalizationJit/LocalizationAll_English.jit": {
-      "sha256": "49ca959dabe734e9d8f3307d4ed8b582090c99dd0bd527a0c4f2732efcb0c673",
+      "sha256": "08930530d669eb6afbe6230d2ba205fa6adc29d72564169983de28148135b6d2",
       "originalSha256": "1c5123def223090b3032d270e60afaa6eed321419478a39e1ab354dd3f892ece"
     },
     "LocalizationJit/LocalizationAll_French.jit": {
-      "sha256": "ab6214a9d1a33504ea6ec9b2cf9afd598f46fbc29f464e84646ed1d59f977621",
+      "sha256": "b4c0522a7ee25a6dd70a188bcf9865bd1250ba53921f3b61c229884d0998bf7c",
       "originalSha256": "6ff52dd56c49e164289821390cfbc2eff3cda4d652c5b28e09ac73275a2c6fc6"
     },
     "LocalizationJit/LocalizationAll_German.jit": {
-      "sha256": "2e4f236295f54424daaa9950f848262b0ac7dfe6dadf09d90f06f97a584236de",
+      "sha256": "1ae6e592dfbbd867064192aeece6015441bb13eb9f2af925e4eb8af1f3890e20",
       "originalSha256": "b747402e843864147e7bdcce5b27230ddf59610e6d5740e6a927b56b650d8cec"
     },
     "LocalizationJit/LocalizationAll_Japanese.jit": {
-      "sha256": "f0b056c320a5f7d10c37221e5793b046f85371656eddae8fb54102ef6e5c7eb1",
+      "sha256": "fce300812c1ff13e991b6da852105b83eee0570e709e9c275aa27b6adfb73612",
       "originalSha256": "10892275d2af2a89b3bb09801e2eb884b82c9a0461a8b6aea46977ccb332c887"
     },
     "LocalizationJit/LocalizationAll_Korean.jit": {
-      "sha256": "935874672d69d9826bc57dd6305dfb7458191b14b82634c25841efe29d8a598d",
+      "sha256": "60f3cbe97634d470193ac4f1a6fe5b804b4e7c5ac59046d03c481bd7b7fe34fa",
       "originalSha256": "d69d559f961f056c1d2000027bc6f43892d43d8ca2c678417ce123e6a74bd515"
     },
     "LocalizationJit/LocalizationAll_Russian.jit": {
-      "sha256": "6eeb4168e9903943697e2f566b9de9932b16d9d156b7e8ab86bc8d9c689fdff5",
+      "sha256": "03b6c5f424d673c109b8b4e7b15557a04973fe3b8e7959001ded6f2a2dfbb90f",
       "originalSha256": "ed31e3c00d64be92bf4d8d0c9521767a67e0cb5b4062f424b5c9bf05517269de"
     },
     "LocalizationJit/LocalizationAll_Thai.jit": {
-      "sha256": "f07f1276c5a9be9201a4016a6702c7f30eb6c73b9bffa448d0947a8243623aab",
+      "sha256": "95ddecf7e7508fb07cf9402a5e85eb6879ed4041b780618d777a98e52b734902",
       "originalSha256": "ed3a7e083f452c30dee3029ab7be851fe9719a6fa1bca2bebe93984ac9b624db"
     },
     "LocalizationJit/LocalizationAll_Vietnamese.jit": {
-      "sha256": "26cd5f62a2ff13eec49b0b232438f133376161a04acc135d8c0a0465e6db068d",
+      "sha256": "9e0b6a21c56f098d3618ebd4b8ea9f214bbbeb4f05026d6b96d9da4ae7a329dc",
       "originalSha256": "a017880437887d66524e32d32504b7ef8918b8408954754f6c457ca776624c1e"
     }
   },

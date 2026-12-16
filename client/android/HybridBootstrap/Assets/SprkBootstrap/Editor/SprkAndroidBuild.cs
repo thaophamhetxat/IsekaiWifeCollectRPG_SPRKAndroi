@@ -400,12 +400,20 @@ public static class SprkAndroidBuild
     // than the one the device last applied. Bump TableUpdateVersion whenever the listed files
     // change (table-update.lock makes the build fail when they changed without a bump), and
     // never lower it: an older APK must not write its older tables over newer ones.
-    const int TableUpdateVersion = 1;
+    // 2: Prompt Siegfried 1 (hero 103: creature, skills, item, profile, framing, motions, voice, text).
+    const int TableUpdateVersion = 2;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =
     {
         "TableJit/CostumeTable.jit",
+        "TableJit/CreatureTable.jit",
+        "TableJit/SkillTable.jit",
+        "TableJit/ItemTable.jit",
+        "TableJit/HeroProfileTable.jit",
+        "TableJit/ClientCreatureTable.jit",
+        "TableJit/HeroAnimationViewTable.jit",
+        "TableJit/HeroVoiceTable.jit",
         "LocalizationJit/LocalizationAll_ChineseSimplified.jit",
         "LocalizationJit/LocalizationAll_ChineseTraditional.jit",
         "LocalizationJit/LocalizationAll_English.jit",
@@ -425,6 +433,8 @@ public static class SprkAndroidBuild
     static readonly string[] TableUpdateServerFiles =
     {
         "HeroShopSupport.json",
+        "ItemRewardMetadata.json",
+        "ItemCodeToIndex.json",
     };
 
     static string RepoDir => Path.GetFullPath(Path.Combine(ProjectDir, "..", "..", ".."));

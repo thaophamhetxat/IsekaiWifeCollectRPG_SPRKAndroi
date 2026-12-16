@@ -39,7 +39,26 @@ public static class SprkAtlasAliases
 		{ "Icon/Skill/60001440", ("NguiAtlas.Icon.Skill2", "1440") },
 		{ "Icon/Skill/60001441", ("NguiAtlas.Icon.Skill2", "1440") },
 		{ "Icon/Skill/60001450", ("NguiAtlas.Icon.Creature.Hero1", "Maya_5") },
-		{ "Icon/Skill/60001451", ("NguiAtlas.Icon.Item.Awaken2", "DARKNESS_MAYA_5") }
+		{ "Icon/Skill/60001451", ("NguiAtlas.Icon.Item.Awaken2", "DARKNESS_MAYA_5") },
+		// Siegfried (hero 103, from the Technomagic raid boss) uses the boss's skill icons; each book
+		// shows its skill's icon. Exact paths: a prefix such as "Icon/Skill/1031" would catch other heroes.
+		{ "Icon/Skill/10310", ("NguiAtlas.Icon.Skill15", "3591010") },
+		{ "Icon/Skill/10311", ("NguiAtlas.Icon.Skill15", "3591010") },
+		{ "Icon/Skill/10312", ("NguiAtlas.Icon.Skill15", "3591010") },
+		{ "Icon/Skill/10313", ("NguiAtlas.Icon.Skill15", "3591010") },
+		{ "Icon/Skill/10320", ("NguiAtlas.Icon.Skill15", "3591030") },
+		{ "Icon/Skill/10321", ("NguiAtlas.Icon.Skill15", "3591030") },
+		{ "Icon/Skill/10322", ("NguiAtlas.Icon.Skill15", "3591030") },
+		{ "Icon/Skill/10323", ("NguiAtlas.Icon.Skill15", "3591030") },
+		{ "Icon/Skill/10330", ("NguiAtlas.Icon.Skill15", "3591020") },
+		{ "Icon/Skill/10331", ("NguiAtlas.Icon.Skill15", "3591020") },
+		{ "Icon/Skill/10332", ("NguiAtlas.Icon.Skill15", "3591020") },
+		{ "Icon/Skill/10333", ("NguiAtlas.Icon.Skill15", "3591020") },
+		{ "Icon/Skill/10340", ("NguiAtlas.Icon.Skill15", "3591042") },
+		{ "Icon/Skill/10341", ("NguiAtlas.Icon.Skill15", "3591042") },
+		{ "Icon/Skill/10342", ("NguiAtlas.Icon.Skill15", "3591042") },
+		{ "Icon/Skill/10343", ("NguiAtlas.Icon.Skill15", "3591042") },
+		{ "Icon/Item/HERO_SIEGFRIED", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") }
 	};
 
 	// Path prefixes (with every star/costume suffix) that SPRK draws from one sprite. Seves, Maya's
@@ -51,7 +70,13 @@ public static class SprkAtlasAliases
 		("Icon/Creature/Hero/Maya/Pet", "NguiAtlas.Icon.Skill2", "1420"),
 		("Battle/Portrait/Hero/Maya/Pet", "NguiAtlas.Icon.Skill2", "1420"),
 		("Portrait/Hero/Maya/Pet", "NguiAtlas.Icon.Skill2", "1420"),
-		("Portrait/Circle/Hero/Maya/Pet", "NguiAtlas.Icon.Skill2", "1420")
+		("Portrait/Circle/Hero/Maya/Pet", "NguiAtlas.Icon.Skill2", "1420"),
+		// Siegfried (hero 103) has no hero art; every star/costume variant shows the raid boss's sprites.
+		("Icon/Creature/Hero/Siegfried", "NguiAtlas.Icon.Creature.Boss1", "SiegFried"),
+		("Battle/Portrait/Hero/Siegfried", "NguiAtlas.Icon.Creature.Boss1", "SiegFried"),
+		("Portrait/Hero/Siegfried", "NguiAtlas.UI.Portrait.Boss3", "SiegFried"),
+		("Portrait/Illust/Siegfried", "NguiAtlas.UI.Portrait.Boss3", "SiegFried"),
+		("Portrait/Circle/Hero/Siegfried", "NguiAtlas.Portrait.Circle.Party4", "SiegFried")
 	};
 
 	public static bool TryGet(string spritePath, out AtlasDataContainer.AtlasLink link)

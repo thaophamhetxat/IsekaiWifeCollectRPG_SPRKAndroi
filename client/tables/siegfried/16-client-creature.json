@@ -1,0 +1,99 @@
+{
+  "table": "ClientCreatureTable",
+  "upsert": [
+    {
+      "Code": "Hero.Siegfried",
+      "HeroViewZoomInViewSize": 0.5,
+      "HeroViewZoomInOffset": [
+        0,
+        -0.05999999865889549,
+        0
+      ],
+      "HeroViewZoomOutViewSize": 1.2400000095367432,
+      "HeroViewZoomOutOffset": [
+        0,
+        0.10000000149011612,
+        0
+      ],
+      "DetailViewZoomInOffset": [
+        0,
+        -0.10000000149011612,
+        0
+      ],
+      "DetailViewZoomInDistance": 2,
+      "DetailViewZoomOutOffset": [
+        0,
+        -0.10000000149011612,
+        0
+      ],
+      "DetailViewZoomOutDistance": 7.5,
+      "PurifyDarknessOffset": [
+        0.16200000047683716,
+        1.3170000314712524,
+        0.7910000085830688
+      ],
+      "PurifyCameraScale": 1,
+      "PurifyCameraOffset": [
+        0,
+        0,
+        0
+      ],
+      "PayShopOffset": [
+        0,
+        -500
+      ],
+      "PayShopScale": 520,
+      "HeroInnOffset": [
+        0,
+        -700,
+        300
+      ],
+      "HeroInnScale": 620,
+      "HeroInnMotion": "Astand",
+      "EntryMenuOffset": [
+        -0.10000000149011612,
+        -0.009999999776482582,
+        0
+      ],
+      "EntryMenuScale": 1.0800000429153442,
+      "MatchPickBanOffset": [
+        0,
+        -1150,
+        0
+      ],
+      "MatchPickBanScale": 700,
+      "FullViewZoomInOffset": [
+        0,
+        -0.10000000149011612,
+        0
+      ],
+      "FullViewZoomInDistance": 2,
+      "FullViewZoomOutOffset": [
+        0,
+        -0.10000000149011612,
+        0
+      ],
+      "FullViewZoomOutDistance": 7.5,
+      "ArchiveViewZoomInOffset": [
+        0,
+        -0.10000000149011612,
+        0
+      ],
+      "ArchiveViewZoomInDistance": 2,
+      "ArchiveViewZoomOutOffset": [
+        0,
+        -0.10000000149011612,
+        0
+      ],
+      "ArchiveViewZoomOutDistance": 7.5,
+      "ArchivePreviewBg": "",
+      "StepUpGachaOffset": [
+        -80,
+        -432
+      ],
+      "StepUpScale": 0.7799999713897705,
+      "PayShopAnimationKey": "",
+      "LookRotationZ": -1
+    }
+  ]
+}

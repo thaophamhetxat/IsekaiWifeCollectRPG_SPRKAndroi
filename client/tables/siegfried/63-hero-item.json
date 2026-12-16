@@ -1,0 +1,31 @@
+{
+  "table": "ItemTable",
+  "upsert": [
+    {
+      "Index": 103,
+      "Code": "HERO_SIEGFRIED",
+      "ItemStory": "",
+      "Item3DPath": "",
+      "Type": "Hero",
+      "Value": [
+        "103"
+      ],
+      "Grade": 4,
+      "BuyGold": 2400000,
+      "BuyGem": 6000,
+      "BuyPvpCoin": 18000,
+      "BuyGuildPoint": 18000,
+      "BuyRoyalPoint": 18000,
+      "BuyRaidPoint": 18000,
+      "BuyWorldBossPoint": 24000,
+      "SellGold": 5500,
+      "AssetGroup": "Hero",
+      "NotForSale": true,
+      "GetEffect": "Rare",
+      "DropItemNodeTreeCode": "",
+      "ReplaceNameKey": "",
+      "ReplaceDesc2Key": "",
+      "BuyChallengeRaidPoint": 1000
+    }
+  ]
+}

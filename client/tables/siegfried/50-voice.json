@@ -1,0 +1,60 @@
+{
+  "table": "HeroVoiceTable",
+  "removeWhere": [
+    {
+      "HeroIndex": 103
+    }
+  ],
+  "append": [
+    {
+      "HeroIndex": 103,
+      "VoiceNameText": "HERO_VOICE_ATTACK_1",
+      "VoiceCode": "Voice.Hero.Siegfried.Attack1"
+    },
+    {
+      "HeroIndex": 103,
+      "VoiceNameText": "SKILL_NAME_10310",
+      "VoiceCode": "Voice.Hero.Siegfried.Casting1"
+    },
+    {
+      "HeroIndex": 103,
+      "VoiceNameText": "SKILL_NAME_10320",
+      "VoiceCode": "Voice.Hero.Siegfried.Casting2"
+    },
+    {
+      "HeroIndex": 103,
+      "VoiceNameText": "SKILL_NAME_10330",
+      "VoiceCode": "Voice.Hero.Siegfried.Casting3"
+    },
+    {
+      "HeroIndex": 103,
+      "VoiceNameText": "HERO_VOICE_HIT",
+      "VoiceCode": "Voice.Hero.Siegfried.Damage1"
+    },
+    {
+      "HeroIndex": 103,
+      "VoiceNameText": "HERO_VOICE_LOSE",
+      "VoiceCode": "Voice.Hero.Siegfried.Dead1"
+    },
+    {
+      "HeroIndex": 103,
+      "VoiceNameText": "HERO_VOICE_JOIN",
+      "VoiceCode": "Voice.Hero.Siegfried.Select1"
+    },
+    {
+      "HeroIndex": 103,
+      "VoiceNameText": "HERO_VOICE_VICTORY",
+      "VoiceCode": "Voice.Hero.Siegfried.Victory1"
+    },
+    {
+      "HeroIndex": 103,
+      "VoiceNameText": "HERO_VOICE_AWAKE",
+      "VoiceCode": "Voice.Hero.Siegfried.Get1"
+    },
+    {
+      "HeroIndex": 103,
+      "VoiceNameText": "HERO_VOICE_TRANS",
+      "VoiceCode": "Voice.Hero.Siegfried.Trans1"
+    }
+  ]
+}

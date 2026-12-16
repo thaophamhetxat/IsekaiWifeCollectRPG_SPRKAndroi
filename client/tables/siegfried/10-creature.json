@@ -1,0 +1,120 @@
+{
+  "table": "CreatureTable",
+  "upsert": [
+    {
+      "Index": 103,
+      "ReplaceNameKey": "",
+      "CodeName": "Hero.Siegfried",
+      "ModelCode": "Monster.SiegFried.Corrupted",
+      "ModelPrefix": "",
+      "OpenType": "Opened",
+      "OpenDate": 261216,
+      "Race": "Hero",
+      "TagType": "Warrior",
+      "AttrType": [
+        "Physical"
+      ],
+      "ArchiveStory": "",
+      "AttackWeakType": [
+        "Fire"
+      ],
+      "PositionType": "Forward",
+      "PositionWeight": 600,
+      "SizeMm": 500,
+      "HeightMm": 1850,
+      "IgnoreCc": [
+        "False"
+      ],
+      "GradeStoneItemCode": "SKILLBOOK_WARRIOR_1",
+      "StarStoneItemCode": "NO_ITEM",
+      "BaseSkillIndex": 10300,
+      "SkillIndex1": 10310,
+      "SkillIndex2": 10320,
+      "SkillIndex3": 10330,
+      "SkillIndex4": 10340,
+      "SkillExtend1": [
+        10311,
+        10312,
+        10313
+      ],
+      "SkillExtend2": [
+        10321,
+        10322,
+        10323
+      ],
+      "SkillExtend3": [
+        10331,
+        10332,
+        10333
+      ],
+      "SkillExtend4": [
+        10341,
+        10342,
+        10343
+      ],
+      "ExtraSkill": [
+        10344,
+        10345
+      ],
+      "GetTranscendSkillPoint": [
+        10,
+        15,
+        15,
+        15,
+        25
+      ],
+      "TranscendSkill1": [
+        60000001,
+        60000002,
+        60000003,
+        60000004,
+        60000033
+      ],
+      "ReqSkillPoint1": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "TranscendSkill2": [
+        60000009,
+        60000010,
+        60000011,
+        60000012,
+        60000035
+      ],
+      "ReqSkillPoint2": [
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "StartHeroStar": 3,
+      "ReplaceDescKey": "",
+      "ReplaceTitleKey": "",
+      "ClearTip": "",
+      "AddStamina": 1,
+      "HeroPositionIcon1": "icon_raidmacro_attack",
+      "HeroPositionText1": "HERO_POSITION_7",
+      "HeroPositionIcon2": "icon_raidmacro_attack",
+      "HeroPositionText2": "HERO_POSITION_37",
+      "HeroPositionIcon3": "Img_Position",
+      "HeroPositionText3": "HERO_TYPE_FRONT",
+      "HeroPositionIcon4": "",
+      "HeroPositionText4": "",
+      "EquipoptionRecommend1": [
+        "STAT_TYPE.PHYSICAL_ATTACK",
+        "STAT_TYPE.PHYSICAL_DEFENSE",
+        "STAT_TYPE.MP_ON_ATTACK"
+      ],
+      "EquipoptionRecommend3": [
+        "OPERATION_TYPE.MOD_TOUGHNESS",
+        "STAT_TYPE.PHYSICAL_CRITICAL_CHANCE",
+        "STAT_TYPE.PHYSICAL_CRITICAL_POWER"
+      ],
+      "PlayableCharacter": true
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "table": "HeroProfileTable",
+  "upsert": [
+    {
+      "Index": 103,
+      "Gender": "HERO_GENDER_MALE",
+      "Race": "HERO_RACE_HUMAN",
+      "Age": "HERO_AGE_NO_INFO",
+      "Length": 178,
+      "Birth": [
+        12,
+        16
+      ],
+      "MonthText": "BIRTH_MONTH_12",
+      "Constellation": "ARCHIVE_CONSTELL_12",
+      "Like": "CREATURE_LIKE_103",
+      "Unlike": "CREATURE_UNLIKE_103",
+      "Story": "CREATURE_STORY_103",
+      "CVKor": "ARCHIVE_CV_KOR_SIEGFRIED",
+      "CVJap": "ARCHIVE_CV_JAP_SIEGFRIED",
+      "HeroName": ""
+    }
+  ]
+}

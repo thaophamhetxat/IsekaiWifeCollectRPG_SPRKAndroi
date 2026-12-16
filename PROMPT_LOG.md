@@ -115,3 +115,25 @@ không ghi ở đây; xem `git log`.
   ring-battle, ring-awaken, chapel-card PASS; bước bù chạy thử trên bản sao DB.
 - `libkr_server.so` build lại bản release; APK `sprk-wiferings-20261216-0547.apk` (Drive), build
   exit 0, ký cùng chứng chỉ, cài đè giữ data. Lúc build adb không thấy máy nên chưa sao lưu DB mới.
+
+## 2026-12-16 — Prompt Siegfried 1 (khung dữ liệu hero ID 103, nhận hero và xem model)
+
+- Siegfried (boss raid Technomagic) thành hero 103 `Hero.Siegfried`, model dạng Corrupted
+  (`Monster.SiegFried.Corrupted`, chỉ có Star0; game tự chọn sao gần nhất nên không cần hook).
+  Warrior / Physical / Forward, 3 sao, perk T1/T2 Warrior. Patch ở `client/tables/siegfried/`:
+  CreatureTable, SkillTable (khung 3 skill + nội tại 10300-10345, sách I-III kiểu Priscilla),
+  ItemTable `HERO_SIEGFRIED`, 3 costume mặc định 10303-10305, HeroProfile, ClientCreature,
+  HeroAnimationView, 10 dòng voice `Voice.Hero.Siegfried.*`; text Việt + Anh, ngôn ngữ khác
+  chép bản Anh. Tài liệu `docs/heroes/siegfried.md`.
+- Hook H1 `SprkHeroStatAliases` (103 -> Priscilla 44): CreatureStarGradeStatTable không đóng gói
+  lại được bằng JitTables, hero thiếu dòng chỉ số thì mượn của peer. Probe chạy đúng code game
+  trên bảng thật: 3/4/5 sao đều khác 0 và bằng Priscilla.
+- Portrait/icon/skill icon mượn sprite boss qua `SprkAtlasAliases`.
+- Server: HeroShopSupport (Heroes/Items/Costumes 103), ItemRewardMetadata, ItemCodeToIndex; mua ở
+  Cửa hàng Đặc biệt 6.000 ruby + 600 mileage, 3 sao. Không migration, không Inn/gacha/selector.
+  Test mới `siegfried_is_sold_in_the_special_shop_with_default_costumes`; cargo test toàn bộ
+  1003 đạt, 0 lỗi.
+- APK mang bảng mới qua table-update v2 (thêm 7 bảng .jit + 2 file server). `build_tables.py`
+  và `--check` exit 0; `python client/android/dev.py build` exit 0.
+- APK `sprk-siegfried1-20261216-0731.apk` (Drive), cài đè giữ data. Nghiệm thu trên điện thoại
+  đạt (kèm Prompt 7). Chưa có NodeTree nên chưa có phim nhận hero và hiệu ứng khi đánh: để Prompt 2.
