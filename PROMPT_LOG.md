@@ -176,3 +176,23 @@ không ghi ở đây; xem `git log`.
 - Bảng qua table-update v4 (`TableUpdateVersion` 4). Tài liệu `docs/heroes/siegfried.md`.
 - APK `sprk-siegfried3a-20261216-1312.apk`; build exit 0. Nghiệm thu trên điện thoại **tạm thời OK**.
   Prompt 3B tiếp theo: Inn, perk T3/T5, UW/UT.
+
+## 2026-12-16 — Prompt Siegfried 3B1 (Inn, cân bằng S4 ModPower 73, table v5)
+
+- Nguyên nhân yếu 2,5x (từ 3A): phần cộng phẳng của operation tăng theo cấp (x12,26 ở cấp 20 5 sao); Priscilla có
+  S4 `ModPower 111 [5,111]` = +1.360 ATK cả trận, Siegfried không có. Sửa: S4 10340 thêm operation 3 `ModPower 73`,
+  `OperationValueFactor3 [5,73]` (+895 ATK ở cấp 20 5 sao), mô tả S4 "+73 ATK (tăng theo cấp)"; số Gói 2 giữ nguyên,
+  sách S4 vẫn chỉ tăng Đỡ và Xuyên giáp. Thử v56 trước: DPS span 74%, thua 6/6 màn 1-20.
+- Đo PC (màn 1-20, solo cấp 20 5 sao, AUTO, DB nháp, đặt lại cấp 20 trước mỗi trận vì thắng trận được EXP lên cấp):
+  Siegfried v73 span 5.904 / pha boss 6.220, **thắng 6/6**; Priscilla cấp 20 (10 lượt) span 7.778 / pha boss 7.465.
+  **DPS pha boss 83,3% Priscilla** (span 75,9%: bị chặn trần vì sát thương dư vào quái sắp chết). Chi tiết trong
+  `docs/heroes/siegfried.md` mục "Measuring (Prompt 3B1)".
+- Inn: server thêm 103 vào `get_available_inn_hero_indices`, `HeroInnRecruitment.json` `"103": 1200`, test
+  `inn_offers_recruits_siegfried_once_and_keeps_his_closeness` (chiêu mộ 1 lần, chặn trùng `AlreadyRecruited`/
+  `AlreadyHave`, điểm thân hữu giữ sau khi sở hữu). Client `80-inn.json` (HeroFriendlyTable theo số của Priscilla),
+  `81-inn-actions.json` (chào Aff1 + Stop, trò chuyện Dialogue1-3 + Stop, quà Think1 + Hug3), 14 câu thoại Việt/Anh.
+  Lệch sẵn có: server thu phí quà 40.000/25.000 vàng cho mọi hero.
+- Sửa comment `TableUpdateVersion` 4 thành "auto 3x90%"; bảng qua table-update v5 (thêm HeroFriendlyTable,
+  HeroFriendlyActionTable, HeroInnRecruitment.json). Chốt thiết kế 3B2 (UW/UT/perk) ghi trong docs.
+- `build_tables.py` + `--check` 0, chặn op boss đạt; `cargo test` heroes 58/58 (cả bộ 1005 + 3 đạt). APK
+  `sprk-siegfried3b1-20261216-2119.apk` (Drive, md5 khớp). Nghiệm thu trên điện thoại **đạt**.

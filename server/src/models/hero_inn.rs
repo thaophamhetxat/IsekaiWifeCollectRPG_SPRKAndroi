@@ -182,6 +182,7 @@ pub fn get_available_inn_hero_indices() -> Vec<i32> {
         38,  // Artemia - Wizard
         39,  // Sonia - Knight
         40,  // Demia - Knight
+        103, // Siegfried - Warrior (SPRK, from the Technomagic raid boss)
         // Add more hero indices as needed
     ].into_iter().filter(|id| !INN_RECRUITMENT_EXCLUDED_HEROES.contains(id)).collect()
 }

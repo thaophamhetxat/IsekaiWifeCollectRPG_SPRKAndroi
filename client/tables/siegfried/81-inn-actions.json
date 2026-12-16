@@ -1,0 +1,80 @@
+{
+  "table": "HeroFriendlyActionTable",
+  "upsert": [
+    {
+      "HeroIndex": 103,
+      "BaseSpeak": [
+        "INN_SIEGFRIED_INNIDLE01"
+      ],
+      "Action1": "Greeting",
+      "ActionResponse1": [
+        "INN_SIEGFRIED_GREETING01",
+        "Voice.Hero.Siegfried.Aff1",
+        "Stop"
+      ],
+      "Action2": "Conversation",
+      "ActionResponse2": [
+        "INN_SIEGFRIED_CONVERSATION01",
+        "Voice.Hero.Siegfried.Dialogue1",
+        "Stop",
+        "INN_SIEGFRIED_CONVERSATION02",
+        "Voice.Hero.Siegfried.Dialogue2",
+        "Stop",
+        "INN_SIEGFRIED_CONVERSATION03",
+        "Voice.Hero.Siegfried.Dialogue3",
+        "Stop"
+      ],
+      "Action3": "Gift",
+      "ActionResponse3": [
+        "INN_SIEGFRIED_GIFT01",
+        "Voice.Hero.Siegfried.Think1",
+        "Hug3"
+      ],
+      "Action4": "Closeness_Greeting",
+      "ActionResponse4": [
+        "INN_SIEGFRIED_GREETING02",
+        "Voice.Hero.Siegfried.Aff1",
+        "Stop"
+      ],
+      "Action5": "Closeness_Conversation",
+      "ActionResponse5": [
+        "INN_SIEGFRIED_CONVERSATION04",
+        "Voice.Hero.Siegfried.Dialogue1",
+        "Stop",
+        "INN_SIEGFRIED_CONVERSATION05",
+        "Voice.Hero.Siegfried.Dialogue2",
+        "Stop"
+      ],
+      "Action6": "Closeness_Gift",
+      "ActionResponse6": [
+        "INN_SIEGFRIED_GIFT02",
+        "Voice.Hero.Siegfried.Think1",
+        "Hug3"
+      ],
+      "Action1_MAX": "Greeting_Max",
+      "Response1_MAX": [
+        "INN_SIEGFRIED_CONNECT_GREETING_MAX",
+        "Voice.Hero.Siegfried.Aff1",
+        "Stop"
+      ],
+      "MaxAction1": "Connect_Talk_1",
+      "MaxResponse1": [
+        "INN_SIEGFRIED_CONNECT_CONVERSATION01",
+        "Voice.Hero.Siegfried.Dialogue1",
+        "Stop"
+      ],
+      "MaxAction2": "Connect_Talk_2",
+      "MaxResponse2": [
+        "INN_SIEGFRIED_CONNECT_CONVERSATION02",
+        "Voice.Hero.Siegfried.Dialogue2",
+        "Stop"
+      ],
+      "MaxAction3": "Connect_Talk_3",
+      "MaxResponse3": [
+        "INN_SIEGFRIED_CONNECT_CONVERSATION03",
+        "Voice.Hero.Siegfried.Dialogue3",
+        "Stop"
+      ]
+    }
+  ]
+}

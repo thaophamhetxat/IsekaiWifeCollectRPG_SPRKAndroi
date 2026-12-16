@@ -362,6 +362,41 @@ async fn inn_offers_and_recruits_maya() {
 }
 
 #[tokio::test]
+async fn inn_offers_recruits_siegfried_once_and_keeps_his_closeness() {
+    // Prompt Siegfried 3B1: hero 103 visits the inn like Priscilla (1,200 points), can be
+    // recruited once, and as an owned visitor earns closeness that stays in heroes.closeness.
+    let (s,u)=setup().await;let account=u.user_info.account_id;
+    assert_eq!(s.tables.hero_shop.heroes[&103]["CodeName"],"Hero.Siegfried");
+    assert!(crate::models::hero_inn::get_available_inn_hero_indices().contains(&103));
+    assert_eq!(s.tables.hero_shop.inn_recruitment_points[&103],1200);
+    inn_refresh(&s,&u).await;
+    crate::db::query("UPDATE hero_friendly_info SET hero_index=103,selected_hero_index=103,friendly_point=1200 WHERE account_id=$1")
+        .bind(account).execute(&s.db).await.unwrap();
+    let recruit=|| hero::inn::recruit_hero(State(s.clone()),axum::extract::Form(hero::inn::RecruitHeroRequest {
+        session_id:None,session_key:Some(u.user_info.session_key.clone()),hero_index:Some(103),
+    }));
+    assert_eq!(recruit().await.unwrap().0["Result"],"Success");
+    let count=|| crate::db::query_scalar::<i64>("SELECT COUNT(*) FROM heroes WHERE account_id=$1 AND hero_index=103")
+        .bind(account).fetch_one(&s.db);
+    assert_eq!(count().await.unwrap(),1);
+    // Owned: a second recruit and choosing him again as the recruit are both refused.
+    assert_eq!(recruit().await.unwrap().0["Result"],"AlreadyRecruited");
+    let change=hero::inn::change_recruit_hero(State(s.clone()),axum::extract::Form(hero::inn::ChangeRecruitHeroRequest {
+        session_id:None,session_key:Some(u.user_info.session_key.clone()),hero_index:Some(103),
+    })).await.unwrap().0;
+    assert_eq!(change.result,"AlreadyHave");
+    assert_eq!(count().await.unwrap(),1);
+    let visitors=inn_refresh(&s,&u).await.friendly_info.unwrap();
+    assert_ne!(visitors.hero_index,103);
+    // Owned visitor: recruit actions are refused, closeness actions are saved on the hero.
+    assert_eq!(inn_action(&s,&u,103,"Greeting").await.result,"ActionNotExist");
+    assert_eq!(inn_action(&s,&u,103,"Closeness_Greeting").await.result,"Success");
+    let closeness:i32=crate::db::query_scalar("SELECT closeness FROM heroes WHERE account_id=$1 AND hero_index=103")
+        .bind(account).fetch_one(&s.db).await.unwrap();
+    assert!(closeness>0,"closeness {closeness}");
+}
+
+#[tokio::test]
 async fn inn_refresh_repairs_owned_recruit_and_invalid_visitors() {
     let (s, u) = setup().await;
     inn_refresh(&s, &u).await;

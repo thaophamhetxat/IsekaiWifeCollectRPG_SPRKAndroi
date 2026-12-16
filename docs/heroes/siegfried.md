@@ -5,10 +5,10 @@ Siegfried (`CREATURE_NAME_35910`, "Distorted Dawn", raid row 35910
 and tooling follow Maya ([maya.md](maya.md), [maya-art.md](maya-art.md),
 [jit-tables.md](../jit-tables.md)).
 
-Status: **Prompt 3A** (untainted costume, balance, recruit and transcendence scenes).
-Prompt 1: data frame, obtaining, hero screens. Prompt 2: battle visuals from the boss
-pack. Prompt 3B (next): inn, perks T3/T5, unique weapon and treasures. Later: soul
-weapon, bot catalogue.
+Status: **Prompt 3B1** (balance root cause, inn). Prompt 1: data frame, obtaining, hero
+screens. Prompt 2: battle visuals from the boss pack. Prompt 3A: untainted costume, balance,
+recruit and transcendence scenes. Prompt 3B2 (next): perks T3/T5, unique weapon and
+treasures (decisions below). Later: soul weapon, bot catalogue.
 
 ## Decisions (Prompt 1)
 
@@ -17,7 +17,7 @@ weapon, bot catalogue.
 | Model | `ModelCode: Monster.SiegFried.Corrupted` (raid form: 20 clips incl. `Skill1`, `Skill2`, `Skill3_1-3`). Only a Star0 model exists; `ModelData.SelectDataFromList` picks the nearest star, so 3-5 star heroes load it without a hook. The NPC form (`NPC.Siegfried`, no skill clips, weapon only at Star4) is kept for a later costume |
 | Class | Warrior, Physical, Forward, `PositionWeight` 600, `SizeMm` 500, `HeightMm` 1850, `StartHeroStar` 3, Warrior T1/T2 perks (Priscilla's sets) |
 | Stats | Priscilla (44). `CreatureStarGradeStatTable` cannot be rebuilt by JitTables (its stat columns become a lookup at load; `verify` is not identical), so `NShared/SprkHeroStatAliases.cs` lets a listed hero use its peer's `CreatureLevelStatTable2` and `CreatureStarGradeStatTable` rows when it has none (`CreatureStatDataContainer`) |
-| Obtaining | Special Shop: `Buyable`, 3 stars, 6,000 rubies + 600 mileage (the `Prices` row for 3 stars). No inn, gacha or selectors yet |
+| Obtaining | Special Shop: `Buyable`, 3 stars, 6,000 rubies + 600 mileage (the `Prices` row for 3 stars). Inn since Prompt 3B1 (below). No gacha or selectors yet |
 | Art | Boss sprites through `SprkAtlasAliases`: hero/item/battle icons `NguiAtlas.Icon.Creature.Boss1/SiegFried`, portraits and illustration `NguiAtlas.UI.Portrait.Boss3/SiegFried`, circle `NguiAtlas.Portrait.Circle.Party4/SiegFried`; skill icons `NguiAtlas.Icon.Skill15/3591010, 3591030, 3591020, 3591042` |
 | Node trees | Prompt 2: `NodeTree/Hero/Siegfried` does not exist; `SprkNodeTreeAliases` serves the boss pack `Raid/Tech/SiegFried` under the hero's name (below). Prompt 3A: `GetNewHero` and `Transcendence` come from Theo's pack (below) |
 | Voice | Own lines `Voice.Hero.Siegfried.*` (10 `HeroVoiceTable` rows) |
@@ -32,8 +32,8 @@ weapon, bot catalogue.
 | Hero item | `ItemTable` 103 `HERO_SIEGFRIED`; server `Items.103`, `ItemRewardMetadata.json` 103, `ItemCodeToIndex.json` |
 | Default costumes | `CostumeTable` 10303-10305; server `Costumes` |
 | Other rows | `HeroProfileTable` 103, `ClientCreatureTable` `Hero.Siegfried` (Priscilla's framing, inn motion `Astand`), `HeroAnimationViewTable` 10300-10310 |
-| Patches | `client/tables/siegfried/` |
-| Android | listed in `SprkAndroidBuild.cs` table update (version 2: Prompt 1, version 3: Prompt 2) |
+| Patches | `client/tables/siegfried/` (inn: `80-inn.json`, `81-inn-actions.json`) |
+| Android | listed in `SprkAndroidBuild.cs` table update (version 2: Prompt 1, 3: Prompt 2, 4: Prompt 3A, 5: Prompt 3B1) |
 
 ## Kit (Prompt 2 balance)
 
@@ -46,7 +46,7 @@ so durations and hit times follow the boss clips.
 | S1 | Cú đánh thần thánh / Divine Strike | `Skill1` (3591010), 4.0 s at 1.25x | 3200 ms, Acting 1900, hits 1120/1920 | 2 orbs, 8 s: 2 x (200% ATK + 450) in a line, always Crit (Prompt 3A, like Priscilla's S1); 2nd hit Down 2 s, P.DEF -15% 10 s |
 | S2 | Sức mạnh thần thánh / Divine Power | `Skill2` + weapon glow (3591031) | 2200 ms, tick 1200 | 3 orbs, 15 s: cleanse self, ATK +30% 10 s (glow lasts the buff) |
 | S3 | Mưa kiếm thần thánh / Divine Storm of Blades | `Skill3_1-3` (3591020), tree x0.45 | 5040 ms, Acting 1170, 10 rain hits 1215-3645 every 270, slash 4410 | 3 orbs, 22 s: 10 x (50% ATK + 112) to all, then 300% ATK + 680 to all (Prompt 3A; Prompt 2: x0.6, 6720 ms, 40% + 90, 150% + 340) |
-| S4 | Rạng đông méo mó / Distorted Dawn | – | – | Block +15%, Penetration +100; 10344: +35 Mana per auto-attack hit; 10345 (boss 3591041 pattern): `OnTimer 100/100`, `ActiveCondition $Me.MpRatioM>=1000`, `CoolTime 10000`: Penetration +300 for 10 s |
+| S4 | Rạng đông méo mó / Distorted Dawn | – | – | Block +15%, Penetration +100, ATK +73 level-scaled (`ModPower [5, 73]`, Prompt 3B1); 10344: +35 Mana per auto-attack hit; 10345 (boss 3591041 pattern): `OnTimer 100/100`, `ActiveCondition $Me.MpRatioM>=1000`, `CoolTime 10000`: Penetration +300 for 10 s |
 
 Books: +10/15/25% of the skill's main effect (`ModSkillPowerR`); S3 books raise both the rain and
 the final slash, S4 books raise both Block and Penetration (Prompt 2 added operation 2).
@@ -147,4 +147,91 @@ gear, skill level 1, AUTO on, DPS = damage / time from first to last hit:
 Package 2 is below the 75-85% target; numbers were not raised further. Same target, non-crit:
 Priscilla's auto (124%) hits 5,367 and Siegfried's (90%) 1,545, 2.5x less per % of ATK although
 their ATK is close (1,848 and 1,768 on the hero screen); per % his S3 rain hits harder than his
-slash or auto. The cause is not yet known.
+slash or auto. The cause is found in Prompt 3B1 (next section).
+
+## Balance root cause (Prompt 3B1)
+
+The flat part of an operation value grows with level: `OperationData.GetOperationLevelValue`
+adds `factor x SkillLevelFactorTable[level].Factor<type> / 1000 x LevelStatFactor / 1000`
+(`OperationValueFactor` = `[type, factor]` per value). At level 20, 5 stars: type 5 = 1,407,
+`LevelStatFactor` 8,000, so a value `v` with factor `[5, v]` is worth `v x 12.26`.
+
+- Priscilla's S4 4440 has `ModPower 111` with `[5, 111]`: **+1,360 ATK** for the whole battle,
+  which the hero screen does not show (1,848 there is her level 21 base). Her S2 4424/4425 adds
+  15% ATK + `78 x 12.26` = +956 ATK. In battle she has 3,128 ATK (4,553 with S2).
+- Siegfried's S4 gave Block and Penetration only, his S2 +30% ATK: 1,768 (2,298).
+- The 3A samples (5,367 for Priscilla's 124% auto, 1,545 for Siegfried's 90%) were her
+  S2-buffed hits against his unbuffed ones: 4,553 / 1,768 = 2.58, times the same defence factor
+  (0.955-0.964 on that monster). The model matches every logged hit within 1% (auto, S1,
+  rain, slash, S2 on/off). Both heroes were level 20, 5 stars, T0, books 1, no gear or perks.
+- Flat parts of skills scale the same way (S1 450, rain 112, slash 680 are x12.26), which is
+  why "per % ATK" the S3 rain looked stronger.
+
+Fix (approved): S4 10340 operation 3 `ModPower 73`, `OperationValueFactor3 [5, 73]`
+(+895 ATK at level 20, 5 stars), Priscilla's mechanism at about two thirds of her value; the 3A
+numbers stay. S4 books keep raising operations 1 and 2 only. The first try, v 56 (+686 ATK), was
+predicted at 80% from the 3A damage shares but measured below the target with the span method,
+so v 73 (the top of the approved 38-73 range) was chosen.
+
+### Measuring (Prompt 3B1)
+
+Same stage and setup as Prompt 3A (1-20, solo, level 20, 5 stars, T0, books 1, no gear, AUTO,
+scratch database). Two rules learned:
+
+- **Reset levels before every run.** A won battle gives EXP: Priscilla went from level 20 to 23
+  in three wins, and the 3A Priscilla runs were already at level 21. Before each run set both
+  heroes back to level 20 (`level 20, exp 3729`) in the scratch database and log in again.
+  Selling the T1 drops (Sell All, T1, 0 stars) keeps the 280-slot inventory from blocking the
+  start of a battle.
+- **Two DPS figures.** *Span* DPS (damage / first to last hit, the 3A figure) is capped: most of
+  S1's and S3's damage is overkill on monsters about to die (S1 totalled exactly 135,346 in two
+  different runs), and walking between waves counts as time, so more ATK barely moves it.
+  *Boss* DPS (damage to the chapter boss 1301 / time from first to last hit on it) reflects the
+  hero's real strength and is the figure the target uses.
+
+| Hero | Runs | Span DPS | Boss DPS | Result |
+| --- | --- | --- | --- | --- |
+| Siegfried, package 2 (3A) | 3 | 5,118 | 5,592 | 2 lose, 1 win |
+| Siegfried, S4 v 56 | 6 | 5,768 | 6,056 | 6 lose |
+| **Siegfried, S4 v 73** | 6 | **5,904** | **6,220** | 6 win |
+| Priscilla, level 20 | 10 | 7,778 (6,399-9,313) | 7,465 (5,124-10,457) | mixed |
+| **v 73 / Priscilla** | | 75.9% | **83.3%** (target 75-85%) | |
+
+Per skill, v 73 (span, boss DPS): auto 10300 2,713 / 2,823, S1 10310 1,710 / 1,777, S3 10330
+1,480 / 1,619. Priscilla: auto 4400-4402 3,795 / 4,249, S1 4410 2,349 / 1,778, S3 4430
+1,635 / 1,438. Priscilla's runs spread widely (her S1 count and crits decide a run), so the
+ratio is only good to about +-7%: her last five runs alone give 89.7% at the boss.
+
+## Inn (Prompt 3B1)
+
+- Server: 103 in `get_available_inn_hero_indices` (`server/src/models/hero_inn.rs`),
+  `server/tables/HeroInnRecruitment.json` `"103": 1200` (also lets him visit once owned).
+  Duplicate recruits are refused by the visitor filter, `change_recruit_hero` (`AlreadyHave`)
+  and `recruit_hero` (`AlreadyRecruited`); test `inn_offers_recruits_siegfried_once_and_keeps_his_closeness`.
+- Client: `client/tables/siegfried/80-inn.json` (`HeroFriendlyTable`, Priscilla's values: 1,200
+  points, gift 60,000 gold, closeness gift 45,000, `HeroSelectChance` 3) and
+  `81-inn-actions.json` (`HeroFriendlyActionTable`): greetings `Voice.Hero.Siegfried.Aff1` +
+  `Stop`, conversations `Dialogue1-3` + `Stop`, gifts `Think1` + `Hug3`. Both the raid model and
+  the NPC form have the emotion clips `Stop` and `Hug3`; the sounds are in `BundlePack.bin`'s
+  `SoundTable_Json` (checked by reading the pack with the game's `JsonRead`).
+- 14 lines `INN_SIEGFRIED_*` in `90-text.json` (Vietnamese and English, others copy English).
+- The server charges the gift gold from its own constants (40,000 / 25,000), not the table's
+  60,000 / 45,000; this is the same for every hero.
+
+## Decisions for Prompt 3B2 (unique weapon, treasures, perks)
+
+| Topic | Decision |
+| --- | --- |
+| IDs | UW item 1103 `WEAPON_UNIQUE_SIEGFRIED_1`; UT items 101103-104103 `TREASURE_UNIQUE_SIEGFRIED_1-4`; options 11103-15103; skills UW 90001030-35, UT 91010310-45, perks T3 60010310/11/20/21/30/31/40/41, T5 60010350/51 (all unused when checked). `EquipOptionTable` becomes a new override (round-trip identical) |
+| Treasure order | As Priscilla: TREASURE_1 (101103) -> S3, _2 (102103) -> S2, _3 (103103) -> S1, _4 (104103) -> S4 |
+| UW | New extra skill 10314 (`TriggerDisabled`, OnAttack 10310: ATK Spd +20% for 5 s, like 4414). Stars 0-5: S1 `ModSkillPowerR` +25/30/35/40/45/50% and `EnablePassiveSkill 10314` |
+| UT S1 | S1 +50%; P.DEF reduction 15% -> 20/22/24/26/28/30% by star (`ModSkill` op 3 Value) |
+| UT S2 | S2 ATK buff +10 -> +20 points (30% -> 40-50%) |
+| UT S3 | Rain +20%; final slash +40-60% |
+| UT S4 | S4 operations (Block, Penetration, level-scaled ATK) +50%; P.DEF +10% -> +25% by star, like Priscilla |
+| Perks T3 | S1 Light: Down +1 s, P.DEF reduction 25%. S1 Dark: no forced crit, Crit DMG +150% (Priscilla's `SetSkill`). S2 Light: buff +5 s. S2 Dark: Crit DMG +50% for 10 s (disabled op 3 on 10320). S3 Light: final slash +100%. S3 Dark: +60% against a single enemy. S4 Light: Penetration +100. S4 Dark: Crit +250 |
+| Perks T5 | Copy 60004450/51 (ATK/DEF/HP +15%, CC resist +100 / team ATK and P.DEF +3%) |
+| Boss check | `SetSkill` allowed only when it targets Siegfried's own 103xx skills, with a test; the scan extends to the UW/UT/perk IDs |
+| Obtaining | The 25 current full selector pools (11 UW: 2000, 2016, 700066, 700067, 700308, 700314, 700316, 700333, 700334, 700335, 700338; 10 UT: 2017, 700068, 700069, 700309, 700329, 700330, 700331, 700336, 700337, 700339; 4 all: 700071, 700099, 700134, 700303), client `WeaponUniqueSelectItemTable` + 6 GACHA `SelectItemTable` rows, server `EquipmentSelectors` + `Selectors`; not sold. Tests: pools 92 -> 93, 412 -> 416, 504 -> 509. Never delete granted rows; hide them |
+| Icons | Sư Huynh's PNGs (124x124, `assets/heros/Siegfried`): UW `uw_siegfried_moi_124.png` -> 1103, `ut_s1_mat_day_chuyen_124.png` -> 103103, `ut_s2_ao_choang_124.png` -> 102103, `ut_s3_giap_nguc_124.png` -> 101103, `ut_s4_vuong_mien_124.png` -> 104103; embedded as `SprkImageRecovery/SprkIcons.Item.<CODE>.png` plus `SprkAtlasAliases` fallbacks (no asset version). 10 perk icons composed with `client/tools/PerkIcons/make_perk_icons.py` |
+| UW sword | `WeaponPrefix Unique01` shows the unique sword only with the NPC costume (body prefix `NpcForm`); otherwise the current sword stays. If no `SiegfriedUnique` model exists, keep the current sword and report it |

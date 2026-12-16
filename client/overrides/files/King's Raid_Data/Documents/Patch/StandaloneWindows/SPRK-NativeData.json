@@ -95,11 +95,11 @@
       "originalSha256": "a4448bb7d7d88d1a594c632dd6f91101be79a74fe7d378bef496cf8ba3488df4"
     },
     "TableJit/HeroFriendlyActionTable.jit": {
-      "sha256": "a518d263d5b853c71e82cf536e94ff7b4e20c2e5508b125ed21e8c34a478da40",
+      "sha256": "a1945b095f242282701cf5ceaa20af02a754124fa08bc1143ba656c1bfd4c25f",
       "originalSha256": "92cc71172dc43c4ec9e830d459a49186040df566719236a4902a640bbfdee0ce"
     },
     "TableJit/HeroFriendlyTable.jit": {
-      "sha256": "07031ec2fb779d7444cd215e658e5c5fee1b9cff6540929f5bc8ddbe32e5aecc",
+      "sha256": "933b670427c9bbbc21bbc8fe9d6780973ac08b6ba1f246e23dcbdcdc4b9757ef",
       "originalSha256": "2b04afe70fd4de5757501e8ee0b96e580e23ad44203bea97ff4c10ac84cb968c"
     },
     "TableJit/HeroProfileTable.jit": {
@@ -167,7 +167,7 @@
       "originalSha256": "f9befbe469e7c167c8f30e75aeb7d8d6fcc0b49b21e4a72239cf164718f0e1b6"
     },
     "TableJit/SkillTable.jit": {
-      "sha256": "1b8fec7da7033a8edbc5f111a2a77db19d27f07bed279673437af79cb7ab418a",
+      "sha256": "a8850e517d1db48a5f8cd2c7c6a3edfad2a55f22f509c746c883dc413e94aeab",
       "originalSha256": "2743fc236f2aadf1f7df49a00868a7cf1209577fbc4dd44ded73e4c027e74c8e"
     },
     "TableJit/SoulWeaponNodeTreeTable.jit": {

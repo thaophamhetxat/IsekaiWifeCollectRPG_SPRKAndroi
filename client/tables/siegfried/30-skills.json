@@ -381,7 +381,17 @@
         "100"
       ],
       "OperationDurationMs2": 9999999,
-      "OperationState2": ""
+      "OperationState2": "",
+      "OperationType3": "ModPower",
+      "OperationValue3": [
+        "73"
+      ],
+      "OperationValueFactor3": [
+        5,
+        73
+      ],
+      "OperationDurationMs3": 9999999,
+      "OperationState3": ""
     },
     {
       "Index": 10341,
