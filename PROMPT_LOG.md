@@ -157,3 +157,22 @@ không ghi ở đây; xem `git log`.
 - `cargo test heroes` 78/78; `build_tables.py --check` 0; `client/dev.py build` 0; Android build exit 0, APK
   `sprk-siegfried2-20261216-1044.apk` (Drive, md5 khớp). Nghiệm thu trên điện thoại đạt: hiệu ứng đánh
   thường/S1/S2/S3, voice, màn thắng OK.
+
+## 2026-12-16 — Prompt Siegfried 3A (trang phục NPC 10306, GetNewHero/Transcendence, cân bằng Gói 2)
+
+- Trang phục **10306** "Vị vua cuối cùng (Chưa sa ngã)" (dạng NPC `Creature.NPC.Siegfried`): 3.000 ruby + 300
+  mileage, mọi sao. `SprkModelVariants` (gọi từ `BuilderContainer.Get`) thêm model NPC + kiếm Star4 vào catalogue
+  model raid, `ModelData.SprkSetLists`/`LazyLoadList.SetValue` cho model thêm danh sách clip/facial riêng (43 clip,
+  30 của NPC). Không đóng gói lại bundle. Server `HeroShopSupport.json` `Costumes.10306` + test
+  `siegfried_untainted_costume_is_sold_equipped_and_matches_the_client_row`.
+- Phim nhận hero / siêu việt: `SprkNodeTreeFallbacks` chép `GetNewHero` và `Transcendence` của donor Theo vào
+  `Hero/Siegfried` (bỏ chữ tên + flare + aura của Theo); `SprkSoundAliases` dựng `Get.Siegfried`/
+  `Transcendence.Siegfried` với voice Siegfried; `SprkMotionAliases` Get/Transcendence -> `Advant`.
+- Cân bằng Gói 2: S1 luôn chí mạng, đánh thường 3 x 90% ATK, S3 co x0,45 (5.040 ms), mưa kiếm 10 x (50% ATK + 112),
+  nhát chém cuối 300% ATK + 680. Đo PC (màn 1-20, solo cấp 20 5 sao, AUTO): Priscilla TB 7.956 DPS, Siegfried
+  Gói 2 TB 5.118 = **khoảng 64%**, **chưa đạt mục tiêu 75-85%**; giữ nguyên Gói 2, chưa nâng số tiếp. Cùng mục tiêu,
+  mỗi % ATK của Siegfried yếu hơn Priscilla khoảng 2,5 lần dù ATK gần bằng (1.848/1.768): nguyên nhân chưa rõ,
+  **còn điều tra ở prompt sau**. Thêm `SprkDamageLog` (bật bằng `SPRK_DAMAGE_LOG=<file>`) để đo.
+- Bảng qua table-update v4 (`TableUpdateVersion` 4). Tài liệu `docs/heroes/siegfried.md`.
+- APK `sprk-siegfried3a-20261216-1312.apk`; build exit 0. Nghiệm thu trên điện thoại **tạm thời OK**.
+  Prompt 3B tiếp theo: Inn, perk T3/T5, UW/UT.

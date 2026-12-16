@@ -40,4 +40,11 @@ public struct LazyLoadList<T> where T : class, ILoadJson, new()
 		_jsonRead = jsonRead;
 		_value = null;
 	}
+
+	// SPRK: a list built in code instead of read from JSON (SprkModelVariants).
+	public void SetValue(List<T> value)
+	{
+		_jsonRead = default(JsonRead);
+		_value = value;
+	}
 }

@@ -35,10 +35,52 @@ public static class SprkNodeTreeFallbacks
 		public double CameraOrthoScale;
 
 		public double CameraPositionScale;
+
+		// Donor nodes to drop (with the links that point at them), and links to add from a kept
+		// node's CallerEnd so the rest of a chain still starts.
+		public long[] RemoveNodes = new long[0];
+
+		public Link[] AddLinks = new Link[0];
 	}
 
-	private static readonly Fallback[] Fallbacks = new Fallback[5]
+	private sealed class Link
 	{
+		public long From;
+
+		public long To;
+
+		public string LinkName;
+	}
+
+	private static readonly Fallback[] Fallbacks = new Fallback[7]
+	{
+		new Fallback
+		{
+			Pack = "Hero/Siegfried",
+			Tree = "GetNewHero",
+			DonorPack = "Hero/Theo",
+			DonorTree = "GetNewHero",
+			// Siegfried (hero 103, the raid boss's pack through SprkNodeTreeAliases) has no recruit
+			// scene, camera, name text or Get motion. Theo's scene and camera; his name text (105) and
+			// his own flare (118) are dropped. The text node also carried the pivot of the star
+			// effect commands (111-113), which go with it; the gate (106) now starts the wait (114)
+			// that fires the firecracker. Sound: Theo's effects with Siegfried's line
+			// (SprkSoundAliases "Get.Siegfried"); motion: Get plays his Advant (SprkMotionAliases).
+			Replace = new string[1][] { new string[2] { "\"Code\":\"Get.Theo\",\"PreventZombieTime\"", "\"Code\":\"Get.Siegfried\",\"PreventZombieTime\"" } },
+			RemoveNodes = new long[5] { 105L, 111L, 112L, 113L, 118L },
+			AddLinks = new Link[1] { new Link { From = 106L, To = 114L, LinkName = "CalleeStart" } }
+		},
+		new Fallback
+		{
+			Pack = "Hero/Siegfried",
+			Tree = "Transcendence",
+			DonorPack = "Hero/Theo",
+			DonorTree = "Transcendence",
+			// Theo's scene and camera without his aura (118); his effect sounds with Siegfried's
+			// awakening line (SprkSoundAliases "Transcendence.Siegfried"); Transcendence plays Advant.
+			Replace = new string[1][] { new string[2] { "\"Code\":\"Transcendence.Theo\",\"PreventZombieTime\"", "\"Code\":\"Transcendence.Siegfried\",\"PreventZombieTime\"" } },
+			RemoveNodes = new long[1] { 118L }
+		},
 		new Fallback
 		{
 			Pack = "Hero/Maya",
@@ -148,6 +190,10 @@ public static class SprkNodeTreeFallbacks
 					text = text.Replace(pair[0], pair[1]);
 				}
 				JsonData copy = JsonMapper.ToObject(text);
+				if (copy != null && copy.IsObject() && (fallback.RemoveNodes.Length > 0 || fallback.AddLinks.Length > 0))
+				{
+					copy = EditNodes(copy, fallback);
+				}
 				if (copy != null && copy.IsObject())
 				{
 					if (fallback.CameraCode != null || fallback.CameraOrthoScale > 0.0 || fallback.CameraPositionScale > 0.0)
@@ -174,6 +220,62 @@ public static class SprkNodeTreeFallbacks
 				SingletonAuto<JsonPool>.instance.SafeRelease(ref release);
 			}
 		}
+	}
+
+	// Drops RemoveNodes and the links to them, then adds AddLinks. Returns the rebuilt tree.
+	private static JsonData EditNodes(JsonData tree, Fallback fallback)
+	{
+		JsonData nodes = tree["Body"]?["NodeArray"];
+		if (nodes == null || !nodes.IsArray())
+		{
+			return tree;
+		}
+		HashSet<long> removed = new HashSet<long>(fallback.RemoveNodes);
+		List<string> kept = new List<string>();
+		int dropped = 0;
+		int linked = 0;
+		for (int i = 0; i < nodes.Count; i++)
+		{
+			JsonData node = nodes.GetFromArray(i);
+			if (node?["NodeId"] == null || !node["NodeId"].TryGetLong(out long nodeId))
+			{
+				continue;
+			}
+			if (removed.Contains(nodeId))
+			{
+				dropped++;
+				continue;
+			}
+			SprkNodeTreeAliases.RemoveLinks(node, removed);
+			foreach (Link link in fallback.AddLinks)
+			{
+				if (link.From != nodeId)
+				{
+					continue;
+				}
+				JsonData callerEnd = node["Contents"]?["ChainCall"]?["CallerEnd"];
+				JsonData targets = callerEnd?["LinkTargetArray"];
+				if (targets == null || !targets.IsArray())
+				{
+					VespaDebug.LogError("SPRK node tree fallback: " + fallback.Tree + " node " + nodeId + " has no CallerEnd links");
+					continue;
+				}
+				targets.Add(JsonMapper.ToObject("{\"NodeId\":" + link.To + ",\"LinkName\":\"" + link.LinkName + "\"}"));
+				linked++;
+			}
+			kept.Add(node.ToJson());
+		}
+		if (dropped != removed.Count || linked != fallback.AddLinks.Length)
+		{
+			VespaDebug.LogError("SPRK node tree fallback: " + fallback.Tree + " dropped " + dropped + "/" + removed.Count + " nodes, added " + linked + "/" + fallback.AddLinks.Length + " links");
+		}
+		nodes.SetJsonValueArray();
+		foreach (string nodeText in kept)
+		{
+			nodes.Add(JsonMapper.ToObject(nodeText));
+		}
+		SprkNodeTreeAliases.Report("[SPRK-NODETREE] fallback " + fallback.Pack + "/" + fallback.Tree + " <- " + fallback.DonorPack + ": dropped " + dropped + " nodes, added " + linked + " links, " + kept.Count + " nodes left");
+		return JsonMapper.ToObject(tree.ToJson());
 	}
 
 	private static void SetCamera(JsonData tree, Fallback fallback)

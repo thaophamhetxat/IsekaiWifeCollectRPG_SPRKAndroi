@@ -1464,6 +1464,8 @@ public class StatController : SnapshotObject
 		}
 		HpDrain(attacker, damage, damageFlag);
 		RecoredDamageMeter(attacker, damage, damageFlag, firedSkillData);
+		// SPRK: per-skill damage for balance measurements (off unless SPRK_DAMAGE_LOG is set).
+		SprkDamageLog.Write(attacker, Owner, skillData, firedSkillData, operationNo, damage, damageFlag);
 		int skillIndex = skillData?.Index ?? 0;
 		_ = firedSkillData?.Index;
 		DamageFlag damageFlagCopy = damageFlag;
@@ -1536,6 +1538,8 @@ public class StatController : SnapshotObject
 			RecoverHpByStat(StatType.HpOnDamage, StatType.HpRatioOnDamage, HealFlag.HpOnDamage | HealFlag.Supplemently);
 		}
 		RecoredDamageMeter(attacker, damage, damageFlag, firedSkillData);
+		// SPRK: per-skill damage for balance measurements (off unless SPRK_DAMAGE_LOG is set).
+		SprkDamageLog.Write(attacker, Owner, skillData, firedSkillData, operationNo, damage, damageFlag);
 		int skillIndex = skillData?.Index ?? 0;
 		_ = firedSkillData?.Index;
 		DamageFlag damageFlagCopy = damageFlag;

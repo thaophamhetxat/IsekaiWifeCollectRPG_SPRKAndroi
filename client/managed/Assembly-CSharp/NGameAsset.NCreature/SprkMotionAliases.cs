@@ -5,7 +5,9 @@ namespace NGameAsset.NCreature;
 
 // Motions that a model lacks, played with another motion of the same model. The raid model
 // Monster.SiegFried.Corrupted (hero 103 Siegfried) has no Victory, Lose, Looting, Dash or Idle
-// clips; without an alias the battle result and loot screens leave him frozen. Aliases only
+// clips; without an alias the battle result and loot screens leave him frozen. The recruit and
+// transcendence scenes (SprkNodeTreeFallbacks) play the emotion motions Get and Transcendence,
+// which he lacks too: both use his Advant entrance. Aliases only
 // apply when the model has no clip for the motion and never borrow another model's clips.
 // See docs/heroes/siegfried.md.
 public static class SprkMotionAliases
@@ -19,13 +21,15 @@ public static class SprkMotionAliases
 		public AnimationKeyData Source;
 	}
 
-	private static readonly Alias[] Aliases = new Alias[5]
+	private static readonly Alias[] Aliases = new Alias[7]
 	{
 		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = AnimationKeyData.CreateNamedAction("Victory"), Source = AnimationKeyData.CreateNamedAction("Advant") },
 		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = AnimationKeyData.CreateNamedAction("Lose"), Source = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.Down) },
 		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.Looting), Source = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.BattleIdle) },
 		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = AnimationKeyData.CreateNamedAction("Dash"), Source = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.Run) },
-		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.Idle), Source = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.BattleIdle) }
+		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.Idle), Source = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.BattleIdle) },
+		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = new AnimationKeyData(DefineCreature.EMotion.EmotiMotion, "Get"), Source = AnimationKeyData.CreateNamedAction("Advant") },
+		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = new AnimationKeyData(DefineCreature.EMotion.EmotiMotion, "Transcendence"), Source = AnimationKeyData.CreateNamedAction("Advant") }
 	};
 
 	// Builder codes carry a "Creature." prefix; creature stocks use the bare model code.

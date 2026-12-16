@@ -679,6 +679,42 @@ async fn siegfried_is_sold_in_the_special_shop_with_default_costumes() {
     assert!(login(&s).await.heroes.iter().any(|h| h.hero_index == 103));
 }
 #[tokio::test]
+async fn siegfried_untainted_costume_is_sold_equipped_and_matches_the_client_row() {
+    // Prompt Siegfried 3A: costume 10306 (his NPC form, BodyPrefix/WeaponPrefix NpcForm served by
+    // the client's SprkModelVariants) sells at the usual 3,000 rubies + 300 mileage.
+    let (s, u) = setup().await;
+    let account = u.user_info.account_id;
+    let c = s.tables.hero_shop.costumes[&10306].clone();
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../client/tables/siegfried/18-costumes.json");
+    let patch: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let client = patch["upsert"].as_array().unwrap().iter().find(|r| r["CostumeIndex"] == 10306).unwrap();
+    for key in ["HeroIndex", "ReqBuyGem", "Mileage", "IsBuy", "IsDefault", "BodyPrefix", "WeaponPrefix", "PortraitPath", "IconPortraitPath", "BattlePortraitPath"] {
+        assert_eq!(c[key], client[key], "{key}");
+    }
+    assert_eq!((item::n(&c, "HeroIndex"), item::n(&c, "HeroStar"), item::n(&c, "ReqBuyGem"), item::n(&c, "Mileage")), (103, 0, 3000, 300));
+    assert_eq!((c["BodyPrefix"].as_str(), c["Buyable"].clone()), (Some("NpcForm"), serde_json::json!(true)));
+    crate::db::query("UPDATE user_info SET gem=10000,pay_gem=0 WHERE account_id=$1").bind(account).execute(&s.db).await.unwrap();
+    crate::db::query("INSERT INTO heroes(account_id,hero_id,hero_index,level,star) VALUES($1,90103,103,1,5)")
+        .bind(account).execute(&s.db).await.unwrap();
+    let request = |price: i64| format!("HeroIndex=103&CostumeIndex=10306&BuyGem={price}&BuyGold=0&BuyMileage=0");
+    let gem = balance(&s, &u, "gem").await;
+    let mileage = balance(&s, &u, "mileage").await;
+    let rejected = hero::buy_costume(State(s.clone()), form(&u, &request(2999))).await.unwrap().0;
+    assert_ne!(rejected["Result"], "Success");
+    assert_eq!(balance(&s, &u, "gem").await, gem);
+    let bought = hero::buy_costume(State(s.clone()), form(&u, &request(3000))).await.unwrap().0;
+    assert_eq!(bought["Result"], "Success", "{bought}");
+    assert_eq!((balance(&s, &u, "gem").await, balance(&s, &u, "mileage").await), (gem - 3000, mileage + 300));
+    let set = hero::set_costume(State(s.clone()), form(&u, "HeroIndex=103&CostumeIndex=10306")).await.unwrap().0;
+    assert_eq!(set["Result"], "Success", "{set}");
+    assert_eq!(get(&s, &u, 103).await["CostumeIndex"], 10306);
+    let _ = hero::unset_costume(State(s.clone()), form(&u, "HeroIndex=103")).await.unwrap();
+    assert_eq!(get(&s, &u, 103).await["CostumeIndex"], 0);
+    // Another hero cannot wear it.
+    let other = hero::set_costume(State(s.clone()), form(&u, "HeroIndex=1&CostumeIndex=10306")).await.unwrap().0;
+    assert_ne!(other["Result"], "Success");
+}
+#[tokio::test]
 async fn forged_hero_prices_mismatched_items_and_insufficient_funds_are_atomic() {
     let (s, u) = setup().await;
     let (id, item, cost) = buy_data(&s);

@@ -115,6 +115,13 @@ public class ModelData : ILoadJson, IModelData
 		return true;
 	}
 
+	// SPRK: lists for a model added in code (SprkModelVariants).
+	public void SprkSetLists(List<AnimationData> animations, List<FacialModelData> facialModels)
+	{
+		_animationList.SetValue(animations);
+		_facialModelList.SetValue(facialModels);
+	}
+
 	public static void LoadList(JsonRead json, List<ModelData> modelList)
 	{
 		modelList.Clear();

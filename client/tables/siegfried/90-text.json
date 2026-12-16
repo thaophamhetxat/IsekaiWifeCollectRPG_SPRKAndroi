@@ -14,11 +14,11 @@
       "COSTUME_NAME_10304": "Siegfried (4 Sao)",
       "COSTUME_NAME_10305": "Siegfried (5 Sao)",
       "SKILL_NAME_10310": "Cú đánh thần thánh",
-      "SKILL_DESC_10310": "Vung kiếm chém thẳng về phía trước [64ffff]2[-] lần, mỗi lần gây sát thương vật lý bằng [ffc800]200% ATK + 450[-] lên kẻ địch trên đường chém. Nhát thứ hai đánh ngã chúng trong [64ffff]2[-] giây và giảm [ff6464]15[-]% P.DEF của chúng trong [64ffff]10[-] giây.",
+      "SKILL_DESC_10310": "Vung kiếm chém thẳng về phía trước [64ffff]2[-] lần, mỗi lần gây sát thương vật lý bằng [ffc800]200% ATK + 450[-] lên kẻ địch trên đường chém. Đòn này luôn chí mạng. Nhát thứ hai đánh ngã chúng trong [64ffff]2[-] giây và giảm [ff6464]15[-]% P.DEF của chúng trong [64ffff]10[-] giây.",
       "SKILL_NAME_10320": "Sức mạnh thần thánh",
       "SKILL_DESC_10320": "Giải phóng sức mạnh thần thánh, gỡ bỏ toàn bộ hiệu ứng có hại trên bản thân và tăng [64ff64]30[-]% ATK trong [64ffff]10[-] giây.",
       "SKILL_NAME_10330": "Mưa kiếm thần thánh",
-      "SKILL_DESC_10330": "Gọi mưa kiếm ánh sáng tấn công toàn bộ kẻ địch [64ffff]10[-] lần, mỗi lần gây sát thương vật lý bằng [ffc800]40% ATK + 90[-]. Sau đó giáng thanh kiếm thần, gây sát thương vật lý bằng [ffc800]150% ATK + 340[-] lên toàn bộ kẻ địch.",
+      "SKILL_DESC_10330": "Gọi mưa kiếm ánh sáng tấn công toàn bộ kẻ địch [64ffff]10[-] lần, mỗi lần gây sát thương vật lý bằng [ffc800]50% ATK + 112[-]. Sau đó giáng thanh kiếm thần, gây sát thương vật lý bằng [ffc800]300% ATK + 680[-] lên toàn bộ kẻ địch.",
       "SKILL_NAME_10340": "Rạng đông méo mó",
       "SKILL_DESC_10340": "Tăng [64ff64]15[-]% tỉ lệ chặn và [64ff64]100[-] Xuyên phòng thủ của bản thân. Mỗi nhát chém của đòn đánh thường hồi [64ff64]35[-] Mana. Khi Mana đầy, tăng thêm [64ff64]300[-] Xuyên phòng thủ trong [64ffff]10[-] giây (hồi chiêu [64ffff]10[-] giây).",
       "SKILL_NAME_10311": "Cú đánh thần thánh II",
@@ -44,7 +44,8 @@
       "SKILL_NAME_10342": "Rạng đông méo mó III",
       "SKILL_DESC_10342": "Hiệu quả tăng tỉ lệ chặn và Xuyên phòng thủ tăng thêm [64ff64]15[-]%.",
       "SKILL_NAME_10343": "Rạng đông méo mó IV",
-      "SKILL_DESC_10343": "Hiệu quả tăng tỉ lệ chặn và Xuyên phòng thủ tăng thêm [64ff64]25[-]%."
+      "SKILL_DESC_10343": "Hiệu quả tăng tỉ lệ chặn và Xuyên phòng thủ tăng thêm [64ff64]25[-]%.",
+      "COSTUME_NAME_10306": "Vị vua cuối cùng (Chưa sa ngã)"
     },
     "English": {
       "CREATURE_NAME_103": "Siegfried",
@@ -60,11 +61,11 @@
       "COSTUME_NAME_10304": "Siegfried (4 Star)",
       "COSTUME_NAME_10305": "Siegfried (5 Star)",
       "SKILL_NAME_10310": "Divine Strike",
-      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
+      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. Always lands a Crit. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10320": "Divine Power",
       "SKILL_DESC_10320": "Unleashes divine power, dispelling all negative effects from self and increasing own ATK by [64ff64]30[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10330": "Divine Storm of Blades",
-      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]40% of ATK + 90[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]150% of ATK + 340[-] to all enemies.",
+      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]50% of ATK + 112[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]300% of ATK + 680[-] to all enemies.",
       "SKILL_NAME_10340": "Distorted Dawn",
       "SKILL_DESC_10340": "Increases own Block Chance by [64ff64]15[-]% and Penetration by [64ff64]100[-]. Each hit of a normal attack recovers [64ff64]35[-] Mana. When Mana is full, Penetration is increased by an additional [64ff64]300[-] for [64ffff]10[-] sec (cooldown [64ffff]10[-] sec).",
       "SKILL_NAME_10311": "Divine Strike II",
@@ -90,7 +91,8 @@
       "SKILL_NAME_10342": "Distorted Dawn III",
       "SKILL_DESC_10342": "The Block Chance and Penetration increases are enhanced by [64ff64]15[-]%.",
       "SKILL_NAME_10343": "Distorted Dawn IV",
-      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%."
+      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%.",
+      "COSTUME_NAME_10306": "The Last King (Untainted)"
     },
     "Korean": {
       "CREATURE_NAME_103": "Siegfried",
@@ -106,11 +108,11 @@
       "COSTUME_NAME_10304": "Siegfried (4 Star)",
       "COSTUME_NAME_10305": "Siegfried (5 Star)",
       "SKILL_NAME_10310": "Divine Strike",
-      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
+      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. Always lands a Crit. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10320": "Divine Power",
       "SKILL_DESC_10320": "Unleashes divine power, dispelling all negative effects from self and increasing own ATK by [64ff64]30[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10330": "Divine Storm of Blades",
-      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]40% of ATK + 90[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]150% of ATK + 340[-] to all enemies.",
+      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]50% of ATK + 112[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]300% of ATK + 680[-] to all enemies.",
       "SKILL_NAME_10340": "Distorted Dawn",
       "SKILL_DESC_10340": "Increases own Block Chance by [64ff64]15[-]% and Penetration by [64ff64]100[-]. Each hit of a normal attack recovers [64ff64]35[-] Mana. When Mana is full, Penetration is increased by an additional [64ff64]300[-] for [64ffff]10[-] sec (cooldown [64ffff]10[-] sec).",
       "SKILL_NAME_10311": "Divine Strike II",
@@ -136,7 +138,8 @@
       "SKILL_NAME_10342": "Distorted Dawn III",
       "SKILL_DESC_10342": "The Block Chance and Penetration increases are enhanced by [64ff64]15[-]%.",
       "SKILL_NAME_10343": "Distorted Dawn IV",
-      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%."
+      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%.",
+      "COSTUME_NAME_10306": "The Last King (Untainted)"
     },
     "Japanese": {
       "CREATURE_NAME_103": "Siegfried",
@@ -152,11 +155,11 @@
       "COSTUME_NAME_10304": "Siegfried (4 Star)",
       "COSTUME_NAME_10305": "Siegfried (5 Star)",
       "SKILL_NAME_10310": "Divine Strike",
-      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
+      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. Always lands a Crit. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10320": "Divine Power",
       "SKILL_DESC_10320": "Unleashes divine power, dispelling all negative effects from self and increasing own ATK by [64ff64]30[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10330": "Divine Storm of Blades",
-      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]40% of ATK + 90[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]150% of ATK + 340[-] to all enemies.",
+      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]50% of ATK + 112[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]300% of ATK + 680[-] to all enemies.",
       "SKILL_NAME_10340": "Distorted Dawn",
       "SKILL_DESC_10340": "Increases own Block Chance by [64ff64]15[-]% and Penetration by [64ff64]100[-]. Each hit of a normal attack recovers [64ff64]35[-] Mana. When Mana is full, Penetration is increased by an additional [64ff64]300[-] for [64ffff]10[-] sec (cooldown [64ffff]10[-] sec).",
       "SKILL_NAME_10311": "Divine Strike II",
@@ -182,7 +185,8 @@
       "SKILL_NAME_10342": "Distorted Dawn III",
       "SKILL_DESC_10342": "The Block Chance and Penetration increases are enhanced by [64ff64]15[-]%.",
       "SKILL_NAME_10343": "Distorted Dawn IV",
-      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%."
+      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%.",
+      "COSTUME_NAME_10306": "The Last King (Untainted)"
     },
     "ChineseSimplified": {
       "CREATURE_NAME_103": "Siegfried",
@@ -198,11 +202,11 @@
       "COSTUME_NAME_10304": "Siegfried (4 Star)",
       "COSTUME_NAME_10305": "Siegfried (5 Star)",
       "SKILL_NAME_10310": "Divine Strike",
-      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
+      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. Always lands a Crit. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10320": "Divine Power",
       "SKILL_DESC_10320": "Unleashes divine power, dispelling all negative effects from self and increasing own ATK by [64ff64]30[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10330": "Divine Storm of Blades",
-      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]40% of ATK + 90[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]150% of ATK + 340[-] to all enemies.",
+      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]50% of ATK + 112[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]300% of ATK + 680[-] to all enemies.",
       "SKILL_NAME_10340": "Distorted Dawn",
       "SKILL_DESC_10340": "Increases own Block Chance by [64ff64]15[-]% and Penetration by [64ff64]100[-]. Each hit of a normal attack recovers [64ff64]35[-] Mana. When Mana is full, Penetration is increased by an additional [64ff64]300[-] for [64ffff]10[-] sec (cooldown [64ffff]10[-] sec).",
       "SKILL_NAME_10311": "Divine Strike II",
@@ -228,7 +232,8 @@
       "SKILL_NAME_10342": "Distorted Dawn III",
       "SKILL_DESC_10342": "The Block Chance and Penetration increases are enhanced by [64ff64]15[-]%.",
       "SKILL_NAME_10343": "Distorted Dawn IV",
-      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%."
+      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%.",
+      "COSTUME_NAME_10306": "The Last King (Untainted)"
     },
     "ChineseTraditional": {
       "CREATURE_NAME_103": "Siegfried",
@@ -244,11 +249,11 @@
       "COSTUME_NAME_10304": "Siegfried (4 Star)",
       "COSTUME_NAME_10305": "Siegfried (5 Star)",
       "SKILL_NAME_10310": "Divine Strike",
-      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
+      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. Always lands a Crit. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10320": "Divine Power",
       "SKILL_DESC_10320": "Unleashes divine power, dispelling all negative effects from self and increasing own ATK by [64ff64]30[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10330": "Divine Storm of Blades",
-      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]40% of ATK + 90[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]150% of ATK + 340[-] to all enemies.",
+      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]50% of ATK + 112[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]300% of ATK + 680[-] to all enemies.",
       "SKILL_NAME_10340": "Distorted Dawn",
       "SKILL_DESC_10340": "Increases own Block Chance by [64ff64]15[-]% and Penetration by [64ff64]100[-]. Each hit of a normal attack recovers [64ff64]35[-] Mana. When Mana is full, Penetration is increased by an additional [64ff64]300[-] for [64ffff]10[-] sec (cooldown [64ffff]10[-] sec).",
       "SKILL_NAME_10311": "Divine Strike II",
@@ -274,7 +279,8 @@
       "SKILL_NAME_10342": "Distorted Dawn III",
       "SKILL_DESC_10342": "The Block Chance and Penetration increases are enhanced by [64ff64]15[-]%.",
       "SKILL_NAME_10343": "Distorted Dawn IV",
-      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%."
+      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%.",
+      "COSTUME_NAME_10306": "The Last King (Untainted)"
     },
     "French": {
       "CREATURE_NAME_103": "Siegfried",
@@ -290,11 +296,11 @@
       "COSTUME_NAME_10304": "Siegfried (4 Star)",
       "COSTUME_NAME_10305": "Siegfried (5 Star)",
       "SKILL_NAME_10310": "Divine Strike",
-      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
+      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. Always lands a Crit. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10320": "Divine Power",
       "SKILL_DESC_10320": "Unleashes divine power, dispelling all negative effects from self and increasing own ATK by [64ff64]30[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10330": "Divine Storm of Blades",
-      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]40% of ATK + 90[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]150% of ATK + 340[-] to all enemies.",
+      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]50% of ATK + 112[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]300% of ATK + 680[-] to all enemies.",
       "SKILL_NAME_10340": "Distorted Dawn",
       "SKILL_DESC_10340": "Increases own Block Chance by [64ff64]15[-]% and Penetration by [64ff64]100[-]. Each hit of a normal attack recovers [64ff64]35[-] Mana. When Mana is full, Penetration is increased by an additional [64ff64]300[-] for [64ffff]10[-] sec (cooldown [64ffff]10[-] sec).",
       "SKILL_NAME_10311": "Divine Strike II",
@@ -320,7 +326,8 @@
       "SKILL_NAME_10342": "Distorted Dawn III",
       "SKILL_DESC_10342": "The Block Chance and Penetration increases are enhanced by [64ff64]15[-]%.",
       "SKILL_NAME_10343": "Distorted Dawn IV",
-      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%."
+      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%.",
+      "COSTUME_NAME_10306": "The Last King (Untainted)"
     },
     "German": {
       "CREATURE_NAME_103": "Siegfried",
@@ -336,11 +343,11 @@
       "COSTUME_NAME_10304": "Siegfried (4 Star)",
       "COSTUME_NAME_10305": "Siegfried (5 Star)",
       "SKILL_NAME_10310": "Divine Strike",
-      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
+      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. Always lands a Crit. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10320": "Divine Power",
       "SKILL_DESC_10320": "Unleashes divine power, dispelling all negative effects from self and increasing own ATK by [64ff64]30[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10330": "Divine Storm of Blades",
-      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]40% of ATK + 90[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]150% of ATK + 340[-] to all enemies.",
+      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]50% of ATK + 112[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]300% of ATK + 680[-] to all enemies.",
       "SKILL_NAME_10340": "Distorted Dawn",
       "SKILL_DESC_10340": "Increases own Block Chance by [64ff64]15[-]% and Penetration by [64ff64]100[-]. Each hit of a normal attack recovers [64ff64]35[-] Mana. When Mana is full, Penetration is increased by an additional [64ff64]300[-] for [64ffff]10[-] sec (cooldown [64ffff]10[-] sec).",
       "SKILL_NAME_10311": "Divine Strike II",
@@ -366,7 +373,8 @@
       "SKILL_NAME_10342": "Distorted Dawn III",
       "SKILL_DESC_10342": "The Block Chance and Penetration increases are enhanced by [64ff64]15[-]%.",
       "SKILL_NAME_10343": "Distorted Dawn IV",
-      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%."
+      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%.",
+      "COSTUME_NAME_10306": "The Last King (Untainted)"
     },
     "Russian": {
       "CREATURE_NAME_103": "Siegfried",
@@ -382,11 +390,11 @@
       "COSTUME_NAME_10304": "Siegfried (4 Star)",
       "COSTUME_NAME_10305": "Siegfried (5 Star)",
       "SKILL_NAME_10310": "Divine Strike",
-      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
+      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. Always lands a Crit. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10320": "Divine Power",
       "SKILL_DESC_10320": "Unleashes divine power, dispelling all negative effects from self and increasing own ATK by [64ff64]30[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10330": "Divine Storm of Blades",
-      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]40% of ATK + 90[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]150% of ATK + 340[-] to all enemies.",
+      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]50% of ATK + 112[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]300% of ATK + 680[-] to all enemies.",
       "SKILL_NAME_10340": "Distorted Dawn",
       "SKILL_DESC_10340": "Increases own Block Chance by [64ff64]15[-]% and Penetration by [64ff64]100[-]. Each hit of a normal attack recovers [64ff64]35[-] Mana. When Mana is full, Penetration is increased by an additional [64ff64]300[-] for [64ffff]10[-] sec (cooldown [64ffff]10[-] sec).",
       "SKILL_NAME_10311": "Divine Strike II",
@@ -412,7 +420,8 @@
       "SKILL_NAME_10342": "Distorted Dawn III",
       "SKILL_DESC_10342": "The Block Chance and Penetration increases are enhanced by [64ff64]15[-]%.",
       "SKILL_NAME_10343": "Distorted Dawn IV",
-      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%."
+      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%.",
+      "COSTUME_NAME_10306": "The Last King (Untainted)"
     },
     "Thai": {
       "CREATURE_NAME_103": "Siegfried",
@@ -428,11 +437,11 @@
       "COSTUME_NAME_10304": "Siegfried (4 Star)",
       "COSTUME_NAME_10305": "Siegfried (5 Star)",
       "SKILL_NAME_10310": "Divine Strike",
-      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
+      "SKILL_DESC_10310": "Slashes forward [64ffff]2[-] times, each dealing P.DMG equal to [ffc800]200% of ATK + 450[-] to enemies in the line. Always lands a Crit. The second slash knocks them down for [64ffff]2[-] sec and reduces their P.DEF by [ff6464]15[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10320": "Divine Power",
       "SKILL_DESC_10320": "Unleashes divine power, dispelling all negative effects from self and increasing own ATK by [64ff64]30[-]% for [64ffff]10[-] sec.",
       "SKILL_NAME_10330": "Divine Storm of Blades",
-      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]40% of ATK + 90[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]150% of ATK + 340[-] to all enemies.",
+      "SKILL_DESC_10330": "Summons a storm of light swords that strikes all enemies [64ffff]10[-] times, each dealing P.DMG equal to [ffc800]50% of ATK + 112[-]. Then strikes with the divine sword, dealing P.DMG equal to [ffc800]300% of ATK + 680[-] to all enemies.",
       "SKILL_NAME_10340": "Distorted Dawn",
       "SKILL_DESC_10340": "Increases own Block Chance by [64ff64]15[-]% and Penetration by [64ff64]100[-]. Each hit of a normal attack recovers [64ff64]35[-] Mana. When Mana is full, Penetration is increased by an additional [64ff64]300[-] for [64ffff]10[-] sec (cooldown [64ffff]10[-] sec).",
       "SKILL_NAME_10311": "Divine Strike II",
@@ -458,7 +467,8 @@
       "SKILL_NAME_10342": "Distorted Dawn III",
       "SKILL_DESC_10342": "The Block Chance and Penetration increases are enhanced by [64ff64]15[-]%.",
       "SKILL_NAME_10343": "Distorted Dawn IV",
-      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%."
+      "SKILL_DESC_10343": "The Block Chance and Penetration increases are enhanced by [64ff64]25[-]%.",
+      "COSTUME_NAME_10306": "The Last King (Untainted)"
     }
   }
 }

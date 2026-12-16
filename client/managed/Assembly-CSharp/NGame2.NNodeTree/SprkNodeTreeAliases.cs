@@ -48,6 +48,10 @@ public static class SprkNodeTreeAliases
 		public string[][] Replace = new string[0][];
 	}
 
+	// S3's share of the boss sequence's length (Prompt 2: 0.6). The skill's times in
+	// client/tables/siegfried/30-skills.json and its sound (SprkSoundAliases) follow it.
+	public const double SiegfriedS3TimeScale = 0.45;
+
 	private sealed class PackAlias
 	{
 		public string Pack;
@@ -76,8 +80,8 @@ public static class SprkNodeTreeAliases
 				// S2 Divine Power: Skill2 + Casting + weapon glow, the glow stays for the ATK buff (operation 1).
 				new TreeAlias { SourceTree = "BeginFireSkill_3591031", Tree = "BeginFireSkill_10320", SourceSkill = 3591031, Skill = 10320 },
 				new TreeAlias { SourceTree = "BeginOperation_3591031_3", Tree = "BeginOperation_10320_1", SourceSkill = 3591031, Skill = 10320, SourceOperation = 3, Operation = 1 },
-				// S3 Divine Storm of Blades: the boss sequence (11.2 s) played at 0.6 x length = 6.72 s.
-				new TreeAlias { SourceTree = "BeginFireSkill_3591020", Tree = "BeginFireSkill_10330", SourceSkill = 3591020, Skill = 10330, TimeScale = 0.6 },
+				// S3 Divine Storm of Blades: the boss sequence (11.2 s) played at 0.45 x length = 5.04 s.
+				new TreeAlias { SourceTree = "BeginFireSkill_3591020", Tree = "BeginFireSkill_10330", SourceSkill = 3591020, Skill = 10330, TimeScale = SiegfriedS3TimeScale },
 				new TreeAlias { SourceTree = "BeginOperation_3591020_1", Tree = "BeginOperation_10330_1", SourceSkill = 3591020, Skill = 10330, SourceOperation = 1, Operation = 1 }
 			}
 		}
@@ -317,7 +321,7 @@ public static class SprkNodeTreeAliases
 	}
 
 	// Drops link targets that point at removed nodes ("LinkTargetArray": [{"NodeId": n, ...}]).
-	private static void RemoveLinks(JsonData json, HashSet<long> removed)
+	internal static void RemoveLinks(JsonData json, HashSet<long> removed)
 	{
 		if (json == null)
 		{

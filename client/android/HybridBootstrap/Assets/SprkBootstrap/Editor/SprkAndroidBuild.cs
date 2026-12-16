@@ -402,7 +402,8 @@ public static class SprkAndroidBuild
     // never lower it: an older APK must not write its older tables over newer ones.
     // 2: Prompt Siegfried 1 (hero 103: creature, skills, item, profile, framing, motions, voice, text).
     // 3: Prompt Siegfried 2 (hero 103 balance: auto/S1/S3 timing, S4 books and Mana/Penetration passives, text).
-    const int TableUpdateVersion = 3;
+    // 4: Prompt Siegfried 3A (costume 10306 untainted form, balance: S1 always crits, auto 3x80%, S3 final slash and 5.04 s timing, text).
+    const int TableUpdateVersion = 4;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =

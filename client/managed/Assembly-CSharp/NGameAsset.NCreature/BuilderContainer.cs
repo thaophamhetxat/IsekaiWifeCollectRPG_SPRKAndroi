@@ -54,6 +54,8 @@ public class BuilderContainer : SingletonAuto<BuilderContainer>
 			}
 			value = new Builder();
 			value.Open(text, json);
+			// SPRK: costume models served from another catalog (SprkModelVariants).
+			SprkModelVariants.Extend(text, value, _rootRead);
 			_cache.Add(text, value);
 			return value;
 		}

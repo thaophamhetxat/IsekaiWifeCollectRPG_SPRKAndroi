@@ -27,7 +27,7 @@
       "OperationType1": "GetPhysicalDamageR",
       "OperationTargetType1": "Target",
       "OperationValue1": [
-        "720"
+        "900"
       ],
       "OperationState1": ""
     },
@@ -60,7 +60,8 @@
       "OperationWidth1": 2000,
       "OperationValue1": [
         "2000",
-        "450"
+        "450",
+        "Critical"
       ],
       "OperationValueFactor1": [
         0,
@@ -232,23 +233,23 @@
       "TriggerRatio": 1000,
       "Mp": 3000,
       "CoolTimeMs": 22000,
-      "ActingTimeMs": 1560,
+      "ActingTimeMs": 1170,
       "DurationTimeMs": [
-        6720
+        5040
       ],
       "CancelOnWaveEnd": true,
       "TickTimeValue": [
-        "1620[1]",
-        "1980[1]",
-        "2340[1]",
-        "2700[1]",
-        "3060[1]",
-        "3420[1]",
-        "3780[1]",
-        "4140[1]",
-        "4500[1]",
-        "4860[1]",
-        "5880[2]"
+        "1215[1]",
+        "1485[1]",
+        "1755[1]",
+        "2025[1]",
+        "2295[1]",
+        "2565[1]",
+        "2835[1]",
+        "3105[1]",
+        "3375[1]",
+        "3645[1]",
+        "4410[2]"
       ],
       "AttrType": "Physical",
       "TargetType": "Enemy",
@@ -260,27 +261,27 @@
       "OperationType1": "GetPhysicalDamageR",
       "OperationRadiusMm1": 30000,
       "OperationValue1": [
-        "400",
-        "90"
+        "500",
+        "112"
       ],
       "OperationValueFactor1": [
         0,
         0,
         5,
-        90
+        112
       ],
       "OperationState1": "",
       "OperationType2": "GetPhysicalDamageR",
       "OperationRadiusMm2": 30000,
       "OperationValue2": [
-        "1500",
-        "340"
+        "3000",
+        "680"
       ],
       "OperationValueFactor2": [
         0,
         0,
         5,
-        340
+        680
       ],
       "OperationState2": ""
     },

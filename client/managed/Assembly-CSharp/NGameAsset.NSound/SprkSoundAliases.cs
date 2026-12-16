@@ -34,16 +34,20 @@ public static class SprkSoundAliases
 		public string CreatureCode;
 	}
 
-	private static readonly Alias[] Aliases = new Alias[5]
+	private static readonly Alias[] Aliases = new Alias[7]
 	{
 		// Auto attack: 2.8 s clip played in 1.4 s.
 		new Alias { Code = "BeginFireSkill.10300", Source = "BeginFireSkill.3591000", TimeScale = 0.5, CreatureCode = "Hero.Siegfried" },
 		// S1: 4.0 s clip played in 3.2 s.
 		new Alias { Code = "BeginFireSkill.10310", Source = "BeginFireSkill.3591010", Voice = "Voice.Hero.Siegfried.Casting1", TimeScale = 0.8, CreatureCode = "Hero.Siegfried" },
 		new Alias { Code = "BeginFireSkill.10320", Source = "BeginFireSkill.3591031", Voice = "Voice.Hero.Siegfried.Casting2", CreatureCode = "Hero.Siegfried" },
-		// S3: the boss sequence at 0.6 x length (SprkNodeTreeAliases).
-		new Alias { Code = "BeginFireSkill.10330", Source = "BeginFireSkill.3591020", Voice = "Voice.Hero.Siegfried.Casting3", TimeScale = 0.6, CreatureCode = "Hero.Siegfried" },
-		new Alias { Code = "Victory.Hero.Siegfried", Source = "Voice.Hero.Siegfried.Victory1", KeepEffects = false, CreatureCode = "Hero.Siegfried" }
+		// S3: the boss sequence at SprkNodeTreeAliases.SiegfriedS3TimeScale x length.
+		new Alias { Code = "BeginFireSkill.10330", Source = "BeginFireSkill.3591020", Voice = "Voice.Hero.Siegfried.Casting3", TimeScale = NGame2.NNodeTree.SprkNodeTreeAliases.SiegfriedS3TimeScale, CreatureCode = "Hero.Siegfried" },
+		new Alias { Code = "Victory.Hero.Siegfried", Source = "Voice.Hero.Siegfried.Victory1", KeepEffects = false, CreatureCode = "Hero.Siegfried" },
+		// Recruit and transcendence scenes borrowed from Theo (SprkNodeTreeFallbacks): his effect
+		// sounds with Siegfried's own lines instead of Theo's.
+		new Alias { Code = "Get.Siegfried", Source = "Get.Theo", Voice = "Voice.Hero.Siegfried.Get1", CreatureCode = "Hero.Siegfried" },
+		new Alias { Code = "Transcendence.Siegfried", Source = "Transcendence.Theo", Voice = "Voice.Hero.Siegfried.Awaken1", CreatureCode = "Hero.Siegfried" }
 	};
 
 	private static Alias Find(string code)

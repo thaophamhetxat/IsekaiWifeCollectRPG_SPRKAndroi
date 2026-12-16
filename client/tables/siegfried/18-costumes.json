@@ -66,6 +66,30 @@
       "CostumeType": "Normal",
       "BattlePortraitEffectPath": "",
       "IsShow": true
+    },
+    {
+      "CostumeIndex": 10306,
+      "CostumeCode": "",
+      "Group": "",
+      "HeroIndex": 103,
+      "HeroStar": 0,
+      "ReplaceNameKey": "",
+      "ReplaceObtainKey": "",
+      "ReqBuyGem": 3000,
+      "Mileage": 300,
+      "IsOpen": true,
+      "IsBuy": true,
+      "IsDefault": false,
+      "BodyPrefix": "NpcForm",
+      "WeaponPrefix": "NpcForm",
+      "PortraitPath": "Portrait/Hero/Siegfried_5",
+      "IconPortraitPath": "Icon/Creature/Hero/Siegfried_5",
+      "BattlePortraitPath": "Battle/Portrait/Hero/Siegfried_5",
+      "VoicePostfix": "",
+      "IllustPath": "",
+      "CostumeType": "Normal",
+      "BattlePortraitEffectPath": "",
+      "IsShow": true
     }
   ]
 }
