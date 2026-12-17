@@ -410,7 +410,10 @@ public static class SprkAndroidBuild
     //    its dungeons/waves; UW Penetration/Crit as hero stats; BattleSupport, CampaignDungeonTable, ExtensionSupport for UW/UT levels).
     // 8: Prompt Siegfried star costumes (CostumeTable 10307 Black King / 10308 Emerald King, own portrait
     //    paths for 10306-10308, names; HeroShopSupport.json Costumes).
-    const int TableUpdateVersion = 8;
+    // 9: Prompt Siegfried SW (soul weapon of unique weapon 1103: skills 93010300-93010310, states,
+    //    SoulWeaponSkillTable, prices, display rows/creatures 901103/911103, soulstone 111103 and its
+    //    selectors, text; ExtensionSupport, InventorySupport, HeroShopSupport, item code/reward metadata).
+    const int TableUpdateVersion = 9;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =
@@ -434,6 +437,9 @@ public static class SprkAndroidBuild
         "TableJit/CampaignChapterTable.jit",
         "TableJit/CampaignDungeonTable.jit",
         "TableJit/CampaignWaveTable.jit",
+        "TableJit/SoulWeaponSkillTable.jit",
+        "TableJit/SoulWeaponUpgradePriceTable.jit",
+        "TableJit/SoulWeaponNodeTreeTable.jit",
         "LocalizationJit/LocalizationAll_ChineseSimplified.jit",
         "LocalizationJit/LocalizationAll_ChineseTraditional.jit",
         "LocalizationJit/LocalizationAll_English.jit",

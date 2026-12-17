@@ -259,3 +259,23 @@ không ghi ở đây; xem `git log`.
 - `libkr_server.so` build lại (bản trong APK trước là 12-16 05:35) nên APK mang thêm dòng `hero_inn.rs` Siegfried
   103 của 3B1. APK `sprk-battery-20261217-1351.apk` (md5 4f501b63…), cùng chứng chỉ. Chưa đo pin trên máy (không
   cắm adb). Commit theo yêu cầu anh, nghiệm thu điện thoại chưa báo.
+
+## 2026-12-17 — Prompt Siegfried SW (Soul Weapon hero 103)
+
+- Việc 0 (chỉ đọc): "Phòng thử thách" là Room of Ordeals; không hero nào nhận SW qua đó (chapter thử thách chỉ có
+  dungeon thức tỉnh 1-5 và siêu việt 10-14). Server từ chối giải phóng UW 1103 vì thiếu `SoulWeaponUpgradePrice`
+  (`ItemDataNotFound`); popup "Vào Ngục tối" chưa có log, không phải do SW (ghi cách đọc logcat trong tài liệu).
+- Duyệt: nhận SW như hero thường (đá linh hồn + Unleash, Đền Thần Vương 65-11). "Hồn kiếm Serineu" / "Soul Sword of
+  Serineu": sạc 20 s, 6 lượt, bản thân +40% ATK +200 ATK Spd 12 s; đột phá 1 +4 s và sạc 17 s; đột phá 2 +40% Crit
+  DMG. Không hồi sinh/miễn CC/phong ấn. Kiểm cấm op boss quét 93010300-19, ngoại lệ hẹp chỉ mẫu sạc gốc 93010310.
+- Client: kỹ năng/state/`SoulWeaponSkillTable`/giá/đá 111103 (rương chọn tất cả + Chiến binh + gacha)/creature trưng bày
+  901103 (`NPC.SiegfriedUnique`, kiếm của chính anh) và 911103/`SoulWeaponNodeTreeTable`; `SoulWeaponBasicSkillIndex`
+  93010300 ở dòng hero (thiếu thì trong trận không có SW); icon đá ghép từ khung đá Chiến binh + kiếm UW + mặt
+  (`make_soulstone_icon.py`); cảnh giải phóng/cường hóa mượn Priscilla; alias động tác SoulWeaponGet/GetLoop/Skill1.
+- Server: `ExtensionSupport` giá, `HeroShopSupport` item + `Heroes.103`, `InventorySupport` item/rương chọn/BreakRewards,
+  mã item và metadata; Khôi phục đá linh hồn tự lấy đá mới. Test 2 mới; cargo cả bộ 1014 đạt, siegfried/soul/maya 37.
+- `build_tables` + `--check` 0, test_build_tables 7/7, table v9. PC DB nháp (sao lưu `kingsraid-before-sw.db`): giải
+  phóng, Quản lý, đột phá 1→2, thoát vào lại còn Grade 2; mô phỏng trận (bảng tạm sạc ngắn) SW kích hoạt, ATK +40%,
+  Grade 2 thêm Crit DMG. Lỗi đã biết: icon kỹ năng màn Quản lý là đĩa xám. VFX vệt kiếm để prompt sau.
+- APK `sprk-siegfried-sw-20261217-1913.apk` (md5 9511ca31…), cùng chứng chỉ. Commit theo yêu cầu anh, nghiệm thu
+  điện thoại chưa báo.

@@ -63,7 +63,7 @@
       "originalSha256": "4808cae77c0ae41b16b076b83ba1fba464a036ab60c206c04bb5b5d4a5eb018b"
     },
     "TableJit/CreatureTable.jit": {
-      "sha256": "f35a199b0fa43a9ad67fd602d6a64cad2df29e5ab7234aa0481c7616e4309cf2",
+      "sha256": "0fca677d4071d04b8d6657b6f4a7f46471393a4f3b49852bd177b0a27d822055",
       "originalSha256": "a94d0223b4a3b5b6b8aecbd6e7c4baca260a82681c9106877c1f59606034bd4a"
     },
     "TableJit/EmoticonTable.jit": {
@@ -143,7 +143,7 @@
       "sha256": "7fc5c440e06e401573ea7ba4ea66d71b81a18dc8d8af2b6cc05d8c69cc1bb188"
     },
     "TableJit/ItemTable.jit": {
-      "sha256": "f97f762b5b7372808f461650c4f543dc9c94ab9b05a3e4596327045c6fee396d",
+      "sha256": "66e815c68e8cb0190bfc678e472ecc88006681120537907cb3e6af56230353df",
       "originalSha256": "72d9404c61449b05eaec317ce82f1720b04ea99507d4a82be43d3f797fd5bb3a"
     },
     "TableJit/MainStoryTable.jit": {
@@ -175,7 +175,7 @@
       "originalSha256": "33469d38380589cfe9b79d9e3289d4270078fb49a5a673814c4a481c217d639e"
     },
     "TableJit/SelectItemTable.jit": {
-      "sha256": "b43d804da02a71df18c6aa2e3a872844c26b73f0d71a72a2b1b293656fa3dd59",
+      "sha256": "74beaff58e3f6f05ff9fd9c54598871433b171381b1533dc25de87ecf25bc66b",
       "originalSha256": "9fe85fe191b375f02124ea953dcf788fa34f811230a7ab47a9f1baafb03632b1"
     },
     "TableJit/ShopItemTable.jit": {
@@ -183,19 +183,19 @@
       "originalSha256": "f9befbe469e7c167c8f30e75aeb7d8d6fcc0b49b21e4a72239cf164718f0e1b6"
     },
     "TableJit/SkillTable.jit": {
-      "sha256": "216678085476e36269ee095b80da977cdef3a0405d74b4254560e07eafa845ff",
+      "sha256": "8fb5391b4dac69281c95fcd70436c033e728fd38349a5933d7702b0392eafc8f",
       "originalSha256": "2743fc236f2aadf1f7df49a00868a7cf1209577fbc4dd44ded73e4c027e74c8e"
     },
     "TableJit/SoulWeaponNodeTreeTable.jit": {
-      "sha256": "c39d68f30ff903eae865ba2d814e93185d6310716fc8092f2c3dd7082073d490",
+      "sha256": "2fdff75818cf6f0f7cecdca0db3137963ce469366f3708d21ab632179433f3af",
       "originalSha256": "3c4e72d94770b71935e10ad6d79bec4088c95914ecf82308d56e7350419e9d22"
     },
     "TableJit/SoulWeaponSkillTable.jit": {
-      "sha256": "a22ca6f340caa1178e552e8cfa1a163a60fc086709a59fd4ee32966c15d3b47c",
+      "sha256": "6b685d8d2b5a9305bd22f6bc40de0021927f2fe0c8d479f2f5d0ee35b543b124",
       "originalSha256": "2c6ee022a5050c8e83eed68b84dfa5a0c13621c891642a7941a504a329dd4870"
     },
     "TableJit/SoulWeaponUpgradePriceTable.jit": {
-      "sha256": "ca293a6a36905ae46f4f8017ca2bc3081ba7dfe29b8b0b01e9dde987c408b8ec",
+      "sha256": "f58588a76233c1f17bf4041982138bf7b952c758ae19ece04605d670b3b3d546",
       "originalSha256": "f2eea546f2a740d8ca01d22f5a98737a2353bf71c46af9178d42157b8540984c"
     },
     "TableJit/StaminaTable.jit": {
@@ -203,7 +203,7 @@
       "sha256": "e85ab891745e5078cd9651754e1d8d39ca8decfbfc56a37dd26cebc81f301679"
     },
     "TableJit/StateTable.jit": {
-      "sha256": "dd3c909950f4c462a909b53c1679a3d3f5ab9b6072c5b0bee52c3438d6534176",
+      "sha256": "33324157d4da28fa6ce815a3b3f18fe9e7d7909f07877185dccbea784900f2a2",
       "originalSha256": "84b9439d6f4983b9104bb19574953fe67d472f58553eacb21a2e6f9ed3fa91ed"
     },
     "TableJit/WeaponCostumeTable.jit": {

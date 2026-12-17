@@ -66,6 +66,7 @@ public static class SprkAtlasAliases
 		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_2", ("NguiAtlas.Icon.Skill15", "3591030") },
 		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_3", ("NguiAtlas.Icon.Skill15", "3591010") },
 		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_4", ("NguiAtlas.Icon.Skill15", "3591042") },
+		{ "Icon/Item/SOULSTONE_SIEGFRIED_1", ("NguiAtlas.Icon.Creature.Boss1", "SiegFried") },
 		{ "Icon/Skill/60010310", ("NguiAtlas.Icon.Skill15", "3591010") },
 		{ "Icon/Skill/60010311", ("NguiAtlas.Icon.Skill15", "3591010") },
 		{ "Icon/Skill/60010320", ("NguiAtlas.Icon.Skill15", "3591030") },

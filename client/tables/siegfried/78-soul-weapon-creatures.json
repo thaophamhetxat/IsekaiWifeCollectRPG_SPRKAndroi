@@ -1,0 +1,53 @@
+{
+  "table": "CreatureTable",
+  "upsert": [
+    {
+      "Index": 901103,
+      "ReplaceNameKey": "",
+      "CodeName": "Object.UniqueWeapon.Siegfried",
+      "ModelCode": "NPC.SiegfriedUnique",
+      "ModelPrefix": "",
+      "Race": "NPC",
+      "ArchiveStory": "",
+      "SizeMm": 500,
+      "HeightMm": 1850,
+      "GradeStoneItemCode": "",
+      "StarStoneItemCode": "",
+      "ReplaceDescKey": "",
+      "ReplaceTitleKey": "",
+      "ClearTip": "",
+      "HeroPositionIcon1": "",
+      "HeroPositionText1": "",
+      "HeroPositionIcon2": "",
+      "HeroPositionText2": "",
+      "HeroPositionIcon3": "",
+      "HeroPositionText3": "",
+      "HeroPositionIcon4": "",
+      "HeroPositionText4": ""
+    },
+    {
+      "Index": 911103,
+      "ReplaceNameKey": "",
+      "CodeName": "Object.SoulStone.Siegfried",
+      "ModelCode": "Object.SoulStone",
+      "ModelPrefix": "SoulStonePriscilla",
+      "Race": "NPC",
+      "ArchiveStory": "",
+      "SizeMm": 500,
+      "HeightMm": 1850,
+      "GradeStoneItemCode": "",
+      "StarStoneItemCode": "",
+      "ReplaceDescKey": "",
+      "ReplaceTitleKey": "",
+      "ClearTip": "",
+      "HeroPositionIcon1": "",
+      "HeroPositionText1": "",
+      "HeroPositionIcon2": "",
+      "HeroPositionText2": "",
+      "HeroPositionIcon3": "",
+      "HeroPositionText3": "",
+      "HeroPositionIcon4": "",
+      "HeroPositionText4": ""
+    }
+  ]
+}

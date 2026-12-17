@@ -1,0 +1,125 @@
+{
+  "table": "SkillTable",
+  "upsert": [
+    {
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "Index": 93010300,
+      "TriggerType": "None",
+      "CoolTimeMs": 20000,
+      "ActingTimeMs": 1200,
+      "DurationTimeMs": [
+        2400
+      ],
+      "TickTimeValue": [
+        "1200"
+      ],
+      "OperationType1": "ModPowerR",
+      "OperationValue1": [
+        "400"
+      ],
+      "OperationDurationMs1": 12000,
+      "OperationState1": "SiegfriedSoulWeapon1",
+      "OperationType2": "ModAttackSpeed",
+      "OperationValue2": [
+        "200"
+      ],
+      "OperationDurationMs2": 12000,
+      "OperationState2": "SiegfriedSoulWeapon2",
+      "OperationType3": "ModCriticalPower",
+      "OperationValue3": [
+        "400"
+      ],
+      "OperationDurationMs3": 12000,
+      "OperationState3": "SiegfriedSoulWeapon3",
+      "OperationFlags3": [
+        "Disabled"
+      ]
+    },
+    {
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "Index": 93010301,
+      "TriggerType": "OnStart",
+      "OperationType1": "ModSkill",
+      "OperationValue1": [
+        "93010300",
+        "1",
+        "DurationMs",
+        "4000"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkill",
+      "OperationValue2": [
+        "93010300",
+        "2",
+        "DurationMs",
+        "4000"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "93010300",
+        "3",
+        "DurationMs",
+        "4000"
+      ],
+      "OperationState3": "",
+      "OperationType4": "ChangeStateValue",
+      "OperationValue4": [
+        "SoulWeapon103",
+        "MaxStack",
+        "17"
+      ],
+      "OperationState4": ""
+    },
+    {
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "Index": 93010302,
+      "TriggerType": "OnStart",
+      "OperationType1": "ModSkillEnabled",
+      "OperationValue1": [
+        "93010300",
+        "3"
+      ],
+      "OperationState1": ""
+    },
+    {
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerRatio": 1000,
+      "AttrType": "Physical",
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "Index": 93010310,
+      "TriggerType": "OnTimer",
+      "TriggerValue": [
+        "1000",
+        "1000"
+      ],
+      "IgnoreStateType": [
+        "CC"
+      ],
+      "OperationType1": "ModToughness",
+      "OperationDurationMs1": 999999,
+      "OperationState1": "SoulWeapon103"
+    }
+  ]
+}

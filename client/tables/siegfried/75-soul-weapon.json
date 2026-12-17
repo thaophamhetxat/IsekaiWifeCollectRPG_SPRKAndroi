@@ -1,0 +1,17 @@
+{
+  "table": "SoulWeaponSkillTable",
+  "upsert": [
+    {
+      "ItemCode": "WEAPON_UNIQUE_SIEGFRIED_1",
+      "ActiveConditionSkillIndices": [
+        93010310
+      ],
+      "BasicSkillIndex": 93010300,
+      "AddSkillIndex1": 93010301,
+      "AddSkillIndex2": 93010302,
+      "CheckState": "SoulWeapon103",
+      "StackTypeName": "Time",
+      "MaxUseCount": 6
+    }
+  ]
+}

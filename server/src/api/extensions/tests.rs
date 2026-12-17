@@ -2629,6 +2629,79 @@ async fn maya_soul_weapon_liberates_and_advances_with_her_soulstone() {
 }
 
 #[tokio::test]
+async fn siegfried_soul_weapon_liberates_advances_and_matches_the_client_prices() {
+    // Prompt Siegfried SW: unique weapon 1103 opens a soul weapon with soulstone 111103 at the
+    // shared prices (1/2/4/8 soulstones, 10/20/30/40 million gold), like every released hero.
+    let (s, u) = setup().await;
+    let a = u.user_info.account_id;
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../client/tables/siegfried/76-soul-weapon-prices.json");
+    let patch: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let client = patch["append"].as_array().unwrap();
+    let server: Vec<&Value> = s.tables.extensions.rows("SoulWeaponUpgradePrice").iter()
+        .filter(|r| r["ItemIndex"] == 1103).collect();
+    assert_eq!(server.len(), 4);
+    for row in client {
+        let grade = row["Grade"].as_i64().unwrap_or(0);
+        let found = server.iter().find(|r| r["Grade"] == grade).unwrap();
+        for key in ["MaterialItemCode", "MaterialItemCount", "ReqGold"] {
+            assert_eq!(found[key], row[key], "grade {grade} {key}");
+        }
+        assert_eq!(found["MaterialItemIndex"], 111103);
+    }
+    let slot = give(&s, a, 1103, 1).await.equipment[0].slot_index;
+    give(&s, a, 111103, 15).await;
+    let r = call(&s, &u, "soul_weapon_liberation", &format!("EquipItemSlotIndex={slot}")).await;
+    assert_eq!(r["Result"], "Success", "{r}");
+    assert_eq!(r["ResultSoulWeaponInfo"]["ItemIndex"], 1103);
+    assert_eq!(gold(&s).await, 90000000);
+    // Advancement stops at grade 2 for every soul weapon (SoulWeaponUpgrade has grades 0-2); the
+    // grade 3 price row exists in the native table but is never reached.
+    for grade in 1..=3 {
+        let mut info = get(&mut s.db.acquire().await.unwrap(), a, "soul", slot as i64).await.unwrap();
+        info["ReinforceLevel"] = json!(grade * 5);
+        put(&mut s.db.acquire().await.unwrap(), a, "soul", slot as i64, &info).await.unwrap();
+        let r = call(&s, &u, "soul_weapon_upgrade", &format!("EquipItemSlotIndex={slot}")).await;
+        if grade == 3 {
+            assert_ne!(r["Result"], "Success", "{r}");
+            break;
+        }
+        assert_eq!(r["Result"], "Success", "grade {grade}: {r}");
+        assert_eq!(r["ResultSoulWeaponInfo"]["Grade"], grade);
+    }
+    // 10 + 20 + 30 million gold and 1 + 2 + 4 soulstones; the refused grade 3 spent nothing.
+    assert_eq!(gold(&s).await, 40000000);
+    let left: i32 = crate::db::query_scalar("SELECT count FROM items WHERE account_id=$1 AND item_index=111103")
+        .bind(a).fetch_one(&s.db).await.unwrap();
+    assert_eq!(left, 8);
+    let login = user::test_login(State(s.clone()), Bytes::from_static(b"LoginId=extensions-test")).await.unwrap().0;
+    let soul = login.soul_weapon_infos.iter().find(|v| v["EquipItemSlotIndex"] == slot).unwrap();
+    assert_eq!((soul["ItemIndex"].clone(), soul["Grade"].clone()), (json!(1103), json!(2)));
+}
+
+#[tokio::test]
+async fn siegfried_soulstone_joins_selectors_restoration_and_breaking_like_priscillas() {
+    let (s, _) = setup().await;
+    let inventory = &s.tables.inventory;
+    for selectors in [&inventory.selectors, &inventory.equipment_selectors] {
+        for id in [5001, 5011, 5044, 5046] {
+            let indices = selectors[&id]["ItemIndices"].as_array().unwrap();
+            assert!(indices.contains(&json!(111044)), "{id}");
+            assert!(indices.contains(&json!(111103)), "{id}");
+        }
+        // The 2019 event selector keeps its fixed list.
+        assert!(!selectors[&5024]["ItemIndices"].as_array().unwrap().contains(&json!(111103)));
+    }
+    assert_eq!(inventory.break_rewards.get(&111103), inventory.break_rewards.get(&111044));
+    assert_eq!(inventory.items[&111103], inventory.items[&111044]);
+    assert!(s.tables.items.reward_item(111103).is_some());
+    // Soulstone restoration draws from every liberation material (UseLiberationStonePool).
+    assert!(s.tables.extensions.rows("SoulWeaponUpgradePrice").iter()
+        .any(|r| r["Grade"] == 0 && r["MaterialItemIndex"] == 111103));
+    assert_eq!(s.tables.hero_shop.items[&111103]["BuyGem"], 15000);
+    assert_eq!(s.tables.hero_shop.items[&111103]["Code"], "SOULSTONE_SIEGFRIED_1");
+}
+
+#[tokio::test]
 async fn soul_break_accepts_native_repeated_slot_fields() {
     let (s, u) = setup().await;
     let a = u.user_info.account_id;

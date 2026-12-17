@@ -10,7 +10,7 @@ idle, cape kept behind the back, portraits and icons from his model). Prompt 1: 
 obtaining, hero screens. Prompt 2: battle visuals from the boss pack. Prompt 3A: untainted
 costume, balance, recruit and transcendence scenes. Prompt 3B1: balance root cause, inn. Prompt
 3B2: unique weapon and treasures, perks T3/T5, S2 sweep, S3 sound. Later: sword trail colours per
-costume, soul weapon, bot catalogue.
+costume, bot catalogue. Prompt SW: soul weapon (below).
 
 ## Decisions (Prompt 1)
 
@@ -36,7 +36,8 @@ costume, soul weapon, bot catalogue.
 | Other rows | `HeroProfileTable` 103, `ClientCreatureTable` `Hero.Siegfried` (Priscilla's framing, inn motion `Astand`), `HeroAnimationViewTable` 10300-10310 |
 | Patches | `client/tables/siegfried/` (inn: `80-inn.json`, `81-inn-actions.json`) |
 | Unique gear (3B2) | UW item 1103 `WEAPON_UNIQUE_SIEGFRIED_1`, UT items 101103-104103 `TREASURE_UNIQUE_SIEGFRIED_1-4`; options 11103-15103; skills UW 90001030-35, UT 91010310-45; perks T3 60010310-41, T5 60010350/51; S2 sweep 10301, its Mana 10346; states `10320_4/5/6`, `60010351`, `60010351_2` |
-| Android | listed in `SprkAndroidBuild.cs` table update (version 2: Prompt 1, 3: Prompt 2, 4: Prompt 3A, 5: Prompt 3B1, 6: Prompt 3B2, which also ships `InventorySupport.json`, `StateTable`, `EquipItemTable`, `EquipOptionTable`, `WeaponUniqueSelectItemTable`, `SelectItemTable`; 7: 3B2 fixes; 8: star costumes, `CostumeTable` and `HeroShopSupport.json`) |
+| Android | listed in `SprkAndroidBuild.cs` table update (version 2: Prompt 1, 3: Prompt 2, 4: Prompt 3A, 5: Prompt 3B1, 6: Prompt 3B2, which also ships `InventorySupport.json`, `StateTable`, `EquipItemTable`, `EquipOptionTable`, `WeaponUniqueSelectItemTable`, `SelectItemTable`; 7: 3B2 fixes; 8: star costumes, `CostumeTable` and `HeroShopSupport.json`; 9: soul weapon, adds `SoulWeaponSkillTable`, `SoulWeaponUpgradePriceTable`, `SoulWeaponNodeTreeTable`) |
+| Soul weapon (Prompt SW) | `SoulWeaponSkillTable` `WEAPON_UNIQUE_SIEGFRIED_1`: base 93010300, advancements 93010301/02, condition 93010310 (state `SoulWeapon103`, `MaxStack` 20); buff states `SiegfriedSoulWeapon1-3`; `CreatureTable`/server `Heroes.103` `SoulWeaponBasicSkillIndex` 93010300; soulstone 111103 `SOULSTONE_SIEGFRIED_1`; display creatures 901103 (`NPC.SiegfriedUnique`) / 911103 |
 
 ## Kit (Prompt 2 balance)
 
@@ -418,3 +419,51 @@ Forms: Corrupted (10303-10305 and the bare paths), Npc (10306), BlackKing (10307
 battle use them; the Inn and the Home room show heroes with the same `HeroPortraitComponent`
 (the Home room lists only the wives). `Portrait/Illust/Siegfried` stays the boss illustration.
 
+## Soul weapon (Prompt SW)
+
+Decided by Sư Huynh (2026-12-17): obtained like every hero's (soulstones, then Unleash in the
+Soul Weapon menu once the Temple of the God King 65-11 is cleared); no trial dungeon of its own.
+
+| Item | Value |
+| --- | --- |
+| Name | `SOULWEAPON_NAME_1103` "Hồn kiếm Serineu" / "Soul Sword of Serineu" (Serineu is his fallen kingdom) |
+| Charge | `Time`, 20 sec (`SoulWeapon103` `MaxStack` 20), 6 uses, cooldown 20 sec (Priscilla 19 s/6, Maya 20 s/7) |
+| 93010300 | self, 12 sec: ATK +40% (`ModPowerR` 400), ATK Spd +200 (`ModAttackSpeed`); op 3 Crit DMG +40% (`ModCriticalPower` 400) is disabled |
+| 93010301 (phase 1) | +4 sec on all three buffs, charge 20 -> 17 sec (`ChangeStateValue`) |
+| 93010302 (phase 2) | enables op 3 (Crit DMG +40%) |
+| 93010310 | the native charge counter: `OnTimer 1000/1000`, `IgnoreStateType CC`, `ModToughness` 999999 ms into `SoulWeapon103` |
+| Prices | shared: 1/2/4/8 soulstones and 10/20/30/40 million gold (client `76-soul-weapon-prices.json`, server `ExtensionSupport` `SoulWeaponUpgradePrice`); advancement stops at phase 2 for every soul weapon (`SoulWeaponUpgrade` has grades 0-2) |
+| Soulstone 111103 | Priscilla's row (warrior, 15,000 rubies, `Breakable`), break reward 65901 like hers; joins `SOULSTONE_SELECT_ITEM(_GATCHA)` and `SOULSTONE_SELECT_ITEM_WARRIOR(_GATCHA)` (client `82-soulstone-selectors.json`, server `Selectors`/`EquipmentSelectors` 5001/5011/5044/5046); Soulstone Restoration draws it automatically (pool = every grade-0 liberation material) |
+| Icon | `SprkIcons.Item.SOULSTONE_SIEGFRIED_1.png` from `client/tools/SiegfriedArt/make_soulstone_icon.py`: Priscilla's warrior soulstone frame, a close-up of his UW icon in the crystal, his face in the badge |
+| Display | weapon 901103 uses `NPC.SiegfriedUnique` (his own sword object, static: it has no idle clip); soulstone 911103 Priscilla's `SoulStonePriscilla`; placement Priscilla's (`79-soul-weapon-display.json`) |
+| Scenes | `SprkNodeTreeFallbacks`: `Hero/Siegfried` `GetSoulWeapon` from Priscilla's (her `CreatureCode` swapped for his), `SOULWEAPON_SIEGFRIED_REINFORCESUCCESS/FAIL` from hers. `SprkMotionAliases`: `SoulWeaponGet` -> `Advant`, `SoulWeaponGetLoop` -> `BattleIdle`, `SoulWeaponSkill1` -> `Skill2` (he has no soul weapon clips; without them he stood in his bind pose) |
+| Boss check | `build_tables.py` scans 93010300-93010319; the only exception is 93010310 when it is exactly the native charge pattern (`SOUL_WEAPON_CHARGE_ALLOWED`, `test_soul_weapon_is_scanned_and_only_its_native_charge_is_allowed`) |
+| Text | Vietnamese and English; the other languages copy English |
+| Tests | `siegfried_soul_weapon_liberates_advances_and_matches_the_client_prices`, `siegfried_soulstone_joins_selectors_restoration_and_breaking_like_priscillas` |
+
+Once soul weapons or soulstones are given out, never delete these rows: to withdraw it, remove the
+soulstone from the selectors (and prices only if no one owns one).
+
+Verified on PC (scratch database, account 1, 2026-12-17): Unleash from the hero screen's unique
+weapon (`Unleash` -> Unleash window: soulstone 15/1, 10,000,000 gold, skill text), the liberation
+scene (Priscilla's scene with Siegfried, then Cain), the Manage window (his sword, 20 sec / 6
+uses, phase text), Advance to phase 1 and 2 (2 + 4 soulstones, 20 + 30 million gold, both
+reinforce scenes), relogin keeps grade 2. In combat (`combat-simulation` `7004;1;0;103;soul` with a
+throwaway table whose charge is 2-3 sec): phase 0 fires once (uses 6 -> 5) with ATK +40% of base
+(68,332 -> 92,301) and ATK Spd; phase 2 adds Crit DMG, and the buffs were still on 10 sec later (16 sec by design; the fight ended first). Seen but not fixed: the
+Manage window's skill icon is a flat grey disc while the skill is shown as unusable (his UW icon
+reaches `UIBundleLoader` through `SprkImageRecovery.bundleImages` with no material, and NGUI's
+grayscale draws nothing); the Unleash/Advance windows show the icon.
+
+Testing the PC unleash path needs dungeons 6-21 (`ContentsOpenCondition` SoulWeapon) and 65-11
+(God King Temple) cleared; the scratch database got both as `campaign_progress` rows.
+
+### "Enter Dungeon" network popup (open)
+
+On the phone (2026-12-16), "Vào Ngục tối" (Enter Dungeon) showed "kết nối mạng không ổn định"; the cause is not known and
+it is not the soul weapon (Enter Dungeon starts a battle; it never liberates). The server logs
+every refused battle request at `warn`: with the phone on adb, run
+`adb logcat | grep "Battle request rejected"` while pressing it and read `reason=` (Room of
+Ordeals trials refuse only with `InvalidDungeon`: a dungeon not matching his star/transcendence
+step, or no open purification; Trial of the God King also refuses on its party restrictions or a
+closed gate). Fix the real cause in a later prompt if it happens again.

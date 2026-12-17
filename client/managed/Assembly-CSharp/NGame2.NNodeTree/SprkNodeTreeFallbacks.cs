@@ -52,7 +52,7 @@ public static class SprkNodeTreeFallbacks
 		public string LinkName;
 	}
 
-	private static readonly Fallback[] Fallbacks = new Fallback[7]
+	private static readonly Fallback[] Fallbacks = new Fallback[10]
 	{
 		new Fallback
 		{
@@ -137,6 +137,33 @@ public static class SprkNodeTreeFallbacks
 			Tree = "SOULWEAPON_MAYA_REINFORCEFAIL",
 			DonorPack = "Item/3dModel_SoulWeapon",
 			DonorTree = "SOULWEAPON_SELENE_REINFORCEFAIL",
+			Replace = new string[0][]
+		},
+		new Fallback
+		{
+			Pack = "Hero/Siegfried",
+			Tree = "GetSoulWeapon",
+			DonorPack = "Hero/Priscilla",
+			DonorTree = "GetSoulWeapon",
+			// Prompt Siegfried SW: the liberation scene of the other sword warrior. Siegfried has no
+			// SoulWeaponGet motions (SprkMotionAliases plays Advant); the soulstone and sword display
+			// models stay Priscilla's stand-ins (creatures 901103/911103). Siegfried himself is shown.
+			Replace = new string[1][] { new string[2] { "\"CreatureCode\":\"Hero.Priscilla\"", "\"CreatureCode\":\"Hero.Siegfried\"" } }
+		},
+		new Fallback
+		{
+			Pack = "Item/3dModel_SoulWeapon",
+			Tree = "SOULWEAPON_SIEGFRIED_REINFORCESUCCESS",
+			DonorPack = "Item/3dModel_SoulWeapon",
+			DonorTree = "SOULWEAPON_PRISCILLA_REINFORCESUCCESS",
+			Replace = new string[0][]
+		},
+		new Fallback
+		{
+			Pack = "Item/3dModel_SoulWeapon",
+			Tree = "SOULWEAPON_SIEGFRIED_REINFORCEFAIL",
+			DonorPack = "Item/3dModel_SoulWeapon",
+			DonorTree = "SOULWEAPON_PRISCILLA_REINFORCEFAIL",
 			Replace = new string[0][]
 		}
 	};

@@ -394,6 +394,8 @@ public static class SprkImageRecovery
 		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_2", "SprkIcons.Item.TREASURE_UNIQUE_SIEGFRIED_2.png" },
 		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_3", "SprkIcons.Item.TREASURE_UNIQUE_SIEGFRIED_3.png" },
 		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_4", "SprkIcons.Item.TREASURE_UNIQUE_SIEGFRIED_4.png" },
+		// Prompt Siegfried SW: his soulstone (client/tools/SiegfriedArt/make_soulstone_icon.py).
+		{ "Icon/Item/SOULSTONE_SIEGFRIED_1", "SprkIcons.Item.SOULSTONE_SIEGFRIED_1.png" },
 		// Siegfried's portraits and icons per form (Prompt Siegfried star costumes), rendered from his
 		// in-game model (client/tools/SiegfriedArt/make_portraits.py): the raid form (3-5 star
 		// costumes 10303-10305), the NPC form 10306, the Black King 10307 and the Emerald King 10308.

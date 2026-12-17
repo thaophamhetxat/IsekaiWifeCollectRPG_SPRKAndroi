@@ -150,6 +150,7 @@
       "HeroPositionText3": "HERO_TYPE_FRONT",
       "HeroPositionIcon4": "",
       "HeroPositionText4": "",
+      "SoulWeaponBasicSkillIndex": 93010300,
       "EquipoptionRecommend1": [
         "STAT_TYPE.PHYSICAL_ATTACK",
         "STAT_TYPE.PHYSICAL_DEFENSE",

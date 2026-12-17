@@ -133,7 +133,16 @@
       "ITEM_NAME_15902": "Ánh sáng của {1} bị phong ấn",
       "ITEM_NAME_15903": "Ánh sáng của {1} bị phong ấn",
       "ITEM_NAME_15904": "Ánh sáng của {1} bị phong ấn",
-      "ITEM_NAME_15905": "Ánh sáng của {1} bị phong ấn"
+      "ITEM_NAME_15905": "Ánh sáng của {1} bị phong ấn",
+      "SOULWEAPON_NAME_1103": "Hồn kiếm Serineu",
+      "ITEM_NAME_111103": "Đá linh hồn: Hồn kiếm Serineu",
+      "ITEM_DESC_111103": "Nguyên liệu cần thiết cho việc giải phóng hoặc nâng cấp [FF8200]Hồn kiếm Serineu[-]. Có thể sử dụng thông qua Cain ở Điện thờ Thần vương.",
+      "ITEM_STORY_111103": "Serineu, linh hồn của vương quốc đã mất, ngủ yên trong viên đá này. Nó chỉ thức dậy trước người vẫn cầm kiếm vì những kẻ không còn ai bảo vệ.",
+      "SOULWEAPON_STORY_103": "Khi Serineu sụp đổ, linh hồn của vương quốc không tan biến mà nương náu trong thanh kiếm của vị vua cuối cùng. Lời nguyền bẻ cong lưỡi kiếm, nhưng không bẻ cong được ánh rạng đông bên trong nó.",
+      "SKILL_DESC_93010300": "Triệu hồi Serineu, linh hồn của vương quốc đã mất, trong [64ffff]12[-] giây, tăng [64ff64]40[-]% lực tấn công và [64ff64]200[-] tốc độ tấn công của bản thân.",
+      "SKILL_DESC_93010301": "Tăng thời gian hiệu lực thêm 4 giây. Giảm 3 giây điều kiện sử dụng.",
+      "SKILL_DESC_93010302": "Trong thời gian hiệu lực, tăng thêm [64ff64]40[-]% sát thương chí mạng của bản thân.",
+      "SKILL_DESC_93010310": "Nạp đầy trong [64ff64]20[-] giây."
     },
     "English": {
       "CREATURE_NAME_103": "Siegfried",
@@ -268,7 +277,16 @@
       "ITEM_NAME_15902": "Sealed Light of {1}",
       "ITEM_NAME_15903": "Sealed Light of {1}",
       "ITEM_NAME_15904": "Sealed Light of {1}",
-      "ITEM_NAME_15905": "Sealed Light of {1}"
+      "ITEM_NAME_15905": "Sealed Light of {1}",
+      "SOULWEAPON_NAME_1103": "Soul Sword of Serineu",
+      "ITEM_NAME_111103": "Soulstone: Soul Sword of Serineu",
+      "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
+      "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
+      "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
+      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
+      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "Korean": {
       "CREATURE_NAME_103": "Siegfried",
@@ -403,7 +421,16 @@
       "ITEM_NAME_15902": "Sealed Light of {1}",
       "ITEM_NAME_15903": "Sealed Light of {1}",
       "ITEM_NAME_15904": "Sealed Light of {1}",
-      "ITEM_NAME_15905": "Sealed Light of {1}"
+      "ITEM_NAME_15905": "Sealed Light of {1}",
+      "SOULWEAPON_NAME_1103": "Soul Sword of Serineu",
+      "ITEM_NAME_111103": "Soulstone: Soul Sword of Serineu",
+      "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
+      "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
+      "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
+      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
+      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "Japanese": {
       "CREATURE_NAME_103": "Siegfried",
@@ -538,7 +565,16 @@
       "ITEM_NAME_15902": "Sealed Light of {1}",
       "ITEM_NAME_15903": "Sealed Light of {1}",
       "ITEM_NAME_15904": "Sealed Light of {1}",
-      "ITEM_NAME_15905": "Sealed Light of {1}"
+      "ITEM_NAME_15905": "Sealed Light of {1}",
+      "SOULWEAPON_NAME_1103": "Soul Sword of Serineu",
+      "ITEM_NAME_111103": "Soulstone: Soul Sword of Serineu",
+      "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
+      "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
+      "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
+      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
+      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "ChineseSimplified": {
       "CREATURE_NAME_103": "Siegfried",
@@ -673,7 +709,16 @@
       "ITEM_NAME_15902": "Sealed Light of {1}",
       "ITEM_NAME_15903": "Sealed Light of {1}",
       "ITEM_NAME_15904": "Sealed Light of {1}",
-      "ITEM_NAME_15905": "Sealed Light of {1}"
+      "ITEM_NAME_15905": "Sealed Light of {1}",
+      "SOULWEAPON_NAME_1103": "Soul Sword of Serineu",
+      "ITEM_NAME_111103": "Soulstone: Soul Sword of Serineu",
+      "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
+      "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
+      "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
+      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
+      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "ChineseTraditional": {
       "CREATURE_NAME_103": "Siegfried",
@@ -808,7 +853,16 @@
       "ITEM_NAME_15902": "Sealed Light of {1}",
       "ITEM_NAME_15903": "Sealed Light of {1}",
       "ITEM_NAME_15904": "Sealed Light of {1}",
-      "ITEM_NAME_15905": "Sealed Light of {1}"
+      "ITEM_NAME_15905": "Sealed Light of {1}",
+      "SOULWEAPON_NAME_1103": "Soul Sword of Serineu",
+      "ITEM_NAME_111103": "Soulstone: Soul Sword of Serineu",
+      "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
+      "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
+      "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
+      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
+      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "French": {
       "CREATURE_NAME_103": "Siegfried",
@@ -943,7 +997,16 @@
       "ITEM_NAME_15902": "Sealed Light of {1}",
       "ITEM_NAME_15903": "Sealed Light of {1}",
       "ITEM_NAME_15904": "Sealed Light of {1}",
-      "ITEM_NAME_15905": "Sealed Light of {1}"
+      "ITEM_NAME_15905": "Sealed Light of {1}",
+      "SOULWEAPON_NAME_1103": "Soul Sword of Serineu",
+      "ITEM_NAME_111103": "Soulstone: Soul Sword of Serineu",
+      "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
+      "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
+      "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
+      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
+      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "German": {
       "CREATURE_NAME_103": "Siegfried",
@@ -1078,7 +1141,16 @@
       "ITEM_NAME_15902": "Sealed Light of {1}",
       "ITEM_NAME_15903": "Sealed Light of {1}",
       "ITEM_NAME_15904": "Sealed Light of {1}",
-      "ITEM_NAME_15905": "Sealed Light of {1}"
+      "ITEM_NAME_15905": "Sealed Light of {1}",
+      "SOULWEAPON_NAME_1103": "Soul Sword of Serineu",
+      "ITEM_NAME_111103": "Soulstone: Soul Sword of Serineu",
+      "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
+      "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
+      "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
+      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
+      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "Russian": {
       "CREATURE_NAME_103": "Siegfried",
@@ -1213,7 +1285,16 @@
       "ITEM_NAME_15902": "Sealed Light of {1}",
       "ITEM_NAME_15903": "Sealed Light of {1}",
       "ITEM_NAME_15904": "Sealed Light of {1}",
-      "ITEM_NAME_15905": "Sealed Light of {1}"
+      "ITEM_NAME_15905": "Sealed Light of {1}",
+      "SOULWEAPON_NAME_1103": "Soul Sword of Serineu",
+      "ITEM_NAME_111103": "Soulstone: Soul Sword of Serineu",
+      "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
+      "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
+      "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
+      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
+      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "Thai": {
       "CREATURE_NAME_103": "Siegfried",
@@ -1348,7 +1429,16 @@
       "ITEM_NAME_15902": "Sealed Light of {1}",
       "ITEM_NAME_15903": "Sealed Light of {1}",
       "ITEM_NAME_15904": "Sealed Light of {1}",
-      "ITEM_NAME_15905": "Sealed Light of {1}"
+      "ITEM_NAME_15905": "Sealed Light of {1}",
+      "SOULWEAPON_NAME_1103": "Soul Sword of Serineu",
+      "ITEM_NAME_111103": "Soulstone: Soul Sword of Serineu",
+      "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
+      "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
+      "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
+      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
+      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     }
   }
 }

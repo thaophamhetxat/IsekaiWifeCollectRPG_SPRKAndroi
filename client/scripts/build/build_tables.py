@@ -87,7 +87,7 @@ def baseline_input() -> Path:
 # perks (Prompt 3B2). See docs/heroes/siegfried.md.
 BOSS_HERO_KITS = {
     "Siegfried (103)": (range(10300, 10400), range(90001030, 90001036), range(91010310, 91010346),
-                        range(60010310, 60010352)),
+                        range(60010310, 60010352), range(93010300, 93010320)),
 }
 BOSS_OPERATIONS = ("EscapeDeath", "OverrideStat", "DisableSkillSlotToTarget", "SetSkill", "IgnoreStateType")
 FOREVER_MS = 999999
@@ -96,6 +96,24 @@ FOREVER_MS = 999999
 # - perk T5 Dark (60010351) buffs every ally's ATK and P.DEF for the whole battle.
 SET_SKILL_ALLOWED = {60010311: range(10300, 10400)}
 FOREVER_ON_OTHERS_ALLOWED = {60010351: ("ModPower", "ModPhysicalDefence")}
+# - the soul weapon charge condition (93010310) is every soul weapon's native counter: one stack
+#   of its CheckState per second (OnTimer 1000/1000) that keeps ticking under CC (IgnoreStateType
+#   CC on the condition only, not on the hero), with a permanent ModToughness of value 0 on self.
+SOUL_WEAPON_CHARGE_ALLOWED = {93010310: "SoulWeapon103"}
+
+
+def is_soul_weapon_charge(row: dict) -> bool:
+    """True only for the exact native soul weapon charge pattern listed in SOUL_WEAPON_CHARGE_ALLOWED."""
+    state = SOUL_WEAPON_CHARGE_ALLOWED.get(row.get("Index"))
+    if state is None:
+        return False
+    operations = [key for key in row if key.startswith("OperationType")]
+    return (row.get("TriggerType") == "OnTimer" and row.get("TriggerValue") == ["1000", "1000"]
+            and row.get("IgnoreStateType") == ["CC"] and operations == ["OperationType1"]
+            and row.get("OperationType1") == "ModToughness" and not row.get("OperationValue1")
+            and row.get("OperationTargetType1", "Self") in ("", "Self")
+            and row.get("OperationDurationMs1", 0) >= FOREVER_MS and row.get("OperationState1") == state
+            and row.get("TargetType", "") in ("", "Myself"))
 
 
 def boss_kit_problems(rows: list[dict], kits: dict = BOSS_HERO_KITS) -> list[str]:
@@ -107,6 +125,8 @@ def boss_kit_problems(rows: list[dict], kits: dict = BOSS_HERO_KITS) -> list[str
             if not any(index in part for part in indexes):
                 continue
             where = f"{name} SkillTable {index}"
+            if is_soul_weapon_charge(row):
+                continue
             if row.get("IgnoreStateType"):
                 problems.append(f"{where}: IgnoreStateType {row['IgnoreStateType']}")
             for key, value in row.items():

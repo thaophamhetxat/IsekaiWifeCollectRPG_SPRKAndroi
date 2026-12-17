@@ -1,0 +1,57 @@
+{
+  "table": "SoulWeaponNodeTreeTable",
+  "upsert": [
+    {
+      "ItemCode": "WEAPON_UNIQUE_SIEGFRIED_1",
+      "SoulStoneItemIndex": 111103,
+      "WeaponCreatureIndex": 901103,
+      "SoulStoneCreatureIndex": 911103,
+      "ManageWeaponPosition": [
+        0,
+        2.4000000953674316,
+        0
+      ],
+      "ManageWeaponRotation": [
+        0,
+        90,
+        0
+      ],
+      "ManageWeaponScale": 1.5,
+      "UpgradeWeaponPosition": [
+        0.05999999865889549,
+        2.4000000953674316,
+        0
+      ],
+      "UpgradeWeaponRotation": [
+        0,
+        90,
+        0
+      ],
+      "UpgradeWeaponScale": 1.2000000476837158,
+      "UpgradeResultWeaponPosition": [
+        0.05999999865889549,
+        2.4000000953674316,
+        0
+      ],
+      "UpgradeResultWeaponRotation": [
+        0,
+        90,
+        0
+      ],
+      "UpgradeResultWeaponScale": 1.2000000476837158,
+      "Liberation": [
+        "Hero/Siegfried",
+        "GetSoulWeapon"
+      ],
+      "LiberationResultSide": "Right",
+      "ReinforceSuccess": [
+        "Item/3dModel_SoulWeapon",
+        "SOULWEAPON_SIEGFRIED_REINFORCESUCCESS"
+      ],
+      "ReinforceFail": [
+        "Item/3dModel_SoulWeapon",
+        "SOULWEAPON_SIEGFRIED_REINFORCEFAIL"
+      ]
+    }
+  ]
+}

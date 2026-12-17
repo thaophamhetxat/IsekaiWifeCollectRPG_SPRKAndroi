@@ -52,6 +52,23 @@ class BossKitTests(unittest.TestCase):
         self.assertEqual(len(build_tables.boss_kit_problems([dict(t5, OperationType2="ModDefence")])), 1)
         self.assertEqual(len(build_tables.boss_kit_problems([dict(t5, TriggerType="OnTimer")])), 2)
 
+    def test_soul_weapon_is_scanned_and_only_its_native_charge_is_allowed(self):
+        charge = {"Index": 93010310, "TriggerType": "OnTimer", "TriggerValue": ["1000", "1000"],
+                  "IgnoreStateType": ["CC"], "OperationType1": "ModToughness", "OperationDurationMs1": 999999,
+                  "OperationState1": "SoulWeapon103"}
+        self.assertEqual(build_tables.boss_kit_problems([charge]), [])
+        # The same pattern on another index, an extra operation, a value or another state is refused.
+        self.assertEqual(len(build_tables.boss_kit_problems([dict(charge, Index=93010300)])), 2)
+        self.assertEqual(len(build_tables.boss_kit_problems([dict(charge, OperationType2="ImmuneCc")])), 2)
+        self.assertEqual(len(build_tables.boss_kit_problems([dict(charge, OperationValue1=["500"])])), 2)
+        self.assertEqual(len(build_tables.boss_kit_problems([dict(charge, OperationState1="SoulWeapon44")])), 2)
+        # Boss operations in the soul weapon's own skills are refused.
+        for row in ({"Index": 93010300, "OperationType1": "EscapeDeath"},
+                    {"Index": 93010301, "OperationType1": "IgnoreStateType"},
+                    {"Index": 93010302, "IgnoreStateType": ["CC"]},
+                    {"Index": 93010300, "OperationType1": "ModPowerR", "OperationDurationMs1": 999999}):
+            self.assertEqual(len(build_tables.boss_kit_problems([row])), 1, row)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -21,7 +21,7 @@ public static class SprkMotionAliases
 		public AnimationKeyData Source;
 	}
 
-	private static readonly Alias[] Aliases = new Alias[7]
+	private static readonly Alias[] Aliases = new Alias[13]
 	{
 		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = AnimationKeyData.CreateNamedAction("Victory"), Source = AnimationKeyData.CreateNamedAction("Advant") },
 		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = AnimationKeyData.CreateNamedAction("Lose"), Source = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.Down) },
@@ -29,7 +29,16 @@ public static class SprkMotionAliases
 		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = AnimationKeyData.CreateNamedAction("Dash"), Source = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.Run) },
 		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.Idle), Source = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.BattleIdle) },
 		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = new AnimationKeyData(DefineCreature.EMotion.EmotiMotion, "Get"), Source = AnimationKeyData.CreateNamedAction("Advant") },
-		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = new AnimationKeyData(DefineCreature.EMotion.EmotiMotion, "Transcendence"), Source = AnimationKeyData.CreateNamedAction("Advant") }
+		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = new AnimationKeyData(DefineCreature.EMotion.EmotiMotion, "Transcendence"), Source = AnimationKeyData.CreateNamedAction("Advant") },
+		// Prompt Siegfried SW: the soul weapon liberation scene (SoulWeaponGet, then its loop) and the
+		// soul weapon's use in battle (SoulWeaponSkill1); without them he stands in his bind pose.
+		// Both key kinds are listed because the scene and the skill ask for them differently.
+		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = AnimationKeyData.CreateNamedAction("SoulWeaponGet"), Source = AnimationKeyData.CreateNamedAction("Advant") },
+		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = new AnimationKeyData(DefineCreature.EMotion.EmotiMotion, "SoulWeaponGet"), Source = AnimationKeyData.CreateNamedAction("Advant") },
+		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = AnimationKeyData.CreateNamedAction("SoulWeaponGetLoop"), Source = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.BattleIdle) },
+		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = new AnimationKeyData(DefineCreature.EMotion.EmotiMotion, "SoulWeaponGetLoop"), Source = AnimationKeyData.CreateMotionType(DefineCreature.EMotion.BattleIdle) },
+		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = AnimationKeyData.CreateNamedAction("SoulWeaponSkill1"), Source = AnimationKeyData.CreateNamedAction("Skill2") },
+		new Alias { ModelCode = "Monster.SiegFried.Corrupted", Motion = new AnimationKeyData(DefineCreature.EMotion.EmotiMotion, "SoulWeaponSkill1"), Source = AnimationKeyData.CreateNamedAction("Skill2") }
 	};
 
 	// Builder codes carry a "Creature." prefix; creature stocks use the bare model code.
