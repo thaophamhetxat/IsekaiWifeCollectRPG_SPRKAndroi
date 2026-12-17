@@ -407,8 +407,65 @@ public class Hero3DViewPanel : MonoBehaviour, IHeroPanel, HeroNotifyComponent.Li
 		if (!(HeroPreviewTexture == null) && CachedHeroInfo != null)
 		{
 			RenderFacadeBuilder renderFacadeBuilder = new RenderFacadeBuilder(null, TeamType.Left, CachedHeroInfo);
-			renderFacadeBuilder.SetPreload(AnimationKeyData.EmptyPreloadSet);
+			// SPRK: Siegfried's idle on this screen is an emotion clip (SprkIdleKey), loaded with the model.
+			if (SprkIdleKey(CachedHeroInfo, out AnimationKeyData sprkIdle))
+			{
+				// The Normal load level leaves emotion clips out of the raid model's list.
+				renderFacadeBuilder.LoadLevel = NGameAsset.CreatureStock.ELoadLevel.IncludeFacial;
+				renderFacadeBuilder.SetPreload(new HashSet<AnimationKeyData>(AnimationKeyData.Comparer.Default) { sprkIdle });
+			}
+			else
+			{
+				renderFacadeBuilder.SetPreload(AnimationKeyData.EmptyPreloadSet);
+			}
 			UIHelper.InitHero3dPreview(ref _heroPreview, HeroPreviewTexture, CachedHeroInfo.HeroIndex, CachedHeroInfo.CostumeIndex, renderFacadeBuilder, "Normal", perspective: false);
+		}
+	}
+
+	// SPRK: hero 103 Siegfried has no idle of his own; the game's Idle is the raid boss's battle
+	// stance (SprkMotionAliases). On this screen only, he stands upright: the raid form (costumes
+	// without a body prefix) with Stop (sword sheathed), the NPC form and the star costumes
+	// (NpcForm, BlackKing, EmeraldKing) with the NPC's Calm (sword held point down). Other heroes
+	// and other screens keep their idle. See docs/heroes/siegfried.md.
+	private const int SprkSiegfriedIndex = 103;
+
+	private NGame2.NRender.RenderFacade _sprkIdleFacade;
+
+	private int _sprkIdleCostume = -1;
+
+	private static bool SprkIdleKey(CachedHeroInfo info, out AnimationKeyData key)
+	{
+		key = default(AnimationKeyData);
+		if (info == null || info.HeroIndex != SprkSiegfriedIndex)
+		{
+			return false;
+		}
+		CostumeData costume = (info.CostumeIndex != 0) ? GameRoot.Instance.CostumeDataContainer.GetData(info.CostumeIndex) : null;
+		key = new AnimationKeyData(NGameAsset.DefineCreature.EMotion.EmotiMotion, (costume != null && !string.IsNullOrEmpty(costume.BodyPrefix)) ? "Calm" : "Stop");
+		return true;
+	}
+
+	// Once per preview model (a costume change builds a new one), when its clips are loaded.
+	private void SprkUpdateIdle()
+	{
+		if (_heroPreview == null || CachedHeroInfo == null)
+		{
+			return;
+		}
+		NGame2.NRender.RenderFacade facade = _heroPreview.RenderFacade;
+		if (facade == null || (facade == _sprkIdleFacade && CachedHeroInfo.CostumeIndex == _sprkIdleCostume))
+		{
+			return;
+		}
+		if (facade.AssetCreatureAsync == null || !facade.AssetCreatureAsync.IsDone || facade.AnimationData == null || facade.AnimationData.Runtime == null)
+		{
+			return;
+		}
+		_sprkIdleFacade = facade;
+		_sprkIdleCostume = CachedHeroInfo.CostumeIndex;
+		if (facade.AssetCreatureAsync.IsValid && SprkIdleKey(CachedHeroInfo, out AnimationKeyData key))
+		{
+			facade.Action.SetCustomIdle(key);
 		}
 	}
 
@@ -566,6 +623,7 @@ public class Hero3DViewPanel : MonoBehaviour, IHeroPanel, HeroNotifyComponent.Li
 				_cameraState = ECameraState.None;
 			}
 		}
+		SprkUpdateIdle();
 		UpdateNotify();
 	}
 

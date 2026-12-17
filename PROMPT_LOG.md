@@ -217,3 +217,27 @@ không ghi ở đây; xem `git log`.
 - Đo (chưa đổi số): nền 78,3% span / 88,5% boss so với Priscilla; full đồ 152% span.
 - Bảng qua table-update v7. APK `sprk-siegfried3b2fix-20261217-0526.apk` (md5 808c4d20…). Nghiệm thu trên
   điện thoại **đạt**.
+
+## 2026-12-17 — Prompt Siegfried trang phục sao (4 sao Hắc Vương đỏ đen, 5 sao Ngọc Vương mặt sạch; table v8)
+
+- Trang phục sao miễn phí khi đạt sao (cách B): **10307** "Hắc Vương / The Black King" (`HeroStar` 4) và
+  **10308** "Ngọc Vương / The Emerald King" (`HeroStar` 5), `IsDefault` + `NeedAwaken`, prefix
+  `BlackKing`/`EmeraldKing`; 10303-10306 giữ nguyên (dòng mới xếp sau nên trang phục mặc định theo sao vẫn là
+  Corrupted). Server `HeroShopSupport.json` + test `siegfried_star_costumes_need_their_star_and_match_the_client_rows`
+  (3 sao không mặc được, 4 sao chỉ Hắc Vương, 5 sao cả hai, không bán). Thêm `COSTUME_OBTAIN_DESC_10303-10308`
+  (10304/10305 trước đó hiện khóa thô).
+- Model: `SprkModelVariants` thêm model raid + kiếm `Weapon1` dưới prefix mới (kèm clip `Calm` của NPC);
+  `SprkAccessories/SprkCostumeTextures` thay texture theo từng instance (`CreatureInstance`, `WeaponInstance`) bằng
+  PNG nhúng DLL, không repack bundle, không asset version. Texture sinh bằng
+  `client/tools/SiegfriedArt/recolor_siegfried.py` (tách theo mặt nạ UV submesh, đảo UV áo choàng, sắc độ; mặt sạch
+  chép từ NPC vì UV mặt trùng 100%).
+- Idle màn Thông tin anh hùng (`Hero3DViewPanel`, chỉ hero 103): Corrupted `Stop`, NPC và hai bộ sao `Calm`, mức nạp
+  `IncludeFacial` để có clip cảm xúc; đổi trang phục chọn lại clip; hai mức zoom giữ camera.
+- Áo choàng: xương áo choàng gắn xương đòn nên clip giơ kiếm làm áo choàng văng ra trước ngực.
+  `SprkAccessories/SprkCapeKeeper` giữ gốc áo choàng theo `Bip001 Spine2` (rig NPC luôn, rig raid khi chạy `Calm`),
+  ảnh trước/sau ở màn Thông tin anh hùng và trong trận (`SPRK_CAPE_KEEPER=0` cho automation).
+- Avatar 4 dạng dựng từ model trong game (`SprkSiegfriedPortraitBake` + `client/tools/SiegfriedArt/make_portraits.py`):
+  biểu tượng 124, thẻ 256x632, chân dung trận 301x323; đường ảnh riêng cho 10306-10308 qua `SprkImageRecovery`.
+  Đổi đúng ở danh sách, đội hình, Thông tin anh hùng, phòng thay đồ, trận. VFX vệt kiếm để prompt sau.
+- `build_tables` + `--check` 0, test_build_tables 6/6, cargo Siegfried 8/8, costume 20/20, shop 28/28. APK
+  `sprk-siegfried-starcos-20261217-1101.apk` (md5 f7d1fded…). Nghiệm thu trên điện thoại **đạt**.

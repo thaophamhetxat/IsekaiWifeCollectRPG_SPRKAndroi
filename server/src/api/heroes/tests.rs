@@ -750,6 +750,57 @@ async fn siegfried_untainted_costume_is_sold_equipped_and_matches_the_client_row
     assert_ne!(other["Result"], "Success");
 }
 #[tokio::test]
+async fn siegfried_star_costumes_need_their_star_and_match_the_client_rows() {
+    // Prompt Siegfried star costumes: 10307 "The Black King" (4 stars) and 10308 "The Emerald King"
+    // (5 stars) are free star costumes (IsDefault, NeedAwaken) on the recoloured raid model
+    // (BodyPrefix BlackKing/EmeraldKing, client SprkModelVariants + SprkCostumeTextures); the
+    // Corrupted star costumes 10303-10305 stay as they were.
+    let (s, u) = setup().await;
+    let account = u.user_info.account_id;
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../client/tables/siegfried/18-costumes.json");
+    let patch: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    for (index, star, prefix) in [(10307, 4, "BlackKing"), (10308, 5, "EmeraldKing")] {
+        let c = s.tables.hero_shop.costumes[&index].clone();
+        let client = patch["upsert"].as_array().unwrap().iter().find(|r| r["CostumeIndex"] == index).unwrap();
+        for key in ["HeroIndex", "HeroStar", "IsDefault", "IsOpen", "BodyPrefix", "WeaponPrefix", "PortraitPath", "IconPortraitPath", "BattlePortraitPath", "IsShow"] {
+            assert_eq!(c[key], client[key], "{index} {key}");
+        }
+        assert_eq!((item::n(&c, "HeroIndex"), item::n(&c, "HeroStar"), item::n(&c, "EquipCondition")), (103, star, 1));
+        assert_eq!((c["IsDefault"].clone(), c["BodyPrefix"].as_str()), (serde_json::json!(true), Some(prefix)));
+        assert_eq!(client["EquipCondition"], "NeedAwaken");
+    }
+    for index in [10303, 10304, 10305] {
+        assert_eq!(s.tables.hero_shop.costumes[&index]["BodyPrefix"], "", "{index}");
+    }
+    crate::db::query("INSERT INTO heroes(account_id,hero_id,hero_index,level,star) VALUES($1,90103,103,1,3)")
+        .bind(account).execute(&s.db).await.unwrap();
+    let wear = |index: i32| {
+        let s = s.clone();
+        let req = form(&u, &format!("HeroIndex=103&CostumeIndex={index}"));
+        async move { hero::set_costume(State(s), req).await.unwrap().0["Result"].clone() }
+    };
+    // 3 stars: neither; 4 stars: the Black King only; 5 stars: both.
+    assert_ne!(wear(10307).await, "Success");
+    assert_ne!(wear(10308).await, "Success");
+    assert_eq!(item::n(&get(&s, &u, 103).await, "CostumeIndex"), 0);
+    crate::db::query("UPDATE heroes SET star=4 WHERE account_id=$1 AND hero_index=103").bind(account).execute(&s.db).await.unwrap();
+    assert_eq!(wear(10307).await, "Success");
+    assert_eq!(get(&s, &u, 103).await["CostumeIndex"], 10307);
+    assert_ne!(wear(10308).await, "Success");
+    assert_eq!(get(&s, &u, 103).await["CostumeIndex"], 10307);
+    crate::db::query("UPDATE heroes SET star=5 WHERE account_id=$1 AND hero_index=103").bind(account).execute(&s.db).await.unwrap();
+    assert_eq!(wear(10308).await, "Success");
+    assert_eq!(get(&s, &u, 103).await["CostumeIndex"], 10308);
+    assert_eq!(wear(10305).await, "Success");
+    // Free costumes are not sold, and no other hero can wear them.
+    let gem = balance(&s, &u, "gem").await;
+    let bought = hero::buy_costume(State(s.clone()), form(&u, "HeroIndex=103&CostumeIndex=10308&BuyGem=0&BuyGold=0&BuyMileage=0")).await.unwrap().0;
+    assert_ne!(bought["Result"], "Success");
+    assert_eq!(balance(&s, &u, "gem").await, gem);
+    let other = hero::set_costume(State(s.clone()), form(&u, "HeroIndex=1&CostumeIndex=10307")).await.unwrap().0;
+    assert_ne!(other["Result"], "Success");
+}
+#[tokio::test]
 async fn siegfried_perks_and_extra_skills_match_the_client_creature_row() {
     // Prompt Siegfried 3B2: the server validates perk choices against Heroes.103, so its T3/T5 perks
     // and extra skills (S2 sweep 10301, its Mana 10346) must equal client/tables/siegfried/10-creature.json.

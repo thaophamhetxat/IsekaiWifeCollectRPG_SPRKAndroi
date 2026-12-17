@@ -408,7 +408,9 @@ public static class SprkAndroidBuild
     //    pools, perks T3/T5, S2 sweep 10301 and new S2 operations/states, text; InventorySupport for the selectors).
     // 7: Prompt Siegfried 3B2 fix (awakening/transcendence: items, HeroAwake row, trial chapter 10103 and
     //    its dungeons/waves; UW Penetration/Crit as hero stats; BattleSupport, CampaignDungeonTable, ExtensionSupport for UW/UT levels).
-    const int TableUpdateVersion = 7;
+    // 8: Prompt Siegfried star costumes (CostumeTable 10307 Black King / 10308 Emerald King, own portrait
+    //    paths for 10306-10308, names; HeroShopSupport.json Costumes).
+    const int TableUpdateVersion = 8;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =

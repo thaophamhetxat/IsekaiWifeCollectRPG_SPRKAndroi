@@ -216,6 +216,8 @@ public class WeaponInstance
 		{
 			return false;
 		}
+		// SPRK: recoloured weapon of a model variant (SprkCostumeTextures), selected by its prefix.
+		SprkCostumeTextures.Apply(openData.GetModelData()?.Prefix, ModelGo);
 		_renderCache = Vespa_Unity_GameObject_Extension_Method.GetComponentAuto<RenderCache>(ModelGo);
 		_renderCache.Initialize();
 		OpenAnimation(openData);

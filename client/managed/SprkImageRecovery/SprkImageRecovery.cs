@@ -356,7 +356,7 @@ public static class SprkImageRecovery
 	public static bool TryIconTexture(string spritePath, out Texture2D texture)
 	{
 		texture = null;
-		if (spritePath != null && spritePath.StartsWith("Battle/Portrait/", StringComparison.OrdinalIgnoreCase)
+		if (spritePath != null && (spritePath.StartsWith("Battle/Portrait/", StringComparison.OrdinalIgnoreCase) || spritePath.StartsWith("Icon/", StringComparison.OrdinalIgnoreCase))
 			&& bundleImages.TryGetValue(spritePath, out string portrait))
 		{
 			if (!iconOverrides.TryGetValue(portrait, out texture) || texture == null)
@@ -388,20 +388,37 @@ public static class SprkImageRecovery
 		{ "Icon/Item/ACCESSORY_HEAD_SPRKXDD", "SprkIcons.Item.ACCESSORY_HEAD_SPRKXDD.png" },
 		{ "Customize/Product/Portrait/Accessory_Head_SprkXdd", "SprkPortraits.Accessory_Head_SprkXdd.png" },
 		{ "Icon/Emoticon/SprkXdd", "SprkIcons.Emoticon.SprkXdd.png" },
-		// Siegfried (hero 103, Prompt 3B2): unique weapon and treasures (Sư Huynh's art) and his battle
-		// portrait, cut out of the raid boss's UI portrait (the boss icon he used had a square background).
+		// Siegfried (hero 103, Prompt 3B2): unique weapon and treasures (Sư Huynh's art).
 		{ "Icon/Item/WEAPON_UNIQUE_SIEGFRIED_1", "SprkIcons.Item.WEAPON_UNIQUE_SIEGFRIED_1.png" },
 		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_1", "SprkIcons.Item.TREASURE_UNIQUE_SIEGFRIED_1.png" },
 		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_2", "SprkIcons.Item.TREASURE_UNIQUE_SIEGFRIED_2.png" },
 		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_3", "SprkIcons.Item.TREASURE_UNIQUE_SIEGFRIED_3.png" },
 		{ "Icon/Item/TREASURE_UNIQUE_SIEGFRIED_4", "SprkIcons.Item.TREASURE_UNIQUE_SIEGFRIED_4.png" },
-		{ "Battle/Portrait/Hero/Siegfried", BattlePortraitSiegfried },
-		{ "Battle/Portrait/Hero/Siegfried_3", BattlePortraitSiegfried },
-		{ "Battle/Portrait/Hero/Siegfried_4", BattlePortraitSiegfried },
-		{ "Battle/Portrait/Hero/Siegfried_5", BattlePortraitSiegfried }
+		// Siegfried's portraits and icons per form (Prompt Siegfried star costumes), rendered from his
+		// in-game model (client/tools/SiegfriedArt/make_portraits.py): the raid form (3-5 star
+		// costumes 10303-10305), the NPC form 10306, the Black King 10307 and the Emerald King 10308.
+		{ "Battle/Portrait/Hero/Siegfried", "SprkPortraits.Battle_Siegfried.png" },
+		{ "Portrait/Hero/Siegfried", "SprkPortraits.Hero_Siegfried_Corrupted.png" },
+		{ "Icon/Creature/Hero/Siegfried", "SprkIcons.Siegfried_Corrupted.png" },
+		{ "Battle/Portrait/Hero/Siegfried_3", "SprkPortraits.Battle_Siegfried.png" },
+		{ "Portrait/Hero/Siegfried_3", "SprkPortraits.Hero_Siegfried_Corrupted.png" },
+		{ "Icon/Creature/Hero/Siegfried_3", "SprkIcons.Siegfried_Corrupted.png" },
+		{ "Battle/Portrait/Hero/Siegfried_4", "SprkPortraits.Battle_Siegfried.png" },
+		{ "Portrait/Hero/Siegfried_4", "SprkPortraits.Hero_Siegfried_Corrupted.png" },
+		{ "Icon/Creature/Hero/Siegfried_4", "SprkIcons.Siegfried_Corrupted.png" },
+		{ "Battle/Portrait/Hero/Siegfried_5", "SprkPortraits.Battle_Siegfried.png" },
+		{ "Portrait/Hero/Siegfried_5", "SprkPortraits.Hero_Siegfried_Corrupted.png" },
+		{ "Icon/Creature/Hero/Siegfried_5", "SprkIcons.Siegfried_Corrupted.png" },
+		{ "Battle/Portrait/Hero/Siegfried_Npc", "SprkPortraits.Battle_Siegfried_Npc.png" },
+		{ "Portrait/Hero/Siegfried_Npc", "SprkPortraits.Hero_Siegfried_Npc.png" },
+		{ "Icon/Creature/Hero/Siegfried_Npc", "SprkIcons.Siegfried_Npc.png" },
+		{ "Battle/Portrait/Hero/Siegfried_BlackKing", "SprkPortraits.Battle_Siegfried_BlackKing.png" },
+		{ "Portrait/Hero/Siegfried_BlackKing", "SprkPortraits.Hero_Siegfried_BlackKing.png" },
+		{ "Icon/Creature/Hero/Siegfried_BlackKing", "SprkIcons.Siegfried_BlackKing.png" },
+		{ "Battle/Portrait/Hero/Siegfried_EmeraldKing", "SprkPortraits.Battle_Siegfried_EmeraldKing.png" },
+		{ "Portrait/Hero/Siegfried_EmeraldKing", "SprkPortraits.Hero_Siegfried_EmeraldKing.png" },
+		{ "Icon/Creature/Hero/Siegfried_EmeraldKing", "SprkIcons.Siegfried_EmeraldKing.png" }
 	};
-
-	private const string BattlePortraitSiegfried = "SprkPortraits.Battle_Siegfried.png";
 
 	private const string RingIconPrefix = "Icon/Item/SPRK_RING_";
 
@@ -575,6 +592,7 @@ public static class SprkImageRecovery
 	{
 		ProbePortraitRendering();
 		ProbeLightPortraitFit();
+		SprkSiegfriedPortraitBake.Tick();
 		ProbeTpIcons();
 		if (atlases.Count == 0)
 		{

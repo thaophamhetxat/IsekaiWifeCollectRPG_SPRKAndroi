@@ -5,10 +5,12 @@ Siegfried (`CREATURE_NAME_35910`, "Distorted Dawn", raid row 35910
 and tooling follow Maya ([maya.md](maya.md), [maya-art.md](maya-art.md),
 [jit-tables.md](../jit-tables.md)).
 
-Status: **Prompt 3B2** (unique weapon and treasures, perks T3/T5, battle portrait, S2 sweep,
-S3 sound). Prompt 1: data frame, obtaining, hero screens. Prompt 2: battle visuals from the
-boss pack. Prompt 3A: untainted costume, balance, recruit and transcendence scenes. Prompt 3B1:
-balance root cause, inn. Later: idle pose on the hero screen, soul weapon, bot catalogue.
+Status: **Prompt star costumes** (4-star Black King 10307, 5-star Emerald King 10308, hero-screen
+idle, cape kept behind the back, portraits and icons from his model). Prompt 1: data frame,
+obtaining, hero screens. Prompt 2: battle visuals from the boss pack. Prompt 3A: untainted
+costume, balance, recruit and transcendence scenes. Prompt 3B1: balance root cause, inn. Prompt
+3B2: unique weapon and treasures, perks T3/T5, S2 sweep, S3 sound. Later: sword trail colours per
+costume, soul weapon, bot catalogue.
 
 ## Decisions (Prompt 1)
 
@@ -34,7 +36,7 @@ balance root cause, inn. Later: idle pose on the hero screen, soul weapon, bot c
 | Other rows | `HeroProfileTable` 103, `ClientCreatureTable` `Hero.Siegfried` (Priscilla's framing, inn motion `Astand`), `HeroAnimationViewTable` 10300-10310 |
 | Patches | `client/tables/siegfried/` (inn: `80-inn.json`, `81-inn-actions.json`) |
 | Unique gear (3B2) | UW item 1103 `WEAPON_UNIQUE_SIEGFRIED_1`, UT items 101103-104103 `TREASURE_UNIQUE_SIEGFRIED_1-4`; options 11103-15103; skills UW 90001030-35, UT 91010310-45; perks T3 60010310-41, T5 60010350/51; S2 sweep 10301, its Mana 10346; states `10320_4/5/6`, `60010351`, `60010351_2` |
-| Android | listed in `SprkAndroidBuild.cs` table update (version 2: Prompt 1, 3: Prompt 2, 4: Prompt 3A, 5: Prompt 3B1, 6: Prompt 3B2, which also ships `InventorySupport.json`, `StateTable`, `EquipItemTable`, `EquipOptionTable`, `WeaponUniqueSelectItemTable`, `SelectItemTable`) |
+| Android | listed in `SprkAndroidBuild.cs` table update (version 2: Prompt 1, 3: Prompt 2, 4: Prompt 3A, 5: Prompt 3B1, 6: Prompt 3B2, which also ships `InventorySupport.json`, `StateTable`, `EquipItemTable`, `EquipOptionTable`, `WeaponUniqueSelectItemTable`, `SelectItemTable`; 7: 3B2 fixes; 8: star costumes, `CostumeTable` and `HeroShopSupport.json`) |
 
 ## Kit (Prompt 2 balance)
 
@@ -272,11 +274,8 @@ however many enemies the sweep hits.
 
 ## Battle portrait (Prompt 3B2)
 
-`Battle/Portrait/Hero/Siegfried` (and `_3/_4/_5`, all costumes) showed the boss's square icon
-with its background. `SprkPortraits.Battle_Siegfried.png` (301x323 like the heroes' battle
-portraits, about 51% transparent) is the bust of `NguiAtlas.UI.Portrait.Boss3 / SiegFried` cut
-out of its background (flood fill of the dark background from the edges, holes closed, 1 px
-feather); `SprkImageRecovery` serves it to `UIBundleLoader` and `AssetTexture`.
+Replaced by the model renders below (star costumes prompt); the 3B2 cut-out of the boss's UI
+portrait is gone.
 
 ## S3 sound (Prompt 3B2)
 
@@ -343,4 +342,79 @@ to the real game's files.
   shows Penetration and Crit 650 (150 + 500) at 5 stars.
 - `client/tools/JitTables`: a struct key without `ToString` (`CampaignWaveKey2`) made every row share
   one key ("duplicate keys after patching"); keys now spell out the struct's fields.
+
+## Star costumes (Prompt star costumes)
+
+Decided by Sư Huynh (2026-12-17): free star costumes, like the heroes' awakened looks, on the
+recoloured raid model; the Corrupted star costumes 10303-10305 and the NPC form 10306 stay.
+
+| Costume | Name (vi / en) | Rule | Look |
+| --- | --- | --- | --- |
+| 10307 | Hắc Vương / The Black King | `IsDefault`, `NeedAwaken`, `HeroStar` 4, `BodyPrefix`/`WeaponPrefix` `BlackKing` | black steel armour with red, black cape with dark red patterns and red lining, red gems, black sword with red; white hair, cracked face |
+| 10308 | Ngọc Vương / The Emerald King | `IsDefault`, `NeedAwaken`, `HeroStar` 5, prefixes `EmeraldKing` | silver armour, deep gold, emerald gems, the white cape with gold patterns unchanged, silver sword with gold; face without the fallen cracks, the NPC form's eyes |
+
+- Rows: client `18-costumes.json` (appended after 10306, so `GetDataByHeroStar` still returns
+  10304/10305 for 4/5 stars and nobody's look changes by itself), server `HeroShopSupport.json`
+  `Costumes`, names and `COSTUME_OBTAIN_DESC_10303-10308` in `90-text.json` (10303-10305 had none).
+  Star check: client `Helper.GetCostumeState`/`HeroCostume` (`NeedAwaken`, the dressing room shows
+  "Require Awakening"), server `check_costume` (`IsDefault` rows need `HeroStar`; test
+  `siegfried_star_costumes_need_their_star_and_match_the_client_rows`). Free costumes are not sold.
+- Model: `SprkModelVariants` adds the raid model and its `Weapon1` sword again under the prefixes
+  (with the NPC's `Calm` clip for the idle). `SprkAccessories/SprkCostumeTextures` gives each
+  instance (`CreatureInstance.Open`, `WeaponInstance.Open`) materials with the recoloured textures,
+  embedded PNGs `SprkCostumeTex.Siegfried_*.png` (body 1024, sword 512, eyes 128); bundles and
+  their materials are untouched, no asset version. The game's textures are not readable at run
+  time, hence shipped PNGs.
+- Textures: `python client/tools/SiegfriedArt/recolor_siegfried.py ../sprk-client
+  client/managed/SprkAccessories`. One body texture serves three submeshes: Metal (the gold
+  pieces), Fabric (cape and crystal armour) and Skin. Parts come from the submesh UV masks, the
+  cape's UV islands (Fabric islands right of x 700 and above y 700) and hue (armour 230-300
+  degrees, fallen purple 305-14, gold 14-52, gems 75-175). The NPC face uses exactly the same UV
+  layout (0 pixels differ), so the clean face is its pixels matched to his skin tone.
+
+## Hero-screen idle (Prompt star costumes)
+
+The game's Idle for him is the boss's battle stance (Idle -> BattleIdle, `SprkMotionAliases`).
+On the hero info screen only, `Hero3DViewPanel` sets a custom idle (`Action.SetCustomIdle`) once
+the preview model is loaded, and again after a costume change (a new preview model): costumes
+without a body prefix (10303-10305) `Stop` (sword sheathed), the NPC form and the star costumes
+`Calm` (sword held point down). Its preview loads at `ELoadLevel.IncludeFacial` for him (the
+Normal level leaves emotion clips out of the raid model's list) with the clip preloaded. Both zoom
+levels keep the game's camera. Other heroes and screens are unchanged.
+
+## Cape (Prompt star costumes)
+
+Both rigs hang the cape from the clavicles: the raid rig's `Bone060-063`/`Bone065-068`, the NPC
+rig's `Bone_Cape_L/R_00-04` (plus skirt and shoulder armour). A clip moves only the bones it has
+curves for: raid clips the raid cape, NPC clips the NPC cape. So the NPC form in attacks and
+skills kept the last NPC pose relative to the clavicles, and a raised sword arm threw the cape
+over the chest; its own battle stance (`Astand`) does the same. `SprkAccessories/SprkCapeKeeper`
+(added in `CreatureInstance.Open` for the NpcForm, BlackKing and EmeraldKing models) runs after
+the animation: the NPC rig's cape roots always keep their prefab orientation relative to
+`Bip001 Spine2` (behind the back), and its lower cape, skirt and shoulder bones their prefab pose
+while raid clips play (blended by clip weight); the raid rig gets the same while the NPC `Calm`
+plays. For before/after screenshots an automation client started with `SPRK_CAPE_KEEPER=0`
+skips it.
+
+## Portraits and icons (Prompt star costumes)
+
+The game has no 2D art of his NPC form (1,832 NGUI atlases searched; `Siegfried_Icon` in
+`UI_Prefab_Quest2` is a quest emblem), so every form's portraits are rendered from his model in
+the game: an automation client started with `SPRK_SIEGFRIED_PORTRAIT_BAKE=<folder>`
+(`SprkImageRecovery/SprkSiegfriedPortraitBake.cs`) renders costumes 10305-10308 in the hero
+preview (same lighting, the hero-screen idle) over black and white, and writes transparent
+1024x2048 PNGs. `python client/tools/SiegfriedArt/make_portraits.py <folder>
+client/managed/SprkImageRecovery` crops them:
+
+| File | Size | Paths (`SprkImageRecovery.bundleImages`) |
+| --- | --- | --- |
+| `SprkIcons.Siegfried_<form>.png` | 124x124, gradient backdrop | `Icon/Creature/Hero/Siegfried[_3/_4/_5/_Npc/_BlackKing/_EmeraldKing]` |
+| `SprkPortraits.Hero_Siegfried_<form>.png` | 256x632, gradient backdrop, head a fifth down (the cards hide the top sixth) | `Portrait/Hero/Siegfried...` |
+| `SprkPortraits.Battle_Siegfried[_<form>].png` | 301x323, transparent bust | `Battle/Portrait/Hero/Siegfried...` |
+
+Forms: Corrupted (10303-10305 and the bare paths), Npc (10306), BlackKing (10307), EmeraldKing
+(10308); 10306-10308 have their own paths in the costume rows. `TryIconTexture` now also reads
+`bundleImages` for `Icon/` paths. The hero list, party setup, hero info list, dressing room and
+battle use them; the Inn and the Home room show heroes with the same `HeroPortraitComponent`
+(the Home room lists only the wives). `Portrait/Illust/Siegfried` stays the boss illustration.
 

@@ -184,6 +184,11 @@ public class CreatureInstance : ICreature, IAnimationLoadMonitor, ExtraRenderFxC
 		}
 		// SPRK: reworked costumes show a cleaned copy of the body mesh on this instance only.
 		SprkCostumeMeshes.Apply(OpenData.GetStock(), ModelCache.Go);
+		// SPRK: recoloured model variants (SprkCostumeTextures) and capes kept behind the back while
+		// another rig's clip plays (SprkCapeKeeper), both selected by the model's prefix.
+		string sprkPrefix = OpenData.GetModelData()?.Prefix;
+		SprkCostumeTextures.Apply(sprkPrefix, ModelCache.Go);
+		SprkCapeKeeper.Attach(ModelCache.Go, sprkPrefix);
 		Animation component = ModelCache.Go.GetComponent<Animation>();
 		if (component == null)
 		{
