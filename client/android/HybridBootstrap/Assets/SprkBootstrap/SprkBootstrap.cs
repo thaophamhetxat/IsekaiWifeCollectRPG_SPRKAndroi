@@ -395,11 +395,14 @@ public class SprkBootstrap : MonoBehaviour
         var loaded = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         var sceneComps = loaded.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Component>(true)).ToList();
         Log($"scene {loaded.name}: components={sceneComps.Count} missing={sceneComps.Count(c => c == null)} behaviours=[{string.Join(",", sceneComps.OfType<MonoBehaviour>().GroupBy(c => c.GetType().Name).OrderByDescending(g => g.Count()).Take(10).Select(g => $"{g.Key}x{g.Count()}"))}]");
-        yield return FrameStats();
+        // Players' builds stop here: the per-frame measurement and its line every 5 s in
+        // sprk-probe.txt run for the whole session, so only with "debug:probes".
+        if (probes) yield return FrameStats();
     }
 
     // Every 5 s: average / p95 / worst frame time, frames over 50 ms (visible stutter),
     // gen-0 collections and managed heap. Lines start with "perf " for easy grepping.
+    // Only with "debug:probes" in index.txt.
     IEnumerator FrameStats()
     {
         var times = new List<float>(512);

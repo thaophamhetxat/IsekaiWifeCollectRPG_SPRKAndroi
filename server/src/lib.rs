@@ -304,13 +304,31 @@ fn add_android_external_candidates(
     }
 }
 
+/// Log filter of the PC/hosted server when `RUST_LOG` is unset.
+const DEFAULT_LOG_FILTER: &str = "info,tower_http=debug";
+
+/// Log filter of the server embedded in the Android APK (`start_server`) when
+/// `RUST_LOG` is unset: only warnings and errors, so the phone does not format a
+/// line for every request and bot tick that nobody reads.
+const EMBEDDED_LOG_FILTER: &str = "warn";
+
+fn log_filter(env: Option<String>, default: &str) -> String {
+    env.filter(|value| !value.trim().is_empty())
+        .unwrap_or_else(|| default.to_owned())
+}
+
 /// Khởi tạo `tracing_subscriber` an toàn (dùng `try_init` để không panic nếu gọi lại
 /// nhiều lần trong cùng tiến trình Android khi `stop_server` → `start_server`).
 pub fn init_tracing() {
+    init_tracing_with(DEFAULT_LOG_FILTER);
+}
+
+fn init_tracing_with(default: &str) {
     let _ = tracing_subscriber::registry()
-        .with(tracing_subscriber::EnvFilter::new(
-            std::env::var("RUST_LOG").unwrap_or_else(|_| "info,tower_http=debug".into()),
-        ))
+        .with(tracing_subscriber::EnvFilter::new(log_filter(
+            std::env::var("RUST_LOG").ok(),
+            default,
+        )))
         .with(tracing_subscriber::fmt::layer())
         .try_init();
 }
@@ -1054,7 +1072,7 @@ pub extern "C" fn start_server(db_path: *const c_char, config_dir: *const c_char
 }
 
 fn start_server_inner(db_path: *const c_char, config_dir: *const c_char) -> c_int {
-    init_tracing();
+    init_tracing_with(EMBEDDED_LOG_FILTER);
 
     let db_path = match parse_c_str(db_path) {
         Ok(s) => s.to_owned(),
@@ -1303,6 +1321,31 @@ fn remove_backup_leftovers(dest: &Path) {
         let mut side = dest.as_os_str().to_owned();
         side.push(suffix);
         let _ = std::fs::remove_file(PathBuf::from(side));
+    }
+}
+
+#[cfg(test)]
+mod log_filter_tests {
+    use super::*;
+
+    #[test]
+    fn embedded_server_logs_only_warnings_unless_rust_log_says_otherwise() {
+        assert_eq!(EMBEDDED_LOG_FILTER, "warn");
+        assert_eq!(log_filter(None, EMBEDDED_LOG_FILTER), "warn");
+        assert_eq!(log_filter(Some("  ".into()), EMBEDDED_LOG_FILTER), "warn");
+        assert_eq!(log_filter(Some("debug".into()), EMBEDDED_LOG_FILTER), "debug");
+        // The PC/hosted server keeps its request log.
+        assert_eq!(log_filter(None, DEFAULT_LOG_FILTER), "info,tower_http=debug");
+    }
+
+    #[test]
+    fn ffi_start_server_uses_the_embedded_filter() {
+        // start_server_inner must not fall back to the hosted default.
+        let source = include_str!("lib.rs").replace("\r\n", "\n");
+        let body = &source[source.find("fn start_server_inner(").unwrap()..];
+        let body = &body[..body.find("\n}\n").unwrap()];
+        assert!(body.contains("init_tracing_with(EMBEDDED_LOG_FILTER)"), "{body}");
+        assert!(!body.contains("init_tracing();"), "{body}");
     }
 }
 

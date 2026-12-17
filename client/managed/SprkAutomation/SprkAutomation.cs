@@ -380,6 +380,26 @@ public sealed class SprkAutomation : MonoBehaviour
 				Write(reply);
 				return;
 			}
+			if (command.action == "battle-sleep-probe")
+			{
+				// Fake-sleep state plus clocks: two probes give the real frame rate and how fast
+				// game time (what the battle runs on) advances. text "wake" ends the sleep.
+				Type sleepType = Assembly.Load("SprkBattleSleep").GetType("SprkBattleSleepController", true);
+				object sleepController = sleepType.GetProperty("Instance").GetValue(null);
+				if (command.text == "wake" && sleepController != null)
+				{
+					sleepType.GetMethod("Wake").Invoke(sleepController, new object[] { "automation" });
+				}
+				if (command.text != null && command.text.StartsWith("dark-fps=", StringComparison.Ordinal))
+				{
+					sleepType.GetProperty("DarkFrameRate").SetValue(null, int.Parse(command.text.Substring(9), CultureInfo.InvariantCulture));
+				}
+				reply = Snapshot(command.id);
+				reply.materials.Add(sleepController == null ? "sleeping=False" : (string)sleepType.GetMethod("Describe").Invoke(sleepController, null));
+				reply.materials.Add(string.Format(CultureInfo.InvariantCulture, "frame={0} real={1:F3} game={2:F3} scale={3:F2} fps={4} vsync={5}", Time.frameCount, Time.realtimeSinceStartup, Time.time, Time.timeScale, Application.targetFrameRate, QualitySettings.vSyncCount));
+				Write(reply);
+				return;
+			}
 			if (command.action == "dispatch-selection-probe")
 			{
 				string environmentVariable = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");

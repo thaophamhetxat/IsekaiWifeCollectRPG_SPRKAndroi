@@ -390,10 +390,38 @@ public sealed class SprkBattleSleepButton : MonoBehaviour
 /// Owns the fake sleep: black overlay camera, window brightness, screen timeout,
 /// NGUI input block and the five-tap wake. Lives across scene loads so a battle that
 /// ends (or a repeat battle that starts) while asleep stays dark.
+///
+/// While dark it also saves power: every other camera (3D and NGUI) is switched off,
+/// so only the black overlay draws, and the frame rate drops to <see cref="DarkFrameRate"/>.
+/// The battle runs on game time: the main thread feeds it GlobalTimer (from Time.time, so
+/// x2 and the other speeds keep working) and the battle thread catches up on all of it
+/// every 30 ms. Some main-thread step still comes once per frame (below 30 fps battles take
+/// longer), so the dark rate is 30 (see <see cref="DefaultDarkFrameRate"/>). Waking restores the frame rate, VSync
+/// and exactly the cameras this switched off.
 /// </summary>
 public sealed class SprkBattleSleepController : MonoBehaviour
 {
 	private const float DarkDelaySeconds = 0.2f;
+
+	// Measured on PC (stage 1-20, AUTO x2, 3-6 runs each): 30 fps keeps the battle as long as
+	// at 60 (25.2 s vs 25.3 s); 20 fps makes it 5.5% longer and 15 fps 7.6% (some per-frame step
+	// on the main thread), for little more GPU saved (3D engine 64% awake, 32% at 30 fps, 27% at 15).
+	public const int DefaultDarkFrameRate = 30;
+
+	private static int darkFrameRate = DefaultDarkFrameRate;
+
+	/// <summary>Frame rate while the screen is dark: enough for the wake taps. Automation may set it (5-60).</summary>
+	public static int DarkFrameRate
+	{
+		get
+		{
+			return darkFrameRate;
+		}
+		set
+		{
+			darkFrameRate = Mathf.Clamp(value, 5, 60);
+		}
+	}
 
 	public static SprkBattleSleepController Instance { get; private set; }
 
@@ -426,6 +454,18 @@ public sealed class SprkBattleSleepController : MonoBehaviour
 	private SprkBattleSleepButton button;
 
 	private string lastWake = "";
+
+	private bool frameSaved;
+
+	private int savedFrameRate;
+
+	private int savedVSync;
+
+	private readonly List<Camera> switchedOff = new List<Camera>();
+
+	private Camera[] cameraBuffer = new Camera[16];
+
+	private readonly HashSet<int> touchesBegan = new HashSet<int>();
 
 	public bool IsSleeping => sleeping;
 
@@ -464,6 +504,12 @@ public sealed class SprkBattleSleepController : MonoBehaviour
 		taps = 0;
 		lastTap = -100f;
 		lastTapFrame = Time.frameCount;
+		// The finger that pressed the button lifts later: its end is not a wake tap.
+		touchesBegan.Clear();
+		for (int i = 0; i < Input.touchCount; i++)
+		{
+			touchesBegan.Add(Input.GetTouch(i).fingerId);
+		}
 		savedEventBlock = UICamera.DisableEventHandler;
 		UICamera.DisableEventHandler = true;
 		if (button != null)
@@ -496,6 +542,87 @@ public sealed class SprkBattleSleepController : MonoBehaviour
 		}
 		KeepScreenOn(InBattle());
 		SetBrightness(0f);
+		LowerFrameRate();
+		SwitchOffCameras();
+	}
+
+	/// <summary>Drops to <see cref="DarkFrameRate"/>; a rate the game sets meanwhile becomes the one to restore.</summary>
+	private void LowerFrameRate()
+	{
+		if (!frameSaved)
+		{
+			savedFrameRate = Application.targetFrameRate;
+			savedVSync = QualitySettings.vSyncCount;
+			frameSaved = true;
+		}
+		else
+		{
+			if (Application.targetFrameRate != DarkFrameRate)
+			{
+				savedFrameRate = Application.targetFrameRate;
+			}
+			if (QualitySettings.vSyncCount != 0)
+			{
+				savedVSync = QualitySettings.vSyncCount;
+			}
+		}
+		if (QualitySettings.vSyncCount != 0)
+		{
+			QualitySettings.vSyncCount = 0;
+		}
+		if (Application.targetFrameRate != DarkFrameRate)
+		{
+			Application.targetFrameRate = DarkFrameRate;
+		}
+	}
+
+	private void RestoreFrameRate()
+	{
+		if (!frameSaved)
+		{
+			return;
+		}
+		frameSaved = false;
+		QualitySettings.vSyncCount = savedVSync;
+		Application.targetFrameRate = savedFrameRate;
+	}
+
+	/// <summary>Every enabled camera but the overlay, including ones a new scene brings while dark.</summary>
+	private void SwitchOffCameras()
+	{
+		int count = Camera.allCamerasCount;
+		if (cameraBuffer.Length < count)
+		{
+			cameraBuffer = new Camera[count + 8];
+		}
+		count = Camera.GetAllCameras(cameraBuffer);
+		for (int i = 0; i < count; i++)
+		{
+			Camera camera = cameraBuffer[i];
+			cameraBuffer[i] = null;
+			if (camera == null || camera == overlay || !camera.enabled)
+			{
+				continue;
+			}
+			camera.enabled = false;
+			if (!switchedOff.Contains(camera))
+			{
+				switchedOff.Add(camera);
+			}
+		}
+	}
+
+	private void RestoreCameras()
+	{
+		for (int i = 0; i < switchedOff.Count; i++)
+		{
+			// Cameras of a scene that unloaded meanwhile are gone.
+			if (switchedOff[i] != null)
+			{
+				switchedOff[i].enabled = true;
+			}
+		}
+		switchedOff.Clear();
 	}
 
 	public void Wake(string reason)
@@ -508,6 +635,10 @@ public sealed class SprkBattleSleepController : MonoBehaviour
 		dark = false;
 		taps = 0;
 		lastWake = reason;
+		// Cameras first: the overlay goes only once the scene draws again.
+		RestoreCameras();
+		RestoreFrameRate();
+		touchesBegan.Clear();
 		if (overlay != null)
 		{
 			overlay.enabled = false;
@@ -572,6 +703,9 @@ public sealed class SprkBattleSleepController : MonoBehaviour
 	{
 		if (sleeping && dark)
 		{
+			// A scene change (battle end, next repeat battle) brings new cameras and frame settings.
+			SwitchOffCameras();
+			LowerFrameRate();
 			RaiseOverlay();
 		}
 	}
@@ -617,16 +751,30 @@ public sealed class SprkBattleSleepController : MonoBehaviour
 		}
 	}
 
-	private static bool TappedThisFrame()
+	/// <summary>
+	/// A new touch this frame. At the dark frame rate a quick tap can begin and end
+	/// between two frames, so a touch that ends without a seen Began counts too.
+	/// </summary>
+	private bool TappedThisFrame()
 	{
+		bool tapped = false;
 		for (int i = 0; i < Input.touchCount; i++)
 		{
-			if (Input.GetTouch(i).phase == TouchPhase.Began)
+			Touch touch = Input.GetTouch(i);
+			if (touch.phase == TouchPhase.Began)
 			{
-				return true;
+				touchesBegan.Add(touch.fingerId);
+				tapped = true;
+			}
+			else if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
+			{
+				if (!touchesBegan.Remove(touch.fingerId))
+				{
+					tapped = true;
+				}
 			}
 		}
-		return Input.touchCount == 0 && Input.GetMouseButtonDown(0);
+		return tapped || (Input.touchCount == 0 && Input.GetMouseButtonDown(0));
 	}
 
 	private static bool InBattle()
@@ -738,6 +886,9 @@ public sealed class SprkBattleSleepController : MonoBehaviour
 			+ " keep-screen-on=" + keepingScreenOn + " sleepTimeout=" + Screen.sleepTimeout
 			+ " overlay=" + (overlay != null && overlay.enabled ? overlay.depth.ToString("0") : "off")
 			+ " brightness-saved=" + (brightnessSaved ? savedBrightness.ToString("0.##") : "-")
+			+ " fps=" + Application.targetFrameRate + " vsync=" + QualitySettings.vSyncCount
+			+ " fps-saved=" + (frameSaved ? savedFrameRate + "/" + savedVSync : "-")
+			+ " cameras-off=" + switchedOff.Count + " cameras-on=" + Camera.allCamerasCount
 			+ " last-wake=" + lastWake;
 	}
 }

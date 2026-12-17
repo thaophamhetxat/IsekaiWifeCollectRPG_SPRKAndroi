@@ -241,3 +241,21 @@ không ghi ở đây; xem `git log`.
   Đổi đúng ở danh sách, đội hình, Thông tin anh hùng, phòng thay đồ, trận. VFX vệt kiếm để prompt sau.
 - `build_tables` + `--check` 0, test_build_tables 6/6, cargo Siegfried 8/8, costume 20/20, shop 28/28. APK
   `sprk-siegfried-starcos-20261217-1101.apk` (md5 f7d1fded…). Nghiệm thu trên điện thoại **đạt**.
+
+## 2026-12-17 — Prompt hao pin Nhịp 2 (C: nút ngủ hạ FPS + tắt camera; E: giảm log)
+
+- Việc 0 (chỉ đọc): 20%/10 phút mà máy không nóng ≈ 22 W, không khớp tiêu thụ thật → nghi pin/gauge sụt áp là
+  chính; game góp tải vì FPS `Auto` = tần số quét tối đa (120 Hz) và màn không tự tắt (B, D chưa duyệt). Không có
+  log/polling mới ghi liên tục trong các commit 12-12 → 12-17.
+- C: `SprkBattleSleep` khi màn đen tắt mọi camera (3D + NGUI) trừ camera đen, kể cả camera cảnh mới khi hết trận/trận
+  lặp; hạ `targetFrameRate` (VSync 0); khi thức trả đúng FPS, VSync và đúng các camera đã tắt. Đếm cả chạm kết thúc
+  mà không thấy pha Began (FPS thấp), bỏ qua ngón vừa bấm nút ngủ. FPS khi tối màn **30** (không phải 15): đo PC
+  ải 1-20 AUTO x2, không ngủ 25,3 s, 30 fps 25,2 s, 20 fps 26,7 s (+5,5%), 15 fps 27,2 s (+7,6%); thời gian game
+  luôn đúng 1×/2×; GPU 3D ~64% → ~32% (30 fps) / ~27% (15 fps). x1: 44,4 s cả hai. 5 cú bấm thật đánh thức đạt.
+  Automation `battle-sleep-probe` (text `wake`, `dark-fps=N`).
+- E: vòng đo FPS bootstrap chỉ chạy khi `debug:probes`; server nhúng (`start_server`) log mặc định `warn`
+  (bản PC giữ `info,tower_http=debug`), test `log_filter_tests` 2/2; cargo lib 1011/1012 (websocket lỗi 1 lần khi
+  máy bận build Unity, chạy lại riêng đạt).
+- `libkr_server.so` build lại (bản trong APK trước là 12-16 05:35) nên APK mang thêm dòng `hero_inn.rs` Siegfried
+  103 của 3B1. APK `sprk-battery-20261217-1351.apk` (md5 4f501b63…), cùng chứng chỉ. Chưa đo pin trên máy (không
+  cắm adb). Commit theo yêu cầu anh, nghiệm thu điện thoại chưa báo.
