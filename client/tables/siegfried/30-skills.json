@@ -305,6 +305,7 @@
       ],
       "CancelOnWaveEnd": true,
       "TickTimeValue": [
+        "10[3]",
         "1215[1]",
         "1485[1]",
         "1755[1]",
@@ -315,7 +316,7 @@
         "3105[1]",
         "3375[1]",
         "3645[1]",
-        "4410[2]"
+        "4410[2:4]"
       ],
       "AttrType": "Physical",
       "TargetType": "Enemy",
@@ -349,7 +350,27 @@
         5,
         680
       ],
-      "OperationState2": ""
+      "OperationState2": "",
+      "OperationType3": "SetState",
+      "OperationTargetType3": "Myself",
+      "OperationValue3": [
+        "10330_3"
+      ],
+      "OperationDurationMs3": 5040,
+      "OperationState3": "",
+      "OperationFlags3": [
+        "Disabled",
+        "WhileSkillUse"
+      ],
+      "OperationType4": "Stun",
+      "OperationTargetType4": "Parent",
+      "OperationDurationMs4": 2000,
+      "OperationParent4": 2,
+      "OperationState4": "Stun",
+      "OperationFlags4": [
+        "HasParent",
+        "Disabled"
+      ]
     },
     {
       "Index": 10331,

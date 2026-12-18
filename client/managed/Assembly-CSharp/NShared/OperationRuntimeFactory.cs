@@ -273,6 +273,8 @@ public class OperationRuntimeFactory
 		RegisterCreator<UseSkillByDamageStackFixed>(OperationType.UseSkillByDamageStackFixed);
 		RegisterCreator<OverrideCalcMaxHpR>(OperationType.OverrideCalcMaxHpR);
 		RegisterCreator<SprkModDamageFromWife>(OperationType.SprkModDamageFromWife);
+		RegisterCreator<SprkHpCostByMaxHp>(OperationType.SprkHpCostByMaxHp);
+		RegisterCreator<SprkIgnoreShieldBaseAttack>(OperationType.SprkIgnoreShieldBaseAttack);
 	}
 
 	private void RegisterCreator<T>(OperationType operationType) where T : class, IOperationRuntime, new()

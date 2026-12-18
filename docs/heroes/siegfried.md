@@ -234,11 +234,22 @@ Numbers decided by Sư Huynh (not to be changed without him). Stars 0-5:
 | UT 101103 (S3) | Giáp ngực Ngọc lục bảo / Emerald Breastplate | rain +50/60/.../100%, final slash +100%, Mana +1 | `ModSkillPowerR` ops 1 and 2, `ModSkill SkillMp +1000` |
 | UT 104103 (S4) | Vương miện vỡ / Broken Crown | S4 operations 1-3 (Block, Penetration, level-scaled ATK) +10/14/.../30%, no P.DEF; not 10344/10345 | `ModSkillPowerR` ops 1-3 |
 
-Perks: T3 S1 Light Down +1 s and P.DEF reduction +10 points (added to UT S1: 40% with UT 5 stars);
-S1 Dark no forced crit (`SetSkill` on 10310 only), Crit DMG +150%; S2 Light +5 s for operations 1,
-3, 4 and 5 (ATK, sweep, ATK Spd, UW curse); S2 Dark enables op 6; S3 Light final slash +100%;
-S3 Dark +60% to rain and slash with one enemy left; S4 Light Penetration +100; S4 Dark Crit +250.
-T5 copies Priscilla's 60004450/51 (states `60010351`, `60010351_2`).
+Perks (Prompt Siegfried perk, 2026-12-18; each of the five below replaced the older effect):
+
+| Perk | Effect | How |
+| --- | --- | --- |
+| T3 S1 Light 60010310 | Down +1 s, P.DEF reduction +10 points (40% with UT S1 5 stars) | unchanged |
+| T3 S1 Dark 60010311 | While S2's buff lasts, S1 deals +50% and its hit area and effects are 1.5x; S1 keeps its forced crit | `RegisterPassiveSkill 60010312` (on S2 fire: `ModSkillPowerR`, `ModSkill` radius/width, marker state `10320_7`; 9900 ms from 100 ms, +5000 ms with S2 Light); effects scaled by `SprkSkillVfx` |
+| T3 S2 Light 60010320 | +5 s for S2 operations 1, 3, 4, 5 and for 60010312 | `ModSkill DurationMs` |
+| T3 S2 Dark 60010321 | S2 operation 6 (Crit DMG +50%) | unchanged |
+| T3 S3 Light 60010330 | Final slash +100% and stun 2 s (boss CC resistance applies) | `ModSkillPowerR` + S3 operation 4 (`Stun`) |
+| T3 S3 Dark 60010331 | Takes no damage while casting S3; CC still interrupts | S3 operation 3, state `10330_3`, `WhileSkillUse` |
+| T3 S4 Light 60010340 | Basic attacks ignore every shield (crits too) | `SprkIgnoreShieldBaseAttack`, `DamageFlag.IgnoreShield` in `HpShield` |
+| T3 S4 Dark 60010341 | Crit +250 | unchanged |
+| T5 Dark 60010351 | Each basic hit +1 stack (max 100): +0.5% damage per stack, each new stack costs 0.02% max HP (never below 1); icon shows the count | passive 60010352: `SprkHpCostByMaxHp`, `ModAttackByBoss` boss and non-boss (also hits enemy heroes in Arena), states `60010351`, `60010351_2` |
+
+T5 Light 60010350 is Priscilla's 60004450 copy. `SPRK_DAMAGE_LOG` also writes `NOTE` lines for state
+changes and T5 HP costs.
 
 - Obtaining: the 25 full unique-gear selectors (11 weapon: 2000, 2016, 700066, 700067, 700308,
   700314, 700316, 700333, 700334, 700335, 700338; 10 treasure: 2017, 700068, 700069, 700309,
@@ -258,8 +269,8 @@ T5 copies Priscilla's 60004450/51 (states `60010351`, `60010351_2`).
   keeps atlas fallbacks. No asset version.
 - Sword: `WeaponPrefix` empty. `Creature.NPC.SiegfriedUnique` exists but its mesh and textures
   are byte-identical to the NPC Star4 sword the untainted costume already shows.
-- `build_tables.py` scans the UW/UT/perk IDs too; exceptions are only `SetSkill` in 60010311 on
-  103xx skills and the permanent ally buffs of 60010351 (tests in `test_build_tables.py`).
+- `build_tables.py` scans the UW/UT/perk IDs up to 60010359 too; there are no perk exceptions
+  (tests in `test_build_tables.py`).
 
 ## S2 sweep (Prompt 3B2)
 

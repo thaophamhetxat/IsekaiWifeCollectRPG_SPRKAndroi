@@ -1077,11 +1077,15 @@ public class StatController : SnapshotObject
 		if (attacker != null)
 		{
 			DamageFlag copiedDamageFlag = damageFlag;
+			if (operationInfo != null && operationInfo.IsBaseAttack)
+			{
+				copiedDamageFlag |= DamageFlag.SprkBaseAttack;
+			}
 			ForEachDamageModifier(attacker.StatController._damageFlagModifierListHolder.Get(), delegate(IDamageFlagModifier modifier)
 			{
 				modifier.Modify(Owner, ref copiedDamageFlag);
 			});
-			damageFlag = copiedDamageFlag;
+			damageFlag = copiedDamageFlag & ~DamageFlag.SprkBaseAttack;
 		}
 		ModifyDamage(attacker, DamagePipelinePosition.Beginning, ref amount, ref damageFlag);
 		int num = skillData?.Index ?? 0;
@@ -1383,11 +1387,15 @@ public class StatController : SnapshotObject
 		if (attacker != null)
 		{
 			DamageFlag copiedDamageFlag = damageFlag;
+			if (operationInfo != null && operationInfo.IsBaseAttack)
+			{
+				copiedDamageFlag |= DamageFlag.SprkBaseAttack;
+			}
 			ForEachDamageModifier(attacker.StatController._damageFlagModifierListHolder.Get(), delegate(IDamageFlagModifier modifier)
 			{
 				modifier.Modify(Owner, ref copiedDamageFlag);
 			});
-			damageFlag = copiedDamageFlag;
+			damageFlag = copiedDamageFlag & ~DamageFlag.SprkBaseAttack;
 		}
 		ModifyDamage(attacker, DamagePipelinePosition.Beginning, ref finalDamage, ref damageFlag);
 		ModifyDamage(attacker, DamagePipelinePosition.AfterDodge, ref finalDamage, ref damageFlag);

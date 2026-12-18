@@ -433,5 +433,9 @@ public enum OperationType
 	[OperationType(IsPercent = true)]
 	OverrideCalcMaxHpR,
 	/// <summary>SPRK Prompt 7 (appended last: no table uses it, existing values unchanged).</summary>
-	SprkModDamageFromWife
+	SprkModDamageFromWife,
+	/// <summary>SPRK Siegfried perks (appended last): HP cost as 1/10000 of max HP, never below 1 HP.</summary>
+	SprkHpCostByMaxHp,
+	/// <summary>SPRK Siegfried perk S4 Light (appended last): the owner's basic attacks ignore every shield.</summary>
+	SprkIgnoreShieldBaseAttack
 }

@@ -99,7 +99,7 @@
     {
       "StateType": "60010351",
       "Group": "",
-      "MaxStack": 1,
+      "MaxStack": 100,
       "OverflowRule": "Replace",
       "CanMove": true,
       "CanPhysicalSkill": true,
@@ -116,13 +116,14 @@
       "CanUpdateCooltime": true,
       "CanPassiveSkill": true,
       "CcMotionType": "None",
-      "IconPath": "None",
-      "StateFlag": "CanMove, CanPhysicalSkill, CanMagicalSkill, CanBaseAttack, CanBeTargetedByAlly, CanBeTargetedByEnemy, CanBePhysicalCc, CanBeMagicalCc, CanBePhysicalDamaged, CanBeMagicalDamaged, CanHitPhysicalAttack, CanHitMagicalAttack, CanPassiveSkill, CanUpdateCooltime"
+      "IconPath": "Icon/Skill/60010351",
+      "StateFlag": "CanMove, CanPhysicalSkill, CanMagicalSkill, CanBaseAttack, CanBeTargetedByAlly, CanBeTargetedByEnemy, CanBePhysicalCc, CanBeMagicalCc, CanBePhysicalDamaged, CanBeMagicalDamaged, CanHitPhysicalAttack, CanHitMagicalAttack, IsPositive, CanPassiveSkill, CanUpdateCooltime",
+      "IsPositive": true
     },
     {
       "StateType": "60010351_2",
       "Group": "",
-      "MaxStack": 1,
+      "MaxStack": 100,
       "OverflowRule": "Replace",
       "CanMove": true,
       "CanPhysicalSkill": true,
@@ -140,7 +141,8 @@
       "CanPassiveSkill": true,
       "CcMotionType": "None",
       "IconPath": "None",
-      "StateFlag": "CanMove, CanPhysicalSkill, CanMagicalSkill, CanBaseAttack, CanBeTargetedByAlly, CanBeTargetedByEnemy, CanBePhysicalCc, CanBeMagicalCc, CanBePhysicalDamaged, CanBeMagicalDamaged, CanHitPhysicalAttack, CanHitMagicalAttack, CanPassiveSkill, CanUpdateCooltime"
+      "StateFlag": "CanMove, CanPhysicalSkill, CanMagicalSkill, CanBaseAttack, CanBeTargetedByAlly, CanBeTargetedByEnemy, CanBePhysicalCc, CanBeMagicalCc, CanBePhysicalDamaged, CanBeMagicalDamaged, CanHitPhysicalAttack, CanHitMagicalAttack, IsPositive, CanPassiveSkill, CanUpdateCooltime",
+      "IsPositive": true
     },
     {
       "StateType": "SoulWeapon103",
@@ -233,6 +235,52 @@
       "CcMotionType": "None",
       "IconPath": "None",
       "StateFlag": "CanMove, CanPhysicalSkill, CanMagicalSkill, CanBaseAttack, CanBeTargetedByAlly, CanBeTargetedByEnemy, CanBePhysicalCc, CanBeMagicalCc, CanBePhysicalDamaged, CanBeMagicalDamaged, CanHitPhysicalAttack, CanHitMagicalAttack, CanPassiveSkill, CanUpdateCooltime"
+    },
+    {
+      "StateType": "10330_3",
+      "Group": "",
+      "MaxStack": 1,
+      "OverflowRule": "Replace",
+      "CanMove": true,
+      "CanPhysicalSkill": true,
+      "CanMagicalSkill": true,
+      "CanBaseAttack": true,
+      "CanBeTargetedByAlly": true,
+      "CanBeTargetedByEnemy": true,
+      "CanBePhysicalCc": true,
+      "CanBeMagicalCc": true,
+      "CanHitPhysicalAttack": true,
+      "CanHitMagicalAttack": true,
+      "IsPositive": true,
+      "CanUpdateCooltime": true,
+      "CanPassiveSkill": true,
+      "CcMotionType": "None",
+      "IconPath": "None",
+      "StateFlag": "CanMove, CanPhysicalSkill, CanMagicalSkill, CanBaseAttack, CanBeTargetedByAlly, CanBeTargetedByEnemy, CanBePhysicalCc, CanBeMagicalCc, CanHitPhysicalAttack, CanHitMagicalAttack, IsPositive, CanPassiveSkill, CanUpdateCooltime"
+    },
+    {
+      "StateType": "10320_7",
+      "Group": "",
+      "MaxStack": 1,
+      "OverflowRule": "Replace",
+      "CanMove": true,
+      "CanPhysicalSkill": true,
+      "CanMagicalSkill": true,
+      "CanBaseAttack": true,
+      "CanBeTargetedByAlly": true,
+      "CanBeTargetedByEnemy": true,
+      "CanBePhysicalCc": true,
+      "CanBeMagicalCc": true,
+      "CanBePhysicalDamaged": true,
+      "CanBeMagicalDamaged": true,
+      "CanHitPhysicalAttack": true,
+      "CanHitMagicalAttack": true,
+      "IsPositive": true,
+      "CanUpdateCooltime": true,
+      "CanPassiveSkill": true,
+      "CcMotionType": "None",
+      "IconPath": "None",
+      "StateFlag": "CanMove, CanPhysicalSkill, CanMagicalSkill, CanBaseAttack, CanBeTargetedByAlly, CanBeTargetedByEnemy, CanBePhysicalCc, CanBeMagicalCc, CanBePhysicalDamaged, CanBeMagicalDamaged, CanHitPhysicalAttack, CanHitMagicalAttack, IsPositive, CanPassiveSkill, CanUpdateCooltime"
     }
   ]
 }

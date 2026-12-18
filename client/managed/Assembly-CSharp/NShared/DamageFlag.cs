@@ -27,5 +27,9 @@ public enum DamageFlag
 	IgnoreModAttackByRace = 0x40000,
 	IgnoreModAttackByBoss = 0x80000,
 	IgnoreAttackersTrigger = 0x100000,
-	DerivedDamage = 0x200000
+	DerivedDamage = 0x200000,
+	/// <summary>SPRK: set by GiveDamage while the hit comes from a basic attack; only read by flag modifiers, never kept.</summary>
+	SprkBaseAttack = 0x400000,
+	/// <summary>SPRK: shields do not absorb this hit (Siegfried perk S4 Light).</summary>
+	IgnoreShield = 0x800000
 }

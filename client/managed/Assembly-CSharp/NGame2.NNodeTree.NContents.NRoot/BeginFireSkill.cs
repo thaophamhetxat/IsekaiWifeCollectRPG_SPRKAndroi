@@ -41,6 +41,8 @@ public class BeginFireSkill : RootBase, IKey, IKeyFinalize, IExecute, RuntimeIns
 
 		private ValueGenericMember<float> _soloTime;
 
+		private ValueGenericMember<long> _sprkSkillIndex;
+
 		private StringKeyDictionary<IVariableValueBase> _dictionary = new StringKeyDictionary<IVariableValueBase>();
 
 		void ISmallPoolingItem.OnCreateNew()
@@ -73,12 +75,14 @@ public class BeginFireSkill : RootBase, IKey, IKeyFinalize, IExecute, RuntimeIns
 				_durationTime = ValueGenericMember<float>.Create(0f);
 				_actingTime = ValueGenericMember<float>.Create(0f);
 				_soloTime = ValueGenericMember<float>.Create(0f);
+				_sprkSkillIndex = ValueGenericMember<long>.Create(0L);
 				_dictionary.Add(VariableKeyword.Myself, _myself);
 				_dictionary.Add(VariableKeyword.Target, _target);
 				_dictionary.Add(VariableKeyword.Direction, new ValueGenericFunc<Vector3>(GetDirectionValue));
 				_dictionary.Add(VariableKeyword.DurationTime, _durationTime);
 				_dictionary.Add(VariableKeyword.ActingTime, _actingTime);
 				_dictionary.Add(Keyword_SoloTime, _soloTime);
+				_dictionary.Add(SprkSkillVfx.SkillIndexKey, _sprkSkillIndex);
 				_dictionary.Add(VariableKeyword.Frame, new ValueGenericFunc<float>(GetFrameValue));
 			}
 		}
@@ -102,6 +106,7 @@ public class BeginFireSkill : RootBase, IKey, IKeyFinalize, IExecute, RuntimeIns
 			_durationTime.Value = (float)_packet.DurationTimeMs * 0.001f;
 			_actingTime.Value = (float)_skillData.ActingTimeMs * 0.001f;
 			_soloTime.Value = (float)_skillData.GetSoloTimeMs(_packet.IsIgnoreSoloTime) * 0.001f;
+			_sprkSkillIndex.Value = _skillData.Index;
 		}
 
 		IVariable IVariable.CaptureSelf()

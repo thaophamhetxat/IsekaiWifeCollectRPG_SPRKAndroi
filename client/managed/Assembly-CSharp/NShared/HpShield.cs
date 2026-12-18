@@ -90,6 +90,10 @@ public class HpShield : SnapshotObject, IDamageModifier, IBaseDamageModifier, IS
 		{
 			return false;
 		}
+		if ((damageFlag & DamageFlag.IgnoreShield) != DamageFlag.None)
+		{
+			return false;
+		}
 		if (ShieldCount > 0)
 		{
 			ShieldCount--;

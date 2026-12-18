@@ -60,8 +60,10 @@ public class BuffIconComponent : LinkFactoryComponent, NVespa.NPrefab2.InitOnCre
 			string iconPath = data.IconPath;
 			HeroInfo heroInfo = GetHeroInfo(operationRuntime);
 			UIHelper.SetBundleTexture(assetPath: (!String_Extension_Method.IsNullOrEmpty(iconPath)) ? UIHelper.GetBuffIconPath(iconPath, heroInfo) : UIHelper.GetSkillIconPath(operationRuntime.FiredSkillData.Index, heroInfo), bundleTex: IconBundleTex);
-			UIHelper.EnableGameObject(CountLabel, StackCount > 1);
-			if (StackCount > 1)
+			// SPRK Siegfried perk T5 Dark: its stack count shows from 1 (number only).
+			bool showCount = StackCount > 1 || StateType == "60010351";
+			UIHelper.EnableGameObject(CountLabel, showCount);
+			if (showCount)
 			{
 				UIHelper.SetLabelText(CountLabel, StackCount);
 			}

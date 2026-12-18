@@ -785,6 +785,8 @@ public class Creature : MonoBehaviour, HUD.IValue, BattleChattingEmoticonOn3D.IV
 		{
 			return false;
 		}
+		SprkSkillVfx.OnState(message.Callback.CreatureUid, message.Callback.ChangedStateType, message.Callback.StateAdded);
+		SprkDamageLog.Note("STATE\t" + message.Callback.CreatureUid + "\t" + message.Callback.ChangedStateType + "\t" + (message.Callback.StateAdded ? "+" : "-") + "\t" + message.Callback.StackCount);
 		StateData data = GameRoot.Instance.StateDataContainer.GetData(message.Callback.ChangedStateType);
 		if (data != null && data.CcMotionType == CcMotionType.Knockback && message.Callback.StateAdded)
 		{

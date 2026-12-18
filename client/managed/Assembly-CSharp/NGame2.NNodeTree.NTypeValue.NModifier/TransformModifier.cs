@@ -176,7 +176,7 @@ public class TransformModifier : IBuilder, ILoadJson, IJsonInterface, IMakeJson
 
 	private void UpdateTransformScale(Transform transform, IVariable variable)
 	{
-		Vector3 value = _scale.GetValue(variable, Vector3.one);
+		Vector3 value = SprkSkillVfx.Scale(_scale.GetValue(variable, Vector3.one), variable);
 		if (!_isFlip.GetValue(variable))
 		{
 			transform.localScale = value;

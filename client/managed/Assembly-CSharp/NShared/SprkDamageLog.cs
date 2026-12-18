@@ -40,6 +40,26 @@ public static class SprkDamageLog
 		}
 	}
 
+	// Balance measurement only: one free-text line (wall-clock time, "NOTE", text), same gate as Write.
+	public static void Note(string text)
+	{
+		string path = Path;
+		if (path == null)
+		{
+			return;
+		}
+		try
+		{
+			lock (Lock)
+			{
+				File.AppendAllText(path, string.Join("\t", DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture), "NOTE", text) + Environment.NewLine);
+			}
+		}
+		catch (Exception)
+		{
+		}
+	}
+
 	public static void Write(BattleCreature attacker, BattleCreature target, SkillData skillData, SkillData firedSkillData, int operationNo, long damage, DamageFlag damageFlag)
 	{
 		string path = Path;

@@ -284,3 +284,15 @@ không ghi ở đây; xem `git log`.
 
 - Thêm state `10320_1` với icon S2 và gắn vào hiệu ứng buff 10 giây của kỹ năng, để icon hiển thị thời gian đếm ngược; cập nhật SkillTable, StateTable và metadata tương ứng.
 - Sư Huynh nghiệm thu icon buff S2 đếm ngược trên điện thoại: đạt. Checksum hai bảng khớp metadata; chưa chạy được `build_tables.py --check` do môi trường không tìm thấy `gh` để lấy baseline.
+
+## 2026-12-19 — Prompt Siegfried perk (5 perk hero 103)
+
+- Thay hẳn 5 perk: S1 Bóng tối (trong buff S2: S1 +50%, vùng đánh và hiệu ứng 1,5 lần), S3 Bóng tối (miễn sát
+  thương khi cast), T5 Bóng tối (mỗi hit thường +1 tầng tối đa 100, +0,5%/tầng, tốn 0,02% HP tối đa, không dưới
+  1 HP; icon chỉ hiện số tầng), S3 Ánh sáng (đòn cuối +100%, choáng 2 s), S4 Ánh sáng (đánh thường xuyên khiên).
+- Code chung: 2 operation mới thêm cuối enum, `DamageFlag` 2 cờ, `HpShield` bỏ qua hit có `IgnoreShield`.
+  `build_tables` + `--check` 0, test_build_tables 7/7, build client 0 lỗi. Không chạy cargo test (không sửa server).
+- Test PC (màn 1-20): T5 đủ 100 tầng và dừng trừ HP; S4 đánh thường xuyên khiên thử, S3 bị chặn; Priscilla bị
+  khiên chặn như cũ; S1 bật tắt khớp S2; S3 miễn nhiễm 5 s; S3 Ánh sáng địch dính Stun. Chưa đo: thời lượng
+  choáng 2 s, boss kháng choáng, so ảnh hiệu ứng S1 1,5 lần. T5 cộng cả lên hero địch trong Arena.
+- Commit theo yêu cầu anh trước khi nghiệm thu điện thoại; chưa build APK.

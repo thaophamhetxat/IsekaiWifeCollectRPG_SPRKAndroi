@@ -120,6 +120,8 @@ public static class TypeIterator
 		SnapshotFactory.Register<ModAttackByBoss>();
 		SnapshotFactory.Register<ModAttackByRace>();
 		SnapshotFactory.Register<SprkModDamageFromWife>();
+		SnapshotFactory.Register<SprkHpCostByMaxHp>();
+		SnapshotFactory.Register<SprkIgnoreShieldBaseAttack>();
 		SnapshotFactory.Register<ModAttackFlag>();
 		SnapshotFactory.Register<ModAttackPower>();
 		SnapshotFactory.Register<ModAttackSpeed>();

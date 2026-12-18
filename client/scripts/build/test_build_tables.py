@@ -32,25 +32,19 @@ class BossKitTests(unittest.TestCase):
         ]
         self.assertEqual(len(build_tables.boss_kit_problems(rows)), 3)
 
-    def test_set_skill_is_allowed_only_for_s1_dark_on_his_own_skills(self):
-        own = {"Index": 60010311, "TriggerType": "OnStart", "OperationType1": "SetSkill",
-               "OperationValue1": ["10310", "1", "Value", "None", "2"]}
-        self.assertEqual(build_tables.boss_kit_problems([own]), [])
-        outside = dict(own, OperationValue1=["4410", "1", "Value", "None", "2"])
-        other_perk = dict(own, Index=60010310)
-        uw = dict(own, Index=90001030)
-        for row in (outside, other_perk, uw):
-            self.assertEqual(len(build_tables.boss_kit_problems([row])), 1, row)
-
-    def test_permanent_ally_buff_is_allowed_only_for_t5_dark(self):
+    def test_set_skill_and_forever_ally_buffs_are_refused_for_every_perk(self):
+        set_skill = {"Index": 60010311, "TriggerType": "OnStart", "OperationType1": "SetSkill",
+                     "OperationValue1": ["10310", "1", "Value", "None", "2"]}
+        self.assertEqual(len(build_tables.boss_kit_problems([set_skill])), 1)
         t5 = {"Index": 60010351, "TriggerType": "OnStart", "TargetType": "Ally",
-              "OperationType1": "ModPower", "OperationTargetType1": "Target", "OperationDurationMs1": 9999999,
-              "OperationType2": "ModPhysicalDefence", "OperationTargetType2": "Target", "OperationDurationMs2": 999999}
-        self.assertEqual(build_tables.boss_kit_problems([t5]), [])
-        # Another perk, another operation or a non-OnStart trigger are still refused.
-        self.assertEqual(len(build_tables.boss_kit_problems([dict(t5, Index=60010350)])), 2)
-        self.assertEqual(len(build_tables.boss_kit_problems([dict(t5, OperationType2="ModDefence")])), 1)
-        self.assertEqual(len(build_tables.boss_kit_problems([dict(t5, TriggerType="OnTimer")])), 2)
+              "OperationType1": "ModPower", "OperationTargetType1": "Target", "OperationDurationMs1": 9999999}
+        self.assertEqual(len(build_tables.boss_kit_problems([t5])), 1)
+
+    def test_perk_passives_are_scanned_up_to_60010359(self):
+        row = {"Index": 60010352, "TriggerType": "OnBaseAttack", "OperationType1": "ModAttackByBoss",
+               "OperationDurationMs1": 99999999}
+        self.assertEqual(len(build_tables.boss_kit_problems([row])), 1)
+        self.assertEqual(build_tables.boss_kit_problems([dict(row, OperationDurationMs1=900000)]), [])
 
     def test_soul_weapon_is_scanned_and_only_its_native_charge_is_allowed(self):
         charge = {"Index": 93010310, "TriggerType": "OnTimer", "TriggerValue": ["1000", "1000"],

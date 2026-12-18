@@ -87,15 +87,15 @@ def baseline_input() -> Path:
 # perks (Prompt 3B2). See docs/heroes/siegfried.md.
 BOSS_HERO_KITS = {
     "Siegfried (103)": (range(10300, 10400), range(90001030, 90001036), range(91010310, 91010346),
-                        range(60010310, 60010352), range(93010300, 93010320)),
+                        range(60010310, 60010360), range(93010300, 93010320)),
 }
 BOSS_OPERATIONS = ("EscapeDeath", "OverrideStat", "DisableSkillSlotToTarget", "SetSkill", "IgnoreStateType")
 FOREVER_MS = 999999
-# Narrow exceptions, each a normal hero mechanic copied from Priscilla:
-# - perk S1 Dark (60010311) removes S1's forced crit with SetSkill, only on Siegfried's own skills;
-# - perk T5 Dark (60010351) buffs every ally's ATK and P.DEF for the whole battle.
-SET_SKILL_ALLOWED = {60010311: range(10300, 10400)}
-FOREVER_ON_OTHERS_ALLOWED = {60010351: ("ModPower", "ModPhysicalDefence")}
+# Narrow exceptions: none for perks any more. The old ones (S1 Dark's SetSkill on his own skills,
+# T5 Dark's permanent ally buffs copied from Priscilla) were replaced by the perk mechanics of
+# docs/heroes/siegfried.md, which use no boss operation (Prompt Siegfried perk).
+SET_SKILL_ALLOWED: dict = {}
+FOREVER_ON_OTHERS_ALLOWED: dict = {}
 # - the soul weapon charge condition (93010310) is every soul weapon's native counter: one stack
 #   of its CheckState per second (OnTimer 1000/1000) that keeps ticking under CC (IgnoreStateType
 #   CC on the condition only, not on the hero), with a permanent ModToughness of value 0 on self.

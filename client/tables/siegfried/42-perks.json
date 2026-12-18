@@ -37,24 +37,12 @@
       "TargetCount": 1,
       "TargetCountState": "",
       "IgnoreBlock": true,
-      "OperationType1": "SetSkill",
+      "OperationType1": "RegisterPassiveSkill",
       "OperationValue1": [
-        "10310",
-        "1",
-        "Value",
-        "None",
-        "2"
-      ],
-      "OperationState1": "",
-      "OperationType2": "ModSkill",
-      "OperationValue2": [
-        "10310",
-        "1",
-        "CriticalPower",
-        "1500",
+        "60010312",
         "0"
       ],
-      "OperationState2": ""
+      "OperationState1": ""
     },
     {
       "Index": 60010320,
@@ -96,7 +84,39 @@
         "DurationMs",
         "5000"
       ],
-      "OperationState4": ""
+      "OperationState4": "",
+      "OperationType5": "ModSkill",
+      "OperationValue5": [
+        "60010312",
+        "1",
+        "DurationMs",
+        "5000"
+      ],
+      "OperationState5": "",
+      "OperationType6": "ModSkill",
+      "OperationValue6": [
+        "60010312",
+        "2",
+        "DurationMs",
+        "5000"
+      ],
+      "OperationState6": "",
+      "OperationType7": "ModSkill",
+      "OperationValue7": [
+        "60010312",
+        "3",
+        "DurationMs",
+        "5000"
+      ],
+      "OperationState7": "",
+      "OperationType8": "ModSkill",
+      "OperationValue8": [
+        "60010312",
+        "4",
+        "DurationMs",
+        "5000"
+      ],
+      "OperationState8": ""
     },
     {
       "Index": 60010321,
@@ -129,7 +149,13 @@
         "2",
         "1000"
       ],
-      "OperationState1": ""
+      "OperationState1": "",
+      "OperationType2": "ModSkillEnabled",
+      "OperationValue2": [
+        "10330",
+        "4"
+      ],
+      "OperationState2": ""
     },
     {
       "Index": 60010331,
@@ -137,26 +163,15 @@
       "ReplaceDescKey": "",
       "TriggerType": "OnStart",
       "TriggerRatio": 1000,
-      "ActiveCondition": [
-        "$Me.EnemyCount<=1"
-      ],
       "TargetCount": 1,
       "TargetCountState": "",
       "IgnoreBlock": true,
-      "OperationType1": "ModSkillPowerR",
+      "OperationType1": "ModSkillEnabled",
       "OperationValue1": [
         "10330",
-        "1",
-        "600"
+        "3"
       ],
-      "OperationState1": "",
-      "OperationType2": "ModSkillPowerR",
-      "OperationValue2": [
-        "10330",
-        "2",
-        "600"
-      ],
-      "OperationState2": ""
+      "OperationState1": ""
     },
     {
       "Index": 60010340,
@@ -167,10 +182,7 @@
       "TargetCount": 1,
       "TargetCountState": "",
       "IgnoreBlock": true,
-      "OperationType1": "ModPiercePower",
-      "OperationValue1": [
-        "100"
-      ],
+      "OperationType1": "SprkIgnoreShieldBaseAttack",
       "OperationDurationMs1": 999999,
       "OperationState1": ""
     },
@@ -229,23 +241,147 @@
       "ReplaceDescKey": "",
       "TriggerType": "OnStart",
       "TriggerRatio": 1000,
-      "TargetType": "Ally",
       "TargetCountState": "",
       "IgnoreBlock": true,
-      "OperationType1": "ModPower",
-      "OperationTargetType1": "Target",
+      "OperationType1": "RegisterPassiveSkill",
       "OperationValue1": [
-        "$ByPhysicalAttack(30)"
+        "60010352",
+        "0"
       ],
-      "OperationDurationMs1": 9999999,
-      "OperationState1": "60010351",
-      "OperationType2": "ModPhysicalDefence",
-      "OperationTargetType2": "Target",
+      "OperationState1": ""
+    },
+    {
+      "Index": 60010312,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnFireSkill",
+      "TriggerValue": [
+        "10320"
+      ],
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "ModSkillPowerR",
+      "OperationValue1": [
+        "10310",
+        "1",
+        "500"
+      ],
+      "OperationDurationMs1": 9900,
+      "OperationDelayMs1": [
+        100,
+        0,
+        0
+      ],
+      "OperationConditionType1": "State",
+      "OperationConditionValue1": [
+        "10320_1"
+      ],
+      "OperationFlags1": [
+        "CheckConditionOnBegin"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModSkill",
       "OperationValue2": [
-        "$ByPhysicalDefense(30)"
+        "10310",
+        "1",
+        "RadiusMm",
+        "3000",
+        "0"
       ],
-      "OperationDurationMs2": 999999,
-      "OperationState2": "60010351_2"
+      "OperationDurationMs2": 9900,
+      "OperationDelayMs2": [
+        100,
+        0,
+        0
+      ],
+      "OperationConditionType2": "State",
+      "OperationConditionValue2": [
+        "10320_1"
+      ],
+      "OperationFlags2": [
+        "CheckConditionOnBegin"
+      ],
+      "OperationState2": "",
+      "OperationType3": "ModSkill",
+      "OperationValue3": [
+        "10310",
+        "1",
+        "Width",
+        "1000",
+        "0"
+      ],
+      "OperationDurationMs3": 9900,
+      "OperationDelayMs3": [
+        100,
+        0,
+        0
+      ],
+      "OperationConditionType3": "State",
+      "OperationConditionValue3": [
+        "10320_1"
+      ],
+      "OperationFlags3": [
+        "CheckConditionOnBegin"
+      ],
+      "OperationState3": "",
+      "OperationType4": "ModWeakness",
+      "OperationValue4": [
+        "0"
+      ],
+      "OperationDurationMs4": 9900,
+      "OperationDelayMs4": [
+        100,
+        0,
+        0
+      ],
+      "OperationConditionType4": "State",
+      "OperationConditionValue4": [
+        "10320_1"
+      ],
+      "OperationState4": "10320_7",
+      "OperationFlags4": [
+        "CheckConditionOnBegin"
+      ]
+    },
+    {
+      "Index": 60010352,
+      "ReplaceNameKey": "",
+      "ReplaceDescKey": "",
+      "TriggerType": "OnBaseAttack",
+      "TriggerRatio": 1000,
+      "TargetCount": 1,
+      "TargetCountState": "",
+      "IgnoreBlock": true,
+      "OperationType1": "SprkHpCostByMaxHp",
+      "OperationValue1": [
+        "2"
+      ],
+      "OperationConditionType1": "StateCount",
+      "OperationConditionValue1": [
+        "60010351",
+        "100",
+        "Less",
+        "true"
+      ],
+      "OperationState1": "",
+      "OperationType2": "ModAttackByBoss",
+      "OperationValue2": [
+        "true",
+        "5",
+        "0"
+      ],
+      "OperationDurationMs2": 900000,
+      "OperationState2": "60010351",
+      "OperationType3": "ModAttackByBoss",
+      "OperationValue3": [
+        "false",
+        "5",
+        "0"
+      ],
+      "OperationDurationMs3": 900000,
+      "OperationState3": "60010351_2"
     }
   ]
 }
