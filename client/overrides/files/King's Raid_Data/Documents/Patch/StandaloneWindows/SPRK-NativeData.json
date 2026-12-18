@@ -183,7 +183,7 @@
       "originalSha256": "f9befbe469e7c167c8f30e75aeb7d8d6fcc0b49b21e4a72239cf164718f0e1b6"
     },
     "TableJit/SkillTable.jit": {
-      "sha256": "8fb5391b4dac69281c95fcd70436c033e728fd38349a5933d7702b0392eafc8f",
+      "sha256": "dc9c16ba82f5bc62a81e2a1e38ab278107070217f6bd425ad3ba802d74e03acb",
       "originalSha256": "2743fc236f2aadf1f7df49a00868a7cf1209577fbc4dd44ded73e4c027e74c8e"
     },
     "TableJit/SoulWeaponNodeTreeTable.jit": {
@@ -203,7 +203,7 @@
       "sha256": "e85ab891745e5078cd9651754e1d8d39ca8decfbfc56a37dd26cebc81f301679"
     },
     "TableJit/StateTable.jit": {
-      "sha256": "33324157d4da28fa6ce815a3b3f18fe9e7d7909f07877185dccbea784900f2a2",
+      "sha256": "104432761c87c7c5344a371d561e0d243f493e70a15a0258ce18ec590bed65a0",
       "originalSha256": "84b9439d6f4983b9104bb19574953fe67d472f58553eacb21a2e6f9ed3fa91ed"
     },
     "TableJit/WeaponCostumeTable.jit": {

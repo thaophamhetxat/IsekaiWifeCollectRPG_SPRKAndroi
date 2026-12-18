@@ -279,3 +279,8 @@ không ghi ở đây; xem `git log`.
   Grade 2 thêm Crit DMG. Lỗi đã biết: icon kỹ năng màn Quản lý là đĩa xám. VFX vệt kiếm để prompt sau.
 - APK `sprk-siegfried-sw-20261217-1913.apk` (md5 9511ca31…), cùng chứng chỉ. Commit theo yêu cầu anh, nghiệm thu
   điện thoại chưa báo.
+
+## 2026-12-18 — Prompt Siegfried icon buff S2
+
+- Thêm state `10320_1` với icon S2 và gắn vào hiệu ứng buff 10 giây của kỹ năng, để icon hiển thị thời gian đếm ngược; cập nhật SkillTable, StateTable và metadata tương ứng.
+- Sư Huynh nghiệm thu icon buff S2 đếm ngược trên điện thoại: đạt. Checksum hai bảng khớp metadata; chưa chạy được `build_tables.py --check` do môi trường không tìm thấy `gh` để lấy baseline.

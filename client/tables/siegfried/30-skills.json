@@ -200,7 +200,7 @@
         "300"
       ],
       "OperationDurationMs1": 10000,
-      "OperationState1": "Positive",
+      "OperationState1": "10320_1",
       "OperationType2": "Cleanse",
       "OperationState2": "",
       "OperationType3": "EnablePassiveSkill",
