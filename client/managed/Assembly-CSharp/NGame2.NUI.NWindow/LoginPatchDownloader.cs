@@ -735,6 +735,11 @@ public class LoginPatchDownloader : BaseWindow, DownloadWarningPopup.Listener
 		{
 			return;
 		}
+		// SPRK (Landing Loading): the bar shows startup progress before any download exists.
+		if (SprkBootProgress.OwnsBar)
+		{
+			return;
+		}
 		if (DefinePlatform.IsEditor && Define.LocalAssetLoading.Value)
 		{
 			UIHelper.SetSpriteFillAmount(Sprite_LoadingBar, 1f);

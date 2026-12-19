@@ -756,6 +756,19 @@ public sealed class SprkAutomation : MonoBehaviour
 				Write(reply);
 				return;
 			}
+			if (command.action == "landing-probe")
+			{
+				string landingProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");
+				if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Login" || string.IsNullOrEmpty(landingProfile) || !landingProfile.StartsWith("landing-"))
+				{
+					throw new InvalidOperationException("Landing fixture requires isolated Login and landing profile");
+				}
+				string landingResult = (string)Assembly.Load("SprkAccounts").GetType("SprkLandingProbe").GetMethod("Run").Invoke(null, new object[1] { command.text });
+				reply = Snapshot(command.id);
+				reply.materials.Add(landingResult);
+				Write(reply);
+				return;
+			}
 			if (command.action == "assistant-probe")
 			{
 				string assistantProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");

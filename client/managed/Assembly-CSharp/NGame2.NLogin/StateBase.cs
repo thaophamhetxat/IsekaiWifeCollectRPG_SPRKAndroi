@@ -91,6 +91,12 @@ public abstract class StateBase
 
 	public static void SetBgMessage(string message, bool animate)
 	{
+		// SPRK (Landing Loading): while the startup progress owns the landing's status line, the login
+		// flow's English step names stay out of it.
+		if (SprkBootProgress.Active)
+		{
+			return;
+		}
 		lock (MessageLogList)
 		{
 			if (_currentMessage != null)

@@ -58,6 +58,7 @@ public class StateBase_PatchDownload : StateBase
 
 	public override IEnumerator coRun()
 	{
+		SprkBootProgress.ReleaseBar();
 		BackgroundDownloader.IsBackgroundDownload.Value = false;
 		BackgroundDownloader.DownloadFileWriteSleepTime.Value = SingletonUpdater<LoginManager>.instance.VersionInfo.DownloadFileWriteSleepTimeMS;
 		LoginPatchDownloader patchDownloadWindow = SceneAutoBehaviour<LoginManagement>.instance.GetInstance<LoginPatchDownloader>();

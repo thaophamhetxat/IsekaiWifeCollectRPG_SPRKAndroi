@@ -486,6 +486,7 @@ public sealed class SprkAccounts : MonoBehaviour
 	public static void CleanLoginBackground(LoginBackground view)
 	{
 		SprkLoginPresentation.Configure(view);
+		SprkBootProgress.Begin(view);
 		HidePatchVersion(view);
 		UILabel[] componentsInChildren = view.GetComponentsInChildren<UILabel>(includeInactive: true);
 		foreach (UILabel uILabel in componentsInChildren)

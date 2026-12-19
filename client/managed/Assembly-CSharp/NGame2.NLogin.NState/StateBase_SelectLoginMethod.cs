@@ -26,6 +26,7 @@ public class StateBase_SelectLoginMethod : StateBase, LoginSelect.Listener, Serv
 	public override void OnBegin()
 	{
 		base.OnBegin();
+		SprkBootProgress.Complete();
 		_ = (object)null;
 		_ = 1;
 		_ = 1;

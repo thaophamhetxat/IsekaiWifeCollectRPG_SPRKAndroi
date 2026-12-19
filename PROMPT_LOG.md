@@ -319,3 +319,19 @@ không ghi ở đây; xem `git log`.
   Chân dung trận 301x323 vẫn là ảnh dựng từ model; `make_portraits.py` không còn sinh biểu tượng/thẻ.
 - `client/dev.py build` 73 assembly 0 lỗi. Thư mục tranh gốc `assets/` không commit.
 - Chưa nghiệm thu riêng trên điện thoại. Commit theo yêu cầu anh khi dọn hàng đợi trước Landing Loading.
+
+## 2026-12-19 — Prompt Landing Loading (landing hiện ngay, thanh tím sát đáy, bỏ Guest/Logout/Social Login)
+
+- Bootstrap Android tách 2 phần: Prepare (giải nén lần đầu, đồng bộ đường dẫn, ghi asset/bảng mang theo APK)
+  chạy trước khi nạp game; DB (copy lần đầu, sao lưu/khôi phục, vé) + `start_server` chạy nền song song với
+  nạp code game và landing. Trạng thái sang game qua AppDomain `SPRK_BOOT_PHASE` (db → server → ready | failed),
+  Thử lại qua `SPRK_BOOT_RETRY` (không tạo server/DB trùng), mốc thời gian `mark:` vào `sprk-probe.txt`.
+  Bỏ màn tối spinner ở lần mở thường; đoạn nạp code/content trước scene Login vẫn là màn đen ngắn.
+- Game: `SprkBootProgress` dùng dòng chữ `LoginBackground` + thanh tím `LoginPatchDownloader` sẵn có;
+  "Đang khởi động cơ sở dữ liệu / máy chủ nội bộ / chuẩn bị đăng nhập", thanh chỉ tiến trong đoạn của giai
+  đoạn, đầy rồi ẩn ở TAP TO PLAY. `StateBase_QueryHost` chờ server; lỗi hiện "Khởi động thất bại. Chạm để thử
+  lại." Cài đặt khóa tới khi DB xong. `SPRK_BOOT_SIMULATE` mô phỏng giai đoạn trên PC.
+- Bỏ hẳn dòng `@GUEST_LOGIN_MESSAGE`, nút `@OPTION_MEMBER_LOGOUT`, dòng "Social Login — Guest"; Cài đặt giữ
+  hàng cũ để Giới thiệu/Cài đặt cùng hàng trên Nickname. Probe automation `landing-probe` (profile landing-*).
+- `client/dev.py build` 0 lỗi; test PC qua automation (giai đoạn, lỗi + thử lại, trước/sau bỏ 3 mục).
+  APK `sprk-landing-loading-20261219-1017.apk` (md5 52f97a58…). Anh nghiệm thu điện thoại đạt.

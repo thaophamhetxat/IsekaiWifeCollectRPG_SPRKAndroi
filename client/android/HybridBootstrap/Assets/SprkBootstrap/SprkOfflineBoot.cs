@@ -128,6 +128,24 @@ public static class SprkOfflineBoot
     public static bool Failed { get; private set; }
     public static string FailureMessage { get; private set; }
 
+    /// <summary>Giai đoạn khởi động nền cho game đọc (Prompt Landing Loading): db, server, ready, failed.</summary>
+    public const string PhaseDomainKey = "SPRK_BOOT_PHASE";
+
+    /// <summary>`Action` game gọi khi người chơi chạm Thử lại sau khi khởi động lỗi.</summary>
+    public const string RetryDomainKey = "SPRK_BOOT_RETRY";
+
+    /// <summary>`Action&lt;string&gt;` game gọi để ghi mốc thời gian vào `sprk-probe.txt`.</summary>
+    public const string MarkDomainKey = "SPRK_BOOT_MARK";
+
+    public const string PhaseDb = "db";
+    public const string PhaseServer = "server";
+    public const string PhaseReady = "ready";
+    public const string PhaseFailed = "failed";
+
+    private static bool ServerBusy;
+
+    private static string PreparedPatchDir = string.Empty;
+
     /// <summary>Đường dẫn data mặc định: `Application.persistentDataPath + "/sprk-client/"`.</summary>
     public static string GetDefaultDataPath()
     {
@@ -180,11 +198,12 @@ public static class SprkOfflineBoot
     }
 
     /// <summary>
-    /// Thực thi toàn bộ chuỗi khởi động offline trước khi tải code game:
-    /// (1) Copy lần đầu `kingsraid.db` + `config/` + `tables/` → (2) Đồng bộ đường dẫn data →
-    /// (3) Cấp vé phiên tạm cho `AccountID = 1` → (4) `start_server(db_path, config_dir)`.
+    /// Phần 1 của khởi động offline, chạy TRƯỚC khi nạp code game và scene Login (Prompt Landing
+    /// Loading): giải nén lần đầu `config/` + `tables/`, đồng bộ đường dẫn data, rồi các bước GHI vào
+    /// thư mục Patch (asset và bảng mang theo APK) để landing không đọc file đang bị ghi đè.
+    /// Phần DB/sao lưu/vé/server chạy song song với landing ở <see cref="ServerCoroutine"/>.
     /// </summary>
-    public static IEnumerator BootCoroutine(Action<string> setStatus, Action<string, bool> log)
+    public static IEnumerator PrepareCoroutine(Action<string> setStatus, Action<string, bool> log)
     {
         Failed = false;
         FailureMessage = null;
@@ -195,7 +214,6 @@ public static class SprkOfflineBoot
         }
 
         string persistent = Application.persistentDataPath;
-        string dbPath = Path.Combine(persistent, "kingsraid.db");
         string offlineRoot = Path.Combine(persistent, "sprk-offline");
         string configDir = Path.Combine(offlineRoot, "config");
         string tablesDir = Path.Combine(offlineRoot, "tables");
@@ -217,58 +235,6 @@ public static class SprkOfflineBoot
         {
             log("warn: could not pre-create default data dir: " + e.Message, false);
         }
-
-        // --------------------------------------------------------------------
-        // BƯỚC 1A: CHỈ COPY DATABASE MẪU KHI MỞ APP LẦN ĐẦU (LUẬT CỨNG 6)
-        // Kiểm tra trực tiếp sự tồn tại và kích thước > 0 của `kingsraid.db` tại
-        // `persistentDataPath`. Tuyệt đối không gắn chung với việc cập nhật bảng tĩnh
-        // để không bao giờ ghi đè làm mất tiến độ chơi của người dùng ở các lần mở sau.
-        // --------------------------------------------------------------------
-        bool dbExists = File.Exists(dbPath) && new FileInfo(dbPath).Length > 0;
-        if (!dbExists)
-        {
-            setStatus?.Invoke("Đang khởi tạo dữ liệu người chơi lần đầu…");
-            log("first launch: copying template kingsraid.db to " + dbPath, false);
-            byte[] dbBytes = null;
-            string dbErr = null;
-            yield return ReadStreamingFile("kingsraid.db", (b, err) => { dbBytes = b; dbErr = err; });
-            if (dbBytes == null || dbBytes.Length == 0)
-            {
-                Fail("Không đọc được kingsraid.db mẫu từ StreamingAssets: " + (dbErr ?? "empty"), log);
-                yield break;
-            }
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(dbPath));
-                string tmpDb = dbPath + ".tmp";
-                File.WriteAllBytes(tmpDb, dbBytes);
-                if (File.Exists(dbPath))
-                {
-                    File.Delete(dbPath);
-                }
-                File.Move(tmpDb, dbPath);
-                log($"copied template kingsraid.db ({dbBytes.Length} bytes)", false);
-            }
-            catch (Exception e)
-            {
-                Fail("Không ghi được kingsraid.db ra persistentDataPath: " + e.Message, log);
-                yield break;
-            }
-        }
-        else
-        {
-            log($"existing player DB preserved ({new FileInfo(dbPath).Length} bytes): {dbPath}", false);
-        }
-
-        // --------------------------------------------------------------------
-        // BƯỚC 1A+: SAO LƯU / KHÔI PHỤC TRƯỚC KHI BẤT KỲ AI MỞ DB (Prompt Hero Info 2)
-        // Chạy trước Bước 3 (SQLite Android cấp vé) và Bước 4 (server Rust mở DB + migration):
-        // áp dụng lịch khôi phục nếu có, nếu không thì sao lưu `auto` khi đổi phiên bản APK.
-        // Lỗi sao lưu không chặn vào game; DB gốc không bị ghi đè. Máy mới vừa copy DB mẫu thì bỏ qua.
-        // --------------------------------------------------------------------
-        setStatus?.Invoke("Đang kiểm tra sao lưu dữ liệu…");
-        yield return null;
-        SprkOfflineBackup.RunBootMaintenance(dbPath, freshTemplate: !dbExists, setStatus, log);
 
         // --------------------------------------------------------------------
         // BƯỚC 1B: CHỈ COPY `config/` (4 file) + `tables/` (37 file JSON) LẦN ĐẦU
@@ -370,7 +336,9 @@ public static class SprkOfflineBoot
         // bản trong APK thì ghi đè đúng file đó; DB người chơi và các file Patch khác giữ nguyên.
         // Lỗi ở bước này chỉ ghi log, không chặn vào game.
         // --------------------------------------------------------------------
+        float patchCheckStart = Time.realtimeSinceStartup;
         yield return ApplyBundledPatchAssets(resolvedPatchDir, setStatus, log);
+        log($"mark: patch assets checked (sha256) in {(Time.realtimeSinceStartup - patchCheckStart) * 1000f:F0} ms", false);
 
         // --------------------------------------------------------------------
         // BƯỚC 2C: BẢNG MANG THEO APK (Prompt Trang phục Frey 1)
@@ -381,7 +349,118 @@ public static class SprkOfflineBoot
         // sao lưu file cũ rồi ghi đè đúng các file đó (APK cũ không ghi ngược bảng mới).
         // Chạy trước `start_server` để server nạp bảng mới. Lỗi chỉ ghi log, không chặn vào game.
         // --------------------------------------------------------------------
+        float tableUpdateStart = Time.realtimeSinceStartup;
         yield return ApplyBundledTableUpdate(resolvedPatchDir, tablesDir, offlineRoot, setStatus, log);
+        log($"mark: table update checked in {(Time.realtimeSinceStartup - tableUpdateStart) * 1000f:F0} ms", false);
+        PreparedPatchDir = resolvedPatchDir;
+    }
+
+    /// <summary>
+    /// Phần 2 của khởi động offline, chạy NỀN trong lúc bootstrap nạp code game và landing đã hiện:
+    /// DB (copy lần đầu, sao lưu/khôi phục, vé đăng nhập) → server Rust. Trạng thái đi sang game qua
+    /// `AppDomain` <see cref="PhaseDomainKey"/> (`db` → `server` → `ready` | `failed`); game chặn
+    /// state đăng nhập đầu tiên cần server cho tới `ready`. Gọi lại khi `failed` để thử lại: không tạo
+    /// server trùng (<see cref="ServerRunning"/> và Rust đều từ chối mở lần hai).
+    /// </summary>
+    public static IEnumerator ServerCoroutine(Action<string, bool> log)
+    {
+        if (ServerBusy)
+        {
+            yield break;
+        }
+        ServerBusy = true;
+        Failed = false;
+        FailureMessage = null;
+        SetPhase(PhaseDb, log);
+        IEnumerator steps = ServerSteps(log);
+        while (true)
+        {
+            object current;
+            try
+            {
+                if (!steps.MoveNext())
+                {
+                    break;
+                }
+                current = steps.Current;
+            }
+            catch (Exception e)
+            {
+                Fail("Lỗi khởi động DB/server: " + e.GetType().Name + ": " + e.Message, log);
+                break;
+            }
+            yield return current;
+        }
+        ServerBusy = false;
+        SetPhase(Failed || !ServerRunning ? PhaseFailed : PhaseReady, log);
+    }
+
+    /// <summary>`true` khi có thể gọi lại <see cref="ServerCoroutine"/> (lần trước đã lỗi và đã dừng).</summary>
+    public static bool CanRetry => !ServerBusy && !ServerRunning && CurrentPhase == PhaseFailed;
+
+    public static string CurrentPhase => AppDomain.CurrentDomain.GetData(PhaseDomainKey) as string;
+
+    private static void SetPhase(string phase, Action<string, bool> log)
+    {
+        AppDomain.CurrentDomain.SetData(PhaseDomainKey, phase);
+        log?.Invoke("mark: phase " + phase, false);
+    }
+
+    private static IEnumerator ServerSteps(Action<string, bool> log)
+    {
+        string persistent = Application.persistentDataPath;
+        string dbPath = Path.Combine(persistent, "kingsraid.db");
+        string configDir = Path.Combine(persistent, "sprk-offline", "config");
+
+        // --------------------------------------------------------------------
+        // BƯỚC 1A: CHỈ COPY DATABASE MẪU KHI MỞ APP LẦN ĐẦU (LUẬT CỨNG 6)
+        // Kiểm tra trực tiếp sự tồn tại và kích thước > 0 của `kingsraid.db` tại
+        // `persistentDataPath`. Tuyệt đối không gắn chung với việc cập nhật bảng tĩnh
+        // để không bao giờ ghi đè làm mất tiến độ chơi của người dùng ở các lần mở sau.
+        // --------------------------------------------------------------------
+        bool dbExists = File.Exists(dbPath) && new FileInfo(dbPath).Length > 0;
+        if (!dbExists)
+        {
+            log("first launch: copying template kingsraid.db to " + dbPath, false);
+            byte[] dbBytes = null;
+            string dbErr = null;
+            yield return ReadStreamingFile("kingsraid.db", (b, err) => { dbBytes = b; dbErr = err; });
+            if (dbBytes == null || dbBytes.Length == 0)
+            {
+                Fail("Không đọc được kingsraid.db mẫu từ StreamingAssets: " + (dbErr ?? "empty"), log);
+                yield break;
+            }
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(dbPath));
+                string tmpDb = dbPath + ".tmp";
+                File.WriteAllBytes(tmpDb, dbBytes);
+                if (File.Exists(dbPath))
+                {
+                    File.Delete(dbPath);
+                }
+                File.Move(tmpDb, dbPath);
+                log($"copied template kingsraid.db ({dbBytes.Length} bytes)", false);
+            }
+            catch (Exception e)
+            {
+                Fail("Không ghi được kingsraid.db ra persistentDataPath: " + e.Message, log);
+                yield break;
+            }
+        }
+        else
+        {
+            log($"existing player DB preserved ({new FileInfo(dbPath).Length} bytes): {dbPath}", false);
+        }
+
+        // --------------------------------------------------------------------
+        // BƯỚC 1A+: SAO LƯU / KHÔI PHỤC TRƯỚC KHI BẤT KỲ AI MỞ DB (Prompt Hero Info 2)
+        // Chạy trước Bước 3 (SQLite Android cấp vé) và Bước 4 (server Rust mở DB + migration):
+        // áp dụng lịch khôi phục nếu có, nếu không thì sao lưu `auto` khi đổi phiên bản APK.
+        // Lỗi sao lưu không chặn vào game; DB gốc không bị ghi đè. Máy mới vừa copy DB mẫu thì bỏ qua.
+        // --------------------------------------------------------------------
+        SprkOfflineBackup.RunBootMaintenance(dbPath, freshTemplate: !dbExists, null, log);
+        log("mark: db ready (backup api registered)", false);
 
         // --------------------------------------------------------------------
         // BƯỚC 3: CHUẨN BỊ VÉ AUTO-LOGIN TẠM THỜI CHO `AccountID = 1`
@@ -397,7 +476,7 @@ public static class SprkOfflineBoot
         // --------------------------------------------------------------------
         if (!ServerRunning)
         {
-            setStatus?.Invoke("Đang khởi động server nội bộ (127.0.0.1:8080)…");
+            SetPhase(PhaseServer, log);
             byte[] dbUtf8 = Utf8Z(dbPath);
             byte[] cfgUtf8 = Utf8Z(configDir);
             var startTask = Task.Run(() =>
@@ -425,7 +504,7 @@ public static class SprkOfflineBoot
                 yield break;
             }
             ServerRunning = true;
-            log($"start_server OK (rc=0) listening on 127.0.0.1:8080 (patchDir={resolvedPatchDir})", false);
+            log($"start_server OK (rc=0) listening on 127.0.0.1:8080 (patchDir={PreparedPatchDir})", false);
         }
     }
 

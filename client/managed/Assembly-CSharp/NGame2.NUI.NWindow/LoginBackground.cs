@@ -225,18 +225,14 @@ public class LoginBackground : BaseWindow
 	public void ShowMessage(bool showUnsuitableMsg, bool showGuestLoginMsg)
 	{
 		UIHelper.EnableGameObject(UnsuitableMessage, showUnsuitableMsg);
-		UIHelper.EnableGameObject(GuestLoginMessageRoot, showGuestLoginMsg);
-		if (showGuestLoginMsg && showUnsuitableMsg)
-		{
-			Vector3 localPosition = GuestLoginMessageRoot.localPosition;
-			localPosition.y = 60f;
-			GuestLoginMessageRoot.localPosition = localPosition;
-		}
+		// SPRK (Landing Loading): the offline game has one account; the guest-login notice above
+		// TAP TO PLAY (an untranslated @GUEST_LOGIN_MESSAGE) is never shown.
+		UIHelper.EnableGameObject(GuestLoginMessageRoot, enable: false);
 	}
 
 	public void ShowGuestLoginMessage(bool show)
 	{
-		UIHelper.EnableGameObject(GuestLoginMessageRoot, show);
+		UIHelper.EnableGameObject(GuestLoginMessageRoot, enable: false);
 	}
 
 	public void ShowUnsuitableMessage(bool show)

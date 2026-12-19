@@ -117,6 +117,21 @@ public sealed class SprkLoginSettings : MonoBehaviour, GameOptionWindow.Listener
 		{
 			view.LoginButtonRoot.SetActive(value: false);
 		}
+		// Landing Loading: one offline account, so the landing has no Log Out button
+		// (@OPTION_MEMBER_LOGOUT) and no "Social Login — Guest" line; both are gone, not renamed.
+		if (view.LogoutButtonRoot != null)
+		{
+			view.LogoutButtonRoot.SetActive(value: false);
+		}
+		if (view.LoginTypeRoot != null)
+		{
+			view.LoginTypeRoot.SetActive(value: false);
+		}
+		if (view.AccountInfoGrid != null)
+		{
+			view.AccountInfoGrid.hideInactive = true;
+			view.AccountInfoGrid.Reposition();
+		}
 		Transform transform = ((view.Label_ServerName != null) ? view.Label_ServerName.transform.parent : null);
 		if (transform != null && transform.name == "ServerInfo")
 		{
@@ -167,7 +182,36 @@ public sealed class SprkLoginSettings : MonoBehaviour, GameOptionWindow.Listener
 
 	private void LateUpdate()
 	{
+		KeepSettingsRow();
 		PlaceIntroduction();
+	}
+
+	private float settingsRowY = float.NaN;
+
+	// Landing Loading: with Log Out gone the button grid drops Settings into Log Out's bottom slot, and
+	// Introduction (mirrored from Settings) would sit on the Nickname line. While Nickname shows, keep
+	// Settings one cell up, where it stood above Log Out, so Introduction and Settings share the row above
+	// Nickname. Re-applied whenever the grid repositions it.
+	private void KeepSettingsRow()
+	{
+		if (login == null || login.LanguageButtonRoot == null || login.ButtonGrid == null || login.NickNameRoot == null)
+		{
+			return;
+		}
+		Transform settings = login.LanguageButtonRoot.transform;
+		if (!login.NickNameRoot.activeInHierarchy || (login.LogoutButtonRoot != null && login.LogoutButtonRoot.activeSelf))
+		{
+			settingsRowY = float.NaN;
+			return;
+		}
+		Vector3 position = settings.localPosition;
+		if (!float.IsNaN(settingsRowY) && Mathf.Abs(position.y - settingsRowY) < 0.01f)
+		{
+			return;
+		}
+		position.y += login.ButtonGrid.cellHeight;
+		settings.localPosition = position;
+		settingsRowY = position.y;
 	}
 
 	private void PlaceIntroduction()
@@ -232,6 +276,11 @@ public sealed class SprkLoginSettings : MonoBehaviour, GameOptionWindow.Listener
 
 	public void OpenSettings()
 	{
+		// Landing Loading: Settings reaches the backup API, registered once the database step is done.
+		if (!SprkBootProgress.DatabaseReady)
+		{
+			return;
+		}
 		PrepareOptions();
 		ResolveUndefinedSpec();
 		SingletonAuto<LocalizationLoader>.instance.SetEnableLoadFromPatch(enableLoad: true);

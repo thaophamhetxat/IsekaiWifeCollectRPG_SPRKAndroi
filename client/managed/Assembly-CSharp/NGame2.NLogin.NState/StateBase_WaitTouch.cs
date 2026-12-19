@@ -38,6 +38,7 @@ public class StateBase_WaitTouch : StateBase, SelectLanguage.Listener
 		_ = 1;
 		_ = 1;
 		Array.Empty<object>();
+		SprkBootProgress.Complete();
 		StateBase.SetBgMessage(string.Empty, animate: false);
 		_loginState = WaitTouchState.Null;
 		StartCoroutine(coEntry());

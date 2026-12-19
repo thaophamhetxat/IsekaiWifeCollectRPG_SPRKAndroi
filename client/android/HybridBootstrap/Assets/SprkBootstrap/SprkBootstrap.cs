@@ -46,7 +46,9 @@ public class SprkBootstrap : MonoBehaviour
     public Texture2D logo;
 
     /// <summary>Shown with a spinner between the bootstrap's own screens and the game's first scene.</summary>
-    string loading = "Starting…";
+    // Prompt Landing Loading: không còn màn tối spinner ở lần mở thường; chữ chỉ hiện khi Prepare
+    // thật sự phải ghi lâu (lần đầu giải nén, cài đè APK có asset/bảng mới).
+    string loading;
 
     void Awake()
     {
@@ -123,7 +125,7 @@ public class SprkBootstrap : MonoBehaviour
         string host = SprkOfflineBoot.LocalHostJsonUrl, hostName = "Offline", updateUrl = null;
         if (Application.platform == RuntimePlatform.Android)
         {
-            yield return SprkOfflineBoot.BootCoroutine(msg => loading = msg, (m, f) => Log(m, f));
+            yield return SprkOfflineBoot.PrepareCoroutine(msg => loading = msg, (m, f) => Log(m, f));
             if (SprkOfflineBoot.Failed)
             {
                 loading = null;
@@ -131,6 +133,13 @@ public class SprkBootstrap : MonoBehaviour
                 Log("DỪNG KHỞI ĐỘNG: Server nội bộ chưa sẵn sàng — " + SprkOfflineBoot.FailureMessage, true);
                 yield break;
             }
+            loading = null;
+            Log("mark: prepare done (patch/table writes finished before the game loads)");
+            // DB/sao lưu/vé/server chạy nền song song với nạp code game và landing; game đọc giai đoạn
+            // qua AppDomain và chặn state đăng nhập đầu tiên cần server (SprkBootProgress).
+            AppDomain.CurrentDomain.SetData(SprkOfflineBoot.MarkDomainKey, new Action<string>(m => Log("mark: " + m)));
+            AppDomain.CurrentDomain.SetData(SprkOfflineBoot.RetryDomainKey, new Action(RetryServer));
+            StartCoroutine(SprkOfflineBoot.ServerCoroutine(ServerLog));
         }
         else if (!index.Contains("server:local"))
         {
@@ -179,7 +188,6 @@ public class SprkBootstrap : MonoBehaviour
             hotNames.AddRange(updater.ExtraHotNames);
             updater = null;
         }
-        loading = "Loading game…";
         var files = new Dictionary<string, byte[]>();
         var t0 = Time.realtimeSinceStartup;
         yield return ReadAll(aotNames.Select(n => $"aot/{n}.dll.bytes").Concat(hotNames.Select(n => $"hot/{n}.dll.bytes")).ToList(), files);
@@ -391,6 +399,7 @@ public class SprkBootstrap : MonoBehaviour
         if (load == null) { Log($"scene {scene}: not found in loaded bundles", true); yield break; }
         yield return load;
         loading = null;
+        Log("mark: game scene loaded");
         Invoke(game, "NVespa.UnityStartup", "RuntimeInit_AfterSceneLoad");
         var loaded = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         var sceneComps = loaded.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Component>(true)).ToList();
@@ -508,6 +517,21 @@ public class SprkBootstrap : MonoBehaviour
 
     ServerPicker picker;
     SprkUpdater updater;
+
+    // Lỗi của phần chạy nền chỉ ghi log, không cộng vào `failures` (bộ đếm đó chặn StartGame).
+    void ServerLog(string msg, bool fail) => Log(fail ? "FAIL(boot) " + msg : msg);
+
+    // Người chơi chạm Thử lại trên landing: chỉ chạy lại khi lần trước đã lỗi và đã dừng hẳn.
+    void RetryServer()
+    {
+        if (!SprkOfflineBoot.CanRetry)
+        {
+            Log("retry ignored: phase=" + SprkOfflineBoot.CurrentPhase);
+            return;
+        }
+        Log("retry: starting DB/server again");
+        StartCoroutine(SprkOfflineBoot.ServerCoroutine(ServerLog));
+    }
 
     // Khi thoát game trên Android: gọi `stop_server()` để dừng sạch HTTP server `127.0.0.1:8080`,
     // checkpoint SQLite WAL về file `kingsraid.db` và giải phóng Tokio runtime trên luồng nền.

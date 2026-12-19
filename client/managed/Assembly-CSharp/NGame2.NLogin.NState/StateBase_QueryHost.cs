@@ -30,6 +30,9 @@ public class StateBase_QueryHost : StateBase
 
 	public override IEnumerator coRun()
 	{
+		// SPRK (Landing Loading): the first request of the login flow; on Android the local server may
+		// still be starting in the background while the landing is already shown.
+		yield return SprkBootProgress.WaitForServer();
 		StateBase.SetBgMessage("Find Server", animate: true);
 		string queryHost = StateBase.ClientConfig.QueryHost;
 		if (!String_Extension_Method.IsNullOrEmpty(SingletonUpdater<LoginManager>.instance.PatchQueryHost.Value))
