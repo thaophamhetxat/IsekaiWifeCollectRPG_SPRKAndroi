@@ -449,6 +449,13 @@ client/managed/SprkImageRecovery` crops them:
 | `SprkPortraits.Hero_Siegfried_<form>.png` | 256x632, gradient backdrop, head a fifth down (the cards hide the top sixth) | `Portrait/Hero/Siegfried...` |
 | `SprkPortraits.Battle_Siegfried[_<form>].png` | 301x323, transparent bust | `Battle/Portrait/Hero/Siegfried...` |
 
+**Replaced 2026-12-18:** the 124x124 icons and 256x632 hero cards of all four forms are Sư Huynh's
+hand-drawn art (`assets/heros/Siegfried/portrait_<form>_124x124.png` / `_256x632.png`), copied unchanged
+over the `SprkIcons.Siegfried_<form>.png` and `SprkPortraits.Hero_Siegfried_<form>.png` files (no
+resize or crop; the Emerald King is bare-headed on purpose, the crown comes off). The battle
+portraits (`SprkPortraits.Battle_Siegfried*`, 301x323) stay the model renders above, so the in-battle
+bust is a different style from the cards. `make_portraits.py` no longer owns the icons and cards.
+
 Forms: Corrupted (10303-10305 and the bare paths), Npc (10306), BlackKing (10307), EmeraldKing
 (10308); 10306-10308 have their own paths in the costume rows. `TryIconTexture` now also reads
 `bundleImages` for `Icon/` paths. The hero list, party setup, hero info list, dressing room and

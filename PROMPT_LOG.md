@@ -311,3 +311,11 @@ không ghi ở đây; xem `git log`.
 - Icon đĩa xám màn Quản lý SW: chưa sửa; đo được không phải grayscale, nghi shader khung tròn, cần prompt riêng.
 - TableUpdateVersion 12. `build_tables --check` 0, test_build_tables đạt, cargo 3 test đạt. APK
   `sprk-siegfried-sw-cape-idle-20261219-0837.apk` (md5 a4c3295f…). Commit theo yêu cầu anh.
+
+## 2026-12-19 — Prompt Siegfried chân dung tay vẽ (biểu tượng 124 + thẻ 256x632, 4 dạng)
+
+- Biểu tượng 124x124 và thẻ hero 256x632 của 4 dạng (Corrupted, NPC, Hắc Vương, Ngọc Vương) thay bằng tranh tay
+  vẽ của anh (`assets/heros/Siegfried/portrait_*`), chép nguyên file, không cắt/đổi cỡ (md5 khớp nguồn).
+  Chân dung trận 301x323 vẫn là ảnh dựng từ model; `make_portraits.py` không còn sinh biểu tượng/thẻ.
+- `client/dev.py build` 73 assembly 0 lỗi. Thư mục tranh gốc `assets/` không commit.
+- Chưa nghiệm thu riêng trên điện thoại. Commit theo yêu cầu anh khi dọn hàng đợi trước Landing Loading.

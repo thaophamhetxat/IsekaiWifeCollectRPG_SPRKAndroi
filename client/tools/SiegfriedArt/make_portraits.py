@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Hero 103 Siegfried's portraits and icons from in-game renders.
 
+NOTE (2026-12-18): the 124x124 icons and 256x632 hero cards of all four forms are now Sư Huynh's
+hand-drawn art (assets/heros/Siegfried/portrait_*), copied unchanged; do not regenerate them with
+this script. Only the 301x323 battle portraits (SprkPortraits.Battle_Siegfried*) still come from it.
+
 The renders come from the game itself: an automation client started with
 SPRK_SIEGFRIED_PORTRAIT_BAKE=<folder> (SprkImageRecovery/SprkSiegfriedPortraitBake.cs) writes
 <costume>.png, 1024x2048 with a transparent background, for costumes 10305 (raid form),
