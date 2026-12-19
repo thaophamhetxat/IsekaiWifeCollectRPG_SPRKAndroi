@@ -22,12 +22,16 @@
       "sha256": "2825f8558242101d276239e9fe3cbbcace0150d584c6920eff1dfe8b7730461e",
       "originalSha256": "61c9728d60fae0ff1f83b65ec34d14cd514052ae8af30b7bf6306cee532f40c0"
     },
+    "TableJit/BattleDefineTable.jit": {
+      "sha256": "3c71f7b19284e8a079c3c1cbca0594590549a4418d4f3c96d6c893f4fd7beb4c",
+      "originalSha256": "f5dde709e6223350aa61e2ab0dda4b1af37993a3d1ff5b20657dbc98e1a99de6"
+    },
     "TableJit/CampaignChapterTable.jit": {
       "sha256": "3e8408176023eff1a40848577ede386c1d409d454eb5c99fbeb86d4b27b021a8",
       "originalSha256": "f7e3a4cae1b9d9744577e171e34bf2ea6e18fc23e43f8e9e348ea2b2b7f4abbc"
     },
     "TableJit/CampaignDungeonTable.jit": {
-      "sha256": "9dda4f9127b6852451530ee6cdd2ff4bdbe312ceedb07a8f087b69c916038b98",
+      "sha256": "3eb94e31eac8cd5bbaa66348e855b12474039a2dfc3e13ff8876fc09a26e85ce",
       "originalSha256": "161ebb58251503bb0c3309aecdb544372a37a098386cb7c1a92bd203066c7183"
     },
     "TableJit/CampaignNodeTable.jit": {
@@ -35,7 +39,7 @@
       "originalSha256": "6e75d37fab725eab0a901739b518090c095fa93e9178d87f5b66a66a4a62f90b"
     },
     "TableJit/CampaignWaveTable.jit": {
-      "sha256": "6c869587cec6aee800b8c2f0e60836b2757610ed34317cc226a9c0670c0f1c0e",
+      "sha256": "77536750d080e24162dea467b7bf65382dc8e945783db29c7de4060e0731a9f6",
       "originalSha256": "2705d73fedbeae2820643bb9dd7a6564f56b6aa056b3394597ed96b7ed99c822"
     },
     "TableJit/ClientCreatureTable.jit": {
@@ -62,8 +66,16 @@
       "sha256": "5196e5db56a53c0890492462afcd54dd93eff11c9a41a9f0b42b3044d32ed89e",
       "originalSha256": "4808cae77c0ae41b16b076b83ba1fba464a036ab60c206c04bb5b5d4a5eb018b"
     },
+    "TableJit/CreatureLevelStatTable2.jit": {
+      "sha256": "1b08b68c5fff8fb853d6d5d5958d93499c847031c572788d2be2532d58c307cd",
+      "originalSha256": "5659579bc10ef2a69c44477c789a56cbf25ea947637e4b8ce7c2c0756d7db78f"
+    },
+    "TableJit/CreatureStarGradeStatTable.jit": {
+      "sha256": "e144e0fb610085c55e4d6a136e047d10f515aebf9aeb738a32d6c622360e152b",
+      "originalSha256": "fa422488861541ad0e9d86cfdb33e6bb34abf8745d53ac03d0a350023361e1db"
+    },
     "TableJit/CreatureTable.jit": {
-      "sha256": "bc9889f066eef2e8d7f712d432221c3f0541de697695d45638d6b5a029b893f5",
+      "sha256": "fe08dfe165551676b986b2e3b4dad00599c9c52cb3460bd91206ec85d2bd9356",
       "originalSha256": "a94d0223b4a3b5b6b8aecbd6e7c4baca260a82681c9106877c1f59606034bd4a"
     },
     "TableJit/CreatureVisualTable.jit": {
@@ -154,6 +166,10 @@
       "sha256": "ea1ac2f9fad67b337b1b1e3d54f3be548a6791e16f4fecbcaef5640d438cdf11",
       "originalSha256": "2f4bcaf658a4f2f59e66665799adad02303ce07b7f04fa43961a65c3f81d6d08"
     },
+    "TableJit/MonsterTierTable.jit": {
+      "sha256": "31ef8f1d21c051522cd006eee6635c7084c8366a20f62f891aadf5a862cc4333",
+      "originalSha256": "7cb5421f3822d8f813cb158fa003b62b8ca8ee13450f55e2a40e2fc53a3a6a69"
+    },
     "TableJit/NPCTable.jit": {
       "sha256": "888d9a6322443499b6291db88fe902d7586df5d18521053633924c20ae446eac",
       "originalSha256": "ad6b3ba5a4210ff90145a547928e2eeee41ef2bf5bc388b62daa5c75a4f8ffc7"
@@ -177,6 +193,10 @@
     "TableJit/RaidTable.jit": {
       "sha256": "f2cbe6f40d65182ed6088603d251b1744434669cf2f49f501ab88ab8f8a2b0fb",
       "originalSha256": "33469d38380589cfe9b79d9e3289d4270078fb49a5a673814c4a481c217d639e"
+    },
+    "TableJit/RewardTable.jit": {
+      "sha256": "0075c17a9e59465b7c1e213feb6867740249924347d448eaadbba7aea822318f",
+      "originalSha256": "97fd3daad04ed03a1ce6da20f688a36410ae1759c91d0970ddc32e6509e7c0f1"
     },
     "TableJit/SelectItemTable.jit": {
       "sha256": "74beaff58e3f6f05ff9fd9c54598871433b171381b1533dc25de87ecf25bc66b",
@@ -203,12 +223,16 @@
       "originalSha256": "f2eea546f2a740d8ca01d22f5a98737a2353bf71c46af9178d42157b8540984c"
     },
     "TableJit/StaminaTable.jit": {
-      "originalSha256": "d3fc66b2ff01923ca4129a425aea92aaa773c421ccbb8f1a01ce4e77ad913133",
-      "sha256": "e85ab891745e5078cd9651754e1d8d39ca8decfbfc56a37dd26cebc81f301679"
+      "sha256": "e638b29306d8b0a7387c601a1255d8e004ebbac5ea04800d9f35f83469be35d6",
+      "originalSha256": "d3fc66b2ff01923ca4129a425aea92aaa773c421ccbb8f1a01ce4e77ad913133"
     },
     "TableJit/StateTable.jit": {
       "sha256": "b064b2db367d4859ba50feb64dfe986fc4f768cd9ea054be58dfbd03bf682fea",
       "originalSha256": "84b9439d6f4983b9104bb19574953fe67d472f58553eacb21a2e6f9ed3fa91ed"
+    },
+    "TableJit/TowerFloorTable.jit": {
+      "sha256": "d4b919530afe46da835c8f4ac86b18ac3b7f20c39ad2e61a9b70aa182eb96481",
+      "originalSha256": "4764c72bce2dfd7f986a612385a1fa8e6533a3e26933a7352e4833f5c5143989"
     },
     "TableJit/WeaponCostumeTable.jit": {
       "sha256": "cd8441e99fc8564460cbe02370f852afc6551df0bab82d45bbf9746025d0a2b1",

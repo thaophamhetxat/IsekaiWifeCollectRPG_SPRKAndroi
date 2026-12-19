@@ -506,6 +506,27 @@ fn period(r: &Value) -> String {
     }
     "all".into()
 }
+/// SPRK: a floor's rare reward, paid on the account's first clear ever. The tower's
+/// monthly reset pays the floor's own first-clear reward again, but never this one:
+/// the claim is kept under its own kind, which no reset touches.
+async fn tower_once_reward(
+    db: &mut DbConn,
+    s: &AppState,
+    a: i64,
+    tower: i64,
+    floor: i64,
+    rewards: &mut Rewards,
+) -> Result<()> {
+    let index = s.tables.battle.rules["TowerOnceRewards"][tower.to_string()][floor.to_string()]
+        .as_i64()
+        .unwrap_or(0);
+    let claim = tower * 1000 + floor;
+    if index > 0 && get(db, a, "tower_once", claim).await?.is_null() {
+        put(db, a, "tower_once", claim, &json!({"ClaimedTime": time(now())})).await?;
+        reward_index(db, s, a, index, rewards).await?;
+    }
+    Ok(())
+}
 pub(super) async fn tower(db: &mut DbConn, s: &AppState, a: i64, id: i64) -> Result<Value> {
     let data = row(s, "Tower", &[("TowerIndex", id)])?;
     let p = period(data);
@@ -1207,6 +1228,7 @@ pub(super) async fn finish(
                 item::reward_with_loot_bonus(db,s,a,index as i32,&mut extra,percent).await?;
             }
         }
+        tower_once_reward(db, s, a, n(f, "TowerIndex"), n(f, "Floor"), &mut extra).await?;
         out["TowerInfos"] = json!([t]);
     }
     if let Some(stage) = s.tables

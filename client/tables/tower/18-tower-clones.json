@@ -1,0 +1,33 @@
+{
+ "table": "CreatureLevelStatTable2",
+ "upsert": [
+  {
+   "CreatureIndex": 910002,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3500,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 17,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 17,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  }
+ ]
+}

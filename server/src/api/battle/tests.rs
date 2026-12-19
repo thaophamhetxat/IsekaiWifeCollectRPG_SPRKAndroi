@@ -516,7 +516,7 @@ async fn tower_recharge_is_shared_by_login_refresh_and_battle_entry() {
     let a = account(&u);
     let def = s.tables.services.find("Stamina", &[("StaminaType", 9)]).unwrap();
     assert_eq!(def["UpdateType"], 1);
-    assert_eq!(def["MaxCountValue"], "80");
+    assert_eq!(def["MaxCountValue"], "100");
     let mut db = s.db.acquire().await.unwrap();
     put(&mut db, a, "key", 9, &json!({"Day":day(),"Count":0,
         "RechargeTime":now()-2*7200-1800,"RechargeCount":0})).await.unwrap();
@@ -2383,6 +2383,84 @@ async fn tower_sweep_continues_after_reset_then_repeats_historical_best() {
     assert_eq!(tickets,5);
     let best=get(&mut s.db.acquire().await.unwrap(),a,"top_clear",1).await.unwrap();
     assert_eq!(best["DungeonIndex"],5);
+}
+
+#[tokio::test]
+async fn tower_floors_above_80_pay_rare_rewards_once_across_monthly_resets() {
+    let (s,u)=setup().await;
+    let a=account(&u);
+    async fn holdings(s:&AppState,a:i64)->(i64,i64,i64,i64) {
+        let gold:i64=crate::db::query_scalar("SELECT gold FROM user_info WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap();
+        let gem:i64=crate::db::query_scalar("SELECT gem FROM user_info WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap();
+        let stones:i64=crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index BETWEEN 990101 AND 990107").bind(a).fetch_one(&s.db).await.unwrap();
+        let tickets:i64=crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=2200").bind(a).fetch_one(&s.db).await.unwrap();
+        (gold,gem,stones,tickets)
+    }
+    async fn clear(s:&AppState,u:&Value,floor:i64) {
+        let a=account(u);
+        let mut db=s.db.acquire().await.unwrap();
+        let mut tower=dungeons::tower(&mut db,s,a,21).await.unwrap();
+        tower["CompletedFloor"]=json!(floor-1);
+        put(&mut db,a,"tower",21,&tower).await.unwrap();
+        put(&mut db,a,"key",9,&json!({"Count":100,"RechargeTime":now()})).await.unwrap();
+        drop(db);
+        let entry=format!("ChapterIndex=5001&DungeonIndex={floor}&DungeonDifficulty=0&HeroIndices=[1]&TowerIndex=21&TowerFloor={floor}");
+        let start=call(s,u,"campaign/begin_campaign",&entry).await;
+        assert_eq!(start["Result"],"Success","{start}");
+        let end=format!("ChapterIndex=5001&DungeonIndex={floor}&DungeonDifficulty=0&Completed=true&AliveHeroIndices=[1]");
+        let out=call(s,u,"campaign/end_campaign",&end).await;
+        assert_eq!(out["Result"],"Success","{out}");
+        assert_eq!(out["TowerInfos"][0]["CompletedFloor"],floor);
+    }
+    // Floor 80 keeps its own reward: 35,000 gold and no Rubies.
+    let before=holdings(&s,a).await;
+    clear(&s,&u,80).await;
+    let floor80=holdings(&s,a).await;
+    assert_eq!((floor80.0-before.0,floor80.1-before.1),(35_000,0));
+
+    clear(&s,&u,85).await;
+    let first=holdings(&s,a).await;
+    assert_eq!((first.0-floor80.0,first.1-floor80.1,first.2-floor80.2,first.3-floor80.3),(300_000,150,70,10));
+
+    // Clearing the floor again in the same month pays the repeat reward only.
+    clear_again(&s,&u,a).await;
+    async fn clear_again(s:&AppState,u:&Value,a:i64) {
+        put(&mut s.db.acquire().await.unwrap(),a,"key",9,&json!({"Count":100,"RechargeTime":now()})).await.unwrap();
+        let entry="ChapterIndex=5001&DungeonIndex=85&DungeonDifficulty=0&HeroIndices=[1]&TowerIndex=21&TowerFloor=85";
+        assert_eq!(call(s,u,"campaign/begin_campaign",entry).await["Result"],"Success");
+        assert_eq!(call(s,u,"campaign/end_campaign","ChapterIndex=5001&DungeonIndex=85&DungeonDifficulty=0&Completed=true&AliveHeroIndices=[1]").await["Result"],"Success");
+    }
+    let repeat=holdings(&s,a).await;
+    assert_eq!((repeat.1,repeat.2,repeat.3),(first.1,first.2,first.3));
+    assert!(repeat.0-first.0<10_000);
+
+    // A new month resets the tower: the monthly reward returns, the rare one does not.
+    let mut db=s.db.acquire().await.unwrap();
+    let mut tower=dungeons::tower(&mut db,&s,a,21).await.unwrap();
+    tower["Period"]=json!("2000-01-01");
+    put(&mut db,a,"tower",21,&tower).await.unwrap();
+    assert_eq!(dungeons::tower(&mut db,&s,a,21).await.unwrap()["CompletedFloor"],0);
+    drop(db);
+    clear(&s,&u,85).await;
+    let month=holdings(&s,a).await;
+    assert_eq!((month.0-repeat.0,month.1-repeat.1,month.2-repeat.2,month.3-repeat.3),(300_000,150,0,10));
+}
+
+#[tokio::test]
+async fn tower_climb_of_100_keys_and_sweeps_fits_one_month() {
+    let (s,u)=setup().await;
+    let a=account(&u);
+    let mut db=s.db.acquire().await.unwrap();
+    dungeons::tower(&mut db,&s,a,21).await.unwrap();
+    put(&mut db,a,"top_clear",1,&json!({"SweepDungeonType":1,"DungeonIndex":85})).await.unwrap();
+    put(&mut db,a,"key",9,&json!({"Count":100,"RechargeTime":now()})).await.unwrap();
+    crate::db::query("INSERT INTO items(account_id,item_index,count) VALUES($1,120125,100) ON CONFLICT(account_id,item_index) DO UPDATE SET count=100").bind(a).execute(&mut *db).await.unwrap();
+    drop(db);
+    let sweep=call(&s,&u,"sweep/sweep_dungeon","ChapterIndex=5001&DungeonIndex=1&DungeonDifficulty=0&SweepCount=100").await;
+    assert_eq!(sweep["Result"],"Success","{sweep}");
+    assert_eq!(sweep["TowerInfoResult"]["CompletedFloor"],85);
+    assert_eq!(sweep["EndDungeonIndex"],85);
+    assert_eq!(sweep["StaminaResult"]["NewValue"],0);
 }
 
 #[tokio::test]

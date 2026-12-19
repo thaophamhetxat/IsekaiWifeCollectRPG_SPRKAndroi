@@ -1,0 +1,265 @@
+{
+ "table": "TowerFloorTable",
+ "upsert": [
+  {
+   "TowerIndex": 21,
+   "Floor": 81,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 81,
+   "RewardIndex": [
+    500181
+   ],
+   "RepeatRewardIndex": [
+    500281
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 82,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 82,
+   "RewardIndex": [
+    500182
+   ],
+   "RepeatRewardIndex": [
+    500282
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 83,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 83,
+   "RewardIndex": [
+    500183
+   ],
+   "RepeatRewardIndex": [
+    500283
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 84,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 84,
+   "RewardIndex": [
+    500184
+   ],
+   "RepeatRewardIndex": [
+    500284
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 85,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 85,
+   "RewardIndex": [
+    500185
+   ],
+   "RepeatRewardIndex": [
+    500285
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 86,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 86,
+   "RewardIndex": [
+    500186
+   ],
+   "RepeatRewardIndex": [
+    500286
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 87,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 87,
+   "RewardIndex": [
+    500187
+   ],
+   "RepeatRewardIndex": [
+    500287
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 88,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 88,
+   "RewardIndex": [
+    500188
+   ],
+   "RepeatRewardIndex": [
+    500288
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 89,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 89,
+   "RewardIndex": [
+    500189
+   ],
+   "RepeatRewardIndex": [
+    500289
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 90,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 90,
+   "RewardIndex": [
+    500190
+   ],
+   "RepeatRewardIndex": [
+    500290
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 91,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 91,
+   "RewardIndex": [
+    500191
+   ],
+   "RepeatRewardIndex": [
+    500291
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 92,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 92,
+   "RewardIndex": [
+    500192
+   ],
+   "RepeatRewardIndex": [
+    500292
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 93,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 93,
+   "RewardIndex": [
+    500193
+   ],
+   "RepeatRewardIndex": [
+    500293
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 94,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 94,
+   "RewardIndex": [
+    500194
+   ],
+   "RepeatRewardIndex": [
+    500294
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 95,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 95,
+   "RewardIndex": [
+    500195
+   ],
+   "RepeatRewardIndex": [
+    500295
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 96,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 96,
+   "RewardIndex": [
+    500196
+   ],
+   "RepeatRewardIndex": [
+    500296
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 97,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 97,
+   "RewardIndex": [
+    500197
+   ],
+   "RepeatRewardIndex": [
+    500297
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 98,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 98,
+   "RewardIndex": [
+    500198
+   ],
+   "RepeatRewardIndex": [
+    500298
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 99,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 99,
+   "RewardIndex": [
+    500199
+   ],
+   "RepeatRewardIndex": [
+    500299
+   ]
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 100,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 100,
+   "RewardIndex": [
+    500200
+   ],
+   "RepeatRewardIndex": [
+    500300
+   ]
+  }
+ ]
+}

@@ -348,3 +348,17 @@ không ghi ở đây; xem `git log`.
 - Build lại APK `sprk-arcdim-v15-20261219-1916.apk` (TableUpdateVersion 15). Test trên máy test (tài khoản giả):
   ARCDIM triệu hồi, nhảy tới boss và ra đòn; sát thương riêng chưa tách được khỏi dòng Siegfried. Bấm SW ngay
   khi boss vừa ra thì đòn rơi vào lúc boss miễn sát thương. Chờ Sư Huynh nghiệm thu trên máy chính.
+
+## 2026-12-20 — Tháp Thử Thách tầng 81–100
+
+- 20 tầng mới, mỗi trận 5 phút (tầng 1–80 giữ 90+30 giây). Nguồn duy nhất
+  `server/scripts/tables/build_tower_floors.py` (boss, đường cong, thưởng) → `client/tables/tower/` + bảng server.
+  92/97/98 đổi thành Gushak/Maviel/Nordik (Thorpe, Kallax, Fallen Frey cần nhiều đội); 99 là bản ARCDIM Delta
+  (910002) bỏ khóa máu; boss gốc ở raid/Guild không đổi. HP nhân 3 so với đường cong duyệt.
+- Thưởng hằng tháng: vàng ×3, ruby như duyệt. Đá cường hóa (85), vé đá linh hồn (90), vé bảo vật/vũ khí 3 sao
+  (95, 100) chỉ nhận một lần mỗi tài khoản. Trần vé tháp và quét tầng lên 100.
+- Sửa `JitTables` (dựng lại `RewardTable` không mất vật phẩm, thêm `CreatureStarGradeStatTable`); ô thưởng
+  hiện vàng/ruby ở tầng 81+; ảnh boss tầng 83/88/100; tên Kerberen/Sithrael/Thorpe. TableUpdateVersion 16.
+- `build_tables.py --check` 0; `cargo test` 1017 + 3 đạt, 20 bỏ qua. PC: chạy trận không giao diện đủ tầng
+  81–100; trên giao diện mới đánh tầng 81. Đội tối đa đánh auto không qua được tầng 80 (216 đội hình).
+- APK `sprk-tower100-20261220-0128.apk` (md5 f8463798…). Commit theo yêu cầu anh; chưa ghi nhận nghiệm thu máy.

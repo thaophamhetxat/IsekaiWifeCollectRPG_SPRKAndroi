@@ -801,7 +801,7 @@ async fn tower_cubes_share_recovered_entries_and_preserve_the_recharge_timer() {
     assert_eq!(result["NewValue"], 11);
     assert!((5300..=5400).contains(&item::n(result, "NextRechargeRemainTime")));
     assert_eq!(item::n(result, "FullRechargeRemainTime"),
-        item::n(result, "NextRechargeRemainTime") + 68 * 7200);
+        item::n(result, "NextRechargeRemainTime") + 88 * 7200);
     assert_eq!(count(&state, &u, id).await, 1);
     let mut db = state.db.acquire().await.unwrap();
     let stored = crate::api::battle::get(&mut db, account, "key", 9).await.unwrap();
@@ -823,7 +823,7 @@ async fn tower_cubes_allow_overflow_and_failed_uses_preserve_items_and_entries()
     assert_eq!(state.tables.services.find("Stamina", &[("StaminaType", 9)]).unwrap()["AllowOverflow"], true);
     put(&state, &u, id, 2).await;
     let account = u.user_info.account_id;
-    let initial = json!({"Count":79,"RechargeTime":crate::clock::now().timestamp(),"RechargeCount":0});
+    let initial = json!({"Count":99,"RechargeTime":crate::clock::now().timestamp(),"RechargeCount":0});
     let mut db = state.db.acquire().await.unwrap();
     crate::api::battle::put(&mut db, account, "key", 9, &initial).await.unwrap();
     drop(db);
@@ -839,7 +839,7 @@ async fn tower_cubes_allow_overflow_and_failed_uses_preserve_items_and_entries()
         form(&u, &format!("ItemIndex={id}&ItemCount=1"))).await.unwrap().0;
     assert_eq!(response["Result"], "Success", "{response}");
     assert_eq!(response["StaminaResult"]["AddValue"], 5);
-    assert_eq!(response["StaminaResult"]["NewValue"], 84);
+    assert_eq!(response["StaminaResult"]["NewValue"], 104);
     assert_eq!(response["StaminaResult"]["NextRechargeRemainTime"], 0);
     assert_eq!(response["StaminaResult"]["FullRechargeRemainTime"], 0);
     assert_eq!(count(&state, &u, id).await, 1);

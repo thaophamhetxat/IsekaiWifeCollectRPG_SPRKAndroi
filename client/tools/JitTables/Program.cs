@@ -199,7 +199,9 @@ static int Build(string inputDir, string patchDir, string outDir, string seedDir
             {
                 throw new InvalidOperationException($"{group.Key}: an unpatched rebuild is not byte-identical; refusing to patch.");
             }
-            Console.WriteLine($"{group.Key}: rebuild differs only in SPRK-forced getter fields ({string.Join(", ", forced)}), which the game never reads from data.");
+            Console.WriteLine(forced.Length == 0
+                ? $"{group.Key}: rebuild differs only in stored layout; every row decodes to the same values."
+                : $"{group.Key}: rebuild differs only in SPRK-forced getter fields ({string.Join(", ", forced)}), which the game never reads from data.");
         }
         int replaced = 0, added = 0, removed = 0;
         foreach (var (path, doc) in group)
@@ -481,7 +483,10 @@ sealed class JitTable
         // SPRK sells every accessory except gift-only ones (AccessoryCostumeData.IsSprkGiftOnly).
         ["AccessoryCostumeTable"] = new[] { "IsOpen", "IsBuy", "PreviewableWhenOwned" },
         // SPRK shows the Pet portal rows as windows (SprkPetPresentation.Shape).
-        ["PortalRenewalTable"] = new[] { "SubComponentShape" }
+        ["PortalRenewalTable"] = new[] { "SubComponentShape" },
+        // Base stats live in a shared lookup list that the game's loader rebuilds deduplicated, so
+        // the bytes differ while every row decodes to the same values; no field is ignored.
+        ["CreatureStarGradeStatTable"] = Array.Empty<string>()
     };
 
     // True when the rebuilt bytes decode to the same rows, in the same order, apart from the given fields.
@@ -783,9 +788,53 @@ sealed class JitTable
                     }
                 }
             }
+            FlattenRewardItems(row, tree);
+            AddStarStats(container, row, tree);
             result.Add(new Row(KeyOfRow(row), tree));
         }
         return result;
+    }
+
+    // CreatureStarGradeStatTable keeps each row's base stats in a shared lookup list; the JSON
+    // loader reads them as StatType-named columns and assigns LookupTableIndex itself.
+    static void AddStarStats(object container, object row, Dictionary<string, object> tree)
+    {
+        if (row.GetType().FullName != "NShared.CreatureStarGradeStatData")
+        {
+            return;
+        }
+        int index = (int)row.GetType().GetProperty("LookupTableIndex").GetValue(row);
+        var stats = (IDictionary)container.GetType().GetMethod("GetStatLookup").Invoke(container, new object[] { index });
+        tree.Remove("LookupTableIndex");
+        IDictionaryEnumerator it = stats.GetEnumerator();
+        while (it.MoveNext())
+        {
+            tree[it.Key.ToString()] = Convert.ToInt64(it.Value, CultureInfo.InvariantCulture);
+        }
+    }
+
+    // RewardTable's JSON loader reads Item1Code, Item1Rate, ... (RewardDataContainer), not the
+    // SubDataList property: dumping the property would rebuild every row without its items.
+    static void FlattenRewardItems(object row, Dictionary<string, object> tree)
+    {
+        if (row.GetType().FullName != "NShared.RewardData" || !tree.Remove("SubDataList"))
+        {
+            return;
+        }
+        foreach (object item in (IEnumerable)row.GetType().GetProperty("SubDataList").GetValue(row))
+        {
+            var fields = Tree.FromObject(item);
+            int no = (int)item.GetType().GetProperty("No").GetValue(item);
+            if (no < 1 || no > 100)
+            {
+                throw new InvalidOperationException($"RewardTable item number {no} is outside the loader's 1-100");
+            }
+            fields.Remove("No");
+            foreach (var field in fields)
+            {
+                tree[$"Item{no}{field.Key}"] = field.Value;
+            }
+        }
     }
 
     // SkillTable keeps operations beside the rows; the JSON form flattens them

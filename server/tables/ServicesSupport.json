@@ -151,7 +151,7 @@
         "IsResetLimit": false,
         "ResetLimitCount": 0,
         "MaxCountType": 1,
-        "MaxCountValue": "80",
+        "MaxCountValue": "100",
         "ResetCount": [
           5
         ],

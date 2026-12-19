@@ -1,0 +1,194 @@
+{
+ "table": "MonsterTierTable",
+ "upsert": [
+  {
+   "Index": 50018114,
+   "PhysicalAttack": 825792,
+   "MagicalAttack": 825792,
+   "PhysicalDefense": 82008,
+   "MagicalDefense": 82008,
+   "MaxHp": 24550712,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018214,
+   "PhysicalAttack": 759622,
+   "MagicalAttack": 759622,
+   "PhysicalDefense": 73586,
+   "MagicalDefense": 73586,
+   "MaxHp": 18939132,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018314,
+   "PhysicalAttack": 845376,
+   "MagicalAttack": 845376,
+   "PhysicalDefense": 51765,
+   "MagicalDefense": 51765,
+   "MaxHp": 6874197,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018414,
+   "PhysicalAttack": 855168,
+   "MagicalAttack": 855168,
+   "PhysicalDefense": 104040,
+   "MagicalDefense": 104040,
+   "MaxHp": 28478876,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018514,
+   "PhysicalAttack": 881280,
+   "MagicalAttack": 881280,
+   "PhysicalDefense": 123000,
+   "MagicalDefense": 123000,
+   "MaxHp": 22446378,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018511,
+   "PhysicalAttack": 440640,
+   "MagicalAttack": 440640,
+   "PhysicalDefense": 123000,
+   "MagicalDefense": 123000,
+   "MaxHp": 2693565,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018614,
+   "PhysicalAttack": 712858,
+   "MagicalAttack": 712858,
+   "PhysicalDefense": 105060,
+   "MagicalDefense": 105060,
+   "MaxHp": 21604665,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018714,
+   "PhysicalAttack": 900864,
+   "MagicalAttack": 900864,
+   "PhysicalDefense": 105570,
+   "MagicalDefense": 105570,
+   "MaxHp": 25294676,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018814,
+   "PhysicalAttack": 910656,
+   "MagicalAttack": 910656,
+   "PhysicalDefense": 35360,
+   "MagicalDefense": 47147,
+   "MaxHp": 34371057,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018914,
+   "PhysicalAttack": 800390,
+   "MagicalAttack": 800390,
+   "PhysicalDefense": 106590,
+   "MagicalDefense": 106590,
+   "MaxHp": 19640568,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019014,
+   "PhysicalAttack": 946560,
+   "MagicalAttack": 946560,
+   "PhysicalDefense": 85680,
+   "MagicalDefense": 119000,
+   "MaxHp": 32325139,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019114,
+   "PhysicalAttack": 956352,
+   "MagicalAttack": 956352,
+   "PhysicalDefense": 86088,
+   "MagicalDefense": 86088,
+   "MaxHp": 31072041,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019214,
+   "PhysicalAttack": 966144,
+   "MagicalAttack": 966144,
+   "PhysicalDefense": 86496,
+   "MagicalDefense": 86496,
+   "MaxHp": 35749340,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019314,
+   "PhysicalAttack": 1109018,
+   "MagicalAttack": 1109018,
+   "PhysicalDefense": 86904,
+   "MagicalDefense": 86904,
+   "MaxHp": 29811596,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019414,
+   "PhysicalAttack": 788582,
+   "MagicalAttack": 788582,
+   "PhysicalDefense": 109140,
+   "MagicalDefense": 109140,
+   "MaxHp": 30513045,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019514,
+   "PhysicalAttack": 1011840,
+   "MagicalAttack": 1011840,
+   "PhysicalDefense": 129000,
+   "MagicalDefense": 129000,
+   "MaxHp": 33318843,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019614,
+   "PhysicalAttack": 1075402,
+   "MagicalAttack": 1075402,
+   "PhysicalDefense": 137700,
+   "MagicalDefense": 169477,
+   "MaxHp": 23814183,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019714,
+   "PhysicalAttack": 1031424,
+   "MagicalAttack": 1031424,
+   "PhysicalDefense": 88536,
+   "MagicalDefense": 88536,
+   "MaxHp": 55239282,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019814,
+   "PhysicalAttack": 1041216,
+   "MagicalAttack": 1041216,
+   "PhysicalDefense": 105886,
+   "MagicalDefense": 105886,
+   "MaxHp": 45919026,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019914,
+   "PhysicalAttack": 1051008,
+   "MagicalAttack": 1051008,
+   "PhysicalDefense": 131400,
+   "MagicalDefense": 131400,
+   "MaxHp": 36124640,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020014,
+   "PhysicalAttack": 1093440,
+   "MagicalAttack": 1093440,
+   "PhysicalDefense": 74800,
+   "MagicalDefense": 74800,
+   "MaxHp": 49101477,
+   "MaxMp": 1000
+  }
+ ]
+}

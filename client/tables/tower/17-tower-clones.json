@@ -1,0 +1,59 @@
+{
+ "table": "CreatureTable",
+ "upsert": [
+  {
+   "Index": 910002,
+   "ReplaceNameKey": "CREATURE_NAME_35950",
+   "CodeName": "Boss.PredatorMK-X_Warrior_N",
+   "ModelCode": "Boss.PredatorMK-X.Warrior.N",
+   "ModelPrefix": "",
+   "Race": "Golem",
+   "AttrType": [
+    "Physical"
+   ],
+   "ArchiveStory": "CREATURE_STORY_35950",
+   "ArchiveType": "TechnoMagic",
+   "PositionWeight": 20000,
+   "SizeMm": 1300,
+   "BlockDash": true,
+   "HeightMm": 4000,
+   "IgnoreCc": [
+    "CC"
+   ],
+   "TransformType": "Wall",
+   "GradeStoneItemCode": "NO_ITEM",
+   "StarStoneItemCode": "NO_ITEM",
+   "BaseSkillIndex": 3595000,
+   "SkillIndex1": 3595010,
+   "SkillIndex2": 3595020,
+   "SkillIndex3": 3595021,
+   "SkillIndex4": 3595040,
+   "ExtraSkill": [
+    3595001,
+    3595030,
+    3595022,
+    3595023,
+    3595024,
+    3595025,
+    3595026,
+    3595027,
+    3595032,
+    3595041,
+    3595028,
+    3595044,
+    3595029
+   ],
+   "ReplaceDescKey": "",
+   "ReplaceTitleKey": "",
+   "ClearTip": "",
+   "HeroPositionIcon1": "",
+   "HeroPositionText1": "",
+   "HeroPositionIcon2": "",
+   "HeroPositionText2": "",
+   "HeroPositionIcon3": "",
+   "HeroPositionText3": "",
+   "HeroPositionIcon4": "",
+   "HeroPositionText4": ""
+  }
+ ]
+}

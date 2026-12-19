@@ -1,0 +1,18 @@
+{
+ "table": "BattleDefineTable",
+ "upsert": [
+  {
+   "Code": "ChallengeTowerLong",
+   "MaxTime": 300,
+   "ExtraTime": 0,
+   "LabelPrefix": "",
+   "AutoRepeatStarCount": 1,
+   "RetryCondition": [
+    "Win",
+    "Lose"
+   ],
+   "BattleCameraName": "",
+   "BattleMenu": "TimeStatus, SystemButton, Retry, DamageMeter, HeroParty, Hud, BoosterStatus, Chat, SystemButtonAuto"
+  }
+ ]
+}

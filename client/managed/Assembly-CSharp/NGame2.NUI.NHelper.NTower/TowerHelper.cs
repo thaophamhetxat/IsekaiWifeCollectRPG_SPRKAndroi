@@ -74,6 +74,22 @@ public static class TowerHelper
 		return floorData.DungeonIndices[floorDungeonSlot];
 	}
 
+	private static void AddCurrencyReward(CurrencyType currencyType, int min, int max, IGrid grid, List<Component> componentList)
+	{
+		if (max <= 0)
+		{
+			return;
+		}
+		CurrencyIconComponent icon = grid.AddGridItem(CurrencyIconComponent.PrefabAuto);
+		CurrencyIconComponent.Listener listener = null;
+		icon.Open(currencyType, max, listener);
+		if (min != max)
+		{
+			icon.SetMinMaxCount(min, max);
+		}
+		componentList.Add(icon);
+	}
+
 	public static void SetupReward(TowerFloorData floorData, int completedFloor, IGrid grid, List<Component> componentList, bool isShowEventDungeonPoint3 = false)
 	{
 		int[] array = ((floorData.Floor <= completedFloor && __Extension_Method_ICollection__.COUNT(floorData.RepeatRewardIndex) > 0) ? floorData.RepeatRewardIndex : floorData.RewardIndex);
@@ -155,6 +171,13 @@ public static class TowerHelper
 				component = itemIconComponent;
 			}
 			componentList.Add(component);
+		}
+		// SPRK: floors 81+ of the Tower of Challenge pay gold and Rubies, often with no item.
+		// The native preview draws items only, which would leave their reward box empty.
+		if (floorData.TowerIndex == 21 && floorData.Floor > 80)
+		{
+			AddCurrencyReward(CurrencyType.Gold, data.GoldMin, data.GoldMax, grid, componentList);
+			AddCurrencyReward(CurrencyType.Gem, data.GemMin, data.GemMax, grid, componentList);
 		}
 		grid.RepositionGrid();
 	}

@@ -212,6 +212,11 @@ Run from `client/` (so `global.json` selects the SDK):
 
 Known limits:
 
+- `RewardTable` rows dump their items as `Item1Code`, `Item1Rate`, `Item1CountMin`,
+  `Item1CountMax`, ... (up to 100), which is the only form the game's loader reads.
+- `CreatureStarGradeStatTable` rows dump their base stats as `StatType` columns. The
+  rebuilt file deduplicates the shared stat lookup, so `build` accepts it when every row
+  decodes to the original values.
 - `CostumeTable` cannot be rebuilt byte-identically: SPRK hard-codes the getters
   of `CostumeData.IsOpen`, `PreviewableWhenOwned` and `IsShow`, and the
   serializer writes those forced values. The game never reads the stored

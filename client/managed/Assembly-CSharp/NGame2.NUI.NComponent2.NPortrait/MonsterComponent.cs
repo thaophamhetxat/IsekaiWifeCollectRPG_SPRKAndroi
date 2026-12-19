@@ -150,7 +150,7 @@ public sealed class MonsterComponent : UIScrollItemBehaviour, IInspectorGuiDrawe
 			{
 				UIHelper.EnableGameObject(PortraitBundleTex, enable: true);
 				UIHelper.EnableGameObject(PortraitHidden, enable: false);
-				string heroPortraitPath = UIHelper.GetHeroPortraitPath(TableData.CodeName);
+				string heroPortraitPath = UIHelper.GetHeroPortraitPath(SprkPortraitCode(TableData.CodeName));
 				UIHelper.SetBundleTexture(PortraitBundleTex, heroPortraitPath, UIHelper.EAssetTextureAssign.ClipBottom);
 			}
 			UIHelper.EnableGameObject(QuestTagWidget, Stock.ShowQuestTag);
@@ -159,6 +159,19 @@ public sealed class MonsterComponent : UIScrollItemBehaviour, IInspectorGuiDrawe
 			SetupName();
 			SetupClassTag();
 		}
+	}
+
+	// SPRK: ranked raid copies used as Tower of Challenge bosses have no portrait of their
+	// own; show the same boss's art instead of an empty card.
+	private static string SprkPortraitCode(string codeName)
+	{
+		return codeName switch
+		{
+			"Raid.Rank.DarkElf.Sithrael" => "Raid.DarkElf.Sithrael",
+			"Raid.Rank.Orc.Kerberen" => "Raid.Orc.Kerberen",
+			"Raid.Rank.DarkLordKasel" => "Boss.DarkLordKasel",
+			_ => codeName,
+		};
 	}
 
 	private void SetupName()

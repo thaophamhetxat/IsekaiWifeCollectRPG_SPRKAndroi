@@ -1,0 +1,20 @@
+{
+ "table": "StaminaTable",
+ "upsert": [
+  {
+   "StaminaType": "ChallengeTowerKey",
+   "UpdateType": "Regen",
+   "AttributeName": "ChallengeTowerKey",
+   "MaxCountType": "Fixed",
+   "MaxCountValue": "100",
+   "ResetCount": [
+    5
+   ],
+   "AllowOverflow": true,
+   "PopupStringKey": "",
+   "AutoRepeatStopMsgKey": "REPEATBATTLE_FAIL_CHALLENGE",
+   "HeroBonusTooltipDesc": "TooltipDesc_ChallengeTowerKey",
+   "StaminaTooltipDesc": ""
+  }
+ ]
+}

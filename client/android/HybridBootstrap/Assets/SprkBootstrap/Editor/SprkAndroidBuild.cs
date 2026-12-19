@@ -421,7 +421,9 @@ public static class SprkAndroidBuild
     //     soul weapon skill 93010300 summon operations, CreatureVisualTable SprkArcdimSummon).
     // 14: ARCDIM schedules its strike when spawned; remove the old soul weapon dispatch.
     // 15: SkillTable regenerated; restores the operations of Siegfried perks 60010340/60010352.
-    const int TableUpdateVersion = 15;
+    // 16: Tower of Challenge floors 81-100 (TowerFloor, monster tiers, rewards, the five-minute
+    //     battle define, 100 keys and sweeps, the ARCDIM copy without its raid HP lock).
+    const int TableUpdateVersion = 16;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =
@@ -449,6 +451,13 @@ public static class SprkAndroidBuild
         "TableJit/SoulWeaponUpgradePriceTable.jit",
         "TableJit/SoulWeaponNodeTreeTable.jit",
         "TableJit/CreatureVisualTable.jit",
+        "TableJit/TowerFloorTable.jit",
+        "TableJit/MonsterTierTable.jit",
+        "TableJit/RewardTable.jit",
+        "TableJit/BattleDefineTable.jit",
+        "TableJit/StaminaTable.jit",
+        "TableJit/CreatureLevelStatTable2.jit",
+        "TableJit/CreatureStarGradeStatTable.jit",
         "LocalizationJit/LocalizationAll_ChineseSimplified.jit",
         "LocalizationJit/LocalizationAll_ChineseTraditional.jit",
         "LocalizationJit/LocalizationAll_English.jit",
@@ -475,6 +484,10 @@ public static class SprkAndroidBuild
         "BattleSupport.json",
         "CampaignDungeonTable.json",
         "ExtensionSupport.json",
+        "RewardTable.json",
+        "RewardStringPool.json",
+        "ServicesSupport.json",
+        "BattleRules.json",
     };
 
     static string RepoDir => Path.GetFullPath(Path.Combine(ProjectDir, "..", "..", ".."));

@@ -28,6 +28,7 @@
     "Sword3": {"IntervalSeconds": 1800, "InitialCount": 5, "Note": "Local fallback; the extracted client identifies Regen but does not contain the server interval."}
   },
   "OrdealArenaWinPoint": 100,
+  "TowerOnceRewards": {"21": {"85": 500385, "90": 500390, "95": 500395, "100": 500400}},
   "TowerCarryCreatureTypes": [
     1,
     2

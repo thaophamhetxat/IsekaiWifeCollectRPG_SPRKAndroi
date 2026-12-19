@@ -1899,7 +1899,7 @@ public sealed class SprkAutomation : MonoBehaviour
 							reply.materials.Add(dictionary2);
 						}
 					}
-					else if (command.action != "hero-growth-probe" && command.action != "account-form-probe" && command.action != "guild-attendance-probe" && command.action != "payment-probe" && command.action != "lobby-probe" && command.action != "snapshot" && command.action != "screenshot" && command.action != "quit" && command.action != "renderers" && command.action != "probe-renderer" && command.action != "soul-scene" && command.action != "dispatch-probe" && command.action != "party-ui" && command.action != "inn-scene" && command.action != "input-focus" && command.action != "perk-popup" && command.action != "skill-probe" && command.action != "combat-probe" && command.action != "combat-simulation" && command.action != "skill-table-probe" && command.action != "combat-table-probe" && command.action != "bundle-load-probe")
+					else if (command.action != "hero-growth-probe" && command.action != "account-form-probe" && command.action != "guild-attendance-probe" && command.action != "payment-probe" && command.action != "lobby-probe" && command.action != "snapshot" && command.action != "screenshot" && command.action != "quit" && command.action != "renderers" && command.action != "probe-renderer" && command.action != "soul-scene" && command.action != "dispatch-probe" && command.action != "party-ui" && command.action != "inn-scene" && command.action != "input-focus" && command.action != "perk-popup" && command.action != "skill-probe" && command.action != "combat-probe" && command.action != "combat-simulation" && command.action != "tower-sim" && command.action != "skill-table-probe" && command.action != "combat-table-probe" && command.action != "bundle-load-probe")
 					{
 						throw new InvalidOperationException("Unknown action");
 					}
@@ -2491,6 +2491,13 @@ public sealed class SprkAutomation : MonoBehaviour
 						{ "operations", list7 }
 					});
 				}
+			}
+			// "chapter;dungeon;heroes": a whole headless battle with the account's own heroes, run to
+			// its real end (up to 10 minutes) and reported as a summary. Battles use automatic skills;
+			// charged soul weapons are fired as a player would.
+			if (command.action == "tower-sim")
+			{
+				reply.materials.Add(SimulateWholeBattle(command.text ?? ""));
 			}
 			if (command.action == "combat-simulation")
 			{
@@ -4875,6 +4882,129 @@ public sealed class SprkAutomation : MonoBehaviour
 		reply.materials.Add("PASS: native Ordeals Continuous Battle popup opens/stops/reopens, default delay and UI references survive, and 64-bit counts above 2^31 and 2^53 remain exact.");
 		busy = false;
 		Write(reply);
+	}
+
+	private sealed class SimUnit
+	{
+		public int Creature;
+		public int Team;
+		public long MaxHp;
+		public long LastHp;
+		public long Damage;
+		public long DeathMs = -1;
+		public long BiggestHit;
+		public long BiggestHitMs;
+	}
+
+	private static Dictionary<string, object> SimulateWholeBattle(string spec)
+	{
+		string[] parts = spec.Split(';');
+		// An optional fourth field "tier=hp,attack,defense|..." rewrites MonsterTier rows in
+		// memory (per mille) so a balance pass needs no table rebuild.
+		if (parts.Length != 3 && parts.Length != 4)
+		{
+			throw new InvalidOperationException("Expected chapter;dungeon;heroes[;tiers]");
+		}
+		foreach (string tuning in parts.Length == 4 ? parts[3].Split('|') : new string[0])
+		{
+			string[] pair = tuning.Split('=');
+			long[] values = pair[1].Split(',').Select(long.Parse).ToArray();
+			MonsterTierData row = GameRoot.Instance.MonsterTierDataContainer.GetData(int.Parse(pair[0]))
+				?? throw new InvalidOperationException("Unknown monster tier " + pair[0]);
+			row.MaxHp = values[0];
+			row.PhysicalAttack = row.MagicalAttack = values[1];
+			row.PhysicalDefense = row.MagicalDefense = values[2];
+		}
+		AccountManager account = GlobalAutoBehaviour<AccountManager>.instance;
+		Dictionary<int, CachedHeroInfo> heroes = new Dictionary<int, CachedHeroInfo>();
+		foreach (string id in parts[2].Split(','))
+		{
+			int index = int.Parse(id);
+			heroes[index] = account.GetHeroInfo(index) ?? throw new InvalidOperationException("Hero not owned: " + id);
+		}
+		BattleSimulationInstance simulation = new BattleSimulationInstance();
+		simulation.Init("automation-diagnostic", new BattleSimulationInfo
+		{
+			ChapterIndex = int.Parse(parts[0]),
+			DungeonIndex = int.Parse(parts[1]),
+			ExtraData = new BattleInstanceExtraData { InfinityLevel = 1 },
+			AccountInfos = new BattleSimulationAccountInfo[1]
+			{
+				new BattleSimulationAccountInfo
+				{
+					UserInfo = new CachedUserInfo { AccountId = account.UserInfo.AccountId },
+					HeroInfos = heroes,
+					AccountBuffs = account.GetActiveAccountBuffDataBaseList().ToArray()
+				}
+			}
+		});
+		simulation.BattleStart();
+		Dictionary<int, SimUnit> units = new Dictionary<int, SimUnit>();
+		List<object> timeline = new List<object>();
+		long nextSampleMs = 0;
+		long nowMs = 0;
+		for (int step = 0; step < 200000 && !simulation.IsBattleEnd && nowMs < 600000; step++)
+		{
+			simulation.Update();
+			BattleInstance battle = simulation.BattleInstance;
+			nowMs = battle.GlobalTimer.GetCurrentTimeMs();
+			foreach (BattleCreature creature in battle.CreatureContainer.GetAllCreatures())
+			{
+				long hp = creature.StatController.Hp;
+				if (!units.TryGetValue(creature.Uid, out SimUnit unit))
+				{
+					unit = units[creature.Uid] = new SimUnit { Creature = creature.CreatureIndex, Team = creature.TeamController.TeamId, LastHp = hp };
+				}
+				unit.MaxHp = System.Math.Max(unit.MaxHp, creature.StatController.GetMaxHp());
+				if (unit.LastHp - hp > unit.BiggestHit)
+				{
+					unit.BiggestHit = unit.LastHp - hp;
+					unit.BiggestHitMs = nowMs;
+				}
+				if (hp <= 0 && unit.LastHp > 0)
+				{
+					unit.DeathMs = nowMs;
+				}
+				unit.LastHp = hp;
+				unit.Damage = battle.Snapshot.StatisticsManager.TotalDamageMeter(creature.Uid);
+				SoulWeaponSkillController soul = creature.SoulWeaponSkillController;
+				if (unit.Team == 0 && soul != null && soul.EquippedSoulWeapon && soul.CanUseSoulWeaponSkill())
+				{
+					creature.SkillController.ReserveSoulWeaponSkill(soul.BasicSkillData, 10, 0, autoReserved: true);
+				}
+			}
+			if (nowMs >= nextSampleMs)
+			{
+				nextSampleMs = nowMs + 10000;
+				timeline.Add(new Dictionary<string, object>
+				{
+					{ "timeMs", nowMs },
+					{ "enemyHp", units.Values.Where((SimUnit u) => u.Team != 0).Sum((SimUnit u) => System.Math.Max(u.LastHp, 0L)) },
+					{ "heroesAlive", units.Values.Count((SimUnit u) => u.Team == 0 && u.LastHp > 0) }
+				});
+			}
+		}
+		return new Dictionary<string, object>
+		{
+			{ "kind", "towerSim" },
+			{ "dungeon", parts[1] },
+			{ "ended", simulation.IsBattleEnd },
+			{ "win", simulation.IsWin() },
+			{ "timeMs", simulation.GetPurePlayTime() },
+			{ "clockMs", nowMs },
+			{ "timeline", timeline },
+			{ "units", units.Values.Select((SimUnit u) => (object)new Dictionary<string, object>
+				{
+					{ "creature", u.Creature },
+					{ "team", u.Team },
+					{ "maxHp", u.MaxHp },
+					{ "hp", u.LastHp },
+					{ "damage", u.Damage },
+					{ "deathMs", u.DeathMs },
+					{ "biggestHit", u.BiggestHit },
+					{ "biggestHitMs", u.BiggestHitMs }
+				}).ToList() }
+		};
 	}
 
 	private static StatType[] CombatStatTypes()
