@@ -420,7 +420,8 @@ public static class SprkAndroidBuild
     // 13: Prompt fix SW Siegfried: ARCDIM summon (creature 25103, skills 2510300/2510302/2510304,
     //     soul weapon skill 93010300 summon operations, CreatureVisualTable SprkArcdimSummon).
     // 14: ARCDIM schedules its strike when spawned; remove the old soul weapon dispatch.
-    const int TableUpdateVersion = 14;
+    // 15: SkillTable regenerated; restores the operations of Siegfried perks 60010340/60010352.
+    const int TableUpdateVersion = 15;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =

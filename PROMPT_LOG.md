@@ -345,3 +345,6 @@ không ghi ở đây; xem `git log`.
 - `client/dev.py build` 0 lỗi, `build_tables.py --check` 0, 8 test bảng đạt. Chưa nghiệm thu trên điện thoại.
 - Lưu ý: `SkillTable.jit` dựng lúc 16:42 thiếu operation của perk 60010340/60010352; đã sinh lại trước khi
   commit. APK dựng 17:27 còn bảng cũ: cần tăng `TableUpdateVersion` lên 15 và build APK mới.
+- Build lại APK `sprk-arcdim-v15-20261219-1916.apk` (TableUpdateVersion 15). Test trên máy test (tài khoản giả):
+  ARCDIM triệu hồi, nhảy tới boss và ra đòn; sát thương riêng chưa tách được khỏi dòng Siegfried. Bấm SW ngay
+  khi boss vừa ra thì đòn rơi vào lúc boss miễn sát thương. Chờ Sư Huynh nghiệm thu trên máy chính.
