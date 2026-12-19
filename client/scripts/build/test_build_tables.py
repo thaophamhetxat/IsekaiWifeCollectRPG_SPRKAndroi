@@ -64,5 +64,33 @@ class BossKitTests(unittest.TestCase):
             self.assertEqual(len(build_tables.boss_kit_problems([row])), 1, row)
 
 
+class SoulstoneSelectorTests(unittest.TestCase):
+    def test_client_soulstone_tickets_match_the_server_pools(self):
+        # The soulstone ticket window (SoulStoneSelect) lists WeaponUniqueSelectItemTable, not
+        # SelectItemTable: a soulstone the server's selector accepts must be listed there too,
+        # or the hero is missing from bought and crafted tickets (Siegfried 111103).
+        import json
+        import subprocess
+        import tempfile
+        from pathlib import Path
+        server = json.loads((build_tables.REPO / "server/tables/InventorySupport.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "rows.json"
+            subprocess.run([*build_tables.tool(), "dump", str(build_tables.OVERRIDES / "TableJit"),
+                            "WeaponUniqueSelectItemTable", str(out)], check=True, capture_output=True)
+            client = {row["ItemCode"]: row["ItemIndices"]
+                      for row in json.loads(out.read_text(encoding="utf-8"))["upsert"]}
+        checked = 0
+        for selector in server["Selectors"].values():
+            code = selector["ItemCode"]
+            if code.startswith("SOULSTONE_SELECT_ITEM") and code in client:
+                self.assertEqual(sorted(client[code]), sorted(selector["ItemIndices"]), code)
+                checked += 1
+        self.assertGreaterEqual(checked, 4)
+        for code in ("SOULSTONE_SELECT_ITEM", "SOULSTONE_SELECT_ITEM_WARRIOR",
+                     "SOULSTONE_SELECT_ITEM_GATCHA", "SOULSTONE_SELECT_ITEM_WARRIOR_GATCHA"):
+            self.assertIn(111103, client[code], code)
+
+
 if __name__ == "__main__":
     unittest.main()

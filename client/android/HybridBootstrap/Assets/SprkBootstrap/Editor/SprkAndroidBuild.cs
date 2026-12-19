@@ -413,7 +413,11 @@ public static class SprkAndroidBuild
     // 9: Prompt Siegfried SW (soul weapon of unique weapon 1103: skills 93010300-93010310, states,
     //    SoulWeaponSkillTable, prices, display rows/creatures 901103/911103, soulstone 111103 and its
     //    selectors, text; ExtensionSupport, InventorySupport, HeroShopSupport, item code/reward metadata).
-    const int TableUpdateVersion = 9;
+    // 11: tables of the Siegfried buff icon and perk prompts (commits 0608d6dd, 2d8fae44).
+    // 12: Prompt Siegfried SW kiem nang cap: soulstone 111103 in the soulstone ticket windows
+    //     (WeaponUniqueSelectItemTable 5001/5011/5044/5046) and his BattleHero row (BattleSupport.json);
+    //     his Idle entry in the Animation list (HeroAnimationViewTable 10300-10311).
+    const int TableUpdateVersion = 12;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =

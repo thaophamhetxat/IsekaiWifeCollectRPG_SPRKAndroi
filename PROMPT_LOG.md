@@ -296,3 +296,18 @@ không ghi ở đây; xem `git log`.
   khiên chặn như cũ; S1 bật tắt khớp S2; S3 miễn nhiễm 5 s; S3 Ánh sáng địch dính Stun. Chưa đo: thời lượng
   choáng 2 s, boss kháng choáng, so ảnh hiệu ứng S1 1,5 lần. T5 cộng cả lên hero địch trong Arena.
 - Commit theo yêu cầu anh trước khi nghiệm thu điện thoại; chưa build APK.
+
+## 2026-12-19 — Prompt Siegfried SW kiem nang cap (Ngục/Thần Vương, vé đá SW, áo choàng vòng 2, Idle)
+
+- Ngục tối/Thử thách Thần Vương báo "Ngục tối không tồn tại": server thiếu dòng `BattleHero` 103 nên luật đội
+  hình trả `DungeonNotFound`. Thêm dòng (Chiến binh, vật lý) + test mọi hero trong danh mục phải có dòng này.
+- Vé chọn đá SW mua/chế thiếu đá Siegfried: cửa sổ đọc `WeaponUniqueSelectItemTable`; thêm 111103 vào vé
+  5001/5011/5044/5046, khớp pool server + test so client/server. Số liệu SW không đổi.
+- Áo choàng NPC 10306 vòng 2 (Astand/Chuẩn bị chiến đấu): giữ cong clip, rủ 7°/đốt theo trọng lực, đầu đốt cách
+  mặt phẳng lưng tối thiểu 10 cm, chặn loe hem trái 0,3, lắc 7° 0,6 Hz; Calm giữ như vòng 1. Đo PC: 42→26° thay
+  vì tấm phẳng 48-54°, tay trái 34 cm không đổi; Corrupted/Hắc Vương/Ngọc Vương không đổi.
+- Idle: thêm mục Idle ("Wait") đầu danh sách Hoạt ảnh; ngoài trận Idle chạy Calm (NPC/sao) hoặc Stop (raid),
+  trong trận giữ Astand. PC: Wait đúng 4 dạng, màn phần thưởng sau trận Calm, trong trận Astand.
+- Icon đĩa xám màn Quản lý SW: chưa sửa; đo được không phải grayscale, nghi shader khung tròn, cần prompt riêng.
+- TableUpdateVersion 12. `build_tables --check` 0, test_build_tables đạt, cargo 3 test đạt. APK
+  `sprk-siegfried-sw-cape-idle-20261219-0837.apk` (md5 a4c3295f…). Commit theo yêu cầu anh.

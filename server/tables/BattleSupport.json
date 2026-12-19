@@ -320272,6 +320272,14 @@
         ]
       },
       {
+        "Index": 103,
+        "CodeName": "Hero.Siegfried",
+        "TagType": 1,
+        "AttrType": [
+          1
+        ]
+      },
+      {
         "Index": 111,
         "CodeName": "Hero.Valance",
         "TagType": 7,

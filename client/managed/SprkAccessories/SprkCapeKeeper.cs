@@ -18,6 +18,15 @@ using UnityEngine;
 // cross-fade the rest pose is blended by the weight of the clips that do not move them. The NPC
 // rig's cape roots always follow Spine2: its own battle stance (Astand) also throws the cape over
 // the chest from the raised sword arm's clavicle; its NPC clips still move the lower cape bones.
+//
+// The NPC cape is one wide sheet, so the curl of its clips flares the left hem over the arm. Its
+// roots are moved back and inward. In Calm the chain keeps only NpcCurl of the clip's curl. In
+// Astand (the battle stance, a deep forward lean) the roots follow the leaning back, so the chain
+// stuck out behind as a stiff sheet: there it keeps the clip's curl, each segment (root included)
+// droops AstandDroop degrees towards the ground (the segments below inherit it, so the hem hangs
+// most) as far as its end stays BackGap behind the plane of the back at Spine2, and the left chain's sideways flare
+// is capped at LeftFlare. Both stances get a generated sway that swings backwards only, so it
+// never swings into the body or the arm.
 public sealed class SprkCapeKeeper : MonoBehaviour
 {
 	private struct Bone
@@ -31,6 +40,34 @@ public sealed class SprkCapeKeeper : MonoBehaviour
 	private const string NpcClips = "NPC_Siegfried";
 
 	private const string RaidClips = "Monster_Siegfried_Corrupted";
+
+	// Share of Calm's curl the NPC cape keeps.
+	private const float NpcCurl = 0.2f;
+
+	// Offset of the NPC cape roots in Spine2 space: -y is behind the back, +z the left side.
+	private static readonly Vector3 NpcLeftOffset = new Vector3(0f, -0.06f, -0.03f);
+
+	private static readonly Vector3 NpcRightOffset = new Vector3(0f, -0.06f, 0.03f);
+
+	// Astand: droop of each NPC cape segment towards the ground (degrees), the least distance of a
+	// segment's end behind the plane of the back at Spine2, and the most share of a left
+	// segment's direction that may point sideways out of the body.
+	private const float AstandDroop = 7f;
+
+	private const float BackGap = 0.1f;
+
+	private const float LeftFlare = 0.3f;
+
+	// Sway of each lower NPC cape bone: peak angle (degrees), frequency (Hz), lag per segment (radians).
+	private const float CalmSway = 1.2f;
+
+	private const float CalmSwayHz = 0.25f;
+
+	private const float AstandSway = 7f;
+
+	private const float AstandSwayHz = 0.6f;
+
+	private const float SwayLag = 0.9f;
 
 	private static readonly string[] NpcRoots = new string[2] { "Bone_Cape_L_00", "Bone_Cape_R_00" };
 
@@ -47,6 +84,16 @@ public sealed class SprkCapeKeeper : MonoBehaviour
 	private Bone[] _bones;
 
 	private bool _npcRig;
+
+	// NPC rig only: the roots' prefab local positions and the cape bones in parent-first order
+	// (segment 0 is the root), with their segment and side.
+	private Vector3[] _rootPositions;
+
+	private Transform[] _cape;
+
+	private int[] _segments;
+
+	private bool[] _left;
 
 	public static void Attach(GameObject model, string prefix)
 	{
@@ -101,9 +148,29 @@ public sealed class SprkCapeKeeper : MonoBehaviour
 			keeper._npcRig = npcRig;
 			keeper._bones = rest.ToArray();
 			keeper._roots = new Bone[roots.Length];
+			keeper._rootPositions = new Vector3[roots.Length];
+			List<Transform> cape = new List<Transform>();
+			List<int> segments = new List<int>();
+			List<bool> left = new List<bool>();
+			for (int segment = 0; npcRig && segment <= 4; segment++)
+			{
+				foreach (string side in new string[2] { "Bone_Cape_L_0", "Bone_Cape_R_0" })
+				{
+					if (named.TryGetValue(side + segment, out Transform bone))
+					{
+						cape.Add(bone);
+						segments.Add(segment);
+						left.Add(side == "Bone_Cape_L_0");
+					}
+				}
+			}
+			keeper._cape = cape.ToArray();
+			keeper._segments = segments.ToArray();
+			keeper._left = left.ToArray();
 			for (int i = 0; i < roots.Length; i++)
 			{
 				Transform root = named[roots[i]];
+				keeper._rootPositions[i] = root.localPosition;
 				keeper._roots[i] = new Bone
 				{
 					Transform = root,
@@ -140,6 +207,8 @@ public sealed class SprkCapeKeeper : MonoBehaviour
 		}
 		float total = 0f;
 		float moving = 0f;
+		float calm = 0f;
+		float astand = 0f;
 		foreach (AnimationState state in _animation)
 		{
 			if (state == null || !state.enabled || state.weight <= 0f)
@@ -150,6 +219,18 @@ public sealed class SprkCapeKeeper : MonoBehaviour
 			if (Moves(state.clip))
 			{
 				moving += state.weight;
+				if (_npcRig)
+				{
+					string clip = state.clip.name;
+					if (clip.EndsWith("Calm", StringComparison.Ordinal))
+					{
+						calm += state.weight;
+					}
+					else if (clip.EndsWith("Astand", StringComparison.Ordinal))
+					{
+						astand += state.weight;
+					}
+				}
 			}
 		}
 		float rest = (total > 0f) ? Mathf.Clamp01(1f - moving / total) : 0f;
@@ -170,10 +251,22 @@ public sealed class SprkCapeKeeper : MonoBehaviour
 				root.rotation = Quaternion.Slerp(root.rotation, spine * _roots[i].Rest, rootRest);
 			}
 		}
-		if (rest <= 0.001f)
+		if (_npcRig)
 		{
-			return;
+			MoveRoots();
 		}
+		if (rest > 0.001f)
+		{
+			RestBones(rest);
+		}
+		if (_npcRig && total > 0f)
+		{
+			Stand(calm / total, astand / total);
+		}
+	}
+
+	private void RestBones(float rest)
+	{
 		for (int j = 0; j < _bones.Length; j++)
 		{
 			Transform bone = _bones[j].Transform;
@@ -182,5 +275,113 @@ public sealed class SprkCapeKeeper : MonoBehaviour
 				bone.localRotation = Quaternion.Slerp(bone.localRotation, _bones[j].Rest, rest);
 			}
 		}
+	}
+
+	private void MoveRoots()
+	{
+		for (int i = 0; i < _roots.Length; i++)
+		{
+			Transform root = _roots[i].Transform;
+			if (root != null)
+			{
+				// From the prefab position every frame: no clip has to move the root back.
+				root.position = root.parent.TransformPoint(_rootPositions[i]) + _spine.TransformVector((i == 0) ? NpcLeftOffset : NpcRightOffset);
+			}
+		}
+	}
+
+	private void Stand(float calm, float astand)
+	{
+		if (calm + astand <= 0.001f)
+		{
+			return;
+		}
+		Vector3 back = _spine.TransformDirection(Vector3.down);
+		Vector3 leftSide = _spine.TransformDirection(Vector3.forward);
+		// Parents come first (segment order), so each change carries the segments below it.
+		for (int i = 0; i < _cape.Length; i++)
+		{
+			Transform bone = _cape[i];
+			if (bone == null || bone.childCount == 0)
+			{
+				continue;
+			}
+			int segment = _segments[i];
+			if (segment > 0 && calm > 0.001f)
+			{
+				for (int j = 0; j < _bones.Length; j++)
+				{
+					if (_bones[j].Transform == bone)
+					{
+						bone.localRotation = Quaternion.Slerp(bone.localRotation, _bones[j].Rest, (1f - NpcCurl) * calm);
+						break;
+					}
+				}
+			}
+			Transform child = bone.GetChild(0);
+			if (astand > 0.001f)
+			{
+				Droop(bone, child, astand * AstandDroop, _spine.position, back);
+				if (_left[i])
+				{
+					CapFlare(bone, child, astand, leftSide);
+				}
+			}
+			if (segment > 0)
+			{
+				float lag = segment * SwayLag;
+				float angle = calm * CalmSway * Swing(CalmSwayHz, lag) + astand * AstandSway * Swing(AstandSwayHz, lag);
+				// Turns the segment's direction towards the back.
+				Vector3 axis = Vector3.Cross(child.position - bone.position, back);
+				bone.rotation = Quaternion.AngleAxis(angle, axis) * bone.rotation;
+			}
+		}
+	}
+
+	// Turns the segment towards the ground by up to the angle, as far as its end stays BackGap
+	// behind the plane of the back (or where it was, if closer).
+	private static void Droop(Transform bone, Transform child, float angle, Vector3 plane, Vector3 back)
+	{
+		Vector3 offset = child.position - bone.position;
+		if (offset.sqrMagnitude < 1e-8f)
+		{
+			return;
+		}
+		Vector3 axis = Vector3.Cross(offset, Vector3.down);
+		if (axis.sqrMagnitude < 1e-8f)
+		{
+			return;
+		}
+		angle = Mathf.Min(angle, Vector3.Angle(offset, Vector3.down));
+		float floor = Mathf.Min(BackGap, Vector3.Dot(child.position - plane, back));
+		for (int step = 0; step < 5; step++)
+		{
+			Quaternion turn = Quaternion.AngleAxis(angle, axis);
+			if (Vector3.Dot(bone.position + turn * offset - plane, back) >= floor)
+			{
+				bone.rotation = turn * bone.rotation;
+				return;
+			}
+			angle *= 0.5f;
+		}
+	}
+
+	// Caps the share of the left segment's direction that points out of the body's left side.
+	private static void CapFlare(Transform bone, Transform child, float weight, Vector3 leftSide)
+	{
+		Vector3 dir = (child.position - bone.position).normalized;
+		float side = Vector3.Dot(dir, leftSide);
+		if (side <= LeftFlare)
+		{
+			return;
+		}
+		Vector3 capped = (dir - (side - LeftFlare) * leftSide).normalized;
+		bone.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(dir, capped), weight) * bone.rotation;
+	}
+
+	// 0..1 wave.
+	private static float Swing(float hz, float lag)
+	{
+		return 0.5f + 0.5f * Mathf.Sin(Time.time * hz * 2f * Mathf.PI - lag);
 	}
 }

@@ -103,7 +103,7 @@
       "originalSha256": "70354f602f18829e85836ecf2faf2bc38c9a41ac0bf312313fb09f982820e199"
     },
     "TableJit/HeroAnimationViewTable.jit": {
-      "sha256": "54c9f81e12e7e43a08f44a471ccd31d8e182b0ea61ecec6619404474f54662a0",
+      "sha256": "038a58fdd183076f9cc5e82a34310a7660ce87f13ae9be0d2422eb0de2debb17",
       "originalSha256": "a4448bb7d7d88d1a594c632dd6f91101be79a74fe7d378bef496cf8ba3488df4"
     },
     "TableJit/HeroAwakeTable.jit": {
@@ -211,7 +211,7 @@
       "originalSha256": "cd8441e99fc8564460cbe02370f852afc6551df0bab82d45bbf9746025d0a2b1"
     },
     "TableJit/WeaponUniqueSelectItemTable.jit": {
-      "sha256": "37700ae8e46967ded647f4aa76c8117070e9edda1e9952a523c402f6c557a102",
+      "sha256": "ed0351355f7f93ed106efa42c9acd8ade74629ac0c0f0025e6415721e1f42999",
       "originalSha256": "5305fb34d45468f6b30b8316146657d84562e9d0da42114106635a08f158fa28"
     }
   },

@@ -2466,6 +2466,23 @@ async fn godking_and_eclipse_reject_locked_accounts_without_charging() {
 }
 
 #[tokio::test]
+async fn every_catalog_hero_has_a_battle_hero_row_for_party_rules() {
+    // Party rules (God King trials, Shakmeh, tower class floors, challenge raids) look every
+    // selected hero up in BattleHero; a hero without a row was refused with DungeonNotFound
+    // ("The dungeon does not exist."), which is what Siegfried (103) got on the phone.
+    let (s, _) = setup().await;
+    for index in s.tables.hero_shop.heroes.keys() {
+        assert!(s.tables.battle.find("BattleHero", &[("Index", *index as i64)]).is_some(), "hero {index}");
+    }
+    let siegfried = row(&s, "BattleHero", &[("Index", 103)]).unwrap();
+    assert_eq!(siegfried["CodeName"], "Hero.Siegfried");
+    assert_eq!(n(siegfried, "TagType"), 1);
+    let req = Request::parse(b"HeroIndices=[103,44]").unwrap();
+    let earth = row(&s, "GodkingTrialGroup", &[("ChapterIndex", 100000)]).unwrap();
+    assert!(restrictions::party(&s, &req, n(earth, "BanRuleIndex")).is_ok());
+}
+
+#[tokio::test]
 async fn godking_open_and_keys_survive_relogin_without_double_charge() {
     let (s, u) = setup().await;
     unlock_godking(&s,&u).await;

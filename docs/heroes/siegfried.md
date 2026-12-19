@@ -394,6 +394,15 @@ without a body prefix (10303-10305) `Stop` (sword sheathed), the NPC form and th
 Normal level leaves emotion clips out of the raid model's list) with the clip preloaded. Both zoom
 levels keep the game's camera. Other heroes and screens are unchanged.
 
+Since Prompt Siegfried SW kiem nang cap (2026-12-19) the same holds everywhere outside battle.
+`Action.MotionIdle` plays `Idle` outside battle and `BattleIdle` in it, so `SprkMotionAliases`
+now maps `Idle` to the first of `Calm`, `Stop`, `BattleIdle` the model has (NPC form and star
+costumes `Calm`, raid form `Stop`). `Builder.CreateAnimationList` adds that clip at every load
+level and `CreatureStock.NeedPreload` preloads it. His Animation list starts with Idle ("Wait",
+`HeroAnimationViewTable` 10300; the other rows moved to 10301-10311), as other heroes' do.
+Checked on PC: Wait plays `Calm`/`Stop` for all four forms, the battle reward screen plays
+`Calm`, battles keep `Astand`. The party screen shows portraits only.
+
 ## Cape (Prompt star costumes)
 
 Both rigs hang the cape from the clavicles: the raid rig's `Bone060-063`/`Bone065-068`, the NPC
@@ -405,7 +414,23 @@ over the chest; its own battle stance (`Astand`) does the same. `SprkAccessories
 the animation: the NPC rig's cape roots always keep their prefab orientation relative to
 `Bip001 Spine2` (behind the back), and its lower cape, skirt and shoulder bones their prefab pose
 while raid clips play (blended by clip weight); the raid rig gets the same while the NPC `Calm`
-plays. For before/after screenshots an automation client started with `SPRK_CAPE_KEEPER=0`
+plays.
+
+The NPC cape is one wide sheet, so the curl of the NPC's own clips flared its left hem over the arm
+on the hero screen. The keeper therefore also moves the NPC cape roots 6 cm back and 3 cm inward
+(all clips). In `Calm` its four lower bones per side keep 20% of the clip's curl. `Astand` (the
+battle stance, "Prepare for Battle" in the Animation list) leans the spine forward 50 degrees and
+the roots follow the back, so the cape stuck out behind as a stiff flat sheet (segments 48-54
+degrees from vertical, Black King's cape 57 -> 36). Round 2 (2026-12-19): in `Astand` the chain
+keeps the clip's curl, each segment (root included) droops 7 degrees towards the ground (the
+segments below inherit it) as far as its end stays 10 cm behind the plane of the back at
+`Spine2`, and the left chain's sideways share is capped at 0.3. Measured on PC: segments 42 ->
+26 degrees, ends 12-20 cm behind the back, forearm distance unchanged (34 cm). Both stances get a
+generated sway that only swings backwards: per bone, peak 1.2 degrees at 0.25 Hz in `Calm`, 7
+degrees at 0.6 Hz in `Astand`, each segment lagging 0.9 rad. `Run` and the other NPC clips keep
+their own cape motion; the raid rig (Corrupted, Black King, Emerald King) is unchanged.
+
+For before/after screenshots an automation client started with `SPRK_CAPE_KEEPER=0`
 skips it.
 
 ## Portraits and icons (Prompt star costumes)
@@ -462,12 +487,41 @@ uses, phase text), Advance to phase 1 and 2 (2 + 4 soulstones, 20 + 30 million g
 reinforce scenes), relogin keeps grade 2. In combat (`combat-simulation` `7004;1;0;103;soul` with a
 throwaway table whose charge is 2-3 sec): phase 0 fires once (uses 6 -> 5) with ATK +40% of base
 (68,332 -> 92,301) and ATK Spd; phase 2 adds Crit DMG, and the buffs were still on 10 sec later (16 sec by design; the fight ended first). Seen but not fixed: the
-Manage window's skill icon is a flat grey disc while the skill is shown as unusable (his UW icon
-reaches `UIBundleLoader` through `SprkImageRecovery.bundleImages` with no material, and NGUI's
-grayscale draws nothing); the Unleash/Advance windows show the icon.
+Manage window's skill icon (`SoulWeaponSkillComponentSanctum/IconTexture`) is a flat grey disc.
+Measured 2026-12-19: it is not grayscale, its material is null like other icons and its texture is
+the embedded `SPRK Icon/Item/WEAPON_UNIQUE_SIEGFRIED_1`, which other 130x130 icons draw fine; only
+this round frame fails, probably its clipping shader with a texture loaded at run time (not
+verified). The Unleash/Advance windows show the icon.
 
 Testing the PC unleash path needs dungeons 6-21 (`ContentsOpenCondition` SoulWeapon) and 65-11
 (God King Temple) cleared; the scratch database got both as `campaign_progress` rows.
+
+### Soulstone tickets and party rules (Prompt Siegfried SW kiem nang cap)
+
+Found on the phone (2026-12-19): Trial of the God King refused a party with Siegfried with "Ngục
+tối không tồn tại." (`DungeonNotFound`), and the bought or crafted soulstone tickets did not list
+his soulstone.
+
+- Party rules (`restrictions::party`: God King trials 303-305, Shakmeh, tower class floors,
+  challenge raids, raid `BanIndex`) look every hero up in the server's `BattleHero`
+  (`server/tables/BattleSupport.json`), which had no row 103; `row()` refuses a missing row with
+  `DungeonNotFound`. Row added: `Hero.Siegfried`, `TagType` 1 (warrior), `AttrType` [1]. Heroes
+  that have a row were never affected.
+- The ticket window (`SoulStoneSelect`, items of type `SoulStonePackageSelectItem`) lists
+  `WeaponUniqueSelectItemTable`, not `SelectItemTable` (`82-soulstone-selectors.json` patched only
+  the latter). `83-soulstone-package-selectors.json` adds 111103 to 5001, 5011, 5044 and 5046, the
+  same pools the server already accepted.
+- A new hero is not added automatically: it needs its `BattleHero` row and the four ticket rows
+  in both the client and the server. Two regression tests catch a missing one:
+  `every_catalog_hero_has_a_battle_hero_row_for_party_rules` (server) and
+  `test_client_soulstone_tickets_match_the_server_pools` (`test_build_tables.py`).
+- Android `TableUpdateVersion` 12.
+
+Verified on PC (scratch database, 2026-12-19): Trial of the Earth with Siegfried in the party
+started and was won; ticket 5001 lists "Soulstone: Soul Sword of Serineu" and redeeming it gave
+the soulstone (8 -> 9); ticket 5044 lists him and Priscilla; in a campaign battle his soul weapon
+button fired (uses 6 -> 5). The soul weapon buttons only appear once the client's SoulWeapon
+content is open (sub-quest of 6-21), for every hero alike.
 
 ### "Enter Dungeon" network popup (open)
 

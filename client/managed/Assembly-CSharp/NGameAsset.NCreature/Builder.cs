@@ -112,7 +112,10 @@ public class Builder
 
 	public List<AnimationData> CreateAnimationList(ModelData modelData, CreatureStock.ELoadLevel loadLevel)
 	{
-		return AnimationData.GetAnimationDataList(AnimationList, modelData, loadLevel);
+		List<AnimationData> list = AnimationData.GetAnimationDataList(AnimationList, modelData, loadLevel);
+		// SPRK: with the clips aliased motions play (SprkMotionAliases), whatever the load level.
+		SprkMotionAliases.AddSourceClips(Code, (modelData != null && !__Extension_Method_ICollection__.IsNullOrEmpty(modelData.AnimationList)) ? modelData.AnimationList : AnimationList, list);
+		return list;
 	}
 
 	public AnimationData GetAnimationData(ModelData modelData, AnimationKeyData key)
@@ -131,7 +134,7 @@ public class Builder
 			}
 		}
 		// SPRK: a motion the model lacks may play another of its motions (SprkMotionAliases).
-		if (SprkMotionAliases.TryGetSource(Code, key, out var source))
+		foreach (AnimationKeyData source in SprkMotionAliases.Sources(Code, key))
 		{
 			for (int j = 0; j < __Extension_Method_ICollection__.COUNT(animationList); j++)
 			{

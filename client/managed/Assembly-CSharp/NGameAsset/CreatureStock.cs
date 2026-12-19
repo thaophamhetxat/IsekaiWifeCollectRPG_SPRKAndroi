@@ -87,6 +87,11 @@ public struct CreatureStock
 		{
 			return true;
 		}
+		// SPRK: an emotion clip an aliased motion (Idle) plays (NCreature.SprkMotionAliases).
+		if (NCreature.SprkMotionAliases.IsEmotionSource(Code, key))
+		{
+			return true;
+		}
 		return PreloadSet.Contains(key);
 	}
 
