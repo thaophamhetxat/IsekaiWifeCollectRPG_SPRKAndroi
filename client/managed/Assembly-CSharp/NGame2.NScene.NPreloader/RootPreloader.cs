@@ -201,7 +201,21 @@ public class RootPreloader : BaseScene.IPreload
 				creaturePreloader.Begin();
 			}
 		}
+		// SPRK: Siegfried with his soul weapon summons ARCDIM in battle; load its model and skill
+		// trees now so the first summon is drawn at once (SprkArcdimSummon).
+		if (heroInfo is CachedHeroInfo cached && cached.HeroIndex == 103 && cached.GetSoulWeaponInfo() != null && !_sprkArcdimQueued)
+		{
+			_sprkArcdimQueued = true;
+			HeroInfo summonInfo = new HeroInfo
+			{
+				HeroIndex = SprkArcdimSummon.CreatureIndex,
+				Star = heroInfo.Star
+			};
+			AddCreature(summonInfo, new RenderFacadeBuilder(null, TeamType.Left, summonInfo, null), (ExtraSkillInfo[])null, loadCreatureImage: false);
+		}
 	}
+
+	private bool _sprkArcdimQueued;
 
 	public void AddCreature(HeroInfo heroInfo, RenderFacadeBuilder renderFacadeBuilder, int[] addExtraSkillIndices, bool loadCreatureImage, bool loadCirclePortrait = false)
 	{

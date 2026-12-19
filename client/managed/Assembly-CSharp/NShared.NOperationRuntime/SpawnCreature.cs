@@ -47,6 +47,11 @@ public class SpawnCreature : BaseOperationRuntime
 			break;
 		}
 		}
+		// SPRK: ARCDIM, Siegfried's soul weapon summon, never appears in PvP (SprkArcdimSummon).
+		if (SprkArcdimSummon.IsBlocked(base.OperationInfo.BattleInstance, valueInt))
+		{
+			return;
+		}
 		for (int i = 0; i < valueInt2; i++)
 		{
 			int randomSeed = base.OperationInfo.Creature.NextRandom(100, "SpawnCreature " + base.OperationInfo.FiredSkillData);
@@ -56,6 +61,7 @@ public class SpawnCreature : BaseOperationRuntime
 			{
 				continue;
 			}
+			SprkArcdimSummon.Decorate(battleCreatureCreateInfo, valueInt);
 			switch (valueEnum)
 			{
 			case SpawnPositionType.Ground:
@@ -77,6 +83,7 @@ public class SpawnCreature : BaseOperationRuntime
 			BattleCreature battleCreature = base.OperationInfo.BattleInstance.CreatureContainer.Create(playerId, battleCreatureCreateInfo);
 			battleCreature.TransformController.SetPosition(battleCreatureCreateInfo.Position, raiseEvent: true, SetPosition.SetPositionMethodType.Spawn, 0L);
 			battleCreature.SetSummoner(base.OperationInfo.Creature.Uid);
+			SprkArcdimSummon.StartLifetime(battleCreature, base.OperationInfo.Creature);
 			if (inherited && SprkHasArtifactSkill(battleCreatureCreateInfo.AddExtraSkill))
 			{
 				// Summoned mid-wave: run his wave-start skills (a shared artifact's) once now, as the
@@ -278,6 +285,8 @@ public class SpawnCreature : BaseOperationRuntime
 			{
 				summon.StatController.SetHp(maxHp);
 			}
+			SprkArcdimSummon.CancelLifetime(summon);
+			SprkArcdimSummon.StartLifetime(summon, battleInstance.CreatureContainer.GetCreature(summonerUid));
 			refreshed = true;
 		}
 		return refreshed;

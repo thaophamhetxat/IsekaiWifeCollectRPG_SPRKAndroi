@@ -832,6 +832,19 @@ public class BattleCreatureContainer
 			break;
 		case SkillTargetType.Enemy:
 			targetCreatureList.SortBySkillDistance(firedCreature, skillData.GetMinRangeMm(firedCreature), skillData.GetMaxRangeMm(firedCreature), near: true);
+			if (skillData.Index == SprkArcdimSummon.StrikeSkill)
+			{
+				for (int i = 0; i < targetCreatureList.Count; i++)
+				{
+					if (targetCreatureList[i].CreateInfo.IsBoss)
+					{
+						BattleCreature boss = targetCreatureList[i];
+						targetCreatureList[i] = targetCreatureList[0];
+						targetCreatureList[0] = boss;
+						break;
+					}
+				}
+			}
 			targetCreatureList.RemainIfNotZero(totalTargetCount);
 			break;
 		case SkillTargetType.FarAlly:

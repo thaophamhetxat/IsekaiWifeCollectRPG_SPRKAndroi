@@ -335,3 +335,13 @@ không ghi ở đây; xem `git log`.
   hàng cũ để Giới thiệu/Cài đặt cùng hàng trên Nickname. Probe automation `landing-probe` (profile landing-*).
 - `client/dev.py build` 0 lỗi; test PC qua automation (giai đoạn, lỗi + thử lại, trước/sau bỏ 3 mục).
   APK `sprk-landing-loading-20261219-1017.apk` (md5 52f97a58…). Anh nghiệm thu điện thoại đạt.
+
+## 2026-12-19 — Prompt fix SW Siegfried (ARCDIM, crash giải phóng SW, vị trí kiếm, kết quả Ether)
+
+- Kích hoạt Soul Sword of Serineu triệu hồi ARCDIM Cross Zeta (creature 25103, skill 2510300/02/04): dịch tới
+  cạnh boss gần nhất, đánh 1 đòn 300% ATK của Siegfried, tính damage vào dòng của Siegfried; không triệu hồi ở PvP.
+- Sửa crash khi giải phóng SW (bỏ node 136 trong `GetSoulWeapon`), đặt lại kiếm ở màn Quản lý (y 1.45, xoay
+  bằng `SprkWeaponSpin`), màn kết quả Ether hiện đúng kiếm của Siegfried.
+- `client/dev.py build` 0 lỗi, `build_tables.py --check` 0, 8 test bảng đạt. Chưa nghiệm thu trên điện thoại.
+- Lưu ý: `SkillTable.jit` dựng lúc 16:42 thiếu operation của perk 60010340/60010352; đã sinh lại trước khi
+  commit. APK dựng 17:27 còn bảng cũ: cần tăng `TableUpdateVersion` lên 15 và build APK mới.

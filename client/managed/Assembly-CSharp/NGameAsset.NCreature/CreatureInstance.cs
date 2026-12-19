@@ -189,6 +189,8 @@ public class CreatureInstance : ICreature, IAnimationLoadMonitor, ExtraRenderFxC
 		string sprkPrefix = OpenData.GetModelData()?.Prefix;
 		SprkCostumeTextures.Apply(sprkPrefix, ModelCache.Go);
 		SprkCapeKeeper.Attach(ModelCache.Go, sprkPrefix);
+		// SPRK: Siegfried's soul weapon display model turns like the released ones.
+		SprkWeaponSpin.Attach(ModelCache.Go, OpenData.GetStock().Code);
 		Animation component = ModelCache.Go.GetComponent<Animation>();
 		if (component == null)
 		{

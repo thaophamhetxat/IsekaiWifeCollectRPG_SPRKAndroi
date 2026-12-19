@@ -1,0 +1,71 @@
+{
+  "table": "SkillTable",
+  "upsert": [
+    {
+      "Index": 2510300,
+      "TriggerType": "None",
+      "TriggerRatio": 1000,
+      "TriggerDisabled": true,
+      "AttrType": "Physical",
+      "TargetType": "Enemy",
+      "TargetCount": 1,
+      "IgnoreBlock": true,
+      "RetargetOnFire": true,
+      "DurationTimeMs": [
+        2800
+      ],
+      "TickTimeValue": [
+        "1500"
+      ],
+      "OperationType1": "GetPhysicalDamageR",
+      "OperationTargetType1": "Target",
+      "OperationValue1": [
+        "3000"
+      ]
+    },
+    {
+      "Index": 2510302,
+      "TriggerType": "None",
+      "TriggerRatio": 1000,
+      "TriggerDisabled": true,
+      "AttrType": "Physical",
+      "TargetType": "Myself",
+      "TargetCount": 1,
+      "IgnoreBlock": true,
+      "OperationType1": "Untargetable",
+      "OperationDurationMs1": 12000,
+      "OperationType2": "Die",
+      "OperationDelayMs2": [
+        12000,
+        0,
+        0
+      ],
+      "OperationFlags2": [
+        "DelayIgnoreAttackSpeed",
+        "AliveOnWaveEnd"
+      ]
+    },
+    {
+      "Index": 2510304,
+      "TriggerType": "None",
+      "TriggerRatio": 1000,
+      "TriggerDisabled": true,
+      "AttrType": "Physical",
+      "TargetType": "Myself",
+      "TargetCount": 1,
+      "IgnoreBlock": true,
+      "OperationType1": "Untargetable",
+      "OperationDurationMs1": 16000,
+      "OperationType2": "Die",
+      "OperationDelayMs2": [
+        16000,
+        0,
+        0
+      ],
+      "OperationFlags2": [
+        "DelayIgnoreAttackSpeed",
+        "AliveOnWaveEnd"
+      ]
+    }
+  ]
+}

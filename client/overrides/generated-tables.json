@@ -19,6 +19,7 @@
     "TableJit/CostumeTable.jit",
     "TableJit/CraftItemTable.jit",
     "TableJit/CreatureTable.jit",
+    "TableJit/CreatureVisualTable.jit",
     "TableJit/EmoticonTable.jit",
     "TableJit/EntryMenuSettingTable.jit",
     "TableJit/EquipItemTable.jit",

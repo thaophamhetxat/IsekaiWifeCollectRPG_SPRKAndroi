@@ -539,3 +539,59 @@ every refused battle request at `warn`: with the phone on adb, run
 Ordeals trials refuse only with `InvalidDungeon`: a dungeon not matching his star/transcendence
 step, or no open purification; Trial of the God King also refuses on its party restrictions or a
 closed gate). Fix the real cause in a later prompt if it happens again.
+
+### ARCDIM summon (Prompt fix SW)
+
+Activating the Soul Sword of Serineu summons ARCDIM Cross Zeta, the guardian of Serineu, beside
+Siegfried. The soul weapon's numbers are unchanged (20 sec / 6 uses, +40% ATK and +200 ATK Spd
+for 12 sec; advancement 1: +4 sec and a 17 sec charge; advancement 2: +40% Crit DMG).
+
+| Part | Source |
+| --- | --- |
+| Creature | 25103 `Summon.Siegfried.ArcdimCross` (`84-arcdim-creature.json`): the ARCDIM X Zeta raid model `Boss.PredatorMK-X.Magician` (row 35940's model; the normal ARCDIM Zeta is 35960, `_N`). `TransformType StaticPosition` keeps the model in place between explicit warp events. `SpawnCreature` copies Siegfried's live stats at the summon (ratio 1000), including the soul weapon's +40% ATK once |
+| Summon | Operation 4 of 93010300: `SpawnCreature 25103` 1.2 m behind and 0.7 m beside him (`FixMyself`). One ARCDIM per Siegfried: while it lives, a new activation refreshes its stats instead of adding one |
+| Strike | ARCDIM schedules skill 2510300 for 0.5 sec after spawning or refreshing. The pending cast waits for active combat and a valid enemy. It prefers the nearest targetable boss, warps beside it, and plays Attack1 facing it. At the single physical hit it can close the gap again if the target moved or the skill retargeted. The raw hit uses 300% of Siegfried's ATK captured at activation. The casting effect uses `SprkNodeTreeAliases` pack `Summon/Siegfried/ArcdimCross` |
+| Lifetime | `SprkArcdimSummon.StartLifetime` (code, not a delayed operation: those are cancelled at wave end and summons cannot use skills between waves): 2510302 (12 sec) or, when Siegfried has the advancement passive 93010301, 2510304 (16 sec): Untargetable, then `Die` (flag `AliveOnWaveEnd`). A refresh cancels the pending Die first. It also dies with Siegfried |
+| PvP | `SprkArcdimSummon.IsBlocked`: no summon where `SprkWeddingRing.IsPvp` (Arena chapter and PvP battle types); the buffs still apply |
+| View | `CreatureVisualTable SprkArcdimSummon` (`86-arcdim-visual.json`): no HP bar; `CreatureScaleR` 400 (40% size). It vanishes at once on death and when the battle ends (`NBattleView.Creature.ChainUpdate`), without the boss's 3.2 sec death sequence |
+| Loading | `RootPreloader.AddCreature`: Siegfried with a soul weapon preloads creature 25103, so the first summon is drawn at once |
+| Damage lists | DPS meter and Battle Stats count ARCDIM's damage in Siegfried's row |
+
+Measured on PC before the strike scheduling change (2026-12-19, combat simulation with temporary fast charge/lifetime tables, removed
+after): the copied ATK was 119,517 (Siegfried 79,363 base, 87,772 with his buffs, +40% soul
+weapon); the strike on the Apocalypsion dragon dealt 521,474 (crit), against 521,429 expected from
+his own 900‰ normal attack on the same dragon (DEF factor 0.606, crit ×2.4), so 300% of the copied
+ATK. The dragon's area attacks hit all four heroes and never ARCDIM. Before the scheduling change,
+a summon at a wave change got its lifetime and died on time, but its cast was lost. With
+the chosen numbers a refresh cannot happen (the soul weapon recharges only after its 12/16 sec
+buff, and ARCDIM lives as long), so the refresh path is untested.
+
+PC regression after the scheduling change, using the normal tables in the real client's combat
+simulation (chapter 5, dungeon 22, difficulty 1). ARCDIM first appeared in the 19 sec sample,
+registered one hit for 721,502 damage by 21 sec, then held that total until it expired in the
+35 sec sample. Siegfried was still alive. The built skill contains one damage tick at 3,000‰ ATK.
+
+PC regression after adding the warp (normal tables). In chapter 4, dungeon 20, ARCDIM moved from
+3.34 m to 1.26 m from boss 7101 and recorded one hit. In chapter 5, dungeon 22, the first target
+died before the hit. When the next wave opened, ARCDIM warped from 13.15 m to 1.66 m from boss
+18003 and landed its single hit there.
+
+### Liberation crash, Manage screen sword, Ether result (Prompt fix SW)
+
+- **Liberation crash.** The liberation scene is Priscilla's `GetSoulWeapon` (SprkNodeTreeFallbacks).
+  Its node 136 (`Battle/ModifyWeaponPrefix "Unique01"`) swaps her weapon for her soul weapon
+  model. Siegfried's raid model has no such weapon variant: Unity logged `The file 'none' is
+  corrupted!` and `[Position out of bounds!]` and the game closed, after the server had already
+  saved the liberation (reproduced on PC 2026-12-19 with a pre-liberation scratch database). The
+  fallback now drops node 136; the scene then plays to the SOUL WEAPON result. Kain's
+  `SoulWeaponGetTop` was not involved (it stays and plays).
+- **Manage Soul Weapon.** His row copied Priscilla's `ManageWeaponPosition` y 2.4, which suits a
+  weapon pivoted mid-blade; his sword is pivoted at the hilt like Kasel's (mesh centre 0.64 m up
+  the blade), so the hilt sat above the circle's centre. y is 1.45 (`79-soul-weapon-display.json`).
+  Released weapons turn by a 7 sec Idle clip on a `Point001` node that his NPC sword lacks;
+  `SprkWeaponSpin` turns `NPC.SiegfriedUnique` once per 7 sec about the vertical axis with a ±4%
+  swell, wherever the model is shown.
+- **Ether Enhancement result.** `SOULWEAPON_SIEGFRIED_REINFORCESUCCESS/FAIL` were Priscilla's trees
+  and showed her weapon. They are now Kasel's (a hilt-pivoted sword at y 1.4) with
+  `Object.KaselUnique` replaced by `NPC.SiegfriedUnique`. Verified on PC: Ether 0 -> 1, ATK
+  4000 -> 4120, the result shows the Soul Sword of Serineu, turning.

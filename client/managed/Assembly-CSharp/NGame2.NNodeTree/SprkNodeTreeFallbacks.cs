@@ -148,23 +148,31 @@ public static class SprkNodeTreeFallbacks
 			// Prompt Siegfried SW: the liberation scene of the other sword warrior. Siegfried has no
 			// SoulWeaponGet motions (SprkMotionAliases plays Advant); the soulstone and sword display
 			// models stay Priscilla's stand-ins (creatures 901103/911103). Siegfried himself is shown.
-			Replace = new string[1][] { new string[2] { "\"CreatureCode\":\"Hero.Priscilla\"", "\"CreatureCode\":\"Hero.Siegfried\"" } }
+			Replace = new string[1][] { new string[2] { "\"CreatureCode\":\"Hero.Priscilla\"", "\"CreatureCode\":\"Hero.Siegfried\"" } },
+			// Prompt fix SW: Priscilla's node 136 swaps her weapon for her soul weapon model (prefix
+			// Unique01). Siegfried's raid model has no such weapon variant; switching to it made Unity
+			// open an asset bundle named "none" and crash the game (PC and phone, 2026-12-19).
+			RemoveNodes = new long[1] { 136L }
 		},
 		new Fallback
 		{
 			Pack = "Item/3dModel_SoulWeapon",
 			Tree = "SOULWEAPON_SIEGFRIED_REINFORCESUCCESS",
 			DonorPack = "Item/3dModel_SoulWeapon",
-			DonorTree = "SOULWEAPON_PRISCILLA_REINFORCESUCCESS",
-			Replace = new string[0][]
+			// Prompt fix SW: Kasel's scene (a sword pivoted at the hilt like Siegfried's, placed at
+			// y 1.4) showing Siegfried's own sword; Priscilla's showed her weapon.
+			DonorTree = "SOULWEAPON_KASEL_REINFORCESUCCESS",
+			Replace = new string[1][] { new string[2] { "\"CreatureCode\":\"Object.KaselUnique\"", "\"CreatureCode\":\"NPC.SiegfriedUnique\"" } }
 		},
 		new Fallback
 		{
 			Pack = "Item/3dModel_SoulWeapon",
 			Tree = "SOULWEAPON_SIEGFRIED_REINFORCEFAIL",
 			DonorPack = "Item/3dModel_SoulWeapon",
-			DonorTree = "SOULWEAPON_PRISCILLA_REINFORCEFAIL",
-			Replace = new string[0][]
+			// Prompt fix SW: Kasel's scene (a sword pivoted at the hilt like Siegfried's, placed at
+			// y 1.4) showing Siegfried's own sword; Priscilla's showed her weapon.
+			DonorTree = "SOULWEAPON_KASEL_REINFORCEFAIL",
+			Replace = new string[1][] { new string[2] { "\"CreatureCode\":\"Object.KaselUnique\"", "\"CreatureCode\":\"NPC.SiegfriedUnique\"" } }
 		}
 	};
 

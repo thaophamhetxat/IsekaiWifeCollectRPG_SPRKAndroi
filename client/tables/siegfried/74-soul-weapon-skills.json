@@ -39,7 +39,18 @@
       "OperationState3": "SiegfriedSoulWeapon3",
       "OperationFlags3": [
         "Disabled"
-      ]
+      ],
+      "OperationType4": "SpawnCreature",
+      "OperationValue4": [
+        "25103",
+        "1",
+        "1000",
+        "0",
+        "FixMyself",
+        "-1200",
+        "700"
+      ],
+      "OperationState4": ""
     },
     {
       "ReplaceNameKey": "",

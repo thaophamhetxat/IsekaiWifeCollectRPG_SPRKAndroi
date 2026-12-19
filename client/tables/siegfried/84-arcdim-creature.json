@@ -1,0 +1,44 @@
+{
+  "table": "CreatureTable",
+  "upsert": [
+    {
+      "Index": 25103,
+      "ReplaceNameKey": "",
+      "CodeName": "Summon.Siegfried.ArcdimCross",
+      "ModelCode": "Boss.PredatorMK-X.Magician",
+      "ModelPrefix": "",
+      "Race": "Golem",
+      "TagType": "Warrior",
+      "AttrType": [
+        "Physical"
+      ],
+      "ArchiveStory": "",
+      "PositionType": "Forward",
+      "PositionWeight": 600,
+      "SizeMm": 520,
+      "HeightMm": 1600,
+      "IgnoreCc": [
+        "CC"
+      ],
+      "TransformType": "StaticPosition",
+      "GradeStoneItemCode": "NO_ITEM",
+      "StarStoneItemCode": "NO_ITEM",
+      "ExtraSkill": [
+        2510300,
+        2510302,
+        2510304
+      ],
+      "ReplaceDescKey": "",
+      "ReplaceTitleKey": "",
+      "ClearTip": "",
+      "HeroPositionIcon1": "",
+      "HeroPositionText1": "",
+      "HeroPositionIcon2": "",
+      "HeroPositionText2": "",
+      "HeroPositionIcon3": "",
+      "HeroPositionText3": "",
+      "HeroPositionIcon4": "",
+      "HeroPositionText4": ""
+    }
+  ]
+}

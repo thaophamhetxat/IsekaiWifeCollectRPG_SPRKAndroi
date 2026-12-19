@@ -44,6 +44,10 @@ public class BattleCreature : SnapshotObject
 
 	private readonly SnapshotObjectMember<DungeonSkillController> _DungeonSkillControllerHolder;
 
+	private readonly SnapshotObjectMember<long> _sprkArcdimStrikeAtMs;
+
+	private readonly SnapshotObjectMember<long> _sprkArcdimStrikeAttack;
+
 	private BattleCreatureStockData _stockData;
 
 	public BattleInstance BattleInstance { get; private set; }
@@ -126,6 +130,8 @@ public class BattleCreature : SnapshotObject
 		_creatureDataHolder = new SnapshotObjectMember<BattleCreatureData>(this);
 		_soulWeaponSkillControllerHolder = new SnapshotObjectMember<SoulWeaponSkillController>(this);
 		_DungeonSkillControllerHolder = new SnapshotObjectMember<DungeonSkillController>(this);
+		_sprkArcdimStrikeAtMs = new SnapshotObjectMember<long>(this, 0L);
+		_sprkArcdimStrikeAttack = new SnapshotObjectMember<long>(this, 0L);
 		BattleMetaDataContainer = new BattleMetaDataContainer();
 		ManaHistoryTracker = new ManaHistoryTracker();
 		ThreatHistoryTracker = new ThreatHistoryTracker();
@@ -190,6 +196,19 @@ public class BattleCreature : SnapshotObject
 		_summonerUidHolder.Set(summonerUid);
 	}
 
+	internal long ArcdimStrikeAttack => _sprkArcdimStrikeAttack.Get();
+
+	internal void ScheduleArcdimStrike(long strikeAtMs, long physicalAttack)
+	{
+		_sprkArcdimStrikeAttack.Set(physicalAttack);
+		RetryArcdimStrikeAt(strikeAtMs);
+	}
+
+	internal void RetryArcdimStrikeAt(long strikeAtMs)
+	{
+		_sprkArcdimStrikeAtMs.Set(strikeAtMs);
+	}
+
 	public override string ToString()
 	{
 		if (CreatureData == null)
@@ -226,6 +245,11 @@ public class BattleCreature : SnapshotObject
 			return;
 		}
 		SkillController.Update(deltaTimeMs);
+		long strikeAtMs = _sprkArcdimStrikeAtMs.Get();
+		if (strikeAtMs != 0 && currentTimeMs >= strikeAtMs && SprkArcdimSummon.TryStrike(this))
+		{
+			_sprkArcdimStrikeAtMs.Set(0L);
+		}
 		OperationController.Update(deltaTimeMs);
 		StateController.Update();
 		StatController.Update();
@@ -530,6 +554,8 @@ public class BattleCreature : SnapshotObject
 		onDie.TargetCreatures = new BattleCreature[1] { this };
 		onDie.SkillIndex = skillIndex;
 		SkillController.UseSkillByTrigger_ReleaseIfNotUsed(onDie);
+		// SPRK: Siegfried's ARCDIM summon leaves with him (SprkArcdimSummon).
+		SprkArcdimSummon.OnSummonerDied(this);
 		if (attacker != null)
 		{
 			BattleCreatureList aliveCreatures = BattleInstance.CreatureContainer.GetAliveCreatures();

@@ -417,7 +417,10 @@ public static class SprkAndroidBuild
     // 12: Prompt Siegfried SW kiem nang cap: soulstone 111103 in the soulstone ticket windows
     //     (WeaponUniqueSelectItemTable 5001/5011/5044/5046) and his BattleHero row (BattleSupport.json);
     //     his Idle entry in the Animation list (HeroAnimationViewTable 10300-10311).
-    const int TableUpdateVersion = 12;
+    // 13: Prompt fix SW Siegfried: ARCDIM summon (creature 25103, skills 2510300/2510302/2510304,
+    //     soul weapon skill 93010300 summon operations, CreatureVisualTable SprkArcdimSummon).
+    // 14: ARCDIM schedules its strike when spawned; remove the old soul weapon dispatch.
+    const int TableUpdateVersion = 14;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =
@@ -444,6 +447,7 @@ public static class SprkAndroidBuild
         "TableJit/SoulWeaponSkillTable.jit",
         "TableJit/SoulWeaponUpgradePriceTable.jit",
         "TableJit/SoulWeaponNodeTreeTable.jit",
+        "TableJit/CreatureVisualTable.jit",
         "LocalizationJit/LocalizationAll_ChineseSimplified.jit",
         "LocalizationJit/LocalizationAll_ChineseTraditional.jit",
         "LocalizationJit/LocalizationAll_English.jit",

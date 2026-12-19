@@ -84,8 +84,17 @@ public static class SprkNodeTreeAliases
 
 	private static readonly string[] SiegfriedRemovedNodes = new string[2] { "Effect/CreatureScale", "Execute/WriteToExternal" };
 
-	private static readonly PackAlias[] Aliases = new PackAlias[3]
+	// ARCDIM Cross Zeta, Siegfried's soul weapon summon (creature 25103, SprkArcdimSummon): the raid
+	// boss's Attack1 with its casting effect plays as the summon's one strike (skill 2510300). The
+	// boss's projectile tree (ReserverOperation_3594000_1) is not carried over: the strike is physical.
+	private static readonly TreeAlias[] ArcdimSummonTrees = new TreeAlias[1]
 	{
+		new TreeAlias { SourceTree = "BeginFireSkill_3594000", Tree = "BeginFireSkill_2510300", SourceSkill = 3594000, Skill = 2510300 }
+	};
+
+	private static readonly PackAlias[] Aliases = new PackAlias[4]
+	{
+		new PackAlias { Pack = "Summon/Siegfried/ArcdimCross", SourcePack = "Boss/PredatorMK-X_Magician", RemoveNodeTypes = new string[0], Trees = ArcdimSummonTrees },
 		new PackAlias { Pack = "Hero/Siegfried", SourcePack = "Raid/Tech/SiegFried", RemoveNodeTypes = SiegfriedRemovedNodes, Trees = SiegfriedTrees },
 		new PackAlias { Pack = "Monster/Ordeal/DarkSiegfried", SourcePack = "Raid/Tech/SiegFried", RemoveNodeTypes = SiegfriedRemovedNodes, Trees = SiegfriedTrees },
 		new PackAlias { Pack = "Monster/Ordeal/LightSiegfried", SourcePack = "Raid/Tech/SiegFried", RemoveNodeTypes = SiegfriedRemovedNodes, Trees = SiegfriedTrees }

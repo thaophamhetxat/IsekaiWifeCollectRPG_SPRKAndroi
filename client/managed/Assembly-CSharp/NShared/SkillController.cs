@@ -784,10 +784,18 @@ public class SkillController : SnapshotObject
 			int modifiedInt = ModifierContainer.GetModifiedInt(skillData.Index, 0, OperationFieldType.SkillReqHpRatio, 0, skillData.ReqHpRatio);
 			Owner.StatController.ConsumeHpRatio(modifiedInt, 0L);
 		}
+		BattleCreature manualTarget = option?.ManualTarget;
 		if (targetCreatures.Length != 0 && skillData.IsDurationalSkill())
 		{
-			Vector3 position = targetCreatures[0].TransformController.Position;
-			Owner.TransformController.ViewPosition(position);
+			if (skillData.Index == SprkArcdimSummon.StrikeSkill)
+			{
+				manualTarget = targetCreatures[0];
+				SprkArcdimSummon.ApproachStrikeTarget(Owner, manualTarget);
+			}
+			else
+			{
+				Owner.TransformController.ViewPosition(targetCreatures[0].TransformController.Position);
+			}
 		}
 		int num = forcedLevel;
 		if (num == 0)
@@ -795,7 +803,7 @@ public class SkillController : SnapshotObject
 			num = Owner.GetUserSkillLevel(skillData.Index);
 			num = ((num <= 0) ? 1 : num);
 		}
-		FireSkill(skillData, num, triggerInfo, targetCreatures, null, option?.ManualTarget, option?.IsIgnoreCoolTime ?? false, option?.IsIgnoreSoloTime ?? false, option?.IsCanBeCancel ?? false, isBaseAttack: false, checkChangedSkill: false, skillSlotIndex);
+		FireSkill(skillData, num, triggerInfo, targetCreatures, null, manualTarget, option?.IsIgnoreCoolTime ?? false, option?.IsIgnoreSoloTime ?? false, option?.IsCanBeCancel ?? false, isBaseAttack: false, checkChangedSkill: false, skillSlotIndex);
 		if (isActiveSkill)
 		{
 			BattleCreatureList aliveCreatures = Owner.BattleInstance.CreatureContainer.GetAliveCreatures();
@@ -1638,6 +1646,15 @@ public class SkillController : SnapshotObject
 				array = Owner.BattleInstance.CreatureContainer.FindSkillTargetCreature(Owner, skillData, checkOnly: false, null, manualTarget, usedTargetCreatures, firedTargetCreatures)?.ToArray();
 				UsingSkillInfo.FiredTargetCreatures = array;
 			}
+			if (skillData.Index == SprkArcdimSummon.StrikeSkill)
+			{
+				if (Owner.BattleInstance.IsBattleClosingOrDisabled() || array == null || array.Length == 0 || array[0].StatController.IsDead())
+				{
+					SprkArcdimSummon.RetryStrike(Owner);
+					return;
+				}
+				SprkArcdimSummon.ApproachStrikeTarget(Owner, array[0]);
+			}
 			int skillLevel = UsingSkillInfo.SkillLevel;
 			ISkillTriggerInfo triggerInfo = UsingSkillInfo.TriggerInfo;
 			FireSingleSkill(skillData, UsingSkillInfo.FiredSkillData, tickTime, skillLevel, triggerInfo, array, UsingSkillInfo);
@@ -1657,6 +1674,10 @@ public class SkillController : SnapshotObject
 		if (UsingSkillInfo == null)
 		{
 			return;
+		}
+		if (UsingSkillInfo.SkillData?.Index == SprkArcdimSummon.StrikeSkill && UsingSkillInfo.TickIndex == 0 && !Owner.StatController.IsDead())
+		{
+			SprkArcdimSummon.RetryStrike(Owner);
 		}
 		if (UsingSkillInfo.StateModifiers != null)
 		{

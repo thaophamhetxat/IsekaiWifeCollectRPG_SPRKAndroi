@@ -443,7 +443,13 @@ public class Creature : MonoBehaviour, HUD.IValue, BattleChattingEmoticonOn3D.IV
 
 	public void ChainUpdate()
 	{
-		if (IsDead)
+		// SPRK: Siegfried's ARCDIM summon vanishes at once when it expires or dies and when the battle
+		// ends (no raid-boss death sequence, nothing left standing on the result screen).
+		if (CreateInfo != null && CreateInfo.VisualInfo == SprkArcdimSummon.VisualCode && (IsDead || SingletonAuto<BattleFacade>.instance.GetBattleCache().IsBattleEnded))
+		{
+			RenderFacade.ExtraAlphaController.SetAlpha(ExtraAlphaController.EAlphaType.Dead, 0f);
+		}
+		else if (IsDead)
 		{
 			UpdateDeadExtraAlpha();
 		}
@@ -574,6 +580,12 @@ public class Creature : MonoBehaviour, HUD.IValue, BattleChattingEmoticonOn3D.IV
 
 	public void OnMessageFast(CallbackMessage<NShared.SetPosition> message)
 	{
+		if (message.IsValidMessage() && message.Callback.CreatureUid == Uid && message.Callback.MethodType == NShared.SetPosition.SetPositionMethodType.Warp && CreateInfo?.VisualInfo == SprkArcdimSummon.VisualCode)
+		{
+			// Place ARCDIM before Attack1 starts, without requiring a run clip.
+			SetBattlePos(message.Callback.Position);
+			return;
+		}
 		if (message.IsValidMessage() && (message.Callback.MethodType == NShared.SetPosition.SetPositionMethodType.None || message.Callback.MethodType == NShared.SetPosition.SetPositionMethodType.Spawn) && NodeTreeController != null && NodeTreeController.Main == null)
 		{
 			NodeTreeController.SetExternalHandler(new NGame2.NBattleView.NCreature.NHandler.SetPosition(this, message.Callback));

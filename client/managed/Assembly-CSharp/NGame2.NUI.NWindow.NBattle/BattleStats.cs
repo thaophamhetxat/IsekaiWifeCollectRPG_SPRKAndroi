@@ -263,6 +263,18 @@ public class BattleStats : BaseWindow
 				continue;
 			}
 			_sprkSummonerOf[uid] = creature.SummonerUid;
+			// SPRK: ARCDIM (Siegfried's soul weapon summon) is counted in Siegfried's own row.
+			if (SprkArcdimSummon.IsSummon(creature.CreatureIndex))
+			{
+				if (!_sprkSummonGroups.TryGetValue(creature.SummonerUid, out var ownerGroup))
+				{
+					ownerGroup = new List<int> { creature.SummonerUid };
+					_sprkSummonGroups.Add(creature.SummonerUid, ownerGroup);
+				}
+				ownerGroup.Add(uid);
+				_sprkFoldedSummons.Add(uid);
+				continue;
+			}
 			(int, int) key = (creature.SummonerUid, creature.CreatureIndex);
 			if (rowOf.TryGetValue(key, out var rowUid))
 			{

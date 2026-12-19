@@ -264,6 +264,18 @@ public class DamageMeter : BaseWindowUpdater, IInspectorGuiDrawer
 		{
 			return false;
 		}
+		// SPRK: ARCDIM (Siegfried's soul weapon summon) has no row of its own; its damage counts in
+		// Siegfried's row. Until his row exists, it waits (no row is created for it).
+		if (SprkArcdimSummon.IsSummon(creature.HeroInfo.HeroIndex))
+		{
+			DamageMeterComponent ownerRow = Vespa_Generic_IDictionary_Extension_Method.GETVALUE(_dic, creature.SprkSummonerUid, null);
+			if (ownerRow != null)
+			{
+				ownerRow.SprkAddEarlierSummon(creature.Uid);
+				_sprkMergedUids.Add(creature.Uid);
+			}
+			return true;
+		}
 		int oldUid = 0;
 		DamageMeterComponent row = null;
 		foreach (KeyValuePair<int, DamageMeterComponent> pair in _dic)

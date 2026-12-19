@@ -1,0 +1,21 @@
+{
+  "table": "CreatureVisualTable",
+  "upsert": [
+    {
+      "Code": "SprkArcdimSummon",
+      "HideHpBar": true,
+      "OnSpawn": "",
+      "OnBossIntro": "",
+      "OnBattleStart": "",
+      "OnBattleEnd": "",
+      "OnDead": "",
+      "DamageColor": "",
+      "ModelPrefix": "",
+      "NameCode": "CREATURE_NAME_35940",
+      "NamePrefixCode": "",
+      "DescriptionCode": "",
+      "BossIntroReplaceNameCode": "",
+      "BossIntroReplaceNamePrefixCode": ""
+    }
+  ]
+}
