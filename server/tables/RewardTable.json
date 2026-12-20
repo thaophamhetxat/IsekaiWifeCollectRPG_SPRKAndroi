@@ -641743,11 +641743,11 @@
   {
     "Index": 500181,
     "GoldRate": 1000,
-    "GoldMin": 108000,
-    "GoldMax": 108000,
+    "GoldMin": 1000000,
+    "GoldMax": 1000000,
     "GemRate": 1000,
-    "GemMin": 30,
-    "GemMax": 30,
+    "GemMin": 500,
+    "GemMax": 500,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -641756,13 +641756,56 @@
     "ShopEventPointMax": 0,
     "LimitedShopEventPointRate": 0,
     "LimitedShopEventPointValue": 0,
-    "field_15": []
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
+        ],
+        1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
   },
   {
     "Index": 500281,
     "GoldRate": 1000,
     "GoldMin": 1800,
-    "GoldMax": 2700,
+    "GoldMax": 1800,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -641782,9 +641825,9 @@
           11
         ],
         1000,
-        11,
+        10,
         null,
-        11,
+        10,
         0,
         0,
         0
@@ -641794,11 +641837,11 @@
   {
     "Index": 500182,
     "GoldRate": 1000,
-    "GoldMin": 111000,
-    "GoldMax": 111000,
+    "GoldMin": 1040000,
+    "GoldMax": 1040000,
     "GemRate": 1000,
-    "GemMin": 30,
-    "GemMax": 30,
+    "GemMin": 500,
+    "GemMax": 500,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -641807,13 +641850,56 @@
     "ShopEventPointMax": 0,
     "LimitedShopEventPointRate": 0,
     "LimitedShopEventPointValue": 0,
-    "field_15": []
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
+        ],
+        1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
   },
   {
     "Index": 500282,
     "GoldRate": 1000,
-    "GoldMin": 1840,
-    "GoldMax": 2760,
+    "GoldMin": 1863,
+    "GoldMax": 1863,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -641833,9 +641919,9 @@
           11
         ],
         1000,
-        11,
+        10,
         null,
-        11,
+        10,
         0,
         0,
         0
@@ -641845,11 +641931,11 @@
   {
     "Index": 500183,
     "GoldRate": 1000,
-    "GoldMin": 114000,
-    "GoldMax": 114000,
+    "GoldMin": 1081600,
+    "GoldMax": 1081600,
     "GemRate": 1000,
-    "GemMin": 30,
-    "GemMax": 30,
+    "GemMin": 500,
+    "GemMax": 500,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -641858,13 +641944,56 @@
     "ShopEventPointMax": 0,
     "LimitedShopEventPointRate": 0,
     "LimitedShopEventPointValue": 0,
-    "field_15": []
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
+        ],
+        1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
   },
   {
     "Index": 500283,
     "GoldRate": 1000,
-    "GoldMin": 1880,
-    "GoldMax": 2820,
+    "GoldMin": 1926,
+    "GoldMax": 1926,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -641884,9 +642013,9 @@
           11
         ],
         1000,
-        11,
+        10,
         null,
-        11,
+        10,
         0,
         0,
         0
@@ -641896,11 +642025,11 @@
   {
     "Index": 500184,
     "GoldRate": 1000,
-    "GoldMin": 117000,
-    "GoldMax": 117000,
+    "GoldMin": 1124864,
+    "GoldMax": 1124864,
     "GemRate": 1000,
-    "GemMin": 30,
-    "GemMax": 30,
+    "GemMin": 500,
+    "GemMax": 500,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -641909,13 +642038,56 @@
     "ShopEventPointMax": 0,
     "LimitedShopEventPointRate": 0,
     "LimitedShopEventPointValue": 0,
-    "field_15": []
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
+        ],
+        1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
   },
   {
     "Index": 500284,
     "GoldRate": 1000,
-    "GoldMin": 1920,
-    "GoldMax": 2880,
+    "GoldMin": 1989,
+    "GoldMax": 1989,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -641935,9 +642107,9 @@
           11
         ],
         1000,
-        11,
+        10,
         null,
-        11,
+        10,
         0,
         0,
         0
@@ -641947,11 +642119,11 @@
   {
     "Index": 500185,
     "GoldRate": 1000,
-    "GoldMin": 300000,
-    "GoldMax": 300000,
+    "GoldMin": 1169859,
+    "GoldMax": 1169859,
     "GemRate": 1000,
-    "GemMin": 150,
-    "GemMax": 150,
+    "GemMin": 1000,
+    "GemMax": 1000,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -641964,13 +642136,41 @@
       [
         1,
         [
-          128,
-          17
+          3701,
+          32
         ],
         1000,
-        10,
+        1,
         null,
-        10,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
         0,
         0,
         0
@@ -641980,8 +642180,8 @@
   {
     "Index": 500285,
     "GoldRate": 1000,
-    "GoldMin": 1960,
-    "GoldMax": 2940,
+    "GoldMin": 2053,
+    "GoldMax": 2053,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -641999,123 +642199,6 @@
         [
           88,
           11
-        ],
-        1000,
-        11,
-        null,
-        11,
-        0,
-        0,
-        0
-      ]
-    ]
-  },
-  {
-    "Index": 500385,
-    "GoldRate": 1000,
-    "GoldMin": 0,
-    "GoldMax": 0,
-    "GemRate": 0,
-    "GemMin": 0,
-    "GemMax": 0,
-    "LuaPointRate": 0,
-    "LuaPointMin": 0,
-    "LuaPointMax": 0,
-    "ShopEventPointRate": 0,
-    "ShopEventPointMin": 0,
-    "ShopEventPointMax": 0,
-    "LimitedShopEventPointRate": 0,
-    "LimitedShopEventPointValue": 0,
-    "field_15": [
-      [
-        1,
-        [
-          5551,
-          26
-        ],
-        1000,
-        10,
-        null,
-        10,
-        0,
-        0,
-        0
-      ],
-      [
-        2,
-        [
-          5552,
-          27
-        ],
-        1000,
-        10,
-        null,
-        10,
-        0,
-        0,
-        0
-      ],
-      [
-        3,
-        [
-          5553,
-          28
-        ],
-        1000,
-        10,
-        null,
-        10,
-        0,
-        0,
-        0
-      ],
-      [
-        4,
-        [
-          5554,
-          26
-        ],
-        1000,
-        10,
-        null,
-        10,
-        0,
-        0,
-        0
-      ],
-      [
-        5,
-        [
-          5555,
-          28
-        ],
-        1000,
-        10,
-        null,
-        10,
-        0,
-        0,
-        0
-      ],
-      [
-        6,
-        [
-          5556,
-          26
-        ],
-        1000,
-        10,
-        null,
-        10,
-        0,
-        0,
-        0
-      ],
-      [
-        7,
-        [
-          5557,
-          26
         ],
         1000,
         10,
@@ -642130,11 +642213,11 @@
   {
     "Index": 500186,
     "GoldRate": 1000,
-    "GoldMin": 123000,
-    "GoldMax": 123000,
+    "GoldMin": 1216653,
+    "GoldMax": 1216653,
     "GemRate": 1000,
-    "GemMin": 40,
-    "GemMax": 40,
+    "GemMin": 500,
+    "GemMax": 500,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -642143,13 +642226,56 @@
     "ShopEventPointMax": 0,
     "LimitedShopEventPointRate": 0,
     "LimitedShopEventPointValue": 0,
-    "field_15": []
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
+        ],
+        1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
   },
   {
     "Index": 500286,
     "GoldRate": 1000,
-    "GoldMin": 2000,
-    "GoldMax": 3000,
+    "GoldMin": 2116,
+    "GoldMax": 2116,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -642169,9 +642295,9 @@
           11
         ],
         1000,
-        11,
+        10,
         null,
-        11,
+        10,
         0,
         0,
         0
@@ -642181,11 +642307,11 @@
   {
     "Index": 500187,
     "GoldRate": 1000,
-    "GoldMin": 126000,
-    "GoldMax": 126000,
+    "GoldMin": 1265319,
+    "GoldMax": 1265319,
     "GemRate": 1000,
-    "GemMin": 40,
-    "GemMax": 40,
+    "GemMin": 500,
+    "GemMax": 500,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -642194,13 +642320,56 @@
     "ShopEventPointMax": 0,
     "LimitedShopEventPointRate": 0,
     "LimitedShopEventPointValue": 0,
-    "field_15": []
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
+        ],
+        1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
   },
   {
     "Index": 500287,
     "GoldRate": 1000,
-    "GoldMin": 2040,
-    "GoldMax": 3060,
+    "GoldMin": 2179,
+    "GoldMax": 2179,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -642220,9 +642389,9 @@
           11
         ],
         1000,
-        11,
+        10,
         null,
-        11,
+        10,
         0,
         0,
         0
@@ -642232,11 +642401,11 @@
   {
     "Index": 500188,
     "GoldRate": 1000,
-    "GoldMin": 129000,
-    "GoldMax": 129000,
+    "GoldMin": 1315932,
+    "GoldMax": 1315932,
     "GemRate": 1000,
-    "GemMin": 40,
-    "GemMax": 40,
+    "GemMin": 500,
+    "GemMax": 500,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -642245,13 +642414,56 @@
     "ShopEventPointMax": 0,
     "LimitedShopEventPointRate": 0,
     "LimitedShopEventPointValue": 0,
-    "field_15": []
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
+        ],
+        1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
   },
   {
     "Index": 500288,
     "GoldRate": 1000,
-    "GoldMin": 2080,
-    "GoldMax": 3120,
+    "GoldMin": 2242,
+    "GoldMax": 2242,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -642283,11 +642495,11 @@
   {
     "Index": 500189,
     "GoldRate": 1000,
-    "GoldMin": 132000,
-    "GoldMax": 132000,
+    "GoldMin": 1368569,
+    "GoldMax": 1368569,
     "GemRate": 1000,
-    "GemMin": 40,
-    "GemMax": 40,
+    "GemMin": 500,
+    "GemMax": 500,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -642296,13 +642508,56 @@
     "ShopEventPointMax": 0,
     "LimitedShopEventPointRate": 0,
     "LimitedShopEventPointValue": 0,
-    "field_15": []
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
+        ],
+        1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
   },
   {
     "Index": 500289,
     "GoldRate": 1000,
-    "GoldMin": 2120,
-    "GoldMax": 3180,
+    "GoldMin": 2305,
+    "GoldMax": 2305,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -642334,11 +642589,11 @@
   {
     "Index": 500190,
     "GoldRate": 1000,
-    "GoldMin": 450000,
-    "GoldMax": 450000,
+    "GoldMin": 1423312,
+    "GoldMax": 1423312,
     "GemRate": 1000,
-    "GemMin": 200,
-    "GemMax": 200,
+    "GemMin": 1000,
+    "GemMax": 1000,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -642351,11 +642606,53 @@
       [
         1,
         [
-          285,
-          19
+          3701,
+          32
         ],
         1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          1633,
+          18
+        ],
+        1000,
+        50,
+        null,
+        50,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
         5,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
         null,
         5,
         0,
@@ -642367,8 +642664,8 @@
   {
     "Index": 500290,
     "GoldRate": 1000,
-    "GoldMin": 2160,
-    "GoldMax": 3240,
+    "GoldMin": 2368,
+    "GoldMax": 2368,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -642398,13 +642695,13 @@
     ]
   },
   {
-    "Index": 500390,
+    "Index": 500191,
     "GoldRate": 1000,
-    "GoldMin": 0,
-    "GoldMax": 0,
-    "GemRate": 0,
-    "GemMin": 0,
-    "GemMax": 0,
+    "GoldMin": 1480244,
+    "GoldMax": 1480244,
+    "GemRate": 1000,
+    "GemMin": 500,
+    "GemMax": 500,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -642417,8 +642714,8 @@
       [
         1,
         [
-          1686,
-          21
+          1476,
+          31
         ],
         1000,
         1,
@@ -642427,32 +642724,42 @@
         0,
         0,
         0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
       ]
     ]
   },
   {
-    "Index": 500191,
-    "GoldRate": 1000,
-    "GoldMin": 138000,
-    "GoldMax": 138000,
-    "GemRate": 1000,
-    "GemMin": 50,
-    "GemMax": 50,
-    "LuaPointRate": 0,
-    "LuaPointMin": 0,
-    "LuaPointMax": 0,
-    "ShopEventPointRate": 0,
-    "ShopEventPointMin": 0,
-    "ShopEventPointMax": 0,
-    "LimitedShopEventPointRate": 0,
-    "LimitedShopEventPointValue": 0,
-    "field_15": []
-  },
-  {
     "Index": 500291,
     "GoldRate": 1000,
-    "GoldMin": 2200,
-    "GoldMax": 3300,
+    "GoldMin": 2432,
+    "GoldMax": 2432,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -642484,11 +642791,11 @@
   {
     "Index": 500192,
     "GoldRate": 1000,
-    "GoldMin": 141000,
-    "GoldMax": 141000,
+    "GoldMin": 1539454,
+    "GoldMax": 1539454,
     "GemRate": 1000,
-    "GemMin": 50,
-    "GemMax": 50,
+    "GemMin": 500,
+    "GemMax": 500,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -642497,13 +642804,56 @@
     "ShopEventPointMax": 0,
     "LimitedShopEventPointRate": 0,
     "LimitedShopEventPointValue": 0,
-    "field_15": []
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
+        ],
+        1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
   },
   {
     "Index": 500292,
     "GoldRate": 1000,
-    "GoldMin": 2240,
-    "GoldMax": 3360,
+    "GoldMin": 2495,
+    "GoldMax": 2495,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -642535,11 +642885,11 @@
   {
     "Index": 500193,
     "GoldRate": 1000,
-    "GoldMin": 144000,
-    "GoldMax": 144000,
+    "GoldMin": 1601032,
+    "GoldMax": 1601032,
     "GemRate": 1000,
-    "GemMin": 50,
-    "GemMax": 50,
+    "GemMin": 500,
+    "GemMax": 500,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -642548,13 +642898,56 @@
     "ShopEventPointMax": 0,
     "LimitedShopEventPointRate": 0,
     "LimitedShopEventPointValue": 0,
-    "field_15": []
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
+        ],
+        1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
   },
   {
     "Index": 500293,
     "GoldRate": 1000,
-    "GoldMin": 2280,
-    "GoldMax": 3420,
+    "GoldMin": 2558,
+    "GoldMax": 2558,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -642586,11 +642979,11 @@
   {
     "Index": 500194,
     "GoldRate": 1000,
-    "GoldMin": 147000,
-    "GoldMax": 147000,
+    "GoldMin": 1665074,
+    "GoldMax": 1665074,
     "GemRate": 1000,
-    "GemMin": 50,
-    "GemMax": 50,
+    "GemMin": 500,
+    "GemMax": 500,
     "LuaPointRate": 0,
     "LuaPointMin": 0,
     "LuaPointMax": 0,
@@ -642599,13 +642992,56 @@
     "ShopEventPointMax": 0,
     "LimitedShopEventPointRate": 0,
     "LimitedShopEventPointValue": 0,
-    "field_15": []
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
+        ],
+        1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
   },
   {
     "Index": 500294,
     "GoldRate": 1000,
-    "GoldMin": 2320,
-    "GoldMax": 3480,
+    "GoldMin": 2621,
+    "GoldMax": 2621,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -642637,311 +643073,8 @@
   {
     "Index": 500195,
     "GoldRate": 1000,
-    "GoldMin": 600000,
-    "GoldMax": 600000,
-    "GemRate": 1000,
-    "GemMin": 300,
-    "GemMax": 300,
-    "LuaPointRate": 0,
-    "LuaPointMin": 0,
-    "LuaPointMax": 0,
-    "ShopEventPointRate": 0,
-    "ShopEventPointMin": 0,
-    "ShopEventPointMax": 0,
-    "LimitedShopEventPointRate": 0,
-    "LimitedShopEventPointValue": 0,
-    "field_15": [
-      [
-        1,
-        [
-          163,
-          24
-        ],
-        1000,
-        500,
-        null,
-        500,
-        0,
-        0,
-        0
-      ]
-    ]
-  },
-  {
-    "Index": 500295,
-    "GoldRate": 1000,
-    "GoldMin": 2360,
-    "GoldMax": 3540,
-    "GemRate": 0,
-    "GemMin": 0,
-    "GemMax": 0,
-    "LuaPointRate": 0,
-    "LuaPointMin": 0,
-    "LuaPointMax": 0,
-    "ShopEventPointRate": 0,
-    "ShopEventPointMin": 0,
-    "ShopEventPointMax": 0,
-    "LimitedShopEventPointRate": 0,
-    "LimitedShopEventPointValue": 0,
-    "field_15": [
-      [
-        1,
-        [
-          88,
-          11
-        ],
-        1000,
-        11,
-        null,
-        11,
-        0,
-        0,
-        0
-      ]
-    ]
-  },
-  {
-    "Index": 500395,
-    "GoldRate": 1000,
-    "GoldMin": 0,
-    "GoldMax": 0,
-    "GemRate": 0,
-    "GemMin": 0,
-    "GemMax": 0,
-    "LuaPointRate": 0,
-    "LuaPointMin": 0,
-    "LuaPointMax": 0,
-    "ShopEventPointRate": 0,
-    "ShopEventPointMin": 0,
-    "ShopEventPointMax": 0,
-    "LimitedShopEventPointRate": 0,
-    "LimitedShopEventPointValue": 0,
-    "field_15": [
-      [
-        1,
-        [
-          4644,
-          37
-        ],
-        1000,
-        1,
-        null,
-        1,
-        0,
-        0,
-        0
-      ]
-    ]
-  },
-  {
-    "Index": 500196,
-    "GoldRate": 1000,
-    "GoldMin": 153000,
-    "GoldMax": 153000,
-    "GemRate": 1000,
-    "GemMin": 60,
-    "GemMax": 60,
-    "LuaPointRate": 0,
-    "LuaPointMin": 0,
-    "LuaPointMax": 0,
-    "ShopEventPointRate": 0,
-    "ShopEventPointMin": 0,
-    "ShopEventPointMax": 0,
-    "LimitedShopEventPointRate": 0,
-    "LimitedShopEventPointValue": 0,
-    "field_15": []
-  },
-  {
-    "Index": 500296,
-    "GoldRate": 1000,
-    "GoldMin": 2400,
-    "GoldMax": 3600,
-    "GemRate": 0,
-    "GemMin": 0,
-    "GemMax": 0,
-    "LuaPointRate": 0,
-    "LuaPointMin": 0,
-    "LuaPointMax": 0,
-    "ShopEventPointRate": 0,
-    "ShopEventPointMin": 0,
-    "ShopEventPointMax": 0,
-    "LimitedShopEventPointRate": 0,
-    "LimitedShopEventPointValue": 0,
-    "field_15": [
-      [
-        1,
-        [
-          88,
-          11
-        ],
-        1000,
-        11,
-        null,
-        11,
-        0,
-        0,
-        0
-      ]
-    ]
-  },
-  {
-    "Index": 500197,
-    "GoldRate": 1000,
-    "GoldMin": 156000,
-    "GoldMax": 156000,
-    "GemRate": 1000,
-    "GemMin": 60,
-    "GemMax": 60,
-    "LuaPointRate": 0,
-    "LuaPointMin": 0,
-    "LuaPointMax": 0,
-    "ShopEventPointRate": 0,
-    "ShopEventPointMin": 0,
-    "ShopEventPointMax": 0,
-    "LimitedShopEventPointRate": 0,
-    "LimitedShopEventPointValue": 0,
-    "field_15": []
-  },
-  {
-    "Index": 500297,
-    "GoldRate": 1000,
-    "GoldMin": 2440,
-    "GoldMax": 3660,
-    "GemRate": 0,
-    "GemMin": 0,
-    "GemMax": 0,
-    "LuaPointRate": 0,
-    "LuaPointMin": 0,
-    "LuaPointMax": 0,
-    "ShopEventPointRate": 0,
-    "ShopEventPointMin": 0,
-    "ShopEventPointMax": 0,
-    "LimitedShopEventPointRate": 0,
-    "LimitedShopEventPointValue": 0,
-    "field_15": [
-      [
-        1,
-        [
-          88,
-          11
-        ],
-        1000,
-        11,
-        null,
-        11,
-        0,
-        0,
-        0
-      ]
-    ]
-  },
-  {
-    "Index": 500198,
-    "GoldRate": 1000,
-    "GoldMin": 159000,
-    "GoldMax": 159000,
-    "GemRate": 1000,
-    "GemMin": 60,
-    "GemMax": 60,
-    "LuaPointRate": 0,
-    "LuaPointMin": 0,
-    "LuaPointMax": 0,
-    "ShopEventPointRate": 0,
-    "ShopEventPointMin": 0,
-    "ShopEventPointMax": 0,
-    "LimitedShopEventPointRate": 0,
-    "LimitedShopEventPointValue": 0,
-    "field_15": []
-  },
-  {
-    "Index": 500298,
-    "GoldRate": 1000,
-    "GoldMin": 2480,
-    "GoldMax": 3720,
-    "GemRate": 0,
-    "GemMin": 0,
-    "GemMax": 0,
-    "LuaPointRate": 0,
-    "LuaPointMin": 0,
-    "LuaPointMax": 0,
-    "ShopEventPointRate": 0,
-    "ShopEventPointMin": 0,
-    "ShopEventPointMax": 0,
-    "LimitedShopEventPointRate": 0,
-    "LimitedShopEventPointValue": 0,
-    "field_15": [
-      [
-        1,
-        [
-          88,
-          11
-        ],
-        1000,
-        11,
-        null,
-        11,
-        0,
-        0,
-        0
-      ]
-    ]
-  },
-  {
-    "Index": 500199,
-    "GoldRate": 1000,
-    "GoldMin": 162000,
-    "GoldMax": 162000,
-    "GemRate": 1000,
-    "GemMin": 60,
-    "GemMax": 60,
-    "LuaPointRate": 0,
-    "LuaPointMin": 0,
-    "LuaPointMax": 0,
-    "ShopEventPointRate": 0,
-    "ShopEventPointMin": 0,
-    "ShopEventPointMax": 0,
-    "LimitedShopEventPointRate": 0,
-    "LimitedShopEventPointValue": 0,
-    "field_15": []
-  },
-  {
-    "Index": 500299,
-    "GoldRate": 1000,
-    "GoldMin": 2520,
-    "GoldMax": 3780,
-    "GemRate": 0,
-    "GemMin": 0,
-    "GemMax": 0,
-    "LuaPointRate": 0,
-    "LuaPointMin": 0,
-    "LuaPointMax": 0,
-    "ShopEventPointRate": 0,
-    "ShopEventPointMin": 0,
-    "ShopEventPointMax": 0,
-    "LimitedShopEventPointRate": 0,
-    "LimitedShopEventPointValue": 0,
-    "field_15": [
-      [
-        1,
-        [
-          88,
-          11
-        ],
-        1000,
-        11,
-        null,
-        11,
-        0,
-        0,
-        0
-      ]
-    ]
-  },
-  {
-    "Index": 500200,
-    "GoldRate": 1000,
-    "GoldMin": 1500000,
-    "GoldMax": 1500000,
+    "GoldMin": 1731676,
+    "GoldMax": 1731676,
     "GemRate": 1000,
     "GemMin": 1000,
     "GemMax": 1000,
@@ -642957,13 +643090,41 @@
       [
         1,
         [
-          87,
-          22
+          3701,
+          32
         ],
         1000,
-        500,
+        1,
         null,
-        500,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
         0,
         0,
         0
@@ -642971,10 +643132,10 @@
     ]
   },
   {
-    "Index": 500300,
+    "Index": 500295,
     "GoldRate": 1000,
-    "GoldMin": 2560,
-    "GoldMax": 3840,
+    "GoldMin": 2684,
+    "GoldMax": 2684,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -642994,9 +643155,9 @@
           11
         ],
         1000,
-        11,
+        12,
         null,
-        11,
+        12,
         0,
         0,
         0
@@ -643004,10 +643165,71 @@
     ]
   },
   {
-    "Index": 500400,
+    "Index": 500196,
     "GoldRate": 1000,
-    "GoldMin": 0,
-    "GoldMax": 0,
+    "GoldMin": 1800944,
+    "GoldMax": 1800944,
+    "GemRate": 1000,
+    "GemMin": 500,
+    "GemMax": 500,
+    "LuaPointRate": 0,
+    "LuaPointMin": 0,
+    "LuaPointMax": 0,
+    "ShopEventPointRate": 0,
+    "ShopEventPointMin": 0,
+    "ShopEventPointMax": 0,
+    "LimitedShopEventPointRate": 0,
+    "LimitedShopEventPointValue": 0,
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
+        ],
+        1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "Index": 500296,
+    "GoldRate": 1000,
+    "GoldMin": 2747,
+    "GoldMax": 2747,
     "GemRate": 0,
     "GemMin": 0,
     "GemMax": 0,
@@ -643023,8 +643245,41 @@
       [
         1,
         [
-          4647,
-          35
+          88,
+          11
+        ],
+        1000,
+        12,
+        null,
+        12,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "Index": 500197,
+    "GoldRate": 1000,
+    "GoldMin": 1872981,
+    "GoldMax": 1872981,
+    "GemRate": 1000,
+    "GemMin": 500,
+    "GemMax": 500,
+    "LuaPointRate": 0,
+    "LuaPointMin": 0,
+    "LuaPointMax": 0,
+    "ShopEventPointRate": 0,
+    "ShopEventPointMin": 0,
+    "ShopEventPointMax": 0,
+    "LimitedShopEventPointRate": 0,
+    "LimitedShopEventPointValue": 0,
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
         ],
         1000,
         1,
@@ -643037,8 +643292,88 @@
       [
         2,
         [
-          4644,
-          37
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "Index": 500297,
+    "GoldRate": 1000,
+    "GoldMin": 2811,
+    "GoldMax": 2811,
+    "GemRate": 0,
+    "GemMin": 0,
+    "GemMax": 0,
+    "LuaPointRate": 0,
+    "LuaPointMin": 0,
+    "LuaPointMax": 0,
+    "ShopEventPointRate": 0,
+    "ShopEventPointMin": 0,
+    "ShopEventPointMax": 0,
+    "LimitedShopEventPointRate": 0,
+    "LimitedShopEventPointValue": 0,
+    "field_15": [
+      [
+        1,
+        [
+          88,
+          11
+        ],
+        1000,
+        12,
+        null,
+        12,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "Index": 500198,
+    "GoldRate": 1000,
+    "GoldMin": 1947900,
+    "GoldMax": 1947900,
+    "GemRate": 1000,
+    "GemMin": 500,
+    "GemMax": 500,
+    "LuaPointRate": 0,
+    "LuaPointMin": 0,
+    "LuaPointMax": 0,
+    "ShopEventPointRate": 0,
+    "ShopEventPointMin": 0,
+    "ShopEventPointMax": 0,
+    "LimitedShopEventPointRate": 0,
+    "LimitedShopEventPointValue": 0,
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
         ],
         1000,
         1,
@@ -643049,15 +643384,264 @@
         0
       ],
       [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
         3,
         [
-          1686,
-          21
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "Index": 500298,
+    "GoldRate": 1000,
+    "GoldMin": 2874,
+    "GoldMax": 2874,
+    "GemRate": 0,
+    "GemMin": 0,
+    "GemMax": 0,
+    "LuaPointRate": 0,
+    "LuaPointMin": 0,
+    "LuaPointMax": 0,
+    "ShopEventPointRate": 0,
+    "ShopEventPointMin": 0,
+    "ShopEventPointMax": 0,
+    "LimitedShopEventPointRate": 0,
+    "LimitedShopEventPointValue": 0,
+    "field_15": [
+      [
+        1,
+        [
+          88,
+          11
+        ],
+        1000,
+        12,
+        null,
+        12,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "Index": 500199,
+    "GoldRate": 1000,
+    "GoldMin": 2025817,
+    "GoldMax": 2025817,
+    "GemRate": 1000,
+    "GemMin": 500,
+    "GemMax": 500,
+    "LuaPointRate": 0,
+    "LuaPointMin": 0,
+    "LuaPointMax": 0,
+    "ShopEventPointRate": 0,
+    "ShopEventPointMin": 0,
+    "ShopEventPointMax": 0,
+    "LimitedShopEventPointRate": 0,
+    "LimitedShopEventPointValue": 0,
+    "field_15": [
+      [
+        1,
+        [
+          1476,
+          31
         ],
         1000,
         1,
         null,
         1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "Index": 500299,
+    "GoldRate": 1000,
+    "GoldMin": 2937,
+    "GoldMax": 2937,
+    "GemRate": 0,
+    "GemMin": 0,
+    "GemMax": 0,
+    "LuaPointRate": 0,
+    "LuaPointMin": 0,
+    "LuaPointMax": 0,
+    "ShopEventPointRate": 0,
+    "ShopEventPointMin": 0,
+    "ShopEventPointMax": 0,
+    "LimitedShopEventPointRate": 0,
+    "LimitedShopEventPointValue": 0,
+    "field_15": [
+      [
+        1,
+        [
+          88,
+          11
+        ],
+        1000,
+        12,
+        null,
+        12,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "Index": 500200,
+    "GoldRate": 1000,
+    "GoldMin": 2106849,
+    "GoldMax": 2106849,
+    "GemRate": 1000,
+    "GemMin": 1000,
+    "GemMax": 1000,
+    "LuaPointRate": 0,
+    "LuaPointMin": 0,
+    "LuaPointMax": 0,
+    "ShopEventPointRate": 0,
+    "ShopEventPointMin": 0,
+    "ShopEventPointMax": 0,
+    "LimitedShopEventPointRate": 0,
+    "LimitedShopEventPointValue": 0,
+    "field_15": [
+      [
+        1,
+        [
+          3701,
+          32
+        ],
+        1000,
+        1,
+        null,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        [
+          1633,
+          18
+        ],
+        1000,
+        50,
+        null,
+        50,
+        0,
+        0,
+        0
+      ],
+      [
+        3,
+        [
+          5558,
+          29
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        [
+          5559,
+          26
+        ],
+        1000,
+        1,
+        null,
+        5,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "Index": 500300,
+    "GoldRate": 1000,
+    "GoldMin": 3000,
+    "GoldMax": 3000,
+    "GemRate": 0,
+    "GemMin": 0,
+    "GemMax": 0,
+    "LuaPointRate": 0,
+    "LuaPointMin": 0,
+    "LuaPointMax": 0,
+    "ShopEventPointRate": 0,
+    "ShopEventPointMin": 0,
+    "ShopEventPointMax": 0,
+    "LimitedShopEventPointRate": 0,
+    "LimitedShopEventPointValue": 0,
+    "field_15": [
+      [
+        1,
+        [
+          88,
+          11
+        ],
+        1000,
+        12,
+        null,
+        12,
         0,
         0,
         0

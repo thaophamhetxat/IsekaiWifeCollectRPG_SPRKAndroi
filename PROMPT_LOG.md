@@ -373,3 +373,17 @@ không ghi ở đây; xem `git log`.
   hỏng khi chạy cả bộ, đạt khi chạy riêng. PC (DB nháp): xem tầng 80/81/100, đánh tầng 81, Retry trừ đúng 1 ruby.
   Chưa thử trên giao diện: quét tầng 81+, đánh liên tiếp 80→81, preset 6 hero.
 - APK `sprk-tower100-doi6-20261220-0500.apk` (md5 f2000877…). Commit theo yêu cầu anh; chưa ghi nhận nghiệm thu máy.
+
+## 2026-12-20 — Tháp 81–100: sửa quà
+
+- Quà lớn (lần qua đầu mỗi tháng): 500 ruby (mốc 85/90/95/100: 1.000), vàng 1.000.000 tăng 4% mỗi tầng,
+  thẻ chọn UW/UT 1 sao 700134 (mốc: 3 sao 700099), tầng 90/100 thêm Ether rực rỡ ×50, mỗi tầng rơi 1–5
+  Đột phá thạch (43090) và 1–5 Tiềm năng thạch (43091). Bỏ toàn bộ quà cũ, kể cả lớp một lần mỗi tài khoản.
+- Đánh lại/quét lại trong tháng: vàng 1.800–3.000 và mảnh cổ vật 10–12 tăng dần, không rơi đá.
+- Cờ `tower_month` theo tầng và tháng: reset tháp trả phí không cho nhận lại quà lớn. Quét đầu tháng vẫn nhận đủ.
+- Hai đá `NotForSale`, chưa có hệ dùng đá. TableUpdateVersion 18.
+- `client/dev.py build` đạt, `build_tables.py --check` 0; `cargo test` 1019 đạt, 20 bỏ qua, 1 test bot chat
+  hỏng khi chạy cả bộ (bộ test chạy lâu nên sang mốc giờ game mới), đạt khi chạy riêng. Test DB nháp đủ ca thưởng,
+  quét, reset, sang tháng, mở hai thẻ, bán đá. Chưa xem túi/popup hai đá trên giao diện.
+- APK `sprk-towerreward-v18-20261220-1131.apk` (md5 672af8e4…). Commit theo yêu cầu anh trước nghiệm thu máy.
+  Việc bù tầng 81 (hạ CompletedFloor 81→80 trên máy chính) chờ nghiệm thu APK.

@@ -506,26 +506,30 @@ fn period(r: &Value) -> String {
     }
     "all".into()
 }
-/// SPRK: a floor's rare reward, paid on the account's first clear ever. The tower's
-/// monthly reset pays the floor's own first-clear reward again, but never this one:
-/// the claim is kept under its own kind, which no reset touches.
-async fn tower_once_reward(
+/// SPRK: floors listed in BattleRules TowerMonthlyFloors pay their big reward once per
+/// monthly period. CompletedFloor alone cannot tell that: a paid tower reset lowers it
+/// within the same period, so the claim is kept under its own kind, which no reset
+/// touches. Returns false when this period's reward was already paid.
+async fn claim_monthly_floor(
     db: &mut DbConn,
     s: &AppState,
     a: i64,
     tower: i64,
     floor: i64,
-    rewards: &mut Rewards,
-) -> Result<()> {
-    let index = s.tables.battle.rules["TowerOnceRewards"][tower.to_string()][floor.to_string()]
-        .as_i64()
-        .unwrap_or(0);
-    let claim = tower * 1000 + floor;
-    if index > 0 && get(db, a, "tower_once", claim).await?.is_null() {
-        put(db, a, "tower_once", claim, &json!({"ClaimedTime": time(now())})).await?;
-        reward_index(db, s, a, index, rewards).await?;
+    period: &Value,
+) -> Result<bool> {
+    let listed = s.tables.battle.rules["TowerMonthlyFloors"][tower.to_string()]
+        .as_array()
+        .is_some_and(|floors| floors.iter().any(|v| v.as_i64() == Some(floor)));
+    if !listed {
+        return Ok(true);
     }
-    Ok(())
+    let claim = tower * 1000 + floor;
+    if get(db, a, "tower_month", claim).await?["Period"] == *period {
+        return Ok(false);
+    }
+    put(db, a, "tower_month", claim, &json!({"Period": period, "ClaimedTime": time(now())})).await?;
+    Ok(true)
 }
 pub(super) async fn tower(db: &mut DbConn, s: &AppState, a: i64, id: i64) -> Result<Value> {
     let data = row(s, "Tower", &[("TowerIndex", id)])?;
@@ -1209,7 +1213,8 @@ pub(super) async fn finish(
         if t["Period"] != entry["TowerPeriod"] {
             return Err(rule("CannotEnterTowerFloor"));
         }
-        let first = n(&t, "CompletedFloor") < n(f, "Floor");
+        let first = n(&t, "CompletedFloor") < n(f, "Floor")
+            && claim_monthly_floor(db, s, a, n(f, "TowerIndex"), n(f, "Floor"), &t["Period"]).await?;
         t["CompletedFloor"] = json!(n(&t, "CompletedFloor").max(n(f, "Floor")));
         t["CompletedTime"] = json!(time(now()));
         put(db, a, "tower", n(f, "TowerIndex"), &t).await?;
@@ -1228,7 +1233,6 @@ pub(super) async fn finish(
                 item::reward_with_loot_bonus(db,s,a,index as i32,&mut extra,percent).await?;
             }
         }
-        tower_once_reward(db, s, a, n(f, "TowerIndex"), n(f, "Floor"), &mut extra).await?;
         out["TowerInfos"] = json!([t]);
     }
     if let Some(stage) = s.tables

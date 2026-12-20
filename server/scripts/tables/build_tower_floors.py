@@ -33,7 +33,6 @@ LONG_STORAGE = "ChallengeTowerSix"
 CLIMB_LIMIT = 100
 GUILD_RAID_BUFFS = {342896, 342897, 342899, 59}
 CLASSES = ("KNIGHT", "WARRIOR", "ASSASSIN", "ARCHER", "MECHANIC", "WIZARD", "PRIEST")
-UPGRADE_STONES = [f"TECHNOMAGIC_UPGRADE_{name}" for name in CLASSES]
 # Raid bosses whose own kit locks their HP between raid phases would be unkillable in a
 # one-wave tower battle. The tower fights a copy without that one skill; the raid keeps
 # the original. new index: (source creature, removed skills)
@@ -65,17 +64,23 @@ BOSSES = {
     97: (6005, 1, 3405), 98: (6003, 1, 3403), 99: (10, 4003, 910002), 100: (949, 1, 7798),
 }
 
-# Monthly gold and Rubies of each floor's first clear.
-GOLD = {81: 108, 82: 111, 83: 114, 84: 117, 85: 300, 86: 123, 87: 126, 88: 129, 89: 132, 90: 450,
-        91: 138, 92: 141, 93: 144, 94: 147, 95: 600, 96: 153, 97: 156, 98: 159, 99: 162, 100: 1500}
-GEM = {85: 150, 90: 200, 95: 300, 100: 1000}
-MONTHLY_ITEMS = {85: [("FREE_AUGMENTATION", 10)], 90: [("FREE_AUGMENTATION_2", 5)],
-                 95: [("TREASURE_UNIQUE_FRAGMENT", 500)], 100: [("UNIQUE_WEAPON_FRAGMENT", 500)]}
-# Rare rewards, granted a single time per account (never again after a monthly reset).
-ONCE_ITEMS = {85: [(code, 10) for code in UPGRADE_STONES], 90: [("SOULSTONE_SELECT_ITEM", 1)],
-              95: [("TREASURE_UNIQUE_SELECT_ITEM_STAR_3_29", 1)],
-              100: [("WEAPON_UNIQUE_SELECT_ITEM_STAR_3_28", 1), ("TREASURE_UNIQUE_SELECT_ITEM_STAR_3_29", 1),
-                    ("SOULSTONE_SELECT_ITEM", 1)]}
+# Big reward of a floor: the first clear of each monthly period, paid once per floor and
+# period (server claim kind "tower_month", so a paid tower reset cannot pay it again).
+# Gold starts at GOLD_BASE and grows 4% per floor; the milestones pay more Rubies and the
+# three star selector instead of the one star selector.
+MILESTONES = {85, 90, 95, 100}
+GOLD_BASE, GOLD_GROWTH = 1_000_000, 1.04
+GEM_FLOOR, GEM_MILESTONE = 500, 1000
+TICKET_1_STAR = "ALL_UNIQUE_SELECT_ITEM_STAR_1_0"  # 700134, every unique weapon and treasure
+TICKET_3_STAR = "ALL_UNIQUE_SELECT_ITEM_STAR_3_15"  # 700099, the same list at three stars
+BRILLIANT_ETHER, ETHER_FLOORS, ETHER_COUNT = "SOULWEAPON_ETHER_4", {90, 100}, 50
+# Tower-only stones: every floor's big reward rolls each of them independently. They are
+# registered as items by client/tables/tower/20-tower-stones.json and server/tables.
+STONES = ("SPRK_TOWER_BREAKTHROUGH_STONE", "SPRK_TOWER_POTENTIAL_STONE")
+STONE_COUNT = (1, 5)
+# Repeats and sweeps in the same period: gold and Artifact Pieces that rise with the floor.
+REPEAT_GOLD, REPEAT_PIECES = (1800, 3000), (10, 12)
+ARTIFACT_PIECE = "MATERIAL_56"
 # Extra creatures of a source wave that fight beside a boss: (creature, z offset).
 ADDS = {85: [(33036, -1300), (33036, 1300)]}
 ADD_HP = 0.12
@@ -87,12 +92,20 @@ LANGUAGES = ("English", "Vietnamese", "Korean", "Japanese", "ChineseSimplified",
              "French", "German", "Russian", "Thai")
 
 
-def gem(floor):
-    return GEM.get(floor, 30 + 10 * ((floor - 81) // 5))
+def first_gold(floor):
+    return round(GOLD_BASE * GOLD_GROWTH ** (floor - 81))
 
 
-FLOORS = {floor: dict(boss=BOSSES[floor], gold=GOLD[floor] * 1000, gem=gem(floor),
-                      items=MONTHLY_ITEMS.get(floor, []), once=ONCE_ITEMS.get(floor),
+def first_items(floor):
+    """(code, lowest count, highest count) of the floor's big reward."""
+    items = [(TICKET_3_STAR if floor in MILESTONES else TICKET_1_STAR, 1, 1)]
+    if floor in ETHER_FLOORS:
+        items.append((BRILLIANT_ETHER, ETHER_COUNT, ETHER_COUNT))
+    return items + [(code, *STONE_COUNT) for code in STONES]
+
+
+FLOORS = {floor: dict(boss=BOSSES[floor], gold=first_gold(floor),
+                      gem=GEM_MILESTONE if floor in MILESTONES else GEM_FLOOR, items=first_items(floor),
                       adds=ADDS.get(floor, []), **difficulty(floor)) for floor in BOSSES}
 
 
@@ -104,16 +117,18 @@ def repeat_index(floor):
     return 500200 + floor
 
 
-def once_index(floor):
-    return 500300 + floor
-
-
 def tier_index(floor, add=False):
     return 50_010_000 + floor * 100 + (11 if add else 14)
 
 
 def repeat_gold(floor):
-    return 1800 + (floor - 81) * 40
+    low, high = REPEAT_GOLD
+    return low + round((floor - 81) * (high - low) / (max(BOSSES) - 81))
+
+
+def repeat_pieces(floor):
+    low, high = REPEAT_PIECES
+    return low + (floor - 81) * (high - low + 1) // (max(BOSSES) - 80)
 
 
 def dump(native: Path, table: str, work: Path) -> list[dict]:
@@ -177,18 +192,18 @@ def client_reward(index, gold, gem, items):
     row = {"Index": index, "GoldRate": 1000, "GoldMin": gold[0], "GoldMax": gold[1]}
     if gem:
         row.update(GemRate=1000, GemMin=gem, GemMax=gem)
-    for number, (code, count) in enumerate(items, 1):
+    for number, (code, low, high) in enumerate(items, 1):
         row.update({f"Item{number}Code": code, f"Item{number}Rate": 1000,
-                    f"Item{number}CountMin": count, f"Item{number}CountMax": count})
+                    f"Item{number}CountMin": low, f"Item{number}CountMax": high})
     return row
 
 
 def server_reward(index, gold, gem, items, pool):
     drops = []
-    for number, (code, count) in enumerate(items, 1):
+    for number, (code, low, high) in enumerate(items, 1):
         if code not in pool:
             pool.append(code)
-        drops.append([number, [pool.index(code), len(code)], 1000, count, None, count, 0, 0, 0])
+        drops.append([number, [pool.index(code), len(code)], 1000, low, None, high, 0, 0, 0])
     return {"Index": index, "GoldRate": 1000, "GoldMin": gold[0], "GoldMax": gold[1],
             "GemRate": 1000 if gem else 0, "GemMin": gem, "GemMax": gem, "LuaPointRate": 0,
             "LuaPointMin": 0, "LuaPointMax": 0, "ShopEventPointRate": 0, "ShopEventPointMin": 0,
@@ -234,6 +249,21 @@ class JsonRows:
             edits.append((spans[-1][2], spans[-1][2], tail))
         for begin, end, replacement in sorted(edits, reverse=True):
             self.text = self.text[:begin] + replacement + self.text[end:]
+
+    def remove(self, indexes):
+        """Drop the rows of a one-array file whose Index is in indexes."""
+        decoder, position, spans = json.JSONDecoder(), self.text.index("[") + 1, []
+        while True:
+            while self.text[position] in " \r\n\t,":
+                position += 1
+            if self.text[position] == "]":
+                break
+            value, end = decoder.raw_decode(self.text, position)
+            spans.append((value, position, end))
+            position = end
+        for number in range(len(spans) - 1, 0, -1):
+            if spans[number][0]["Index"] in indexes:
+                self.text = self.text[:spans[number - 1][2]] + self.text[spans[number][2]:]
 
     def save(self):
         self.path.write_bytes(self.text.encode("utf-8"))
@@ -293,7 +323,7 @@ def main():
     last, top = dungeons[-1]["DungeonIndex"], max(FLOORS)
     template = dungeons[-1]
 
-    floors, tiers, wave_rows, rewards, server_rewards, once = [], [], [], [], [], {}
+    floors, tiers, wave_rows, rewards, server_rewards = [], [], [], [], []
     pool_path = REPO / "server/tables/RewardStringPool.json"
     pool = json.loads(pool_path.read_bytes().decode("utf-8"))
     known = len(pool)
@@ -324,14 +354,12 @@ def main():
                        "DungeonIndex": floor, "RewardIndex": [first_index(floor)],
                        "RepeatRewardIndex": [repeat_index(floor)],
                        "BattleCostType": "Gem", "BattleStartCost": ENTRY_RUBY})
-        first = ((spec["gold"], spec["gold"]), spec["gem"], spec.get("items", []))
-        repeat = ((repeat_gold(floor), repeat_gold(floor) * 3 // 2), 0, [("MATERIAL_56", 11)])
+        first = ((spec["gold"], spec["gold"]), spec["gem"], spec["items"])
+        pieces = repeat_pieces(floor)
+        repeat = ((repeat_gold(floor),) * 2, 0, [(ARTIFACT_PIECE, pieces, pieces)])
         for index, (gold, gem, items) in ((first_index(floor), first), (repeat_index(floor), repeat)):
             rewards.append(client_reward(index, gold, gem, items))
             server_rewards.append(server_reward(index, gold, gem, items, pool))
-        if spec.get("once"):
-            server_rewards.append(server_reward(once_index(floor), (0, 0), 0, spec["once"], pool))
-            once[str(floor)] = once_index(floor)
 
     rows = []
     for row in dungeons:
@@ -394,6 +422,8 @@ def main():
 
     table = JsonRows(tables_dir / "RewardTable.json")
     table.upsert(None, server_rewards, lambda r: r["Index"])
+    # The rare once-per-account rows of the first release (500301-500400) are retired.
+    table.remove(set(range(500301, 500401)))
     table.save()
     if len(pool) > known:
         text = pool_path.read_bytes().decode("utf-8")
@@ -411,10 +441,12 @@ def main():
     rules = tables_dir / "BattleRules.json"
     text = rules.read_bytes().decode("utf-8")
     newline = "\r\n" if "\r\n" in text else "\n"
-    block = f'"TowerOnceRewards": {json.dumps({str(TOWER): once})}'
-    if '"TowerOnceRewards"' in text:
-        begin = text.index('"TowerOnceRewards"')
-        text = text[:begin] + block + text[text.index("}}", begin) + 2:]
+    block = f'"TowerMonthlyFloors": {json.dumps({str(TOWER): sorted(FLOORS)})}'
+    # "TowerOnceRewards" is the block of the first release, replaced in place.
+    for name, end in (('"TowerOnceRewards"', "}}"), ('"TowerMonthlyFloors"', "]}")):
+        if name in text:
+            text = text[:text.index(name)] + block + text[text.index(end, text.index(name)) + len(end):]
+            break
     else:
         text = text.replace('"TowerCarryCreatureTypes"', block + "," + newline + '  "TowerCarryCreatureTypes"', 1)
     rules.write_bytes(text.encode("utf-8"))

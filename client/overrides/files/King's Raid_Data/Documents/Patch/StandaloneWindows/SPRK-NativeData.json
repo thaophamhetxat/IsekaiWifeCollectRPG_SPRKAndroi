@@ -159,7 +159,7 @@
       "sha256": "7fc5c440e06e401573ea7ba4ea66d71b81a18dc8d8af2b6cc05d8c69cc1bb188"
     },
     "TableJit/ItemTable.jit": {
-      "sha256": "66e815c68e8cb0190bfc678e472ecc88006681120537907cb3e6af56230353df",
+      "sha256": "ee1af4a8a8a09402d7b45101d76119881cf593e5702c666d6056598c93ac3beb",
       "originalSha256": "72d9404c61449b05eaec317ce82f1720b04ea99507d4a82be43d3f797fd5bb3a"
     },
     "TableJit/MainStoryTable.jit": {
@@ -195,7 +195,7 @@
       "originalSha256": "33469d38380589cfe9b79d9e3289d4270078fb49a5a673814c4a481c217d639e"
     },
     "TableJit/RewardTable.jit": {
-      "sha256": "0075c17a9e59465b7c1e213feb6867740249924347d448eaadbba7aea822318f",
+      "sha256": "eba1d55bce9114d44f6651998032b4a5e061c6777ab2fc61f928ab7ec4ffd550",
       "originalSha256": "97fd3daad04ed03a1ce6da20f688a36410ae1759c91d0970ddc32e6509e7c0f1"
     },
     "TableJit/SelectItemTable.jit": {

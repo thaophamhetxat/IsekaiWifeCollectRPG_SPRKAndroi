@@ -424,7 +424,9 @@ public static class SprkAndroidBuild
     // 16: Tower of Challenge floors 81-100 (TowerFloor, monster tiers, rewards, the five-minute
     //     battle define, 100 keys and sweeps, the ARCDIM copy without its raid HP lock).
     // 17: Tower floors 81+: 4+2 teams and one Ruby per entry (CampaignDungeonTable, TowerFloorTable).
-    const int TableUpdateVersion = 17;
+    // 18: Tower floors 81+ rewards: monthly big reward (Rubies, gold, unique selectors, Ether,
+    //     the two tower stones 43090/43091) and new repeat rewards.
+    const int TableUpdateVersion = 18;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =

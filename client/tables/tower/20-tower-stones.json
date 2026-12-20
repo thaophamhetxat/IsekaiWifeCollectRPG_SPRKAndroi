@@ -1,0 +1,33 @@
+{
+ "table": "ItemTable",
+ "upsert": [
+  {
+   "Index": 43090,
+   "Code": "SPRK_TOWER_BREAKTHROUGH_STONE",
+   "ItemStory": "ITEM_STORY_43090",
+   "Item3DPath": "",
+   "Type": "Etc",
+   "Grade": 6,
+   "AssetGroup": "ETC",
+   "NotForSale": true,
+   "GetEffect": "Rare",
+   "DropItemNodeTreeCode": "",
+   "ReplaceNameKey": "",
+   "ReplaceDesc2Key": ""
+  },
+  {
+   "Index": 43091,
+   "Code": "SPRK_TOWER_POTENTIAL_STONE",
+   "ItemStory": "ITEM_STORY_43091",
+   "Item3DPath": "",
+   "Type": "Etc",
+   "Grade": 6,
+   "AssetGroup": "ETC",
+   "NotForSale": true,
+   "GetEffect": "Rare",
+   "DropItemNodeTreeCode": "",
+   "ReplaceNameKey": "",
+   "ReplaceDesc2Key": ""
+  }
+ ]
+}
