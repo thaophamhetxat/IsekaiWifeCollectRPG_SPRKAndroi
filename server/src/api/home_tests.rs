@@ -121,7 +121,7 @@ async fn gifts_cost_gold_three_times_a_day_and_never_without_effect() {
     let start = gold(&s, a).await;
     for i in 1..=3 {
         let mut db = s.db.acquire().await.unwrap();
-        let v = act(&mut db, a, Action::Gift, 10).await.unwrap();
+        let v = act(&mut db, a, Action::Gift(1), 10).await.unwrap();
         assert_eq!((n(&v, "Added"), n(&v, "Point"), n(&v, "GiftsLeft"), n(&v, "Gold")), (50, 50 * i, 3 - i, start - 60_000 * i));
         drop(db);
         assert_eq!(gold(&s, a).await, start - 60_000 * i);
@@ -129,7 +129,7 @@ async fn gifts_cost_gold_three_times_a_day_and_never_without_effect() {
     let left = start - 180_000;
     {
         let mut db = s.db.acquire().await.unwrap();
-        let v = act(&mut db, a, Action::Gift, 10).await.unwrap();
+        let v = act(&mut db, a, Action::Gift(1), 10).await.unwrap();
         assert_eq!((n(&v, "Added"), n(&v, "Point"), v["Reason"].clone(), n(&v, "Gold")), (0, 150, json!("NoGifts"), 0));
     }
     assert_eq!(gold(&s, a).await, left);
@@ -138,7 +138,7 @@ async fn gifts_cost_gold_three_times_a_day_and_never_without_effect() {
     for (have, reason, point, rest, turns) in [(59_999, "NoGold", 150, 59_999, 3), (60_000, "", 200, 0, 2)] {
         crate::db::query("UPDATE user_info SET gold=$1 WHERE account_id=$2").bind(have).bind(a).execute(&s.db).await.unwrap();
         let mut db = s.db.acquire().await.unwrap();
-        let v = act(&mut db, a, Action::Gift, 11).await.unwrap();
+        let v = act(&mut db, a, Action::Gift(1), 11).await.unwrap();
         assert_eq!((v["Reason"].clone(), n(&v, "Point"), n(&v, "GiftsLeft"), n(&v, "Gold")), (json!(reason), point, turns, rest));
         drop(db);
         assert_eq!(gold(&s, a).await, rest);
@@ -148,10 +148,61 @@ async fn gifts_cost_gold_three_times_a_day_and_never_without_effect() {
     crate::db::query("UPDATE user_info SET gold=100000 WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
     let mut db = s.db.acquire().await.unwrap();
     set_point(&mut db, a, FREY, MAX_POINT).await;
-    let v = act(&mut db, a, Action::Gift, 12).await.unwrap();
+    let v = act(&mut db, a, Action::Gift(1), 12).await.unwrap();
     assert_eq!((v["Reason"].clone(), n(&v, "Point"), n(&v, "GiftsLeft")), (json!("MaxPoint"), MAX_POINT, 3));
     drop(db);
     assert_eq!(gold(&s, a).await, 100_000);
+}
+
+async fn give_potions(s: &AppState, a: i64, count: i64) {
+    crate::db::query("DELETE FROM items WHERE account_id=$1 AND item_index=$2").bind(a).bind(HEART_POTION).execute(&s.db).await.unwrap();
+    crate::db::query("INSERT INTO items(account_id,item_index,count) VALUES($1,$2,$3)").bind(a).bind(HEART_POTION).bind(count).execute(&s.db).await.unwrap();
+}
+
+#[tokio::test]
+async fn heart_potions_leave_the_bag_with_their_points_and_the_excess_is_cut() {
+    let s = setup().await;
+    let a = account(&s, "home-potion", &[(FREY, 3)]).await;
+    let mut db = s.db.acquire().await.unwrap();
+    let v = view(&mut db, a, 10).await.unwrap();
+    assert_eq!((n(&v, "Potions"), n(&v, "PotionPoint")), (0, 1_000));
+    let v = act(&mut db, a, Action::Potion(1), 10).await.unwrap();
+    assert_eq!((v["Reason"].clone(), n(&v, "Point")), (json!("NoPotion"), 0));
+    drop(db);
+    give_potions(&s, a, 12).await;
+    let start = gold(&s, a).await;
+    let mut db = s.db.acquire().await.unwrap();
+    set_point(&mut db, a, FREY, 265).await;
+    // Ten fill 265 exactly past the maximum; an eleventh would give nothing.
+    let v = act(&mut db, a, Action::Potion(11), 10).await.unwrap();
+    assert_eq!((v["Reason"].clone(), n(&v, "Point"), n(&v, "Potions")), (json!("TooMany"), 265, 12));
+    let v = act(&mut db, a, Action::Potion(2), 10).await.unwrap();
+    assert_eq!((n(&v, "Added"), n(&v, "Point"), n(&v, "Potions"), n(&v["Items"][0], "AddCount"), n(&v["Items"][0], "NewCount"), n(&v, "GiftsLeft")), (2_000, 2_265, 10, -2, 10, 3));
+    let v = act(&mut db, a, Action::Potion(8), 10).await.unwrap();
+    assert_eq!((n(&v, "Added"), n(&v, "Point"), n(&v, "Potions"), v["LevelUp"].clone()), (7_735, MAX_POINT, 2, json!(true)));
+    let v = act(&mut db, a, Action::Potion(1), 10).await.unwrap();
+    assert_eq!((v["Reason"].clone(), n(&v, "Potions")), (json!("MaxPoint"), 2));
+    drop(db);
+    assert_eq!(gold(&s, a).await, start);
+}
+
+#[tokio::test]
+async fn several_gold_gifts_at_once_stay_within_the_days_turns() {
+    let s = setup().await;
+    let a = account(&s, "home-many", &[(FREY, 3)]).await;
+    crate::db::query("UPDATE user_info SET gold=1000000 WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
+    let mut db = s.db.acquire().await.unwrap();
+    let v = act(&mut db, a, Action::Gift(4), 10).await.unwrap();
+    assert_eq!((v["Reason"].clone(), n(&v, "Point"), n(&v, "GiftsLeft")), (json!("NoGifts"), 0, 3));
+    let v = act(&mut db, a, Action::Gift(2), 10).await.unwrap();
+    assert_eq!((n(&v, "Point"), n(&v, "GiftsLeft"), n(&v, "Gold")), (100, 1, 880_000));
+    let v = act(&mut db, a, Action::Gift(2), 10).await.unwrap();
+    assert_eq!(v["Reason"], json!("NoGifts"));
+    set_point(&mut db, a, FREY, MAX_POINT - 60).await;
+    let v = act(&mut db, a, Action::Gift(3), 11).await.unwrap();
+    assert_eq!(v["Reason"], json!("TooMany"));
+    let v = act(&mut db, a, Action::Gift(2), 11).await.unwrap();
+    assert_eq!((n(&v, "Added"), n(&v, "Point"), n(&v, "Gold")), (60, MAX_POINT, 760_000));
 }
 
 #[tokio::test]

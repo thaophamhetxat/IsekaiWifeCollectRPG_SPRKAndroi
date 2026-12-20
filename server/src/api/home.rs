@@ -2,7 +2,10 @@
 //!
 //! `/sprk/home/get` returns the room (Hero, friendship, today's turns), `save`
 //! changes the Hero, `greet`, `talk` and `gift` are the three red buttons. They
-//! act on the Hero at home; every limit, point and gold check is made here.
+//! act on the Hero at home; every limit, point, gold and item check is made here.
+//! `gift` takes `Kind` ("Gold", the default, or "Potion" for the Lọ hồng hảo cảm
+//! of the bag) and `Count`. A Hero with full points takes no gift, wife or not,
+//! and what a gift gives past the maximum is lost.
 //!
 //! Records are `extension_state` kind `sprk_home` (no schema change): idx 0 =
 //! `{"HeroIndex": n}`, idx = a Hero's index = `{"Point", "Day", "Greeted",
@@ -28,6 +31,9 @@ const QUESTIONS: i64 = 16;
 const GIFT_POINT: i64 = 50;
 const GIFT_GOLD: i64 = 60_000;
 const GIFTS_PER_DAY: i64 = 3;
+/// Lọ hồng hảo cảm (SPRK_HEART_POTION), sold in the Shop.
+pub(crate) const HEART_POTION: i32 = 43094;
+const POTION_POINT: i64 = 1_000;
 
 /// Level n is reached at LEVELS[n - 1].0 points; the last one also needs a wedding.
 const LEVELS: [(i64, &str); 20] = [
@@ -190,9 +196,17 @@ async fn view(db: &mut DbConn, a: i64, day: i64) -> Result<Value> {
     let mut out = json!({"BaseResult": "Success", "Result": "Success", "SprkHome": 1, "HeroIndex": hero, "Heroes": residents,
         "Added": 0, "LevelUp": false, "Reason": ""});
     if hero > 0 {
-        show(&mut out, &Friendship::load(db, a, hero, day).await?);
+        show(&mut out, &Friendship::load(&mut *db, a, hero, day).await?);
     }
+    out["Potions"] = json!(potions(db, a).await?);
+    out["PotionPoint"] = json!(POTION_POINT);
     Ok(out)
+}
+
+/// The heart potions that may be given (a locked stack may not).
+async fn potions(db: &mut DbConn, a: i64) -> Result<i64> {
+    Ok(crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2 AND locked=0")
+        .bind(a).bind(HEART_POTION).fetch_one(db).await?)
 }
 
 fn show(out: &mut Value, f: &Friendship) {
@@ -215,7 +229,16 @@ enum Action {
     Greet,
     /// The choice, 0 being the one the Hero likes.
     Talk(usize),
-    Gift,
+    /// Gifts of gold, each one of today's turns.
+    Gift(i64),
+    /// Heart potions from the bag, with no daily limit.
+    Potion(i64),
+}
+
+/// How many gifts of `points` each fill the Hero's points (the last may give
+/// more than is missing).
+fn gifts_to_fill(f: &Friendship, points: i64) -> i64 {
+    (MAX_POINT - f.point() + points - 1).max(0) / points
 }
 
 /// A refusal (no turns left, not enough gold) is a normal reply: `Added` 0 and
@@ -241,21 +264,31 @@ async fn act(db: &mut DbConn, a: i64, action: Action, day: i64) -> Result<Value>
             f.state["Talks"] = json!(n(&f.state, "Talks") + 1);
             added = f.add(TALK_POINTS[choice]);
         }
-        Action::Gift if f.gifts_left() == 0 => reason = "NoGifts",
-        // A gift that could not add anything is not sold.
-        Action::Gift if f.point() >= MAX_POINT && !f.married() => reason = "MaxPoint",
-        Action::Gift => {
+        // A gift that could not add anything is neither sold nor taken, even
+        // from a wife: her points past the maximum come from greeting and talking.
+        Action::Gift(_) | Action::Potion(_) if f.point() >= MAX_POINT => reason = "MaxPoint",
+        Action::Gift(count) if count > f.gifts_left() => reason = "NoGifts",
+        Action::Gift(count) if count > gifts_to_fill(&f, GIFT_POINT) => reason = "TooMany",
+        Action::Gift(count) => {
+            let cost = GIFT_GOLD * count;
             let held = crate::api::battle::entry_costs::held(&mut *db, a, "Currency", 3).await?;
             let paid = crate::db::query("UPDATE user_info SET gold=gold-$1 WHERE account_id=$2 AND gold-$3>=$1")
-                .bind(GIFT_GOLD).bind(a).bind(held).execute(&mut *db).await?;
+                .bind(cost).bind(a).bind(held).execute(&mut *db).await?;
             if paid.rows_affected() == 1 {
-                f.state["Gifts"] = json!(n(&f.state, "Gifts") + 1);
-                added = f.add(GIFT_POINT);
+                f.state["Gifts"] = json!(n(&f.state, "Gifts") + count);
+                added = f.add((GIFT_POINT * count).min(MAX_POINT - f.point()));
             } else {
                 reason = "NoGold";
             }
             let gold: i64 = crate::db::query_scalar("SELECT gold FROM user_info WHERE account_id=$1").bind(a).fetch_one(&mut *db).await?;
             out["Gold"] = json!(gold);
+        }
+        Action::Potion(count) if count > gifts_to_fill(&f, POTION_POINT) => reason = "TooMany",
+        Action::Potion(count) if count > potions(&mut *db, a).await? => reason = "NoPotion",
+        Action::Potion(count) => {
+            out["Items"] = json!([crate::api::inventory::item::consume(&mut *db, a, HEART_POTION, count as i32).await?]);
+            added = f.add((POTION_POINT * count).min(MAX_POINT - f.point()));
+            out["Potions"] = json!(potions(&mut *db, a).await?);
         }
     }
     if reason.is_empty() {
@@ -316,9 +349,20 @@ fn choice(question: &str, choice: &str) -> Result<usize> {
     }
 }
 
+/// A request without `Kind` and `Count` is one gift of gold.
 pub async fn gift(State(s): State<AppState>, body: Bytes) -> Result<Json<Value>> {
-    let a = Request::parse(&body)?.account(&s)?;
-    run(&s, a, Action::Gift).await
+    let req = Request::parse(&body)?;
+    let a = req.account(&s)?;
+    let count = req.number("Count", 1)?;
+    if !(1..=100).contains(&count) {
+        return Err(ServerError::InvalidRequest("BadCount".into()));
+    }
+    let action = match req.text("Kind") {
+        "" | "Gold" => Action::Gift(count),
+        "Potion" => Action::Potion(count),
+        _ => return Err(ServerError::InvalidRequest("BadKind".into())),
+    };
+    run(&s, a, action).await
 }
 
 #[cfg(test)]

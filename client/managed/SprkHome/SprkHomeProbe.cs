@@ -149,6 +149,17 @@ public static class SprkHomeProbe
 			SceneAutoBehaviour<SprkHomeManagement>.instance.Window<SprkWeddingWindow>().OnSystemBackButton();
 			return "back";
 		}
+		if (mode == "open")
+		{
+			// The room, as its node's button opens it (from the lobby).
+			SprkHome.Open(SprkHomeNode.Dungeon);
+			return "opening";
+		}
+		if (mode.StartsWith("item:"))
+		{
+			// "item:<index>": the bag's popup of an item, and its two descriptions.
+			return SprkItemPopupProbe.Show(int.Parse(mode.Substring(5)));
+		}
 		if (mode.StartsWith("atlas:"))
 		{
 			return Atlas(mode.Substring(6));

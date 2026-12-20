@@ -428,7 +428,9 @@ public static class SprkAndroidBuild
     //     the two tower stones 43090/43091) and new repeat rewards.
     // 19: Transcendence 6-9: levels to 999 (CreatureLevel tables, TutorialSupport), trials
     //     15-18, the blue EXP potion 43093 (PotionItemTable).
-    const int TableUpdateVersion = 19;
+    // 20: the heart potion 43094 (ItemTable, shop offer in SpecialShopRules) and the missing item
+    //     descriptions (ITEM_DESC2) of the tower stones, the EXP potion and Siegfried's items.
+    const int TableUpdateVersion = 20;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =
@@ -497,6 +499,7 @@ public static class SprkAndroidBuild
         "ServicesSupport.json",
         "BattleRules.json",
         "TutorialSupport.json",
+        "SpecialShopRules.json",
     };
 
     static string RepoDir => Path.GetFullPath(Path.Combine(ProjectDir, "..", "..", ".."));

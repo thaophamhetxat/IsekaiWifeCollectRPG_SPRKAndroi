@@ -73,6 +73,12 @@ async fn recovered_shop_is_delivered_to_native_lobby_with_readable_prices_and_it
         assert_eq!(product["EndTime"], "");
         assert_eq!(product["Durational"], 0);
         let free = n(product, "Price") == 0;
+        // The heart potion is the one paid offer with a limit: 5 per 30 days.
+        if n(product, "Index") == 50000304 {
+            assert_eq!((n(product, "Price"), n(product, "PurchasableCount"), n(product, "ResetSeconds")), (500, 5, 2_592_000));
+            assert_eq!(product["ResetType"], "None");
+            continue;
+        }
         assert_eq!(product["PurchasableCount"], if free { 1 } else { 0 });
         assert_eq!(product["ResetType"], if free { "Daily" } else { "None" });
         assert_eq!(product["DailyReset"], free);
@@ -101,7 +107,7 @@ async fn unlimited_shop_repeated_purchases_and_cached_selection_use_current_stoc
     let (s, u) = setup().await;
     let a = account(&u);
     assert!(s.tables.live.rules["Products"].as_array().unwrap().iter()
-        .filter(|p| n(p, "Price") > 0)
+        .filter(|p| n(p, "Price") > 0 && n(p, "Index") != 50000304)
         .all(|p| n(p, "PurchasableCount") == 0 && n(p, "ResetSeconds") == 0));
     put(&mut s.db.acquire().await.unwrap(), a, "product", 3093009,
         &json!({"ProductIndex":3093009,"Period":0,"PurchasedCount":19})).await.unwrap();
@@ -1374,4 +1380,25 @@ async fn all_roster_costume_light_ticket_shop_charges_5000_and_delivers_one_tick
     assert_eq!(crate::db::query_scalar::<i64>("SELECT count FROM items WHERE account_id=$1 AND item_index=600100").bind(a).fetch_one(&s.db).await.unwrap(),2);
     assert_ne!(call(&s,&u,"shop/buy_payshop_product","Index=3600100").await["Result"],"Success");
     assert_eq!(crate::db::query_scalar::<i64>("SELECT count FROM items WHERE account_id=$1 AND item_index=600100").bind(a).fetch_one(&s.db).await.unwrap(),2);
+}
+
+#[tokio::test]
+async fn heart_potion_sells_five_per_thirty_days_for_500_rubies_each() {
+    let (s, u) = setup().await;
+    let a = account(&u);
+    crate::db::query("UPDATE user_info SET gem=10000,pay_gem=0 WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
+    let buy = |quantity: i64| format!("Index=50000304&Quantity={quantity}");
+    assert_ne!(call(&s, &u, "shop/buy_payshop_product", &buy(6)).await["Result"], "Success");
+    ok(&call(&s, &u, "shop/buy_payshop_product", &buy(3)).await);
+    ok(&call(&s, &u, "shop/buy_payshop_product", &buy(2)).await);
+    assert_ne!(call(&s, &u, "shop/buy_payshop_product", &buy(1)).await["Result"], "Success");
+    let held: i64 = crate::db::query_scalar("SELECT count FROM items WHERE account_id=$1 AND item_index=43094")
+        .bind(a).fetch_one(&s.db).await.unwrap();
+    let rubies: i64 = crate::db::query_scalar("SELECT gem+pay_gem FROM user_info WHERE account_id=$1")
+        .bind(a).fetch_one(&s.db).await.unwrap();
+    assert_eq!((held, rubies), (5, 7_500));
+    // The next 30-day period sells five again.
+    put(&mut s.db.acquire().await.unwrap(), a, "product", 50000304,
+        &json!({"ProductIndex":50000304,"Period":0,"PurchasedCount":5})).await.unwrap();
+    ok(&call(&s, &u, "shop/buy_payshop_product", &buy(5)).await);
 }

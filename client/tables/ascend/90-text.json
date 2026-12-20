@@ -3,82 +3,92 @@
   "English": {
    "ITEM_NAME_43093": "Constellation EXP Potion",
    "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
-   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100.",
    "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
    "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
-   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)",
+   "ITEM_DESC2_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100."
   },
   "Vietnamese": {
    "ITEM_NAME_43093": "Lọ EXP Chòm Sao",
-   "ITEM_DESC_43093": "Tăng 200.000.000 EXP cho anh hùng từ Lv100 trở lên. Không thể bán.",
-   "ITEM_STORY_43093": "Tăng 200.000.000 EXP cho anh hùng từ Lv100 trở lên. Không thể bán.",
+   "ITEM_DESC_43093": "Tăng 200.000.000 EXP cho anh hùng từ Lv100. Không thể bán.",
+   "ITEM_STORY_43093": "Dược tinh tú chứa năng lượng chòm sao. Chỉ dùng được cho anh hùng từ Lv100 trở đi, tăng 200.000.000 EXP. Nhận từ Tháp Thử Thách tầng 81–100.",
    "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP vượt trần cấp sẽ bị mất.[-]",
    "SPRK_EXP_POTION_NEEDS_LV100": "Lọ này chỉ dùng cho anh hùng từ Lv100.",
-   "SPRK_ASCEND_BONUS": "Chỉ số tăng {1}% (mỗi bậc +2%)"
+   "SPRK_ASCEND_BONUS": "Chỉ số tăng {1}% (mỗi bậc +2%)",
+   "ITEM_DESC2_43093": "Dược tinh tú chứa năng lượng chòm sao. Chỉ dùng được cho anh hùng từ Lv100 trở đi, tăng 200.000.000 EXP. Nhận từ Tháp Thử Thách tầng 81–100."
   },
   "Korean": {
    "ITEM_NAME_43093": "Constellation EXP Potion",
    "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
-   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100.",
    "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
    "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
-   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)",
+   "ITEM_DESC2_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100."
   },
   "Japanese": {
    "ITEM_NAME_43093": "Constellation EXP Potion",
    "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
-   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100.",
    "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
    "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
-   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)",
+   "ITEM_DESC2_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100."
   },
   "ChineseSimplified": {
    "ITEM_NAME_43093": "Constellation EXP Potion",
    "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
-   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100.",
    "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
    "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
-   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)",
+   "ITEM_DESC2_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100."
   },
   "ChineseTraditional": {
    "ITEM_NAME_43093": "Constellation EXP Potion",
    "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
-   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100.",
    "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
    "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
-   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)",
+   "ITEM_DESC2_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100."
   },
   "French": {
    "ITEM_NAME_43093": "Constellation EXP Potion",
    "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
-   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100.",
    "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
    "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
-   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)",
+   "ITEM_DESC2_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100."
   },
   "German": {
    "ITEM_NAME_43093": "Constellation EXP Potion",
    "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
-   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100.",
    "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
    "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
-   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)",
+   "ITEM_DESC2_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100."
   },
   "Russian": {
    "ITEM_NAME_43093": "Constellation EXP Potion",
    "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
-   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100.",
    "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
    "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
-   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)",
+   "ITEM_DESC2_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100."
   },
   "Thai": {
    "ITEM_NAME_43093": "Constellation EXP Potion",
    "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
-   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100.",
    "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
    "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
-   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)",
+   "ITEM_DESC2_43093": "A star potion holding the energy of the constellations. Only for heroes of Lv100 or above; gives 200,000,000 EXP. From Tower of Challenge floors 81-100."
   }
  }
 }

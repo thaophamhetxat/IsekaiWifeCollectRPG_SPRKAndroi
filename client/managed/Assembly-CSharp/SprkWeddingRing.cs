@@ -297,7 +297,7 @@ public static class SprkWeddingRing
 
 	public static string Description(int item)
 	{
-		return "Nhẫn kết hôn với " + HeroName(item) + ".";
+		return "Nhẫn kết hôn của người vợ, mang hiệu ứng buff PvE theo chủng tộc và nghề nghiệp của vợ. Nâng cấp bằng vàng và Linh hồn tình yêu kết tinh.";
 	}
 
 	private static string HeroName(int item)
@@ -339,7 +339,7 @@ public static class SprkWeddingRing
 
 	public const string MaterialName = "Linh hồn tình yêu kết tinh";
 
-	public const string MaterialDescription = "Kết tinh từ tình yêu của người vợ. Dùng để nâng Lv nhẫn Vật định tình. Nhận 1 viên mỗi trận PvE thắng có hero nữ đã kết hôn trong đội.";
+	public const string MaterialDescription = "Kết tinh tình yêu của người vợ, dùng để nâng cấp nhẫn kết hôn. Thắng trận PvE có vợ trong đội nhận tối đa 1 viên mỗi trận.";
 
 	/// <summary>Main stat codes in EnchantOptionIndex1 (server wedding_rings.rs).</summary>
 	public const int MainAtk = 1;

@@ -30,7 +30,7 @@ pub(super) fn append(live: &mut BattleTable, directory: &Path) -> Result<(), Box
         let price_type = live.enums.get("CurrencyType").and_then(|e| e.get(currency)).ok_or("Unknown Special Shop currency")?;
         let price = setting("Price").as_i64().filter(|v| *v >= 0 && *v <= i32::MAX as i64).ok_or("Invalid Special Shop price")?;
         let limit = setting("PurchasableCount").as_i64().filter(|v| *v >= 0 && *v <= i32::MAX as i64).ok_or("Invalid Special Shop stock limit")?;
-        let reset = setting("ResetSeconds").as_i64().filter(|v| *v == 0 || *v == 86400 || *v == 604800).ok_or("Special Shop reset must be 0, 86400 or 604800 seconds")?;
+        let reset = setting("ResetSeconds").as_i64().filter(|v| *v == 0 || *v == 86400 || *v == 604800 || *v == 2592000).ok_or("Special Shop reset must be 0, 86400, 604800 or 2592000 seconds")?;
         let name = row["ProductName"].as_str().filter(|v| !v.is_empty()).ok_or("Missing Special Shop product name")?;
         let mut product = json!({"Index":id,"Category":category,"ProductName":name,"ProductDesc":name,"ProductDetailDesc":name,
             "PriceType":price_type,"Price":price,"PurchasableCount":limit,"ResetSeconds":reset,"ResetType":if reset==86400{1}else if reset==604800{2}else{0},

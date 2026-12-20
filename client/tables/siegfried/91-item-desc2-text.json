@@ -1,0 +1,104 @@
+{
+ "localization": {
+  "English": {
+   "ITEM_DESC2_103": "You will receive this hero upon retrieval.",
+   "ITEM_DESC2_10314": "Sealed darkness of the Hero defeated in the Room of Ordeals. Hero can be Awakened from the Room of Purification at the Hall of Heroes.",
+   "ITEM_DESC2_10315": "Sealed darkness of the Hero defeated in the Room of Ordeals. Hero can be Awakened from the Room of Purification at the Hall of Heroes.",
+   "ITEM_DESC2_15901": "Sealed light of the Hero defeated in the Room of Ordeals. Hero can be Transcended from the Room of Purification.",
+   "ITEM_DESC2_15902": "Sealed light of the Hero defeated in the Room of Ordeals. Hero can be Transcended from the Room of Purification.",
+   "ITEM_DESC2_15903": "Sealed light of the Hero defeated in the Room of Ordeals. Hero can be Transcended from the Room of Purification.",
+   "ITEM_DESC2_15904": "Sealed light of the Hero defeated in the Room of Ordeals. Hero can be Transcended from the Room of Purification.",
+   "ITEM_DESC2_15905": "Sealed light of the Hero defeated in the Room of Ordeals. Hero can be Transcended from the Room of Purification."
+  },
+  "Vietnamese": {
+   "ITEM_DESC2_103": "Khi nhận, bạn sẽ thu được anh hùng này.",
+   "ITEM_DESC2_10314": "Tinh thể đánh gục và phong ấn bóng tối của bản thân tại Phòng Thử Thách. Có thể thức tỉnh anh hùng này tại Phòng Thanh Tẩy ở Đại lộ Anh hùng.",
+   "ITEM_DESC2_10315": "Tinh thể đánh gục và phong ấn bóng tối của bản thân tại Phòng Thử Thách. Có thể thức tỉnh anh hùng này tại Phòng Thanh Tẩy ở Đại lộ Anh hùng.",
+   "ITEM_DESC2_15901": "Tinh thể phong ấn ánh sáng của bản thân tại Phòng Thử Thách. Có thể siêu việt anh hùng này tại Phòng Thanh Tẩy.",
+   "ITEM_DESC2_15902": "Tinh thể phong ấn ánh sáng của bản thân tại Phòng Thử Thách. Có thể siêu việt anh hùng này tại Phòng Thanh Tẩy.",
+   "ITEM_DESC2_15903": "Tinh thể phong ấn ánh sáng của bản thân tại Phòng Thử Thách. Có thể siêu việt anh hùng này tại Phòng Thanh Tẩy.",
+   "ITEM_DESC2_15904": "Tinh thể phong ấn ánh sáng của bản thân tại Phòng Thử Thách. Có thể siêu việt anh hùng này tại Phòng Thanh Tẩy.",
+   "ITEM_DESC2_15905": "Tinh thể phong ấn ánh sáng của bản thân tại Phòng Thử Thách. Có thể siêu việt anh hùng này tại Phòng Thanh Tẩy."
+  },
+  "Korean": {
+   "ITEM_DESC2_103": "수령 시, 이 영웅을 획득합니다.",
+   "ITEM_DESC2_10314": "시련의 방에서 자신의 어둠을 쓰러뜨리고 봉인한 결정. 영웅의 전당에 있는 정화의 방에서 이 영웅을 각성시킬 수 있습니다.",
+   "ITEM_DESC2_10315": "시련의 방에서 자신의 어둠을 쓰러뜨리고 봉인한 결정. 영웅의 전당에 있는 정화의 방에서 이 영웅을 각성시킬 수 있습니다.",
+   "ITEM_DESC2_15901": "시련의 방에서 자신의 빛을 봉인한 결정. 정화의 방에서 이 영웅을 초월시킬 수 있습니다.",
+   "ITEM_DESC2_15902": "시련의 방에서 자신의 빛을 봉인한 결정. 정화의 방에서 이 영웅을 초월시킬 수 있습니다.",
+   "ITEM_DESC2_15903": "시련의 방에서 자신의 빛을 봉인한 결정. 정화의 방에서 이 영웅을 초월시킬 수 있습니다.",
+   "ITEM_DESC2_15904": "시련의 방에서 자신의 빛을 봉인한 결정. 정화의 방에서 이 영웅을 초월시킬 수 있습니다.",
+   "ITEM_DESC2_15905": "시련의 방에서 자신의 빛을 봉인한 결정. 정화의 방에서 이 영웅을 초월시킬 수 있습니다."
+  },
+  "Japanese": {
+   "ITEM_DESC2_103": "入手時にこの英雄を獲得する。",
+   "ITEM_DESC2_10314": "試練の部屋で倒した英雄の闇を封じ込めたもの。英雄の殿堂にある浄化の部屋で、英雄は覚醒することができる。",
+   "ITEM_DESC2_10315": "試練の部屋で倒した英雄の闇を封じ込めたもの。英雄の殿堂にある浄化の部屋で、英雄は覚醒することができる。",
+   "ITEM_DESC2_15901": "試練の部屋で倒した英雄の光を封じ込めたもの。英雄の殿堂にある浄化の部屋で、英雄を超越することができる。",
+   "ITEM_DESC2_15902": "試練の部屋で倒した英雄の光を封じ込めたもの。英雄の殿堂にある浄化の部屋で、英雄を超越することができる。",
+   "ITEM_DESC2_15903": "試練の部屋で倒した英雄の光を封じ込めたもの。英雄の殿堂にある浄化の部屋で、英雄を超越することができる。",
+   "ITEM_DESC2_15904": "試練の部屋で倒した英雄の光を封じ込めたもの。英雄の殿堂にある浄化の部屋で、英雄を超越することができる。",
+   "ITEM_DESC2_15905": "試練の部屋で倒した英雄の光を封じ込めたもの。英雄の殿堂にある浄化の部屋で、英雄を超越することができる。"
+  },
+  "ChineseSimplified": {
+   "ITEM_DESC2_103": "领取时可获得此英雄。",
+   "ITEM_DESC2_10314": "于试炼之房中击败自己的黑暗面后封印的结晶。于英雄殿堂的净化之房中能让此一英雄觉醒。",
+   "ITEM_DESC2_10315": "于试炼之房中击败自己的黑暗面后封印的结晶。于英雄殿堂的净化之房中能让此一英雄觉醒。",
+   "ITEM_DESC2_15901": "于试炼之房中击败自己的光明面后封印的结晶。于净化之房中能让此一英雄进行突破。",
+   "ITEM_DESC2_15902": "于试炼之房中击败自己的光明面后封印的结晶。于净化之房中能让此一英雄进行突破。",
+   "ITEM_DESC2_15903": "于试炼之房中击败自己的光明面后封印的结晶。于净化之房中能让此一英雄进行突破。",
+   "ITEM_DESC2_15904": "于试炼之房中击败自己的光明面后封印的结晶。于净化之房中能让此一英雄进行突破。",
+   "ITEM_DESC2_15905": "于试炼之房中击败自己的光明面后封印的结晶。于净化之房中能让此一英雄进行突破。"
+  },
+  "ChineseTraditional": {
+   "ITEM_DESC2_103": "領取時可獲得此英雄。",
+   "ITEM_DESC2_10314": "於試煉之房中擊敗自己的黑暗面後封印的結晶。於英雄殿堂的淨化之房中能讓此一英雄覺醒。",
+   "ITEM_DESC2_10315": "於試煉之房中擊敗自己的黑暗面後封印的結晶。於英雄殿堂的淨化之房中能讓此一英雄覺醒。",
+   "ITEM_DESC2_15901": "於試煉之房中擊敗自己的光明面後封印的結晶。於淨化之房中能讓此一英雄進行突破。",
+   "ITEM_DESC2_15902": "於試煉之房中擊敗自己的光明面後封印的結晶。於淨化之房中能讓此一英雄進行突破。",
+   "ITEM_DESC2_15903": "於試煉之房中擊敗自己的光明面後封印的結晶。於淨化之房中能讓此一英雄進行突破。",
+   "ITEM_DESC2_15904": "於試煉之房中擊敗自己的光明面後封印的結晶。於淨化之房中能讓此一英雄進行突破。",
+   "ITEM_DESC2_15905": "於試煉之房中擊敗自己的光明面後封印的結晶。於淨化之房中能讓此一英雄進行突破。"
+  },
+  "French": {
+   "ITEM_DESC2_103": "Vous recevrez ce Héros lors de la récupération.",
+   "ITEM_DESC2_10314": "Les Ténèbres Scellées du Héros, vaincues dans la Chambre des Épreuves. Le Héros peut être Éveillé dans la Chambre de Purification du Temple des Héros.",
+   "ITEM_DESC2_10315": "Les Ténèbres Scellées du Héros, vaincues dans la Chambre des Épreuves. Le Héros peut être Éveillé dans la Chambre de Purification du Temple des Héros.",
+   "ITEM_DESC2_15901": "La Lumière Scellée du Héros, vaincue dans la Chambre des Épreuves. Le Héros peut être Transcendé dans la Chambre de Purification.",
+   "ITEM_DESC2_15902": "La Lumière Scellée du Héros, vaincue dans la Chambre des Épreuves. Le Héros peut être Transcendé dans la Chambre de Purification.",
+   "ITEM_DESC2_15903": "La Lumière Scellée du Héros, vaincue dans la Chambre des Épreuves. Le Héros peut être Transcendé dans la Chambre de Purification.",
+   "ITEM_DESC2_15904": "La Lumière Scellée du Héros, vaincue dans la Chambre des Épreuves. Le Héros peut être Transcendé dans la Chambre de Purification.",
+   "ITEM_DESC2_15905": "La Lumière Scellée du Héros, vaincue dans la Chambre des Épreuves. Le Héros peut être Transcendé dans la Chambre de Purification."
+  },
+  "German": {
+   "ITEM_DESC2_103": "Dieser Held wird deiner Gruppe beitreten, wenn du ihn erhältst.",
+   "ITEM_DESC2_10314": "Versiegelte Dunkelheit des Helden, besiegt im Raum der Prüfungen. Erweckung in der Halle der Helden im Raum der Reinigung möglich.",
+   "ITEM_DESC2_10315": "Versiegelte Dunkelheit des Helden, besiegt im Raum der Prüfungen. Erweckung in der Halle der Helden im Raum der Reinigung möglich.",
+   "ITEM_DESC2_15901": "Versiegeltes Licht des Helden, besiegt im Raum der Prüfungen. Helden-Transzendenz in der Halle der Helden im Raum der Reinigung möglich.",
+   "ITEM_DESC2_15902": "Versiegeltes Licht des Helden, besiegt im Raum der Prüfungen. Helden-Transzendenz in der Halle der Helden im Raum der Reinigung möglich.",
+   "ITEM_DESC2_15903": "Versiegeltes Licht des Helden, besiegt im Raum der Prüfungen. Helden-Transzendenz in der Halle der Helden im Raum der Reinigung möglich.",
+   "ITEM_DESC2_15904": "Versiegeltes Licht des Helden, besiegt im Raum der Prüfungen. Helden-Transzendenz in der Halle der Helden im Raum der Reinigung möglich.",
+   "ITEM_DESC2_15905": "Versiegeltes Licht des Helden, besiegt im Raum der Prüfungen. Helden-Transzendenz in der Halle der Helden im Raum der Reinigung möglich."
+  },
+  "Russian": {
+   "ITEM_DESC2_103": "Вы получите этого героя после извлечения.",
+   "ITEM_DESC2_10314": "Запечатанная Тьма Героя, побежденного в Комнате Испытаний. Герой может быть Пробужден в Комнате Очищения в Зале Героев.",
+   "ITEM_DESC2_10315": "Запечатанная Тьма Героя, побежденного в Комнате Испытаний. Герой может быть Пробужден в Комнате Очищения в Зале Героев.",
+   "ITEM_DESC2_15901": "Запечатанный в Комнате испытаний Свет героя. Герой может пройти процесс Превосходства в Комнате очищения в Зале героев.",
+   "ITEM_DESC2_15902": "Запечатанный в Комнате испытаний Свет героя. Герой может пройти процесс Превосходства в Комнате очищения в Зале героев.",
+   "ITEM_DESC2_15903": "Запечатанный в Комнате испытаний Свет героя. Герой может пройти процесс Превосходства в Комнате очищения в Зале героев.",
+   "ITEM_DESC2_15904": "Запечатанный в Комнате испытаний Свет героя. Герой может пройти процесс Превосходства в Комнате очищения в Зале героев.",
+   "ITEM_DESC2_15905": "Запечатанный в Комнате испытаний Свет героя. Герой может пройти процесс Превосходства в Комнате очищения в Зале героев."
+  },
+  "Thai": {
+   "ITEM_DESC2_103": "เมื่อรับ จะได้รับวีรบุรุษนี้",
+   "ITEM_DESC2_10314": "ผลึกที่ผนึกและทำลายความมืดของตนที่ห้องแห่งการพิสูจน์ตน สามารถวิวัฒนาการวีรบุรุษนี้ได้ที่ห้องแห่งการชำระล้างในวิหารอัศวิน",
+   "ITEM_DESC2_10315": "ผลึกที่ผนึกและทำลายความมืดของตนที่ห้องแห่งการพิสูจน์ตน สามารถวิวัฒนาการวีรบุรุษนี้ได้ที่ห้องแห่งการชำระล้างในวิหารอัศวิน",
+   "ITEM_DESC2_15901": "ผลึกที่ผนึกความสว่างของตนที่ห้องแห่งการพิสูจน์ตน สามารถจุติวีรบุรุษนี้ได้ที่ห้องแห่งการชำระล้าง",
+   "ITEM_DESC2_15902": "ผลึกที่ผนึกความสว่างของตนที่ห้องแห่งการพิสูจน์ตน สามารถจุติวีรบุรุษนี้ได้ที่ห้องแห่งการชำระล้าง",
+   "ITEM_DESC2_15903": "ผลึกที่ผนึกความสว่างของตนที่ห้องแห่งการพิสูจน์ตน สามารถจุติวีรบุรุษนี้ได้ที่ห้องแห่งการชำระล้าง",
+   "ITEM_DESC2_15904": "ผลึกที่ผนึกความสว่างของตนที่ห้องแห่งการพิสูจน์ตน สามารถจุติวีรบุรุษนี้ได้ที่ห้องแห่งการชำระล้าง",
+   "ITEM_DESC2_15905": "ผลึกที่ผนึกความสว่างของตนที่ห้องแห่งการพิสูจน์ตน สามารถจุติวีรบุรุษนี้ได้ที่ห้องแห่งการชำระล้าง"
+  }
+ }
+}

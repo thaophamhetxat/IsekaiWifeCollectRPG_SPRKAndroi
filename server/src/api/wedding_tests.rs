@@ -389,10 +389,12 @@ async fn a_wifes_points_past_the_maximum_become_bond() {
     let body = || Bytes::from(format!("SessionKey={key}"));
     let v = crate::api::home::greet(State(s.clone()), body()).await.unwrap().0;
     assert_eq!((n(&v, "Point"), n(&v, "Added"), n(&v, "Bond"), v["Married"].clone()), (MAX_POINT, 10, 10, json!(true)));
-    // A wife at the maximum may still be given gifts: they go to the bond.
+    // A wife at the maximum takes no gift either: nothing is paid, the bond stays.
     crate::db::query("UPDATE user_info SET gold=1000000 WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
     let v = crate::api::home::gift(State(s.clone()), body()).await.unwrap().0;
-    assert_eq!((v["Reason"].clone(), n(&v, "Bond")), (json!(""), 60));
+    assert_eq!((v["Reason"].clone(), n(&v, "Bond")), (json!("MaxPoint"), 10));
+    let gold: i64 = crate::db::query_scalar("SELECT gold FROM user_info WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap();
+    assert_eq!(gold, 1_000_000);
     // Not married: the points stop at the maximum and no bond is kept.
     let mut db = s.db.acquire().await.unwrap();
     extensions::put(&mut db, a, KIND, 0, &json!({"HeroIndex": ARTEMIA})).await.unwrap();

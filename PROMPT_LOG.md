@@ -403,3 +403,17 @@ không ghi ở đây; xem `git log`.
   phòng thử thách, boss tối, thanh tẩy đến bậc 9. Chưa thấy trên giao diện: mục Siêu Việt ở khung chỉ số
   (máy test PC không vẽ khung này), popup và icon lọ xanh, thao tác tay Siêu Việt 1–5.
 - APK `sprk-ascend69-v19-20261220-1736.apk` (md5 f400b53a…). Commit theo yêu cầu anh; chưa ghi nhận nghiệm thu máy.
+
+## 2026-12-20 — Lọ hồng hảo cảm và màn Tặng quà Phòng Nhà
+
+- Lọ hồng hảo cảm (43094, `SPRK_HEART_POTION`): +1000 độ thân hữu Phòng Nhà (trần 10.000), bán ở Cửa hàng Đặc
+  biệt 500 ruby, tối đa 5 lọ mỗi chu kỳ 30 ngày cố định.
+- Nút "Tặng quà" mở màn mới (`SprkGiftPanel`, dùng khung quà của `NPCRecruitView`): lọ hồng và quà vàng, chọn số
+  lượng, xác nhận điểm trước/sau. Đầy điểm thì chặn, kể cả vợ (quà vàng không còn cộng điểm tình nghĩa).
+- Thêm `ITEM_DESC2` cho hai đá tháp, lọ EXP xanh, item Siegfried 103 và nguyên liệu thức tỉnh; đổi mô tả nhẫn vợ
+  và Linh hồn tình yêu kết tinh.
+- TableUpdateVersion 20; danh sách APK thêm `SpecialShopRules.json`.
+- `cargo test` cả bộ 1023 đạt, 4 hỏng (3 do thay đổi này, đã sửa và chạy lại 65 test liên quan đạt; 1 test chat
+  websocket chạy riêng đạt); chưa chạy lại cả bộ. PC (bản chép DB điện thoại): mua shop, tối đa, hủy, gần trần,
+  đầy điểm, vợ đầy điểm, quà vàng 3 lượt, popup mô tả.
+- APK `sprk-lohong-v20-20261220-2217.apk` (md5 f22e28eb…). Sư Huynh báo ok và yêu cầu commit.

@@ -32,7 +32,7 @@ internal sealed class SprkHomeState
 
 	public readonly bool LevelUp;
 
-	/// <summary>Why a button gave nothing: Greeted, NoTalks, NoGifts, NoGold, MaxPoint.</summary>
+	/// <summary>Why a button gave nothing: Greeted, NoTalks, NoGifts, NoGold, MaxPoint, TooMany, NoPotion.</summary>
 	public readonly string Reason;
 
 	/// <summary>The account's gold after a gift; -1 in other replies.</summary>
@@ -42,6 +42,14 @@ internal sealed class SprkHomeState
 
 	/// <summary>A wife's Điểm tình nghĩa: what she earned past MaxPoint, spent on her ring (server home.rs).</summary>
 	public readonly int Bond;
+
+	/// <summary>Heart potions in the bag, and the points each gives.</summary>
+	public readonly int Potions;
+
+	public readonly int PotionPoint;
+
+	/// <summary>The potions a gift took (ItemResultInfo).</summary>
+	public readonly List<IDictionary> Items = new List<IDictionary>();
 
 	public SprkHomeState(IDictionary reply)
 	{
@@ -67,6 +75,15 @@ internal sealed class SprkHomeState
 		Gold = Has(reply, "Gold") ? Convert.ToInt64(reply["Gold"]) : -1L;
 		Married = Has(reply, "Married") && Convert.ToBoolean(reply["Married"]);
 		Bond = Int(reply, "Bond");
+		Potions = Int(reply, "Potions");
+		PotionPoint = Int(reply, "PotionPoint");
+		if (reply["Items"] is IList items)
+		{
+			foreach (object item in items)
+			{
+				Items.Add((IDictionary)item);
+			}
+		}
 	}
 
 	/// <summary>"Lv.6 — Crush đơn phương"; below the first level there is no title yet.</summary>

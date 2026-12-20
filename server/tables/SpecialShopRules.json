@@ -10529,6 +10529,18 @@
       "ResetSeconds": 86400
     },
     {
+      "Index": 50000304,
+      "Category": "Convenience",
+      "ProductName": "Lọ hồng hảo cảm",
+      "ItemCode": "SPRK_HEART_POTION",
+      "ItemIndex": 43094,
+      "ItemCount": 1,
+      "PriceType": "Gem",
+      "Price": 500,
+      "PurchasableCount": 5,
+      "ResetSeconds": 2592000
+    },
+    {
       "Index": 50000301,
       "Category": "Technomagic",
       "ProductName": "Crystal of Galgoria",

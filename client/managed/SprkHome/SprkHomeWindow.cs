@@ -17,6 +17,7 @@ using NVespa.NPrefab2;
 using NVespa.NSingleton;
 using NVespa.NTask.NRuntime;
 using UnityEngine;
+using Math = System.Math;
 
 /// <summary>The Nhà room, made of the Inn's window.</summary>
 public sealed class SprkHomeWindow : SprkInnWindow
@@ -81,6 +82,16 @@ public sealed class SprkHomeWindow : SprkInnWindow
 	/// <summary>A request is under way.</summary>
 	private bool waiting;
 
+	/// <summary>The gift screen; null when its prefabs did not load.</summary>
+	[NonSerialized]
+	private SprkGiftPanel giftPanel;
+
+	[NonSerialized]
+	private GameObject touch;
+
+	[NonSerialized]
+	private GameObject[] dialogue;
+
 	// ---- Layout -------------------------------------------------------------
 
 	internal override void Layout(Kit kit)
@@ -95,6 +106,19 @@ public sealed class SprkHomeWindow : SprkInnWindow
 		BuildChoices(kit.Blue, kit.Bottom);
 		heroPanel = new SprkHeroPanel(kit, "SprkHeroPanel", OnChoose, OnClickChange);
 		heroPanel.Name("Chọn anh hùng", "Đổi");
+		dialogue = new GameObject[2]
+		{
+			Find(kit.Bottom, "Sprite_FriendlyChat_Frame").gameObject,
+			Find(kit.Bottom, "Sprite_HeroName_Frame").gameObject
+		};
+		try
+		{
+			giftPanel = new SprkGiftPanel(kit, OnClickGiveGift);
+		}
+		catch (Exception ex)
+		{
+			Debug.LogError("SPRK home: gift screen: " + ex);
+		}
 	}
 
 	private void BuildMenu(Transform parent)
@@ -173,6 +197,7 @@ public sealed class SprkHomeWindow : SprkInnWindow
 	{
 		UIWidget touch = NGUITools.AddChild<UIWidget>(root.gameObject);
 		touch.name = "SprkHeroTouch";
+		this.touch = touch.gameObject;
 		touch.depth = 14;
 		touch.width = 440;
 		touch.height = 760;
@@ -211,6 +236,7 @@ public sealed class SprkHomeWindow : SprkInnWindow
 	/// <summary>Called under the black screen, before the Hero appears.</summary>
 	public override void UpdateUI(bool bSelectHero, bool BaseSpeakAction = true)
 	{
+		ShowGifts(show: false);
 		ShowInteract(show: false);
 		ShowHeroPanel(show: false);
 		ShowRoom(room);
@@ -257,8 +283,24 @@ public sealed class SprkHomeWindow : SprkInnWindow
 		}
 	}
 
+	protected override void OnClickExit()
+	{
+		// From the gift screen back to the room.
+		if (GiftsShown)
+		{
+			ShowGifts(show: false);
+			return;
+		}
+		base.OnClickExit();
+	}
+
 	public override void OnSystemBackButton()
 	{
+		if (GiftsShown)
+		{
+			ShowGifts(show: false);
+			return;
+		}
 		if (heroPanel.IsShown)
 		{
 			ShowHeroPanel(show: false);
@@ -273,6 +315,7 @@ public sealed class SprkHomeWindow : SprkInnWindow
 
 	public override void OnClosing()
 	{
+		ShowGifts(show: false);
 		CloseChoices();
 		heroPanel.Clear();
 		base.OnClosing();
@@ -362,7 +405,14 @@ public sealed class SprkHomeWindow : SprkInnWindow
 			SprkHomeLines.LevelUp.TryGetValue(reply.Level, out then);
 			CenterMessage.Open(reply.LevelText);
 		}
-		Say(line, then);
+		if (GiftsShown)
+		{
+			giftPanel.Speak(then ?? line);
+		}
+		else
+		{
+			Say(line, then);
+		}
 		if (reply.Added > 0)
 		{
 			FloatPoints(reply.Added);
@@ -459,40 +509,113 @@ public sealed class SprkHomeWindow : SprkInnWindow
 		{
 			return;
 		}
+		if (giftPanel == null)
+		{
+			CenterMessage.Open("Chưa mở được màn Tặng quà.");
+			return;
+		}
 		CloseChoices();
-		// Asked again first: the day may have changed since the last reply.
+		// Asked again first: the day and the bag may have changed since the last reply.
 		Request("get", "", delegate(SprkHomeState reply)
 		{
-			if (reply.GiftsLeft <= 0)
-			{
-				RefuseGift("NoGifts");
-			}
-			else if (reply.Point >= reply.MaxPoint && !reply.Married)
-			{
-				RefuseGift("MaxPoint");
-			}
-			else if (GlobalAutoBehaviour<AccountManager>.instance.UserManager.Gold < reply.GiftGold)
-			{
-				RefuseGift("NoGold");
-			}
-			else
-			{
-				MessagePopup.Open("Tặng quà", "Tặng quà tốn " + Dots(reply.GiftGold) + " vàng, +" + reply.GiftPoint + (reply.Married && reply.Point >= reply.MaxPoint ? " điểm tình nghĩa.\n" : " độ thân hữu.\n") + "Còn " + reply.GiftsLeft + "/" + reply.GiftsPerDay + " lượt hôm nay.", SendGift, delegate
-				{
-				});
-			}
+			ShowGifts(show: true);
 		});
 	}
 
-	private void SendGift()
+	// ---- The gift screen ----------------------------------------------------
+
+	private bool GiftsShown => giftPanel != null && giftPanel.IsShown;
+
+	/// <summary>The gift screen: the Hero in the middle of the same room, the gifts on
+	/// the right, without the left column and the dialogue box.</summary>
+	private void ShowGifts(bool show)
 	{
-		if (!IsOpen() || !Ready())
+		if (giftPanel == null || show == giftPanel.IsShown)
 		{
 			return;
 		}
-		Request("gift", "", delegate(SprkHomeState reply)
+		if (show)
+		{
+			ShowInteract(show: false);
+			ShowHeroPanel(show: false);
+			nextLine = null;
+		}
+		giftPanel.Show(show);
+		foreach (UIButton button in menu.Values)
+		{
+			button.gameObject.SetActive(!show);
+		}
+		foreach (GameObject part in dialogue)
+		{
+			part.SetActive(!show);
+		}
+		touch.SetActive(!show);
+		HeroTransform.localPosition += new Vector3(show ? 0f - HeroShift : HeroShift, 0f, 0f);
+		if (show)
+		{
+			giftPanel.Fill(state, reset: true);
+		}
+		else
+		{
+			Say(Greeting);
+			ShowInteract(show: true);
+		}
+	}
+
+	/// <summary>The panel's red button: the points before and after are shown first.</summary>
+	private void OnClickGiveGift()
+	{
+		if (!Ready())
+		{
+			return;
+		}
+		// Counted again from a fresh reply: the confirmation shows what will happen.
+		Request("get", "", delegate(SprkHomeState reply)
+		{
+			giftPanel.Fill(reply, reset: false);
+			string refusal = giftPanel.Refusal;
+			if (refusal != null)
+			{
+				RefuseGift(refusal);
+				return;
+			}
+			bool potion = giftPanel.Potion;
+			int count = giftPanel.Count;
+			int gain = giftPanel.PointsEach * count;
+			int after = Math.Min(reply.Point + gain, reply.MaxPoint);
+			int lost = reply.Point + gain - after;
+			string question = potion ? "Tặng " + count + " Lọ hồng hảo cảm?" : "Tặng " + count + " quà vàng, tốn " + Dots(reply.GiftGold * count) + " vàng?";
+			string points = "Độ thân hữu: " + Dots(reply.Point) + " → " + Dots(after) + " (+" + Dots(after - reply.Point) + ")"
+				+ (lost > 0 ? "\nPhần thừa " + Dots(lost) + " điểm sẽ bị cắt." : "");
+			// The game's popup with both buttons (the plain one only has "Có").
+			MessagePopup.Open2("Tặng quà", question, points, delegate
+			{
+				SendGift(potion, count);
+			}, delegate
+			{
+			});
+		});
+	}
+
+	private void SendGift(bool potion, int count)
+	{
+		if (!IsOpen() || !GiftsShown || !Ready())
+		{
+			return;
+		}
+		Request("gift", "&Kind=" + (potion ? "Potion" : "Gold") + "&Count=" + count, delegate(SprkHomeState reply)
 		{
 			ShowMoney();
+			if (reply.Items.Count > 0)
+			{
+				List<ItemResultInfo> items = new List<ItemResultInfo>();
+				foreach (System.Collections.IDictionary item in reply.Items)
+				{
+					items.Add(JM_NShared_ItemResultInfo.Parse(item));
+				}
+				GlobalAutoBehaviour<AccountManager>.instance.ItemManager.Apply(items.ToArray());
+			}
+			giftPanel.Fill(reply, reset: false);
 			if (reply.Reason != "")
 			{
 				RefuseGift(reply.Reason);
@@ -512,6 +635,12 @@ public sealed class SprkHomeWindow : SprkInnWindow
 		case "NoGold":
 			CenterMessage.Open("Không đủ vàng, cần " + Dots(state.GiftGold) + " vàng.");
 			break;
+		case "NoPotion":
+			CenterMessage.Open("Không có đủ Lọ hồng hảo cảm. Mua ở Cửa hàng.");
+			break;
+		case "TooMany":
+			CenterMessage.Open("Số lượng nhiều hơn mức cần để đầy, chọn lại nhé.");
+			break;
 		default:
 			CenterMessage.Open("Độ thân hữu đã đầy.");
 			break;
@@ -523,7 +652,7 @@ public sealed class SprkHomeWindow : SprkInnWindow
 	{
 		UIWidget group = NGUITools.AddChild<UIWidget>(effects.gameObject);
 		group.name = "SprkPoints";
-		group.transform.localPosition = new Vector3(HeroShift + 250f, 120f, 0f);
+		group.transform.localPosition = new Vector3((GiftsShown ? 0f : HeroShift) + 250f, 120f, 0f);
 		UILabel label = NGUITools.AddChild<UILabel>(group.gameObject);
 		label.overflowMethod = UILabel.Overflow.ResizeFreely;
 		label.depth = 201;

@@ -2,83 +2,103 @@
  "localization": {
   "English": {
    "ITEM_NAME_43090": "Transcendence Stone",
-   "ITEM_DESC_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
-   "ITEM_STORY_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
+   "ITEM_DESC_43090": "For Transcendence 6-9. Cannot be sold.",
+   "ITEM_STORY_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
    "ITEM_NAME_43091": "Potential Stone",
-   "ITEM_DESC_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold.",
-   "ITEM_STORY_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold."
+   "ITEM_DESC_43091": "A material for potential. Cannot be sold.",
+   "ITEM_STORY_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100."
   },
   "Vietnamese": {
    "ITEM_NAME_43090": "Đá Siêu Việt",
-   "ITEM_DESC_43090": "Đá quý chỉ có ở Tháp Thử Thách từ tầng 81. Dùng cho Siêu Việt bậc 6–9. Không thể bán.",
-   "ITEM_STORY_43090": "Đá quý chỉ có ở Tháp Thử Thách từ tầng 81. Dùng cho Siêu Việt bậc 6–9. Không thể bán.",
+   "ITEM_DESC_43090": "Dùng cho Siêu Việt bậc 6–9. Không thể bán.",
+   "ITEM_STORY_43090": "Mảnh vỡ của ngôi sao từ tinh vực khác rơi xuống, giúp nhân vật đột phá vượt giới hạn con người Lv100, đạt sức mạnh cận kề nữ thần. Dùng để thức tỉnh Siêu Việt bậc 6–9 trong Phòng thử thách. Nhận từ Tháp Thử Thách tầng 81–100.",
    "ITEM_NAME_43091": "Tiềm năng thạch",
-   "ITEM_DESC_43091": "Đá quý chỉ có ở Tháp Thử Thách từ tầng 81. Dùng cho Tiềm năng anh hùng (sẽ mở sau). Không thể bán.",
-   "ITEM_STORY_43091": "Đá quý chỉ có ở Tháp Thử Thách từ tầng 81. Dùng cho Tiềm năng anh hùng (sẽ mở sau). Không thể bán."
+   "ITEM_DESC_43091": "Nguyên liệu đột phá tiềm năng. Không thể bán.",
+   "ITEM_STORY_43091": "Kết hợp mảnh vỡ ngôi sao tinh vực khác với ý chí sinh mệnh còn sót lại của tinh vực, tạo năng lượng kỳ dị. Là nguyên liệu đột phá tiềm năng nhân vật. Nhận từ Tháp Thử Thách tầng 81–100.",
+   "ITEM_DESC2_43090": "Mảnh vỡ của ngôi sao từ tinh vực khác rơi xuống, giúp nhân vật đột phá vượt giới hạn con người Lv100, đạt sức mạnh cận kề nữ thần. Dùng để thức tỉnh Siêu Việt bậc 6–9 trong Phòng thử thách. Nhận từ Tháp Thử Thách tầng 81–100.",
+   "ITEM_DESC2_43091": "Kết hợp mảnh vỡ ngôi sao tinh vực khác với ý chí sinh mệnh còn sót lại của tinh vực, tạo năng lượng kỳ dị. Là nguyên liệu đột phá tiềm năng nhân vật. Nhận từ Tháp Thử Thách tầng 81–100."
   },
   "Korean": {
    "ITEM_NAME_43090": "Transcendence Stone",
-   "ITEM_DESC_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
-   "ITEM_STORY_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
+   "ITEM_DESC_43090": "For Transcendence 6-9. Cannot be sold.",
+   "ITEM_STORY_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
    "ITEM_NAME_43091": "Potential Stone",
-   "ITEM_DESC_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold.",
-   "ITEM_STORY_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold."
+   "ITEM_DESC_43091": "A material for potential. Cannot be sold.",
+   "ITEM_STORY_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100."
   },
   "Japanese": {
    "ITEM_NAME_43090": "Transcendence Stone",
-   "ITEM_DESC_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
-   "ITEM_STORY_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
+   "ITEM_DESC_43090": "For Transcendence 6-9. Cannot be sold.",
+   "ITEM_STORY_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
    "ITEM_NAME_43091": "Potential Stone",
-   "ITEM_DESC_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold.",
-   "ITEM_STORY_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold."
+   "ITEM_DESC_43091": "A material for potential. Cannot be sold.",
+   "ITEM_STORY_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100."
   },
   "ChineseSimplified": {
    "ITEM_NAME_43090": "Transcendence Stone",
-   "ITEM_DESC_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
-   "ITEM_STORY_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
+   "ITEM_DESC_43090": "For Transcendence 6-9. Cannot be sold.",
+   "ITEM_STORY_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
    "ITEM_NAME_43091": "Potential Stone",
-   "ITEM_DESC_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold.",
-   "ITEM_STORY_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold."
+   "ITEM_DESC_43091": "A material for potential. Cannot be sold.",
+   "ITEM_STORY_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100."
   },
   "ChineseTraditional": {
    "ITEM_NAME_43090": "Transcendence Stone",
-   "ITEM_DESC_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
-   "ITEM_STORY_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
+   "ITEM_DESC_43090": "For Transcendence 6-9. Cannot be sold.",
+   "ITEM_STORY_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
    "ITEM_NAME_43091": "Potential Stone",
-   "ITEM_DESC_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold.",
-   "ITEM_STORY_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold."
+   "ITEM_DESC_43091": "A material for potential. Cannot be sold.",
+   "ITEM_STORY_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100."
   },
   "French": {
    "ITEM_NAME_43090": "Transcendence Stone",
-   "ITEM_DESC_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
-   "ITEM_STORY_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
+   "ITEM_DESC_43090": "For Transcendence 6-9. Cannot be sold.",
+   "ITEM_STORY_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
    "ITEM_NAME_43091": "Potential Stone",
-   "ITEM_DESC_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold.",
-   "ITEM_STORY_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold."
+   "ITEM_DESC_43091": "A material for potential. Cannot be sold.",
+   "ITEM_STORY_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100."
   },
   "German": {
    "ITEM_NAME_43090": "Transcendence Stone",
-   "ITEM_DESC_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
-   "ITEM_STORY_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
+   "ITEM_DESC_43090": "For Transcendence 6-9. Cannot be sold.",
+   "ITEM_STORY_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
    "ITEM_NAME_43091": "Potential Stone",
-   "ITEM_DESC_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold.",
-   "ITEM_STORY_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold."
+   "ITEM_DESC_43091": "A material for potential. Cannot be sold.",
+   "ITEM_STORY_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100."
   },
   "Russian": {
    "ITEM_NAME_43090": "Transcendence Stone",
-   "ITEM_DESC_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
-   "ITEM_STORY_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
+   "ITEM_DESC_43090": "For Transcendence 6-9. Cannot be sold.",
+   "ITEM_STORY_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
    "ITEM_NAME_43091": "Potential Stone",
-   "ITEM_DESC_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold.",
-   "ITEM_STORY_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold."
+   "ITEM_DESC_43091": "A material for potential. Cannot be sold.",
+   "ITEM_STORY_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100."
   },
   "Thai": {
    "ITEM_NAME_43090": "Transcendence Stone",
-   "ITEM_DESC_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
-   "ITEM_STORY_43090": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Transcendence 6-9. Cannot be sold.",
+   "ITEM_DESC_43090": "For Transcendence 6-9. Cannot be sold.",
+   "ITEM_STORY_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
    "ITEM_NAME_43091": "Potential Stone",
-   "ITEM_DESC_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold.",
-   "ITEM_STORY_43091": "A stone found only on Tower of Challenge floors 81 and up. Used for hero Potential (coming later). Cannot be sold."
+   "ITEM_DESC_43091": "A material for potential. Cannot be sold.",
+   "ITEM_STORY_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43090": "A shard of a star that fell from another realm. It lets a hero break past the human limit of Lv100 and come close to a goddess's power. Used for Transcendence 6-9 in the Trial Room. From Tower of Challenge floors 81-100.",
+   "ITEM_DESC2_43091": "A shard of a star from another realm joined with the realm's lingering will to live, giving off a strange energy. A material to break through a hero's potential. From Tower of Challenge floors 81-100."
   }
  }
 }
