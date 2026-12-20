@@ -727,6 +727,19 @@ public sealed class SprkAutomation : MonoBehaviour
 				Write(reply);
 				return;
 			}
+			if (command.action == "ascend-aura-probe")
+			{
+				string auraProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");
+				if (string.IsNullOrEmpty(auraProfile) || !auraProfile.StartsWith("aura-"))
+				{
+					throw new InvalidOperationException("Aura fixture requires an aura profile");
+				}
+				string auraResult = SprkAscendAura.Probe(command.text);
+				reply = Snapshot(command.id);
+				reply.materials.Add(auraResult);
+				Write(reply);
+				return;
+			}
 			if (command.action == "hero-info-layout-probe")
 			{
 				string layoutProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");

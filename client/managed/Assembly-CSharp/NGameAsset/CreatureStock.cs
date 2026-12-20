@@ -28,6 +28,9 @@ public struct CreatureStock
 
 	public int CostumeIndex;
 
+	// SPRK: the hero this model shows (null otherwise), for SprkAscendAura.
+	public NShared.HeroInfo SprkHero;
+
 	public WeaponStock WeaponStock;
 
 	public ELoadLevel LoadLevel;

@@ -417,3 +417,17 @@ không ghi ở đây; xem `git log`.
   websocket chạy riêng đạt); chưa chạy lại cả bộ. PC (bản chép DB điện thoại): mua shop, tối đa, hủy, gần trần,
   đầy điểm, vợ đầy điểm, quà vàng 3 lượt, popup mô tả.
 - APK `sprk-lohong-v20-20261220-2217.apk` (md5 f22e28eb…). Sư Huynh báo ok và yêu cầu commit.
+
+## 2026-12-21 — Aura Siêu Việt T6–T9 (khói Glenwys + tia sét quanh thân)
+
+- Module mới `SprkAscendAura`: mỗi hero có `ascend >= 1` được đúng 2 lớp: khói Aura của Glenwys 8709 (bundle Light) và
+  node Spark của Theo. Gắn vào Bip001 Spine1 (offset 0,55/0/0); tia sét là emitter con của model, không gắn vũ khí.
+- Màu theo bậc và cấp: lerp nhạt → đậm trong 20 cấp đầu mỗi bậc (T6 #00DBFF, T7 #A66BFF, T8 #C724FF, T9 #FF2E3E).
+  Tia sét: số tia/giây ×1/1,8/2,8/4 và kích thước ×1/1,25/1,5/1,8 theo T6–T9.
+- Material nhân bản theo hero, renderQueue 2999 (popup NGUI che được aura). Release khi đổi trang phục, hủy model, vào/ra trận.
+- Glenwys 8709: ẩn lớp khói xanh của trang phục khi bật (còn đúng 1 lớp), tắt thì trở lại hiệu ứng gốc.
+- Cài đặt "Aura Siêu Việt" Bật/Tắt (mặc định Bật), lưu cục bộ (`Sprk.AscendAura`). `HeroInfo` mang theo qua `CreatureStock.SprkHero`.
+- Đếm: 1 hero = 2 emitter, ~5–10 hạt; 4 hero trong trận = 8 emitter, 28–36 hạt (6 hero chưa đo, suy ra ~12 emitter).
+- PC đạt: T5 không có, T6–T9 đủ mốc, Lv999 giữ đỏ, bật/tắt và lưu qua khởi động lại, Hero Info/Tủ đồ/Phòng Nhà/Inn/trận.
+  Chưa kiểm: hero của người chơi khác, Siegfried dạng NPC, hero rất nhỏ/to, FPS và pin (cần máy thật).
+- APK `sprk-aura-v21-20261221-0120.apk` (md5 9fc987f5…). Commit theo yêu cầu anh; chưa ghi nhận nghiệm thu máy.

@@ -256,6 +256,8 @@ public class CreatureInstance : ICreature, IAnimationLoadMonitor, ExtraRenderFxC
 		OpenPivot(isWeaponPivot: true);
 		OpenSubCreature();
 		OpenSelfEffect();
+		// SPRK: transcendence 6-9 smoke and lightning (SprkAscendAura).
+		SprkAscendAura.Attach(ModelCache.Go, OpenData.GetStock().SprkHero, sprkPrefix);
 		OpenCustomizeItem();
 		_circleShadow = new CircleShadowInstance(this);
 		if (OpenData.GetFacialModelCount() > 0)
@@ -346,6 +348,8 @@ public class CreatureInstance : ICreature, IAnimationLoadMonitor, ExtraRenderFxC
 
 	private void ReleaseEffect()
 	{
+		// SPRK: a costume effect hidden under the aura goes back to the pool visible.
+		SprkAscendAura.Release(ModelCache.Go);
 		for (int i = 0; i < __Extension_Method_ICollection__.COUNT(_selfEffectList); i++)
 		{
 			_selfEffectList[i].Close();
@@ -499,6 +503,7 @@ public class CreatureInstance : ICreature, IAnimationLoadMonitor, ExtraRenderFxC
 			_circleShadow.Close();
 			_circleShadow = null;
 		}
+		SprkAscendAura.Release(ModelCache.Go);
 		for (int i = 0; i < __Extension_Method_ICollection__.COUNT(_selfEffectList); i++)
 		{
 			_selfEffectList[i].Close();

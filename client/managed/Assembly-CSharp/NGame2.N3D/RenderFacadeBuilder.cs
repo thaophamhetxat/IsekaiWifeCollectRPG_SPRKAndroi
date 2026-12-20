@@ -124,6 +124,7 @@ public class RenderFacadeBuilder
 			_shapeBounds = new Bounds(Vector3.up * num2 * 0.5f, new Vector3(num * 2f, num2, num * 2f));
 		}
 		_assetStock.Star = heroInfo.Star;
+		_assetStock.SprkHero = heroInfo;
 		ChangeAssetStockByCostume(heroInfo.CostumeIndex, ref _assetStock);
 		ChangeAssetStockByHairCostume(heroInfo.HairCostumeIndex, ref _assetStock);
 		ChangeAssetStockByWeaponIndex(heroInfo.WeaponCostumeIndex, ref _assetStock);
