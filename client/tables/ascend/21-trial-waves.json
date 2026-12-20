@@ -1,0 +1,10105 @@
+{
+ "table": "CampaignWaveTable",
+ "upsert": [
+  {
+   "ChapterIndex": 10001,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 501,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10001,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 501,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10001,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 501,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10001,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 501,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10002,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 502,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10002,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 502,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10002,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 502,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10002,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 502,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10003,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 503,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10003,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 503,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10003,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 503,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10003,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 503,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10004,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 504,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10004,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 504,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10004,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 504,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10004,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 504,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10005,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 505,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10005,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 505,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10005,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 505,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10005,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 505,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10006,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 506,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10006,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 506,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10006,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 506,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10006,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 506,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10007,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 507,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10007,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 507,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10007,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 507,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10007,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 507,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10008,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 508,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10008,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 508,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10008,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 508,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10008,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 508,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10009,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 509,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10009,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 509,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10009,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 509,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10009,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 509,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10010,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 510,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10010,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 510,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10010,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 510,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10010,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 510,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10011,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 511,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10011,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 511,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10011,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 511,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10011,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 511,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10012,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 512,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10012,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 512,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10012,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 512,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10012,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 512,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10013,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 513,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10013,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 513,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10013,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 513,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10013,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 513,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10014,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 514,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10014,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 514,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10014,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 514,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10014,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 514,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10015,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 515,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10015,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 515,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10015,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 515,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10015,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 515,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10016,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 516,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10016,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 516,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10016,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 516,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10016,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 516,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10017,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 517,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10017,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 517,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10017,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 517,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10017,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 517,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10018,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 518,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10018,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 518,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10018,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 518,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10018,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 518,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10019,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 519,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10019,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 519,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10019,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 519,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10019,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 519,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10020,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 520,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10020,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 520,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10020,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 520,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10020,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 520,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10021,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 521,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10021,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 521,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10021,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 521,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10021,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 521,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10022,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 522,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10022,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 522,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10022,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 522,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10022,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 522,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10023,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 523,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10023,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 523,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10023,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 523,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10023,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 523,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10024,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 524,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10024,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 524,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10024,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 524,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10024,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 524,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10025,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 525,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10025,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 525,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10025,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 525,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10025,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 525,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10026,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 526,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10026,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 526,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10026,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 526,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10026,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 526,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10027,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 527,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10027,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 527,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10027,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 527,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10027,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 527,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10028,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 528,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10028,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 528,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10028,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 528,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10028,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 528,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10029,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 529,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10029,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 529,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10029,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 529,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10029,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 529,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10030,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 530,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10030,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 530,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10030,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 530,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10030,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 530,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10031,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 531,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10031,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 531,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10031,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 531,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10031,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 531,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10032,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 532,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10032,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 532,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10032,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 532,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10032,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 532,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10033,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 533,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10033,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 533,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10033,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 533,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10033,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 533,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10034,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 534,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10034,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 534,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10034,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 534,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10034,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 534,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10035,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 535,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10035,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 535,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10035,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 535,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10035,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 535,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10036,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 536,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10036,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 536,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10036,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 536,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10036,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 536,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10037,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 537,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10037,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 537,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10037,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 537,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10037,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 537,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10038,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 538,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10038,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 538,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10038,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 538,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10038,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 538,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10039,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 539,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10039,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 539,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10039,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 539,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10039,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 539,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10040,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 540,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1200,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10040,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 540,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1200,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10040,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 540,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1200,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10040,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 540,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1200,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10041,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 541,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10041,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 541,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10041,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 541,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10041,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 541,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10042,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 542,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10042,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 542,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10042,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 542,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10042,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 542,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10043,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 543,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10043,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 543,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10043,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 543,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10043,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 543,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10044,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 544,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10044,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 544,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10044,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 544,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10044,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 544,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10045,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 545,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10045,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 545,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10045,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 545,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10045,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 545,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10046,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 546,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10046,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 546,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10046,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 546,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10046,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 546,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10047,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 547,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10047,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 547,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10047,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 547,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10047,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 547,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10048,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 548,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10048,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 548,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10048,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 548,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10048,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 548,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10049,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 549,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10049,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 549,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10049,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 549,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10049,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 549,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10050,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 550,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10050,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 550,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10050,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 550,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10050,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 550,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10051,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 551,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10051,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 551,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10051,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 551,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10051,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 551,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10052,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 552,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10052,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 552,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10052,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 552,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10052,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 552,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10053,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 553,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10053,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 553,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10053,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 553,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10053,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 553,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10054,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 554,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10054,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 554,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10054,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 554,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10054,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 554,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10055,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 555,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10055,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 555,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10055,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 555,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10055,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 555,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10056,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 556,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10056,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 556,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10056,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 556,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10056,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 556,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10057,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 557,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10057,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 557,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10057,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 557,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10057,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 557,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10058,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 558,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10058,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 558,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10058,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 558,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10058,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 558,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10059,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 559,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10059,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 559,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10059,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 559,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10059,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 559,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10060,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 560,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10060,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 560,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10060,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 560,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10060,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 560,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10061,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 561,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10061,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 561,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10061,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 561,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10061,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 561,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10062,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 562,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10062,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 562,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10062,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 562,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10062,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 562,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10063,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 563,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10063,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 563,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10063,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 563,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10063,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 563,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10064,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 564,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10064,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 564,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10064,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 564,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10064,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 564,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10065,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 565,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10065,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 565,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10065,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 565,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10065,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 565,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10066,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 566,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10066,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 566,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10066,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 566,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10066,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 566,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10067,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 567,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10067,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 567,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10067,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 567,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10067,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 567,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10068,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 568,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10068,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 568,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10068,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 568,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10068,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 568,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10069,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 569,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10069,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 569,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10069,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 569,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10069,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 569,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10070,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 570,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10070,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 570,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10070,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 570,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10070,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 570,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10071,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 571,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10071,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 571,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10071,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 571,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10071,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 571,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10072,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 572,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10072,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 572,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10072,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 572,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10072,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 572,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10073,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 573,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10073,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 573,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10073,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 573,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10073,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 573,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10074,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 574,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10074,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 574,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10074,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 574,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10074,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 574,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10075,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 575,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10075,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 575,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10075,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 575,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10075,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 575,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10076,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 576,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10076,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 576,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10076,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 576,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10076,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 576,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10077,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 577,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10077,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 577,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10077,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 577,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10077,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 577,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10078,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 578,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10078,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 578,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10078,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 578,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10078,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 578,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10079,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 579,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10079,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 579,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10079,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 579,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10079,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 579,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10080,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 580,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10080,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 580,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10080,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 580,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10080,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 580,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10081,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 581,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10081,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 581,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10081,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 581,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10081,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 581,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10082,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 582,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10082,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 582,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10082,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 582,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10082,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 582,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10086,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 586,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10086,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 586,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10086,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 586,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10086,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 586,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10087,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 587,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10087,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 587,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10087,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 587,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10087,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 587,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10088,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 588,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10088,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 588,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10088,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 588,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10088,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 588,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10089,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 589,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10089,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 589,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10089,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 589,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10089,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 589,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10090,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 590,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10090,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 590,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10090,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 590,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10090,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 590,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10091,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 591,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10091,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 591,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10091,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 591,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10091,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 591,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10092,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 592,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10092,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 592,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10092,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 592,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10092,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 592,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10093,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 593,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10093,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 593,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10093,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 593,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10093,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 593,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10094,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 594,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10094,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 594,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10094,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 594,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10094,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 594,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10095,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 595,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10095,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 595,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10095,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 595,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10095,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 595,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10096,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 596,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10096,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 596,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10096,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 596,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10096,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 596,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10097,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 597,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10097,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 597,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10097,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 597,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10097,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 597,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10098,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 598,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10098,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 598,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10098,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 598,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10098,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 598,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10099,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 599,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10099,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 599,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10099,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 599,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10099,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 599,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10100,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1500,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10100,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1500,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10100,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1500,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10100,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1500,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10101,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1501,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10101,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1501,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10101,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1501,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10101,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1501,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10102,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1502,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10102,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1502,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10102,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1502,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10102,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1502,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10103,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 9103,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10103,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 9103,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10103,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 9103,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10103,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 9103,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10111,
+   "DungeonIndex": 15,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 100,
+   "Tier": 110011514,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1511,
+     "_Star": 5,
+     "_Level": 100,
+     "_Tier": 110011514,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10111,
+   "DungeonIndex": 16,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 120,
+   "Tier": 110011614,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1511,
+     "_Star": 5,
+     "_Level": 120,
+     "_Tier": 110011614,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10111,
+   "DungeonIndex": 17,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 140,
+   "Tier": 110011714,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1511,
+     "_Star": 5,
+     "_Level": 140,
+     "_Tier": 110011714,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 10111,
+   "DungeonIndex": 18,
+   "WaveIndex": 1,
+   "Star": 5,
+   "Level": 160,
+   "Tier": 110011814,
+   "SkillOpen": 4,
+   "BgmCode": "",
+   "AreaSizeMx": 16000,
+   "SoundName": "",
+   "BossList": [
+    {
+     "_Index": 1511,
+     "_Star": 5,
+     "_Level": 160,
+     "_Tier": 110011814,
+     "_Grade": "Hero",
+     "_VisualInfo": "NormalBoss",
+     "_ScaleR": 1300,
+     "_SkillOpen": 4,
+     "_IsBoss": true
+    }
+   ]
+  }
+ ]
+}

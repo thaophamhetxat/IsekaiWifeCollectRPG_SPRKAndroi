@@ -1,0 +1,19 @@
+{
+ "table": "ItemTable",
+ "upsert": [
+  {
+   "Index": 43093,
+   "Code": "SPRK_EXPPOTION_BLUE",
+   "ItemStory": "ITEM_STORY_43093",
+   "Item3DPath": "",
+   "Type": "Potion",
+   "Grade": 6,
+   "AssetGroup": "FullPotion",
+   "NotForSale": true,
+   "GetEffect": "Rare",
+   "DropItemNodeTreeCode": "",
+   "ReplaceNameKey": "",
+   "ReplaceDesc2Key": ""
+  }
+ ]
+}

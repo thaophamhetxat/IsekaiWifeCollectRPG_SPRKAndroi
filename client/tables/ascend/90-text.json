@@ -1,0 +1,84 @@
+{
+ "localization": {
+  "English": {
+   "ITEM_NAME_43093": "Constellation EXP Potion",
+   "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
+   "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+  },
+  "Vietnamese": {
+   "ITEM_NAME_43093": "Lọ EXP Chòm Sao",
+   "ITEM_DESC_43093": "Tăng 200.000.000 EXP cho anh hùng từ Lv100 trở lên. Không thể bán.",
+   "ITEM_STORY_43093": "Tăng 200.000.000 EXP cho anh hùng từ Lv100 trở lên. Không thể bán.",
+   "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP vượt trần cấp sẽ bị mất.[-]",
+   "SPRK_EXP_POTION_NEEDS_LV100": "Lọ này chỉ dùng cho anh hùng từ Lv100.",
+   "SPRK_ASCEND_BONUS": "Chỉ số tăng {1}% (mỗi bậc +2%)"
+  },
+  "Korean": {
+   "ITEM_NAME_43093": "Constellation EXP Potion",
+   "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
+   "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+  },
+  "Japanese": {
+   "ITEM_NAME_43093": "Constellation EXP Potion",
+   "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
+   "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+  },
+  "ChineseSimplified": {
+   "ITEM_NAME_43093": "Constellation EXP Potion",
+   "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
+   "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+  },
+  "ChineseTraditional": {
+   "ITEM_NAME_43093": "Constellation EXP Potion",
+   "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
+   "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+  },
+  "French": {
+   "ITEM_NAME_43093": "Constellation EXP Potion",
+   "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
+   "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+  },
+  "German": {
+   "ITEM_NAME_43093": "Constellation EXP Potion",
+   "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
+   "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+  },
+  "Russian": {
+   "ITEM_NAME_43093": "Constellation EXP Potion",
+   "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
+   "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+  },
+  "Thai": {
+   "ITEM_NAME_43093": "Constellation EXP Potion",
+   "ITEM_DESC_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "ITEM_STORY_43093": "Gives 200,000,000 EXP to a hero of Lv100 or above. Cannot be sold.",
+   "SPRK_EXP_SURPLUS": "[dc097b]{1} EXP above the level cap will be lost.[-]",
+   "SPRK_EXP_POTION_NEEDS_LV100": "This potion needs a hero of Lv100 or above.",
+   "SPRK_ASCEND_BONUS": "Stats +{1}% (+2% per step)"
+  }
+ }
+}

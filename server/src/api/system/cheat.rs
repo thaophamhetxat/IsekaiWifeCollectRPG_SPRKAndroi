@@ -539,9 +539,7 @@ pub async fn gm_add_all_heroes(
     if !(1..=5).contains(&star) || !(0..=5).contains(&transcend) || (transcend > 0 && star != 5) {
         return Err(ServerError::InvalidRequest("Star must be 1-5 and Transcend 0-5 (Transcend needs 5 stars)".into()));
     }
-    let cap = state.tables.tutorials.support.hero_stars.iter()
-        .find(|s| s.star == star && s.transcended == transcend)
-        .map(|s| s.max_hero_level)
+    let cap = crate::tables::hero_level_cap(&state.tables.tutorials.support.hero_stars, star, transcend, 0)
         .ok_or_else(|| ServerError::Internal("Missing hero star data".into()))?;
     // A level above the star/transcendence cap would be unreachable in the game.
     let level = level.clamp(1, cap);

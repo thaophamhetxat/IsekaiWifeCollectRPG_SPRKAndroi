@@ -2538,3 +2538,144 @@ async fn hero_preset_apply_keeps_the_ring_in_slot_eleven() {
         .bind(a).bind(ring).fetch_one(&s.db).await.unwrap();
     assert_eq!(kept, 1);
 }
+
+async fn hero_one_essences(s: &AppState) -> Vec<i32> {
+    let c = &s.tables.hero_shop.heroes[&1];
+    let row = s.tables.hero_shop.challenges.iter().find(|v| v["TagType"] == c["TagType"]).unwrap();
+    (1..=3).map(|i| item::n(row, &format!("TranscendItemIndex{i}")) as i32).collect()
+}
+
+async fn set_hero_one(s: &AppState, account: i64, transcend: i64, ascend: i64, level: i64) {
+    crate::db::query("UPDATE heroes SET star=5,transcend=$1,ascend=$2,level=$3,exp=0 WHERE account_id=$4 AND hero_index=1")
+        .bind(transcend).bind(ascend).bind(level).bind(account).execute(&s.db).await.unwrap();
+}
+
+#[tokio::test]
+async fn transcendence_six_to_nine_costs_fights_and_raises_the_level_cap() {
+    let (s, u) = setup().await;
+    let account = u.user_info.account_id;
+    crate::db::query("UPDATE user_info SET gold=2000000000 WHERE account_id=$1").bind(account).execute(&s.db).await.unwrap();
+    let essences = hero_one_essences(&s).await;
+    let awake = s.tables.hero_shop.awake.iter().find(|r| r["HeroIndex"] == 1).unwrap().clone();
+    let chapter = item::n(&awake, "AwakeChapter");
+    let material = item::n(&awake, "TranscendMaterialItemIndex4") as i32;
+    for &id in &essences { put(&s, &u, id, 1000).await; }
+    put(&s, &u, 43090, 70).await;
+    let challenge = || hero::get_awake_material_challenge(State(s.clone()), form(&u, "HeroIndex=1"));
+    let battle = |dungeon: i64, won: bool| {
+        let (s, u) = (s.clone(), &u);
+        async move {
+            let begin = format!("ChapterIndex={chapter}&DungeonIndex={dungeon}");
+            let started = campaign::begin_campaign(State(s.clone()), form(u, &begin)).await.unwrap().0;
+            let ended = campaign::end_campaign(State(s), form(u, &format!("{begin}&Completed={won}"))).await.unwrap().0;
+            (started, ended)
+        }
+    };
+
+    // Below Lv100 at T5: refused, nothing spent.
+    set_hero_one(&s, account, 5, 0, 99).await;
+    assert_ne!(challenge().await.unwrap().0["Result"], "Success");
+    assert_eq!(count(&s, &u, essences[0]).await, 1000);
+    assert_eq!(count(&s, &u, 43090).await, 70);
+    // Lv100 but not T5: the ordinary T5 trial, not the new one.
+    set_hero_one(&s, account, 4, 0, 100).await;
+    put(&s, &u, 10000, 5).await;
+    let r = challenge().await.unwrap().0;
+    assert_eq!(r["Result"], "Success", "{r}");
+    assert_eq!(count(&s, &u, essences[0]).await, 910);
+    assert_eq!(count(&s, &u, 43090).await, 70);
+    crate::db::query("UPDATE hero_details SET data=json_set(data,'$.EnterDungeon',0) WHERE account_id=$1 AND hero_index=1")
+        .bind(account).execute(&s.db).await.unwrap();
+
+    // One essence or one stone short: nothing is taken.
+    set_hero_one(&s, account, 5, 0, 100).await;
+    for (short, keep) in [(essences[2], 249), (43090, 9)] {
+        for &id in &essences { put(&s, &u, id, 1000).await; }
+        put(&s, &u, 43090, 70).await;
+        put(&s, &u, short, keep).await;
+        assert_ne!(challenge().await.unwrap().0["Result"], "Success");
+        assert_eq!(count(&s, &u, essences[0]).await, if short == essences[0] { keep } else { 1000 });
+        assert_eq!(count(&s, &u, short).await, keep);
+    }
+    for &id in &essences { put(&s, &u, id, 1000).await; }
+    put(&s, &u, 43090, 70).await;
+
+    let (mut held, mut stones) = (1000, 70);
+    for (step, (need, cost, gold, cap)) in
+        [(100, 10, 1_000_000, 120), (120, 15, 1_200_000, 140), (140, 20, 1_400_000, 160), (160, 25, 1_600_000, 999)]
+            .into_iter().enumerate()
+    {
+        let step = step as i64;
+        set_hero_one(&s, account, 5, step, need - 1).await;
+        assert_ne!(challenge().await.unwrap().0["Result"], "Success", "step {step} below Lv{need}");
+        set_hero_one(&s, account, 5, step, need).await;
+        let r = challenge().await.unwrap().0;
+        assert_eq!(r["Result"], "Success", "step {step}: {r}");
+        held -= 250;
+        stones -= cost;
+        for &id in &essences { assert_eq!(count(&s, &u, id).await, held); }
+        assert_eq!(count(&s, &u, 43090).await, stones);
+        let dungeon = 15 + step;
+        // The T5 dungeon no longer opens this stage; a loss costs nothing and retries.
+        let (wrong, _) = battle(14, false).await;
+        assert_ne!(wrong["Result"], "Success", "{wrong}");
+        let (started, lost) = battle(dungeon, false).await;
+        assert_eq!((started["Result"].clone(), lost["Result"].clone()), ("Success".into(), "Success".into()));
+        assert_eq!(count(&s, &u, material).await, 0);
+        assert_ne!(challenge().await.unwrap().0["Result"], "Success", "already open");
+        assert_eq!(count(&s, &u, essences[0]).await, held);
+        let (_, won) = battle(dungeon, true).await;
+        assert_eq!(won["ItemResults"][0]["ItemIndex"], material, "{won}");
+        let before = balance(&s, &u, "gold").await;
+        let r = hero::purify_hero(State(s.clone()), form(&u, "HeroIndex=1")).await.unwrap().0;
+        assert_eq!(r["Result"], "Success", "{r}");
+        assert_eq!(before - balance(&s, &u, "gold").await, gold, "purify price of step {step}");
+        let r = hero::max_purify_hero(State(s.clone()), form(&u, "HeroIndex=1")).await.unwrap().0;
+        assert_eq!(r["Result"], "Success", "{r}");
+        let r = hero::transcend_hero(State(s.clone()), form(&u, "HeroIndex=1")).await.unwrap().0;
+        assert_eq!(r["Result"], "Success", "step {step}: {r}");
+        assert_eq!((r["SprkAscend"].clone(), r["NewTranscended"].clone()), ((step + 1).into(), 5.into()));
+        assert_eq!(count(&s, &u, material).await, 0);
+        let h = get(&s, &u, 1).await;
+        assert_eq!((h["SprkAscend"].clone(), h["Transcended"].clone()), ((step + 1).into(), 5.into()));
+        assert_eq!(
+            crate::tables::hero_level_cap(&s.tables.tutorials.support.hero_stars, 5, 5, step as i32 + 1),
+            Some(cap)
+        );
+        // Login and every other-player view build the hero from the same row.
+        let snapshot = hero::snapshot(&mut s.db.acquire().await.unwrap(), account).await.unwrap();
+        let wire = serde_json::to_value(snapshot.iter().find(|h| h.hero_index == 1).unwrap()).unwrap();
+        assert_eq!(wire["SprkAscend"], step + 1);
+    }
+    set_hero_one(&s, account, 5, 4, 999).await;
+    for &id in &essences { put(&s, &u, id, 1000).await; }
+    put(&s, &u, 43090, 70).await;
+    assert_ne!(challenge().await.unwrap().0["Result"], "Success", "there is no step past 9");
+    assert_eq!(count(&s, &u, 43090).await, 70);
+}
+
+#[tokio::test]
+async fn blue_exp_potion_needs_level_100_and_stops_at_each_cap() {
+    let (s, u) = setup().await;
+    let account = u.user_info.account_id;
+    let use_potion = |count: i32| item::use_potion_item(State(s.clone()), form(&u, &format!("ItemIndex=43093&HeroIndex=1&ItemCount={count}")));
+    put(&s, &u, 43093, 50).await;
+    for (transcend, ascend, level, expected) in [(5, 1, 99, "InvalidHeroExp"), (5, 0, 100, "MaxHeroLevel"), (5, 4, 999, "MaxHeroLevel")] {
+        set_hero_one(&s, account, transcend, ascend, level).await;
+        let r = use_potion(1).await.unwrap().0;
+        assert_eq!(r["Result"], expected, "Lv{level} ascend {ascend}: {r}");
+        assert_eq!(count(&s, &u, 43093).await, 50);
+    }
+    // 200M = two levels of 75.88M and the rest; surplus past a cap is dropped.
+    set_hero_one(&s, account, 5, 1, 100).await;
+    let r = use_potion(1).await.unwrap().0;
+    assert_eq!(r["HeroExpResult"]["NewLevel"], 102, "{r}");
+    assert_eq!(get(&s, &u, 1).await["Exp"], 200_000_000 - 2 * 75_882_369);
+    for (ascend, cap) in [(1, 120), (2, 140), (3, 160), (4, 999)] {
+        set_hero_one(&s, account, 5, ascend, cap - 1).await;
+        put(&s, &u, 43093, 5).await;
+        let r = use_potion(5).await.unwrap().0;
+        assert_eq!(r["HeroExpResult"]["NewLevel"], cap, "{r}");
+        assert_eq!((get(&s, &u, 1).await["Exp"].clone(), count(&s, &u, 43093).await), (0.into(), 0));
+    }
+}

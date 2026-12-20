@@ -2386,24 +2386,24 @@ async fn tower_sweep_continues_after_reset_then_repeats_historical_best() {
 }
 
 /// gold, Rubies, 1★ selectors, 3★ selectors, Brilliant Ether, Breakthrough stones,
-/// Potential stones, Artifact Pieces.
-async fn tower_holdings(s:&AppState,a:i64)->[i64;8] {
+/// Potential stones, Artifact Pieces, blue EXP potions.
+async fn tower_holdings(s:&AppState,a:i64)->[i64;9] {
     let (gold,gem):(i64,i64)=crate::db::query_as("SELECT gold,gem+pay_gem FROM user_info WHERE account_id=$1").bind(a).fetch_one(&s.db).await.unwrap();
-    let mut out=[gold,gem,0,0,0,0,0,0];
-    for (slot,item) in [700134,700099,5103,43090,43091,43056].into_iter().enumerate() {
+    let mut out=[gold,gem,0,0,0,0,0,0,0];
+    for (slot,item) in [700134,700099,5103,43090,43091,43056,43093].into_iter().enumerate() {
         out[slot+2]=crate::db::query_scalar("SELECT COALESCE(SUM(count),0) FROM items WHERE account_id=$1 AND item_index=$2").bind(a).bind(item).fetch_one(&s.db).await.unwrap();
     }
     out
 }
 
-fn tower_gain(case:&str,before:[i64;8],after:[i64;8])->[i64;8] {
+fn tower_gain(case:&str,before:[i64;9],after:[i64;9])->[i64;9] {
     let gain=std::array::from_fn(|i|after[i]-before[i]);
     eprintln!("CASE {case}: before {before:?} after {after:?} gain {gain:?}");
     gain
 }
 
 /// Challenges a floor with every lower floor cleared (or `completed` floors, to replay it).
-async fn tower_clear(s:&AppState,u:&Value,floor:i64,completed:i64,case:&str)->[i64;8] {
+async fn tower_clear(s:&AppState,u:&Value,floor:i64,completed:i64,case:&str)->[i64;9] {
     let a=account(u);
     let mut db=s.db.acquire().await.unwrap();
     let mut tower=dungeons::tower(&mut db,s,a,21).await.unwrap();
@@ -2426,11 +2426,11 @@ async fn tower_new_month(s:&AppState,a:i64) {
     crate::db::query("UPDATE battle_state SET data=json_set(data,'$.Period','2000-01-01') WHERE account=$1 AND (kind='tower_month' OR (kind='tower' AND idx=21))").bind(a).execute(&s.db).await.unwrap();
 }
 
-fn assert_big(gain:[i64;8],gold:i64,gem:i64,one:i64,three:i64,ether:i64) {
+fn assert_big(gain:[i64;9],gold:i64,gem:i64,one:i64,three:i64,ether:i64) {
     // The Ruby column includes the one Ruby of the entry.
     assert_eq!(gain[..5],[gold,gem-1,one,three,ether],"{gain:?}");
     assert!((1..=5).contains(&gain[5]) && (1..=5).contains(&gain[6]),"{gain:?}");
-    assert_eq!(gain[7],0,"{gain:?}");
+    assert_eq!(gain[7..],[0,3],"{gain:?}");
 }
 
 #[tokio::test]
@@ -2438,21 +2438,21 @@ async fn tower_floors_above_80_pay_the_big_reward_once_per_monthly_period() {
     let (s,u)=setup().await;
     let a=account(&u);
     // Floor 80 keeps its own reward: 35,000 gold, no Ruby, no new items.
-    assert_eq!(tower_clear(&s,&u,80,79,"floor 80").await,[35_000,0,0,0,0,0,0,0]);
+    assert_eq!(tower_clear(&s,&u,80,79,"floor 80").await,[35_000,0,0,0,0,0,0,0,0]);
     assert_big(tower_clear(&s,&u,81,80,"floor 81").await,1_000_000,500,1,0,0);
     assert_big(tower_clear(&s,&u,82,81,"floor 82").await,1_040_000,500,1,0,0);
     assert_big(tower_clear(&s,&u,85,84,"floor 85").await,1_169_859,1000,0,1,0);
     assert_big(tower_clear(&s,&u,90,89,"floor 90").await,1_423_312,1000,0,1,50);
     assert_big(tower_clear(&s,&u,100,99,"floor 100").await,2_106_849,1000,0,1,50);
     // A replay: rising gold and Artifact Pieces only.
-    assert_eq!(tower_clear(&s,&u,85,100,"replay 85").await,[2053,-1,0,0,0,0,0,10]);
-    assert_eq!(tower_clear(&s,&u,100,100,"replay 100").await,[3000,-1,0,0,0,0,0,12]);
+    assert_eq!(tower_clear(&s,&u,85,100,"replay 85").await,[2053,-1,0,0,0,0,0,10,0]);
+    assert_eq!(tower_clear(&s,&u,100,100,"replay 100").await,[3000,-1,0,0,0,0,0,12,0]);
     // The paid reset lowers CompletedFloor inside the same month: repeat rewards only.
     let reset=call(&s,&u,"campaign/reset_tower","TowerIndex=21").await;
     assert_eq!(reset["Result"],"Success","{reset}");
     assert_eq!(reset["TowerInfo"]["CompletedFloor"],0);
-    assert_eq!(tower_clear(&s,&u,81,80,"81 after paid reset").await,[1800,-1,0,0,0,0,0,10]);
-    assert_eq!(tower_clear(&s,&u,90,89,"90 after paid reset").await,[2368,-1,0,0,0,0,0,11]);
+    assert_eq!(tower_clear(&s,&u,81,80,"81 after paid reset").await,[1800,-1,0,0,0,0,0,10,0]);
+    assert_eq!(tower_clear(&s,&u,90,89,"90 after paid reset").await,[2368,-1,0,0,0,0,0,11,0]);
     // A floor not yet cleared this month still pays after the reset.
     assert_big(tower_clear(&s,&u,83,82,"83 first time after reset").await,1_081_600,500,1,0,0);
     tower_new_month(&s,a).await;
@@ -2479,12 +2479,14 @@ async fn tower_month_start_sweep_takes_every_big_reward_and_later_sweeps_only_re
     assert!((20..=100).contains(&month[5]) && (20..=100).contains(&month[6]),"{month:?}");
     // Gold and Artifact Pieces also come from floors 1-80, whose rewards did not change.
     assert!(month[0]>29_778_079,"{month:?}");
+    // Three blue EXP potions for each of the twenty floors.
+    assert_eq!(month[8],60,"{month:?}");
     put(&mut s.db.acquire().await.unwrap(),a,"key",9,&json!({"Count":100,"RechargeTime":now()})).await.unwrap();
     let before=tower_holdings(&s,a).await;
     let again=call(&s,&u,"sweep/sweep_dungeon","ChapterIndex=5001&DungeonIndex=100&DungeonDifficulty=0&SweepCount=3").await;
     assert_eq!(again["Result"],"Success","{again}");
     let repeat=tower_gain("sweep floor 100 again x3",before,tower_holdings(&s,a).await);
-    assert_eq!(repeat,[9000,-3,0,0,0,0,0,36]);
+    assert_eq!(repeat,[9000,-3,0,0,0,0,0,36,0]);
 }
 
 #[tokio::test]

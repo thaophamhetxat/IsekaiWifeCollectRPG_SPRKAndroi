@@ -7,6 +7,9 @@ public class Response : GenericResponse<ResultType>
 
 	public int NewTranscended { get; set; }
 
+	/// <summary>SPRK: the step reached above transcendence 5 (6-9), else 0.</summary>
+	public int SprkAscend { get; set; }
+
 	public ExpResultInfo TeamExpResult { get; set; }
 
 	public StaminaResultInfo StaminaResult { get; set; }

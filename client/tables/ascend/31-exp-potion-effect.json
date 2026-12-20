@@ -1,0 +1,12 @@
+{
+ "table": "PotionItemTable",
+ "upsert": [
+  {
+   "ItemCode": "SPRK_EXPPOTION_BLUE",
+   "ActionType": "GetHeroExp",
+   "ActionValue": 200000000,
+   "ActionSubValue": "",
+   "UIEffectPrefabName": ""
+  }
+ ]
+}

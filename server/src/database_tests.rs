@@ -160,7 +160,7 @@ async fn hero_ring_slot_migration_keeps_old_heroes_and_tracks_slot_eleven() {
     crate::sqlite::migrate(&db).await.unwrap();
     let applied: Vec<i64> = crate::db::query_scalar("SELECT version FROM _sqlx_migrations WHERE success ORDER BY version")
         .fetch_all(&db).await.unwrap();
-    assert_eq!(applied, vec![1, 2, 3, 4, 5]);
+    assert_eq!(applied, vec![1, 2, 3, 4, 5, 6]);
     assert_eq!(snapshot(db.clone()).await, heroes_before, "old Hero rows changed");
     assert_eq!(revisions(db.clone()).await, revisions_before, "the migration itself bumped a revision");
     let info: (String, i64, Option<String>) = crate::db::query_as(
@@ -170,6 +170,11 @@ async fn hero_ring_slot_migration_keeps_old_heroes_and_tracks_slot_eleven() {
     let ring: Vec<i64> = crate::db::query_scalar("SELECT equip_item_slot_index_11 FROM heroes").fetch_all(&db).await.unwrap();
     assert_eq!(ring, vec![0; 6]);
     assert!(crate::db::query_scalar::<String>("PRAGMA integrity_check").fetch_one(&db).await.unwrap() == "ok");
+
+    // 0006 (transcendence 6-9) rebuilds the progression triggers to watch its column.
+    let unchanged = revisions(db.clone()).await;
+    crate::db::query("UPDATE heroes SET ascend=1 WHERE account_id=1 AND hero_index=2").execute(&db).await.unwrap();
+    assert_ne!(revisions(db.clone()).await, unchanged, "a new transcendence step must refresh cached heroes");
 
     // The four recreated triggers watch slot 11 like slots 1-10.
     let triggers: Vec<String> = crate::db::query_scalar(

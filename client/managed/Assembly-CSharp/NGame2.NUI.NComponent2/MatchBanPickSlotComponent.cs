@@ -129,7 +129,7 @@ public class MatchBanPickSlotComponent : MonoBehaviour
 		if (!hideInfo)
 		{
 			UIHelper.EnableGameObject(LevelRoot, enable: true);
-			int maxLevel = GameRoot.Instance.CreatureLevelDataContainer.MaxLevel;
+			int maxLevel = CreatureLevelDataContainer.BaseMaxLevel;
 			UIHelper.SetWidgetColor(LevelLabel, (HeroInfo.Level > maxLevel) ? Color.red : Color.white);
 			UIHelper.SetLabelText(LevelLabel, HeroInfo.Level);
 			UIHelper.EnableGameObject(StarRoot, enable: true);
@@ -142,6 +142,10 @@ public class MatchBanPickSlotComponent : MonoBehaviour
 			{
 				int num2 = j + 1;
 				UIHelper.EnableGameObject(TranscendStarList[j], HeroInfo.Transcended == num2);
+				if (num2 == 5)
+				{
+					SprkAscendStars.Show(TranscendStarList[j], SprkAscension.Shown(HeroInfo));
+				}
 			}
 		}
 	}

@@ -133,6 +133,12 @@ public class HeroTrialDungeonManagement : BaseManagement<HeroTrialDungeonManagem
 		return GetAwakeHeroItemCount(star, transcended);
 	}
 
+	// SPRK: above transcendence 5 the cost depends on the hero, not only its star.
+	public static int GetAwakeHeroItemCount(HeroInfo heroInfo)
+	{
+		return SprkAscension.NextStarData(heroInfo)?.HeroAwakeItemCount ?? 0;
+	}
+
 	public static int GetAwakeHeroItemCount(int star, int transcended = 0)
 	{
 		return GameRoot.Instance.CreatureStarDataContainer.GetNextData(star, transcended)?.HeroAwakeItemCount ?? 0;

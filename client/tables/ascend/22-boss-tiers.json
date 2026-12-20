@@ -1,0 +1,41 @@
+{
+ "table": "MonsterTierTable",
+ "upsert": [
+  {
+   "Index": 110011514,
+   "PhysicalAttack": 390500,
+   "MagicalAttack": 390500,
+   "PhysicalDefense": 3665,
+   "MagicalDefense": 3665,
+   "MaxHp": 495775,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 110011614,
+   "PhysicalAttack": 497000,
+   "MagicalAttack": 497000,
+   "PhysicalDefense": 4665,
+   "MagicalDefense": 4665,
+   "MaxHp": 630987,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 110011714,
+   "PhysicalAttack": 603500,
+   "MagicalAttack": 603500,
+   "PhysicalDefense": 5665,
+   "MagicalDefense": 5665,
+   "MaxHp": 766199,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 110011814,
+   "PhysicalAttack": 710000,
+   "MagicalAttack": 710000,
+   "PhysicalDefense": 6665,
+   "MagicalDefense": 6665,
+   "MaxHp": 901411,
+   "MaxMp": 1000
+  }
+ ]
+}

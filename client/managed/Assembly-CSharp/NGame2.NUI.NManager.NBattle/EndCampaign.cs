@@ -958,7 +958,15 @@ public class EndCampaign : BaseManagement<EndCampaign>, PartyManager.IRewardList
 							{
 								if (allDatum.CheckIndices(request.ChapterIndex, request.DungeonIndex))
 								{
-									GlobalAutoBehaviour<AccountManager>.instance.HeroManager.ResetAwakeMaterialChallenge(allDatum.HeroIndex);
+									// SPRK: a won 6-9 trial stays at 2, which opens its purification.
+									if (SprkAscension.HasNextStep(GlobalAutoBehaviour<AccountManager>.instance.HeroManager.Get(allDatum.HeroIndex)))
+									{
+										GlobalAutoBehaviour<AccountManager>.instance.HeroManager.SetAwakeMaterialChallenge(allDatum.HeroIndex, 2);
+									}
+									else
+									{
+										GlobalAutoBehaviour<AccountManager>.instance.HeroManager.ResetAwakeMaterialChallenge(allDatum.HeroIndex);
+									}
 									break;
 								}
 							}

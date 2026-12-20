@@ -55,6 +55,8 @@ public struct CachedHeroKey
 
 	public int SprkMarried { get; private set; }
 
+	public int SprkAscend { get; private set; }
+
 	/// <summary>SPRK: the worn wedding ring's stats (SprkWeddingRing.StatKey).</summary>
 	public int SprkRing { get; private set; }
 
@@ -62,6 +64,7 @@ public struct CachedHeroKey
 	{
 		CalculationFlag = calculationFlag;
 		SprkMarried = info.SprkMarried;
+		SprkAscend = info.SprkAscend;
 		SprkRing = SprkWeddingRing.StatKey(info.GetEquipItemInfoByPartIndex(SprkWeddingRing.Slot));
 		bool flag = (calculationFlag & StatCalculator.HeroStatCalculationFlag.Equip) == StatCalculator.HeroStatCalculationFlag.Equip;
 		bool flag2 = (calculationFlag & StatCalculator.HeroStatCalculationFlag.EquipOption) == StatCalculator.HeroStatCalculationFlag.EquipOption;
@@ -105,7 +108,7 @@ public struct CachedHeroKey
 
 	public static bool IsEquals(CachedHeroKey x, CachedHeroKey y)
 	{
-		if (x.CalculationFlag != y.CalculationFlag || x.SprkMarried != y.SprkMarried || x.SprkRing != y.SprkRing)
+		if (x.CalculationFlag != y.CalculationFlag || x.SprkMarried != y.SprkMarried || x.SprkAscend != y.SprkAscend || x.SprkRing != y.SprkRing)
 		{
 			return false;
 		}

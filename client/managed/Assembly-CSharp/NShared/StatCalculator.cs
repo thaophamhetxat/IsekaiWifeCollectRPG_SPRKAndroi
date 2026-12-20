@@ -206,6 +206,8 @@ public class StatCalculator
 		}
 		heroStat.GetStat(StatType.AttackSpeed);
 		heroStat.MultStat(StatType.AttackSpeed, GameRoot.Instance.ConstantDataContainer.GetValueInt("BaseAttackSpeedRatio", 850) - 1000);
+		// The percentage first: the marriage buff stays the fixed points the wedding hall shows.
+		SprkAscension.AddBuff(cachedHeroInfo, heroStat, filteredTypes);
 		SprkMarriage.AddBuff(cachedHeroInfo, heroStat, filteredTypes);
 		return heroStat;
 	}

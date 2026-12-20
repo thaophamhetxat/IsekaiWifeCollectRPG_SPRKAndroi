@@ -20,7 +20,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500281,
@@ -51,7 +55,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500282,
@@ -82,7 +90,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500283,
@@ -113,7 +125,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500284,
@@ -144,7 +160,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500285,
@@ -175,7 +195,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500286,
@@ -206,7 +230,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500287,
@@ -237,7 +265,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500288,
@@ -268,7 +300,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500289,
@@ -303,7 +339,11 @@
    "Item4Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item4Rate": 1000,
    "Item4CountMin": 1,
-   "Item4CountMax": 5
+   "Item4CountMax": 5,
+   "Item5Code": "SPRK_EXPPOTION_BLUE",
+   "Item5Rate": 1000,
+   "Item5CountMin": 3,
+   "Item5CountMax": 3
   },
   {
    "Index": 500290,
@@ -334,7 +374,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500291,
@@ -365,7 +409,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500292,
@@ -396,7 +444,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500293,
@@ -427,7 +479,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500294,
@@ -458,7 +514,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500295,
@@ -489,7 +549,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500296,
@@ -520,7 +584,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500297,
@@ -551,7 +619,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500298,
@@ -582,7 +654,11 @@
    "Item3Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item3Rate": 1000,
    "Item3CountMin": 1,
-   "Item3CountMax": 5
+   "Item3CountMax": 5,
+   "Item4Code": "SPRK_EXPPOTION_BLUE",
+   "Item4Rate": 1000,
+   "Item4CountMin": 3,
+   "Item4CountMax": 3
   },
   {
    "Index": 500299,
@@ -617,7 +693,11 @@
    "Item4Code": "SPRK_TOWER_POTENTIAL_STONE",
    "Item4Rate": 1000,
    "Item4CountMin": 1,
-   "Item4CountMax": 5
+   "Item4CountMax": 5,
+   "Item5Code": "SPRK_EXPPOTION_BLUE",
+   "Item5Rate": 1000,
+   "Item5CountMin": 3,
+   "Item5CountMax": 3
   },
   {
    "Index": 500300,

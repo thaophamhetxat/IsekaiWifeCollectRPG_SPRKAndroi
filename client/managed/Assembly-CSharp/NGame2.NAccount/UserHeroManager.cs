@@ -685,7 +685,8 @@ public class UserHeroManager : NShared.UserHeroManager
 		int valueInt = GameRoot.Instance.ConstantDataContainer.GetValueInt("HeroMaxTranscend");
 		while (enumerator.MoveNext())
 		{
-			if (!IsMaxStar(enumerator.Current) || enumerator.Current.Transcended >= valueInt)
+			bool ascending = SprkAscension.IsOpen(enumerator.Current);
+			if (!IsMaxStar(enumerator.Current) || (enumerator.Current.Transcended >= valueInt && !ascending))
 			{
 				continue;
 			}
@@ -700,7 +701,8 @@ public class UserHeroManager : NShared.UserHeroManager
 			if (!String_Extension_Method.IsNullOrEmpty(transcendMaterialItemCode))
 			{
 				ItemData dataByCode = GameRoot.Instance.ItemDataContainer.GetDataByCode(transcendMaterialItemCode);
-				if (dataByCode != null && Helper.GetItemCount(dataByCode.Index) <= 0)
+				// SPRK: steps 6-9 share one material, so a spare copy must not hide the hero.
+				if (dataByCode != null && (ascending ? !CanTranscendedPurify(enumerator.Current) : Helper.GetItemCount(dataByCode.Index) <= 0))
 				{
 					list.Add(enumerator.Current);
 				}
@@ -768,7 +770,8 @@ public class UserHeroManager : NShared.UserHeroManager
 			return false;
 		}
 		int valueInt2 = GameRoot.Instance.ConstantDataContainer.GetValueInt("HeroMaxTranscend");
-		if (heroInfo.Transcended >= valueInt2)
+		// SPRK: at 6-9 the won trial (EnterDungeon 2) opens purification; a spare material does not.
+		if (heroInfo.Transcended >= valueInt2 && !(SprkAscension.HasNextStep(heroInfo) && heroInfo.EnterDungeon == 2))
 		{
 			return false;
 		}
@@ -837,6 +840,22 @@ public class UserHeroManager : NShared.UserHeroManager
 				ChangeType = HeroChangeType.Star,
 				HeroIndex = cachedHeroInfo.HeroIndex,
 				NewValue = Star
+			});
+		}
+	}
+
+	public void SetSprkAscend(int heroIndex, int ascend)
+	{
+		CachedHeroInfo cachedHeroInfo = Get(heroIndex);
+		if (cachedHeroInfo != null && ascend != cachedHeroInfo.SprkAscend)
+		{
+			cachedHeroInfo.SprkAscend = ascend;
+			cachedHeroInfo.EnterDungeon = 0;
+			_observerManager.AnnounceToObservers(new ChangeHeroInfo
+			{
+				ChangeType = HeroChangeType.Transcended,
+				HeroIndex = cachedHeroInfo.HeroIndex,
+				NewValue = cachedHeroInfo.Transcended
 			});
 		}
 	}

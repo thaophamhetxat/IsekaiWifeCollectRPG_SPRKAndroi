@@ -1,2 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- The 6-9 star sprites SprkAscendStars draws. -->
+    <EmbeddedResource Include="SprkStars.*.png" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

@@ -426,7 +426,9 @@ public static class SprkAndroidBuild
     // 17: Tower floors 81+: 4+2 teams and one Ruby per entry (CampaignDungeonTable, TowerFloorTable).
     // 18: Tower floors 81+ rewards: monthly big reward (Rubies, gold, unique selectors, Ether,
     //     the two tower stones 43090/43091) and new repeat rewards.
-    const int TableUpdateVersion = 18;
+    // 19: Transcendence 6-9: levels to 999 (CreatureLevel tables, TutorialSupport), trials
+    //     15-18, the blue EXP potion 43093 (PotionItemTable).
+    const int TableUpdateVersion = 19;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =
@@ -461,6 +463,9 @@ public static class SprkAndroidBuild
         "TableJit/StaminaTable.jit",
         "TableJit/CreatureLevelStatTable2.jit",
         "TableJit/CreatureStarGradeStatTable.jit",
+        "TableJit/CreatureLevelTable.jit",
+        "TableJit/CreatureLevelFactorTable.jit",
+        "TableJit/PotionItemTable.jit",
         "LocalizationJit/LocalizationAll_ChineseSimplified.jit",
         "LocalizationJit/LocalizationAll_ChineseTraditional.jit",
         "LocalizationJit/LocalizationAll_English.jit",
@@ -491,6 +496,7 @@ public static class SprkAndroidBuild
         "RewardStringPool.json",
         "ServicesSupport.json",
         "BattleRules.json",
+        "TutorialSupport.json",
     };
 
     static string RepoDir => Path.GetFullPath(Path.Combine(ProjectDir, "..", "..", ".."));

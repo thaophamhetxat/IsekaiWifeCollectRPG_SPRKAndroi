@@ -38,7 +38,7 @@ public class InitBattleHero2 : ITutorialRuntimeImmediate, ITutorialRuntime, IEve
 			int argInt3 = TutorialUtility.GetArgInt(tutorialData, i * 4 + 2);
 			int argInt4 = TutorialUtility.GetArgInt(tutorialData, i * 4 + 3);
 			argInt2 = ((argInt2 > 0) ? argInt2 : GameRoot.Instance.ConstantDataContainer.GetValueInt("HeroMaxStar"));
-			argInt4 = ((argInt4 > 0) ? argInt4 : GameRoot.Instance.CreatureLevelDataContainer.MaxLevel);
+			argInt4 = ((argInt4 > 0) ? argInt4 : CreatureLevelDataContainer.BaseMaxLevel);
 			CachedHeroInfo cachedHeroInfo = new CachedHeroInfo
 			{
 				HeroIndex = argInt,

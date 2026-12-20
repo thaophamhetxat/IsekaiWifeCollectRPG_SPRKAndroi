@@ -774,18 +774,14 @@ async fn complete_inner(
     for id in &earning {
         let (mut h, mut details) = loaded.get(id).cloned().ok_or_else(|| rule("NoHero"))?;
         let old = n(&h, "Level") as i32;
-        let cap = s
-            .tables
-            .tutorials
-            .support
-            .hero_stars
-            .iter()
-            .find(|v| {
-                v.star == n(&h, "Star") as i32 && v.transcended == n(&h, "Transcended") as i32
-            })
-            .map(|v| v.max_hero_level)
-            .unwrap_or(old)
-            .max(old);
+        let cap = crate::tables::hero_level_cap(
+            &s.tables.tutorials.support.hero_stars,
+            n(&h, "Star") as i32,
+            n(&h, "Transcended") as i32,
+            n(&h, "SprkAscend") as i32,
+        )
+        .unwrap_or(old)
+        .max(old);
         let exp = base_exp + base_exp * exp_boost / 100;
         // A capped hero, or one holding a flask, earns no level EXP; an EXP
         // flask collects it instead.

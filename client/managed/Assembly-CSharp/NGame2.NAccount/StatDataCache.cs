@@ -40,7 +40,7 @@ public class StatDataCache : SceneAutoBehaviour<StatDataCache>
 		Tuple<int, int> key = new Tuple<int, int>(heroIndex, heroStar);
 		if (!_referenceHeroDic.TryGetValue(key, out var value))
 		{
-			int maxLevel = GameRoot.Instance.CreatureLevelDataContainer.MaxLevel;
+			int maxLevel = CreatureLevelDataContainer.BaseMaxLevel;
 			int valueInt = GameRoot.Instance.ConstantDataContainer.GetValueInt("MaxSkillExtend");
 			value = new CachedHeroInfo();
 			value.HeroIndex = heroIndex;

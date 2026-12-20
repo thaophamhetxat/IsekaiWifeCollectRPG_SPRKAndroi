@@ -53,12 +53,24 @@ public class LevelUpMaxPopup : BaseWindow
 		string stringDirect2 = LocalizationManager.GetStringDirect("EXP_USE_POPUP_MESSAGE_2", totalExp);
 		UIHelper.SetLabelText(Label_Title, text);
 		UIHelper.SetLabelText(Label_Content1, stringDirect);
-		UIHelper.SetLabelText(Label_Content2, stringDirect2);
+		UIHelper.SetLabelText(Label_Content2, stringDirect2 + SprkSurplusWarning(heroInfo, totalExp));
 		UIHelper.SetLabelText(Label_BeforeLevel, heroInfo.Level);
 		UIHelper.SetLabelText(Label_AfterLevel, changeLevel);
 		_heroPortraitComponentList = _heroPortraitComponentList ?? new List<HeroPortraitComponent>();
 		AddHeroComponent(Grid_Before, heroInfo);
 		AddHeroComponent(Grid_After, heroInfo);
+	}
+
+	/// <summary>SPRK: warns that EXP past the Hero's level cap is lost; empty when none is.</summary>
+	public static string SprkSurplusWarning(CachedHeroInfo heroInfo, long addedExp)
+	{
+		CreatureLevelDataContainer levels = GameRoot.Instance.CreatureLevelDataContainer;
+		long surplus = levels.GetTotalExp(heroInfo.Level, heroInfo.Exp) + addedExp - levels.GetTotalExp(heroInfo.GetMaxLevel(), 0L);
+		if (surplus <= 0)
+		{
+			return string.Empty;
+		}
+		return "\n" + LocalizationManager.GetStringDirect("SPRK_EXP_SURPLUS", surplus);
 	}
 
 	private void AddHeroComponent(UISimpleGrid grid, CachedHeroInfo heroInfo)

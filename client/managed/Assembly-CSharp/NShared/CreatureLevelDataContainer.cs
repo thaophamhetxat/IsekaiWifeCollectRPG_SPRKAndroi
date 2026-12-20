@@ -21,6 +21,9 @@ public class CreatureLevelDataContainer : JitDataContainerDefault<int, CreatureL
 
 	public const string TABLENAME = "CreatureLevelTable";
 
+	// SPRK: MaxLevel is the table's last row (999); this is the level cap without ascension.
+	public const int BaseMaxLevel = 100;
+
 	private JitRef<ContainerInfo> _containerInfo = new JitRef<ContainerInfo>();
 
 	public override TablePathDefine PathDefine => new TablePathDefine("CreatureLevelTable");

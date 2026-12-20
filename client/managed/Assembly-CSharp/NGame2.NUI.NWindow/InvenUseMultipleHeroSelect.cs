@@ -428,7 +428,7 @@ public class InvenUseMultipleHeroSelect : BaseWindow
 			gameObject2 = GameObject_HeroPortrait2_Root;
 		}
 		CachedHeroInfo cachedHeroInfo = new CachedHeroInfo(heroData);
-		cachedHeroInfo.Level = (sbyte)HeroLevel;
+		cachedHeroInfo.Level = (short)HeroLevel;
 		cachedHeroInfo.Star = (sbyte)HeroStar;
 		cachedHeroInfo.Transcended = (sbyte)HeroTrans;
 		bool level = HeroLevel > 1;

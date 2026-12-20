@@ -223,7 +223,7 @@ public class HeroEnterDungeon : BaseWindow, ChallengeReqItemComponent.Listener
 		{
 			return false;
 		}
-		int heroAwakeStarItemCount = GetHeroAwakeStarItemCount(_HeroInfo.Star, _HeroInfo.Transcended);
+		int heroAwakeStarItemCount = HeroTrialDungeonManagement.GetAwakeHeroItemCount(_HeroInfo);
 		for (int i = 0; i < 10; i++)
 		{
 			string itemCode = _ChallengeItemData.GetItemCode(i + 1);
@@ -255,7 +255,7 @@ public class HeroEnterDungeon : BaseWindow, ChallengeReqItemComponent.Listener
 
 	private void SetupChallengeHeroReqItemList()
 	{
-		int heroAwakeStarItemCount = GetHeroAwakeStarItemCount(_HeroInfo.Star, _HeroInfo.Transcended);
+		int heroAwakeStarItemCount = HeroTrialDungeonManagement.GetAwakeHeroItemCount(_HeroInfo);
 		for (int i = 0; i < 10; i++)
 		{
 			string empty = string.Empty;
@@ -273,7 +273,7 @@ public class HeroEnterDungeon : BaseWindow, ChallengeReqItemComponent.Listener
 		}
 		if (NGame2.NAccount.UserHeroManager.IsMaxStar(_HeroInfo))
 		{
-			CreatureStarData nextData = GameRoot.Instance.CreatureStarDataContainer.GetNextData(_HeroInfo.Star, _HeroInfo.Transcended);
+			CreatureStarData nextData = SprkAscension.NextStarData(_HeroInfo);
 			ItemData data = GameRoot.Instance.ItemDataContainer.GetData(nextData.HeroTranscendItemIndex);
 			CreateChallengeReqItemComponent(data, Helper.GetItemCount(data.Index), nextData.HeroTranscendItemCount, _HeroInfo.EnterDungeon != 0);
 		}
@@ -382,8 +382,10 @@ public class HeroEnterDungeon : BaseWindow, ChallengeReqItemComponent.Listener
 	private void SetupChallengeReadyText()
 	{
 		int valueInt = GameRoot.Instance.ConstantDataContainer.GetValueInt("HeroMaxStar");
-		UIHelper.EnableGameObject(Label_ChallengeReady, _HeroInfo.Star < valueInt);
-		UIHelper.EnableGameObject(Label_TranscendChallengeReady, _HeroInfo.Star >= valueInt);
+		// SPRK: 6-9 fight the darkness copy, so they ask the darkness question.
+		bool dark = _HeroInfo.Star < valueInt || SprkAscension.HasNextStep(_HeroInfo);
+		UIHelper.EnableGameObject(Label_ChallengeReady, dark);
+		UIHelper.EnableGameObject(Label_TranscendChallengeReady, !dark);
 	}
 
 	private void SetupBossInfo()

@@ -229,8 +229,6 @@ public static class Helper
 		public string DisableMsg;
 	}
 
-	private static int _MaxHeroExp;
-
 	private static Dictionary<string, bool> _restrictionCache = new Dictionary<string, bool>();
 
 	public static FunctionStateData GetFunctionState(int chapterIndex, int dungeonIndex, bool containsDisableText)
@@ -803,25 +801,7 @@ public static class Helper
 		}
 	}
 
-	public static int GetMaxHeroTotalExp()
-	{
-		if (_MaxHeroExp == 0)
-		{
-			int num = 1;
-			while (true)
-			{
-				CreatureLevelData data = GameRoot.Instance.CreatureLevelDataContainer.GetData(num++);
-				if (data == null)
-				{
-					break;
-				}
-				_MaxHeroExp = (int)data.TotalExp;
-			}
-		}
-		return _MaxHeroExp;
-	}
-
-	public static void GetChangedHeroLevelExpInfo(int startHeroLevel, long changedTotalHeroExp, List<int> listNeededExps, out int finalHeroLevel)
+	public static void GetChangedHeroLevelExpInfo(int startHeroLevel, long changedTotalHeroExp, List<long> listNeededExps, out int finalHeroLevel)
 	{
 		finalHeroLevel = startHeroLevel;
 		int num = startHeroLevel;
@@ -836,8 +816,8 @@ public static class Helper
 				if (totalExp < changedTotalHeroExp)
 				{
 					finalHeroLevel = num;
-					listNeededExps.Add((int)totalExp);
-					listNeededExps.Add((int)num2);
+					listNeededExps.Add(totalExp);
+					listNeededExps.Add(num2);
 					num++;
 					continue;
 				}
@@ -980,7 +960,7 @@ public static class Helper
 		HeroInfo heroInfo = new HeroInfo();
 		heroInfo.HeroIndex = heroIndex;
 		heroInfo.CostumeIndex = costumeIndex;
-		heroInfo.Level = (sbyte)data.CommonHeroLevel;
+		heroInfo.Level = (short)data.CommonHeroLevel;
 		heroInfo.Star = (sbyte)data.CommonHeroStar;
 		heroInfo.Transcended = (sbyte)data.CommonHeroTranscended;
 		CachedHeroInfo cachedHeroInfo = new CachedHeroInfo();

@@ -113,6 +113,11 @@ public class PurifyHeroRoom : FrameControlWindow, IUserObserver<NGame2.NAccount.
 		return nextData.MaxPurified;
 	}
 
+	public static int GetMaxPurified(HeroInfo heroInfo)
+	{
+		return SprkAscension.NextStarData(heroInfo)?.MaxPurified ?? 0;
+	}
+
 	public static bool IsAwakend(int star)
 	{
 		if (star == GameRoot.Instance.ConstantDataContainer.GetValueInt("HeroMaxStar"))
@@ -124,7 +129,7 @@ public class PurifyHeroRoom : FrameControlWindow, IUserObserver<NGame2.NAccount.
 
 	public void Init(CachedHeroInfo heroInfo, CreatureData heroData, Listener listener, bool isShortCut)
 	{
-		_maxPurified = GetMaxPurified(heroInfo.Star, heroInfo.Transcended);
+		_maxPurified = GetMaxPurified(heroInfo);
 		HeroData = heroData;
 		HeroAwakeData = GameRoot.Instance.HeroAwakeDataContainer.GetData(heroInfo.HeroIndex);
 		HeroInfo = heroInfo;
@@ -262,7 +267,7 @@ public class PurifyHeroRoom : FrameControlWindow, IUserObserver<NGame2.NAccount.
 
 	private void InitPurifyGold()
 	{
-		CreatureStarData nextData = GameRoot.Instance.CreatureStarDataContainer.GetNextData(HeroInfo.Star, HeroInfo.Transcended);
+		CreatureStarData nextData = SprkAscension.NextStarData(HeroInfo);
 		if (nextData == null)
 		{
 			VespaDebug.LogError("CreaturePurifyData not found");
@@ -453,6 +458,10 @@ public class PurifyHeroRoom : FrameControlWindow, IUserObserver<NGame2.NAccount.
 				{
 					HeroInfo.Purified = 0;
 					GlobalAutoBehaviour<AccountManager>.instance.HeroManager.SetTranscended(HeroInfo.HeroIndex, response.NewTranscended);
+					if (response.SprkAscend > 0)
+					{
+						GlobalAutoBehaviour<AccountManager>.instance.HeroManager.SetSprkAscend(HeroInfo.HeroIndex, response.SprkAscend);
+					}
 					GlobalAutoBehaviour<AccountManager>.instance.ItemManager.Apply(response.ItemResult);
 					GlobalAutoBehaviour<AccountManager>.instance.UserManager.Apply(response.StaminaResult);
 					expResult = response.TeamExpResult;
@@ -516,7 +525,8 @@ public class PurifyHeroRoom : FrameControlWindow, IUserObserver<NGame2.NAccount.
 		PlayAwakeHeroAnim(expResult, delegate
 		{
 			_playingAwakenAnimation = false;
-			if (openMode == GetNewHero2.EOpenMode.Transcend)
+			// SPRK: 6-9 give no skill points, so there is nothing to move to.
+			if (openMode == GetNewHero2.EOpenMode.Transcend && SprkAscension.Shown(HeroInfo) == 0)
 			{
 				SceneAutoBehaviour<LobbyPopupQueue>.instance.AddPopup(MoveToHeroAttrPopup.instance, delegate
 				{

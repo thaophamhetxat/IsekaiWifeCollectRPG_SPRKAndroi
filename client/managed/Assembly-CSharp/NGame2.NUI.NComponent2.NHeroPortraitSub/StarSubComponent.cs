@@ -66,6 +66,10 @@ public class StarSubComponent : BaseSubComponent<HeroPortraitComponent>
 		{
 			int num4 = j + 1;
 			UIHelper.EnableGameObject(TranscendStarList[j], num2 == num4);
+			if (num4 == 5)
+			{
+				SprkAscendStars.Show(TranscendStarList[j], (num2 != 5) ? 0 : ((Owner.HeroInfo != null) ? SprkAscension.Shown(Owner.HeroInfo) : ((Owner.VisualStar > 0) ? Owner.SprkVisualAscend : 0)));
+			}
 		}
 	}
 }

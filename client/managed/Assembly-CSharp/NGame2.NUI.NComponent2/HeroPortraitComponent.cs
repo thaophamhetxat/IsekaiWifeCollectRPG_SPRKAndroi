@@ -243,6 +243,9 @@ public sealed class HeroPortraitComponent : UIScrollItemBehaviour, InitOnCreate,
 
 	public int VisualTranscend { get; private set; }
 
+	/// <summary>SPRK: the 6-9 step of a portrait built from plain star numbers.</summary>
+	public int SprkVisualAscend { get; private set; }
+
 	public OwnerInfo Owner { get; set; }
 
 	public long OwnerId
@@ -399,7 +402,7 @@ public sealed class HeroPortraitComponent : UIScrollItemBehaviour, InitOnCreate,
 		return true;
 	}
 
-	public bool Open(CreatureData creatureData, Listener listener, EPortraitMode PortraitMode = EPortraitMode.Basic, int visualStar = 0, int visualTranscend = 0, int costumeIndex = 0, int visualLevel = 0, bool isRecommanded = false)
+	public bool Open(CreatureData creatureData, Listener listener, EPortraitMode PortraitMode = EPortraitMode.Basic, int visualStar = 0, int visualTranscend = 0, int costumeIndex = 0, int visualLevel = 0, bool isRecommanded = false, int sprkAscend = 0)
 	{
 		if (creatureData == null)
 		{
@@ -411,6 +414,7 @@ public sealed class HeroPortraitComponent : UIScrollItemBehaviour, InitOnCreate,
 		VisualLevel = visualLevel;
 		VisualStar = visualStar;
 		VisualTranscend = visualTranscend;
+		SprkVisualAscend = sprkAscend;
 		HeroCostumeIndex = costumeIndex;
 		_isRecommanded = isRecommanded;
 		SetupInfo(listener);
@@ -541,14 +545,14 @@ public sealed class HeroPortraitComponent : UIScrollItemBehaviour, InitOnCreate,
 			{
 				UIHelper.EnableGameObject(HeroLevel, enable: true);
 				UIHelper.SetLabelText(HeroLevel, HeroInfo.Level);
-				int maxLevel = GameRoot.Instance.CreatureLevelDataContainer.MaxLevel;
+				int maxLevel = CreatureLevelDataContainer.BaseMaxLevel;
 				UIHelper.SetLabelColor(HeroLevel, (HeroInfo.Level > maxLevel) ? LimitBreakLabelColor : Color.white);
 			}
 			else if (VisualLevel > 0)
 			{
 				UIHelper.EnableGameObject(HeroLevel, enable: true);
 				UIHelper.SetLabelText(HeroLevel, VisualLevel);
-				int maxLevel2 = GameRoot.Instance.CreatureLevelDataContainer.MaxLevel;
+				int maxLevel2 = CreatureLevelDataContainer.BaseMaxLevel;
 				UIHelper.SetLabelColor(HeroLevel, (VisualLevel > maxLevel2) ? LimitBreakLabelColor : Color.white);
 			}
 			else

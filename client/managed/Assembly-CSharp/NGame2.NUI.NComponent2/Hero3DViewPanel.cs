@@ -248,7 +248,7 @@ public class Hero3DViewPanel : MonoBehaviour, IHeroPanel, HeroNotifyComponent.Li
 			}
 		}
 		UIHelper.EnableGameObject(TranscendLabel, CachedHeroInfo.Transcended > 0);
-		UIHelper.SetLabelText(TranscendLabel, "+" + CachedHeroInfo.Transcended);
+		UIHelper.SetLabelText(TranscendLabel, "+" + (CachedHeroInfo.Transcended + SprkAscension.Shown(CachedHeroInfo)));
 		HeroProfileData data2 = GameRoot.Instance.HeroProfileDataContainer.GetData(CachedHeroInfo.HeroIndex);
 		if (data2 != null && !String_Extension_Method.IsNullOrEmpty(data2.HeroName))
 		{
@@ -259,7 +259,7 @@ public class Hero3DViewPanel : MonoBehaviour, IHeroPanel, HeroNotifyComponent.Li
 			string text = data.Name;
 			UIHelper.SetLabelText(NameLabel, text);
 		}
-		int maxLevel = GameRoot.Instance.CreatureLevelDataContainer.MaxLevel;
+		int maxLevel = CreatureLevelDataContainer.BaseMaxLevel;
 		UIHelper.SetLabelText(LevelLabel, CachedHeroInfo.Level);
 		UIHelper.SetLabelColor(LevelLabel, (CachedHeroInfo.Level > maxLevel) ? LimitBreakLabelColor : Color.white);
 		UIHelper.EnableGameObject(LimitBreakLevelLabel, CachedHeroInfo.Level > maxLevel);
@@ -341,6 +341,10 @@ public class Hero3DViewPanel : MonoBehaviour, IHeroPanel, HeroNotifyComponent.Li
 			{
 				int num4 = j + 1;
 				UIHelper.EnableGameObject(TranscendStarList[j], num2 == num4);
+				if (num4 == 5)
+				{
+					SprkAscendStars.Show(TranscendStarList[j], SprkAscension.Shown(CachedHeroInfo));
+				}
 			}
 		}
 	}

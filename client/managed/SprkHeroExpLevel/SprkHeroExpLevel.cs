@@ -33,6 +33,8 @@ public sealed class SprkHeroExpLevel : MonoBehaviour
 
 	private SprkHeroExpLevelPlan plan;
 
+	private CachedHeroInfo hero;
+
 	private int level;
 
 	private long perPotion;
@@ -122,6 +124,7 @@ public sealed class SprkHeroExpLevel : MonoBehaviour
 			}
 			ItemData itemData = ((!(field3.GetValue(yes.Target) is ItemInfo itemInfo) || GameRoot.Instance.ItemDataContainer == null) ? null : GameRoot.Instance.ItemDataContainer.GetData(itemInfo.ItemIndex));
 			itemName = ((itemData == null) ? "" : itemData.Name);
+			hero = heroInfo;
 			popup = target;
 			boundYes = yes;
 			closure = yes.Target;
@@ -266,7 +269,7 @@ public sealed class SprkHeroExpLevel : MonoBehaviour
 		nextTotalField.SetValue(closure, plan.TotalAfter(num));
 		UIHelper.SetLabelText(popup.Label_AfterLevel, plan.LevelAfter(num));
 		UIHelper.SetLabelText(popup.Label_Content1, LocalizationManager.GetStringDirect("EXP_USE_POPUP_MESSAGE_1", itemName, num));
-		UIHelper.SetLabelText(popup.Label_Content2, LocalizationManager.GetStringDirect("EXP_USE_POPUP_MESSAGE_2", perPotion * num));
+		UIHelper.SetLabelText(popup.Label_Content2, LocalizationManager.GetStringDirect("EXP_USE_POPUP_MESSAGE_2", perPotion * num) + LevelUpMaxPopup.SprkSurplusWarning(hero, perPotion * num));
 		if (buttons == null)
 		{
 			return;

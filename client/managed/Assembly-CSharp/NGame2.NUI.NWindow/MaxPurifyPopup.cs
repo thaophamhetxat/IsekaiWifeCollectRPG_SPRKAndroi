@@ -48,7 +48,7 @@ public class MaxPurifyPopup : BaseWindow
 	{
 		Callback_OK = callback;
 		base.Open();
-		CreatureStarData nextData = GameRoot.Instance.CreatureStarDataContainer.GetNextData(heroInfo.Star, heroInfo.Transcended);
+		CreatureStarData nextData = SprkAscension.NextStarData(heroInfo);
 		if (nextData != null)
 		{
 			HeroAwakeData data = GameRoot.Instance.HeroAwakeDataContainer.GetData(heroInfo.HeroIndex);

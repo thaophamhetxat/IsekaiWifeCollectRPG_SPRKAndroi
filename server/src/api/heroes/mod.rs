@@ -175,6 +175,11 @@ fn hero_from_row(row: &crate::database::DbRow, details: Value) -> Result<Value> 
     if row.get::<i64, _>("sprk_married") != 0 {
         out["SprkMarried"] = json!(1);
     }
+    // Transcendence 6-9, sent with every hero JSON like SprkMarried.
+    let ascend = row.get::<i64, _>("ascend");
+    if ascend > 0 {
+        out["SprkAscend"] = json!(ascend);
+    }
     if out["TranscendSkillPage1"].is_null() {
         out["TranscendSkillPage1"] = json!("[]");
     }
@@ -351,6 +356,48 @@ fn star(state: &AppState, s: i64, t: i64) -> Result<&Value> {
         .find(|v| n(v, "Star") == s && n(v, "Transcended") == t)
         .ok_or_else(|| rule("CannotTranscendMore"))
 }
+/// Costs of transcendence 6-9 (ascend steps 1-4).
+const ASCEND_ESSENCE: i64 = 250;
+const ASCEND_STONE_ITEM: i64 = 43090;
+const ASCEND_STONES: [i64; 4] = [10, 15, 20, 25];
+const ASCEND_PURIFY_GOLD: [i64; 4] = [1_000_000, 1_200_000, 1_400_000, 1_600_000];
+/// Trial dungeons of steps 1-4 in the hero's trial chapter (10-14 are T1-T5).
+const ASCEND_FIRST_DUNGEON: i64 = 15;
+
+fn is_ascending(h: &Value) -> bool {
+    n(h, "Star") == 5 && n(h, "Transcended") == 5
+}
+
+/// The next star-table row. Above T5 it is the T5 row with that step's costs, so
+/// one challenge/purify/awaken flow serves every stage.
+fn next_stage(state: &AppState, h: &Value) -> Result<Value> {
+    if !is_ascending(h) {
+        return next_star(state, h).cloned();
+    }
+    let step = usize::try_from(n(h, "SprkAscend")).unwrap_or(usize::MAX);
+    let (&stones, &gold) = ASCEND_STONES
+        .get(step)
+        .zip(ASCEND_PURIFY_GOLD.get(step))
+        .ok_or_else(|| rule("CannotTranscendMore"))?;
+    let mut row = star(state, 5, 5)?.clone();
+    row["HeroAwakeItemCount"] = json!(ASCEND_ESSENCE);
+    row["HeroTranscendItemIndex"] = json!(ASCEND_STONE_ITEM);
+    row["HeroTranscendItemCount"] = json!(stones);
+    row["Gold"] = json!(gold);
+    Ok(row)
+}
+
+/// Step n needs the previous step's level cap: 100, 120, 140 then 160.
+fn ascend_ready(state: &AppState, h: &Value) -> bool {
+    crate::tables::hero_level_cap(
+        &state.tables.tutorials.support.hero_stars,
+        5,
+        5,
+        n(h, "SprkAscend") as i32,
+    )
+    .is_some_and(|cap| n(h, "Level") >= i64::from(cap))
+}
+
 fn next_star<'a>(state: &'a AppState, h: &Value) -> Result<&'a Value> {
     let s = n(h, "Star");
     let t = n(h, "Transcended");
@@ -970,7 +1017,8 @@ async fn progress(
         out,
     } = update;
     let table = &state.tables.hero_shop;
-    let next = next_star(state, h)?;
+    let ascending = is_ascending(h);
+    let next = &next_stage(state, h)?;
     let awake = table
         .awake
         .iter()
@@ -980,7 +1028,7 @@ async fn progress(
     let material = n(
         awake,
         &if trans {
-            format!("TranscendMaterialItemIndex{}", n(h, "Transcended"))
+            format!("TranscendMaterialItemIndex{}", n(h, "Transcended").min(4))
         } else {
             format!("AwakeMaterialItemIndex{}", n(h, "Star"))
         },
@@ -989,6 +1037,9 @@ async fn progress(
         "get_awake_material_challenge" => {
             if n(h, "EnterDungeon") != 0 {
                 return Err(rule("AlreadyInDungeon"));
+            }
+            if ascending && !ascend_ready(state, h) {
+                return Err(rule("NotEnoughItem"));
             }
             let challenges = table
                 .challenges
@@ -1098,9 +1149,11 @@ async fn progress(
                 return Err(rule("NotEnoughPurified"));
             }
             out["ItemResult"] = item::consume(db, account, material, 1).await?;
-            crate::db::query("UPDATE heroes SET star=$1,transcend=$2 WHERE account_id=$3 AND hero_index=$4")
+            let ascend = n(h, "SprkAscend") + i64::from(ascending);
+            crate::db::query("UPDATE heroes SET star=$1,transcend=$2,ascend=$3 WHERE account_id=$4 AND hero_index=$5")
                 .bind(n(next, "Star"))
                 .bind(n(next, "Transcended"))
+                .bind(ascend)
                 .bind(account)
                 .bind(index)
                 .execute(&mut *db)
@@ -1115,6 +1168,9 @@ async fn progress(
             } else {
                 "NewHeroStar"
             }] = json!(n(next, if trans { "Transcended" } else { "Star" }));
+            if ascending {
+                out["SprkAscend"] = json!(ascend);
+            }
         }
     }
     Ok(())
@@ -1274,14 +1330,20 @@ pub(crate) async fn trial(
     item::init(&mut tx, state, account).await?;
     let h = info(&mut tx, account, index).await?;
     let mut extra = details(&mut tx, account, index).await?;
-    let suffix = if n(&h, "Star") == 5 {
-        format!("TranscendDungeon{}", n(&h, "Transcended"))
+    let stage_dungeon = if is_ascending(&h) {
+        let step = n(&h, "SprkAscend");
+        if step >= ASCEND_STONES.len() as i64 {
+            return Err(rule("InvalidDungeon"));
+        }
+        ASCEND_FIRST_DUNGEON + step
+    } else if n(&h, "Star") == 5 {
+        n(awake, &format!("TranscendDungeon{}", n(&h, "Transcended")))
     } else {
-        format!("AwakeDungeon{}", n(&h, "Star"))
+        n(awake, &format!("AwakeDungeon{}", n(&h, "Star")))
     };
     // The native boss window permits re-entry while this stage is open,
     // including after a victory. Preserve any existing purification progress.
-    if n(awake, &suffix) != dungeon as i64 || !matches!(n(&h, "EnterDungeon"),1|2) {
+    if stage_dungeon != dungeon as i64 || !matches!(n(&h, "EnterDungeon"),1|2) {
         return Err(rule("InvalidDungeon"));
     }
     let mut result = item::success();
@@ -1292,7 +1354,7 @@ pub(crate) async fn trial(
         extra["TrialStarted"] = json!(false);
         if won {
             let suffix = if n(&h, "Star") == 5 {
-                format!("TranscendMaterialItemIndex{}", n(&h, "Transcended"))
+                format!("TranscendMaterialItemIndex{}", n(&h, "Transcended").min(4))
             } else {
                 format!("AwakeMaterialItemIndex{}", n(&h, "Star"))
             };

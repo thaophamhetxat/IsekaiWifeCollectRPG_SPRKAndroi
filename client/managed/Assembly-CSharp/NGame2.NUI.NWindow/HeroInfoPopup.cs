@@ -194,7 +194,7 @@ public class HeroInfoPopup : BaseWindow, IDataProvider, HeroTotalViewPanel.IList
 		_heroInfo = new CachedHeroInfo(heroData);
 		_heroInfo.Star = (sbyte)HeroStar;
 		_heroInfo.Transcended = (sbyte)HeroTranscended;
-		_heroInfo.Level = (sbyte)HeroLevel;
+		_heroInfo.Level = (short)HeroLevel;
 	}
 
 	public void SetBounusResource(CreatureData heroData)

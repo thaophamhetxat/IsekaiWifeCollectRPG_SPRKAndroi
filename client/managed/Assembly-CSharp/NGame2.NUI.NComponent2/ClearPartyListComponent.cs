@@ -66,7 +66,7 @@ public class ClearPartyListComponent : LinkFactoryComponent, InitOnCreate, HeroP
 				if (clearPartyHeroInfo != null && clearPartyHeroInfo.CreatureData != null)
 				{
 					HeroPortraitComponent heroPortraitComponent = UIHelper.AddGridItem(Grid_HeroIcon, HeroPortraitComponent.SmallPrefabAuto);
-					heroPortraitComponent.Open(clearPartyHeroInfo.CreatureData, this, HeroPortraitComponent.EPortraitMode.Icon, clearPartyHeroInfo.Star, clearPartyHeroInfo.Transcended, clearPartyHeroInfo.CostumeIndex, clearPartyHeroInfo.Level);
+					heroPortraitComponent.Open(clearPartyHeroInfo.CreatureData, this, HeroPortraitComponent.EPortraitMode.Icon, clearPartyHeroInfo.Star, clearPartyHeroInfo.Transcended, clearPartyHeroInfo.CostumeIndex, clearPartyHeroInfo.Level, isRecommanded: false, sprkAscend: clearPartyHeroInfo.SprkAscend);
 					heroPortraitComponent.gameObject.SetActive(value: true);
 					PortraitComponents.Add(heroPortraitComponent);
 				}

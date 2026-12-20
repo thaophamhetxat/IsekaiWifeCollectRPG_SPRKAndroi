@@ -1366,7 +1366,7 @@ public class MyHeroManagement : BaseManagement<MyHeroManagement>, HeroPortraitLi
 			string title = LocalizationManager.GetString(NShared.NLocalization.Common.INFORM);
 			string empty = string.Empty;
 			int reqSelectedItemCount = 0;
-			CreatureStarData nextData = GameRoot.Instance.CreatureStarDataContainer.GetNextData(_currentHero.Star, _currentHero.Transcended);
+			CreatureStarData nextData = SprkAscension.NextStarData(_currentHero);
 			int itemCount = GlobalAutoBehaviour<AccountManager>.instance.ItemManager.GetItemCount(This.ItemData.Code);
 			int num = 0;
 			if (This.ItemData.Type == ItemType.AwakeChallenge)

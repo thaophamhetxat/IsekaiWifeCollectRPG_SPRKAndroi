@@ -1,3 +1,5 @@
+using NVespa.NSingleton;
+using NGame2.NAccount;
 using System.Collections.Generic;
 using System.Linq;
 using NShared.NJit;
@@ -74,6 +76,13 @@ public class CampaignDungeonDataContainer : JitDataContainerDefault<ChapterDunge
 
 	public CampaignDungeonData GetTrialDungeonData(int heroIndex, int heroStar, int heroTranscend = 0)
 	{
+		// SPRK: above transcendence 5 the dungeon follows the hero's own step.
+		HeroInfo owned = (heroStar == 5 && heroTranscend == 5) ? GlobalAutoBehaviour<AccountManager>.instance.HeroManager.Get(heroIndex) : null;
+		if (SprkAscension.HasNextStep(owned))
+		{
+			HeroAwakeData awake = GameRoot.Instance.HeroAwakeDataContainer.GetData(heroIndex);
+			return (awake == null) ? null : GetData(awake.AwakeChapter, SprkAscension.FirstTrialDungeon + owned.SprkAscend);
+		}
 		HeroAwakeData data = GameRoot.Instance.HeroAwakeDataContainer.GetData(heroIndex);
 		if (data == null)
 		{

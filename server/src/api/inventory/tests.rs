@@ -965,7 +965,8 @@ async fn hero_exp_potions_accept_native_max_batches_above_one_thousand() {
         assert_eq!(response["Result"], "Success");
         assert_eq!(response["ItemResult"]["AddCount"], -batch);
         assert_eq!(response["ItemResult"]["NewCount"], 5);
-        assert_eq!(response["HeroExpResult"]["AddValue"], item::n(&p, "ActionValue") * batch as i64);
+        // The client reads AddValue as a 32-bit number; a larger batch reports that limit.
+        assert_eq!(response["HeroExpResult"]["AddValue"], (item::n(&p, "ActionValue") * batch as i64).min(i32::MAX as i64));
         assert_eq!(response["HeroExpResult"]["NewLevel"], expected.0);
         assert_eq!(response["HeroExpResult"]["NewValue"], expected.1);
         assert_eq!(count(&state, &u, id).await, 5);

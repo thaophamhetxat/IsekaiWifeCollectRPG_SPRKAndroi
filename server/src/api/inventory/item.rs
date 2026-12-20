@@ -19,6 +19,9 @@ use crate::db::RowExt;
 mod package_rewards;
 use package_rewards::PackageRewards;
 
+/// The 200M EXP potion (SPRK_EXPPOTION_BLUE).
+const BLUE_EXP_POTION: i32 = 43093;
+
 pub(crate) fn rule(code: &str) -> ServerError {
     ServerError::InvalidRequest(code.into())
 }
@@ -779,22 +782,21 @@ async fn execute(
                 4 => out["CurrencyResult"] = money(db, account, "Gem", amount).await?,
                 3 => {
                     let hero = item_index(req, "HeroIndex")?;
-                    let row=crate::db::query("SELECT level,exp,star,transcend FROM heroes WHERE account_id=$1 AND hero_index=$2").bind(account).bind(hero).fetch_optional(&mut *db).await?.ok_or_else(||rule("HeroNotOwned"))?;
-                    let cap = state
-                        .tables
-                        .tutorials
-                        .support
-                        .hero_stars
-                        .iter()
-                        .find(|s| {
-                            s.star == row.get::<i32, _>("star")
-                                && s.transcended == row.get::<i32, _>("transcend")
-                        })
-                        .ok_or_else(|| rule("CreatureDataNotFound"))?
-                        .max_hero_level;
+                    let row=crate::db::query("SELECT level,exp,star,transcend,ascend FROM heroes WHERE account_id=$1 AND hero_index=$2").bind(account).bind(hero).fetch_optional(&mut *db).await?.ok_or_else(||rule("HeroNotOwned"))?;
+                    let cap = crate::tables::hero_level_cap(
+                        &state.tables.tutorials.support.hero_stars,
+                        row.get("star"),
+                        row.get("transcend"),
+                        row.get("ascend"),
+                    )
+                    .ok_or_else(|| rule("CreatureDataNotFound"))?;
                     let old: i32 = row.get("level");
                     if old >= cap {
                         return Err(rule("MaxHeroLevel"));
+                    }
+                    // The blue potion is for Lv100 and above (the client says so first).
+                    if index == BLUE_EXP_POTION && old < 100 {
+                        return Err(rule("InvalidHeroExp"));
                     }
                     let (level, exp) = crate::tables::add_exp(
                         &state.tables.tutorials.support.hero_levels,
@@ -812,7 +814,7 @@ async fn execute(
                     .bind(hero)
                     .execute(&mut *db)
                     .await?;
-                    out["HeroExpResult"] = json!({"HeroIndex":hero,"AddValue":amount,"NewValue":exp,"OldLevel":old,"NewLevel":level});
+                    out["HeroExpResult"] = json!({"HeroIndex":hero,"AddValue":amount.min(i32::MAX as i64),"NewValue":exp,"OldLevel":old,"NewLevel":level});
                 }
                 6 | 10 => {
                     let chest = n(potion, "ActionType") == 10;

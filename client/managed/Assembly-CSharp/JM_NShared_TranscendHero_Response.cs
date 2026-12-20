@@ -24,6 +24,7 @@ public static class JM_NShared_TranscendHero_Response
 	{
 		o.ItemResult = BaseJsonMarshaler.ParseObject(d, "ItemResult", JM_NShared_ItemResultInfo.Parse);
 		o.NewTranscended = BaseJsonMarshaler.ParseValueInt(d, "NewTranscended");
+		o.SprkAscend = BaseJsonMarshaler.ParseValueInt(d, "SprkAscend");
 		o.TeamExpResult = BaseJsonMarshaler.ParseObject(d, "TeamExpResult", JM_NShared_ExpResultInfo.Parse);
 		o.StaminaResult = BaseJsonMarshaler.ParseObject(d, "StaminaResult", JM_NShared_StaminaResultInfo.Parse);
 		o.Result = BaseJsonMarshaler.ParseEnum<ResultType>(d, "Result");

@@ -103,6 +103,7 @@ public static class JM_NShared_CachedHeroInfo
 		o.HeroRunePageInfos = BaseJsonMarshaler.ParseArray(d, "HeroRunePageInfos", JM_NShared_HeroRunePageInfo.Parse);
 		SprkAccessories.Read(o, d);
 		o.SprkMarried = BaseJsonMarshaler.ParseValueInt(d, "SprkMarried");
+		o.SprkAscend = BaseJsonMarshaler.ParseValueInt(d, "SprkAscend");
 		return o;
 	}
 
@@ -238,6 +239,10 @@ public static class JM_NShared_CachedHeroInfo
 		if (o.SprkMarried != 0)
 		{
 			dictionary.Add("SprkMarried", o.SprkMarried.ToString());
+		}
+		if (o.SprkAscend != 0)
+		{
+			dictionary.Add("SprkAscend", o.SprkAscend.ToString());
 		}
 		return dictionary;
 	}

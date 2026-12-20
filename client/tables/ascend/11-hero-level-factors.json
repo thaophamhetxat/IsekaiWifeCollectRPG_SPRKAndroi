@@ -1,0 +1,5399 @@
+{
+ "table": "CreatureLevelFactorTable",
+ "upsert": [
+  {
+   "FactorIndex": 1,
+   "Level": 101,
+   "Value1": 30905884,
+   "Value2": 30905884
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 102,
+   "Value1": 31256837,
+   "Value2": 31256837
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 103,
+   "Value1": 31607790,
+   "Value2": 31607790
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 104,
+   "Value1": 31958743,
+   "Value2": 31958743
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 105,
+   "Value1": 32309696,
+   "Value2": 32309696
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 106,
+   "Value1": 32660649,
+   "Value2": 32660649
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 107,
+   "Value1": 33011602,
+   "Value2": 33011602
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 108,
+   "Value1": 33362555,
+   "Value2": 33362555
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 109,
+   "Value1": 33713508,
+   "Value2": 33713508
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 110,
+   "Value1": 34064461,
+   "Value2": 34064461
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 111,
+   "Value1": 34415414,
+   "Value2": 34415414
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 112,
+   "Value1": 34766367,
+   "Value2": 34766367
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 113,
+   "Value1": 35117320,
+   "Value2": 35117320
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 114,
+   "Value1": 35468273,
+   "Value2": 35468273
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 115,
+   "Value1": 35819226,
+   "Value2": 35819226
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 116,
+   "Value1": 36170179,
+   "Value2": 36170179
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 117,
+   "Value1": 36521132,
+   "Value2": 36521132
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 118,
+   "Value1": 36872085,
+   "Value2": 36872085
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 119,
+   "Value1": 37223038,
+   "Value2": 37223038
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 120,
+   "Value1": 37573991,
+   "Value2": 37573991
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 121,
+   "Value1": 37924944,
+   "Value2": 37924944
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 122,
+   "Value1": 38275897,
+   "Value2": 38275897
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 123,
+   "Value1": 38626850,
+   "Value2": 38626850
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 124,
+   "Value1": 38977803,
+   "Value2": 38977803
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 125,
+   "Value1": 39328756,
+   "Value2": 39328756
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 126,
+   "Value1": 39679709,
+   "Value2": 39679709
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 127,
+   "Value1": 40030662,
+   "Value2": 40030662
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 128,
+   "Value1": 40381615,
+   "Value2": 40381615
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 129,
+   "Value1": 40732568,
+   "Value2": 40732568
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 130,
+   "Value1": 41083521,
+   "Value2": 41083521
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 131,
+   "Value1": 41434474,
+   "Value2": 41434474
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 132,
+   "Value1": 41785427,
+   "Value2": 41785427
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 133,
+   "Value1": 42136380,
+   "Value2": 42136380
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 134,
+   "Value1": 42487333,
+   "Value2": 42487333
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 135,
+   "Value1": 42838286,
+   "Value2": 42838286
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 136,
+   "Value1": 43189239,
+   "Value2": 43189239
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 137,
+   "Value1": 43540192,
+   "Value2": 43540192
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 138,
+   "Value1": 43891145,
+   "Value2": 43891145
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 139,
+   "Value1": 44242098,
+   "Value2": 44242098
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 140,
+   "Value1": 44593051,
+   "Value2": 44593051
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 141,
+   "Value1": 44944004,
+   "Value2": 44944004
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 142,
+   "Value1": 45294957,
+   "Value2": 45294957
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 143,
+   "Value1": 45645910,
+   "Value2": 45645910
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 144,
+   "Value1": 45996863,
+   "Value2": 45996863
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 145,
+   "Value1": 46347816,
+   "Value2": 46347816
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 146,
+   "Value1": 46698769,
+   "Value2": 46698769
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 147,
+   "Value1": 47049722,
+   "Value2": 47049722
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 148,
+   "Value1": 47400675,
+   "Value2": 47400675
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 149,
+   "Value1": 47751628,
+   "Value2": 47751628
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 150,
+   "Value1": 48102581,
+   "Value2": 48102581
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 151,
+   "Value1": 48453534,
+   "Value2": 48453534
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 152,
+   "Value1": 48804487,
+   "Value2": 48804487
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 153,
+   "Value1": 49155440,
+   "Value2": 49155440
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 154,
+   "Value1": 49506393,
+   "Value2": 49506393
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 155,
+   "Value1": 49857346,
+   "Value2": 49857346
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 156,
+   "Value1": 50208299,
+   "Value2": 50208299
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 157,
+   "Value1": 50559252,
+   "Value2": 50559252
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 158,
+   "Value1": 50910205,
+   "Value2": 50910205
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 159,
+   "Value1": 51261158,
+   "Value2": 51261158
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 160,
+   "Value1": 51612111,
+   "Value2": 51612111
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 161,
+   "Value1": 51963064,
+   "Value2": 51963064
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 162,
+   "Value1": 52314017,
+   "Value2": 52314017
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 163,
+   "Value1": 52664970,
+   "Value2": 52664970
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 164,
+   "Value1": 53015923,
+   "Value2": 53015923
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 165,
+   "Value1": 53366876,
+   "Value2": 53366876
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 166,
+   "Value1": 53717829,
+   "Value2": 53717829
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 167,
+   "Value1": 54068782,
+   "Value2": 54068782
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 168,
+   "Value1": 54419735,
+   "Value2": 54419735
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 169,
+   "Value1": 54770688,
+   "Value2": 54770688
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 170,
+   "Value1": 55121641,
+   "Value2": 55121641
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 171,
+   "Value1": 55472594,
+   "Value2": 55472594
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 172,
+   "Value1": 55823547,
+   "Value2": 55823547
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 173,
+   "Value1": 56174500,
+   "Value2": 56174500
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 174,
+   "Value1": 56525453,
+   "Value2": 56525453
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 175,
+   "Value1": 56876406,
+   "Value2": 56876406
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 176,
+   "Value1": 57227359,
+   "Value2": 57227359
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 177,
+   "Value1": 57578312,
+   "Value2": 57578312
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 178,
+   "Value1": 57929265,
+   "Value2": 57929265
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 179,
+   "Value1": 58280218,
+   "Value2": 58280218
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 180,
+   "Value1": 58631171,
+   "Value2": 58631171
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 181,
+   "Value1": 58982124,
+   "Value2": 58982124
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 182,
+   "Value1": 59333077,
+   "Value2": 59333077
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 183,
+   "Value1": 59684030,
+   "Value2": 59684030
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 184,
+   "Value1": 60034983,
+   "Value2": 60034983
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 185,
+   "Value1": 60385936,
+   "Value2": 60385936
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 186,
+   "Value1": 60736889,
+   "Value2": 60736889
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 187,
+   "Value1": 61087842,
+   "Value2": 61087842
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 188,
+   "Value1": 61438795,
+   "Value2": 61438795
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 189,
+   "Value1": 61789748,
+   "Value2": 61789748
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 190,
+   "Value1": 62140701,
+   "Value2": 62140701
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 191,
+   "Value1": 62491654,
+   "Value2": 62491654
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 192,
+   "Value1": 62842607,
+   "Value2": 62842607
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 193,
+   "Value1": 63193560,
+   "Value2": 63193560
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 194,
+   "Value1": 63544513,
+   "Value2": 63544513
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 195,
+   "Value1": 63895466,
+   "Value2": 63895466
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 196,
+   "Value1": 64246419,
+   "Value2": 64246419
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 197,
+   "Value1": 64597372,
+   "Value2": 64597372
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 198,
+   "Value1": 64948325,
+   "Value2": 64948325
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 199,
+   "Value1": 65299278,
+   "Value2": 65299278
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 200,
+   "Value1": 65650231,
+   "Value2": 65650231
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 201,
+   "Value1": 66001184,
+   "Value2": 66001184
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 202,
+   "Value1": 66352137,
+   "Value2": 66352137
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 203,
+   "Value1": 66703090,
+   "Value2": 66703090
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 204,
+   "Value1": 67054043,
+   "Value2": 67054043
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 205,
+   "Value1": 67404996,
+   "Value2": 67404996
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 206,
+   "Value1": 67755949,
+   "Value2": 67755949
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 207,
+   "Value1": 68106902,
+   "Value2": 68106902
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 208,
+   "Value1": 68457855,
+   "Value2": 68457855
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 209,
+   "Value1": 68808808,
+   "Value2": 68808808
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 210,
+   "Value1": 69159761,
+   "Value2": 69159761
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 211,
+   "Value1": 69510714,
+   "Value2": 69510714
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 212,
+   "Value1": 69861667,
+   "Value2": 69861667
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 213,
+   "Value1": 70212620,
+   "Value2": 70212620
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 214,
+   "Value1": 70563573,
+   "Value2": 70563573
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 215,
+   "Value1": 70914526,
+   "Value2": 70914526
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 216,
+   "Value1": 71265479,
+   "Value2": 71265479
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 217,
+   "Value1": 71616432,
+   "Value2": 71616432
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 218,
+   "Value1": 71967385,
+   "Value2": 71967385
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 219,
+   "Value1": 72318338,
+   "Value2": 72318338
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 220,
+   "Value1": 72669291,
+   "Value2": 72669291
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 221,
+   "Value1": 73020244,
+   "Value2": 73020244
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 222,
+   "Value1": 73371197,
+   "Value2": 73371197
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 223,
+   "Value1": 73722150,
+   "Value2": 73722150
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 224,
+   "Value1": 74073103,
+   "Value2": 74073103
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 225,
+   "Value1": 74424056,
+   "Value2": 74424056
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 226,
+   "Value1": 74775009,
+   "Value2": 74775009
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 227,
+   "Value1": 75125962,
+   "Value2": 75125962
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 228,
+   "Value1": 75476915,
+   "Value2": 75476915
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 229,
+   "Value1": 75827868,
+   "Value2": 75827868
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 230,
+   "Value1": 76178821,
+   "Value2": 76178821
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 231,
+   "Value1": 76529774,
+   "Value2": 76529774
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 232,
+   "Value1": 76880727,
+   "Value2": 76880727
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 233,
+   "Value1": 77231680,
+   "Value2": 77231680
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 234,
+   "Value1": 77582633,
+   "Value2": 77582633
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 235,
+   "Value1": 77933586,
+   "Value2": 77933586
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 236,
+   "Value1": 78284539,
+   "Value2": 78284539
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 237,
+   "Value1": 78635492,
+   "Value2": 78635492
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 238,
+   "Value1": 78986445,
+   "Value2": 78986445
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 239,
+   "Value1": 79337398,
+   "Value2": 79337398
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 240,
+   "Value1": 79688351,
+   "Value2": 79688351
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 241,
+   "Value1": 80039304,
+   "Value2": 80039304
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 242,
+   "Value1": 80390257,
+   "Value2": 80390257
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 243,
+   "Value1": 80741210,
+   "Value2": 80741210
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 244,
+   "Value1": 81092163,
+   "Value2": 81092163
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 245,
+   "Value1": 81443116,
+   "Value2": 81443116
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 246,
+   "Value1": 81794069,
+   "Value2": 81794069
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 247,
+   "Value1": 82145022,
+   "Value2": 82145022
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 248,
+   "Value1": 82495975,
+   "Value2": 82495975
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 249,
+   "Value1": 82846928,
+   "Value2": 82846928
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 250,
+   "Value1": 83197881,
+   "Value2": 83197881
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 251,
+   "Value1": 83548834,
+   "Value2": 83548834
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 252,
+   "Value1": 83899787,
+   "Value2": 83899787
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 253,
+   "Value1": 84250740,
+   "Value2": 84250740
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 254,
+   "Value1": 84601693,
+   "Value2": 84601693
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 255,
+   "Value1": 84952646,
+   "Value2": 84952646
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 256,
+   "Value1": 85303599,
+   "Value2": 85303599
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 257,
+   "Value1": 85654552,
+   "Value2": 85654552
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 258,
+   "Value1": 86005505,
+   "Value2": 86005505
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 259,
+   "Value1": 86356458,
+   "Value2": 86356458
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 260,
+   "Value1": 86707411,
+   "Value2": 86707411
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 261,
+   "Value1": 87058364,
+   "Value2": 87058364
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 262,
+   "Value1": 87409317,
+   "Value2": 87409317
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 263,
+   "Value1": 87760270,
+   "Value2": 87760270
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 264,
+   "Value1": 88111223,
+   "Value2": 88111223
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 265,
+   "Value1": 88462176,
+   "Value2": 88462176
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 266,
+   "Value1": 88813129,
+   "Value2": 88813129
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 267,
+   "Value1": 89164082,
+   "Value2": 89164082
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 268,
+   "Value1": 89515035,
+   "Value2": 89515035
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 269,
+   "Value1": 89865988,
+   "Value2": 89865988
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 270,
+   "Value1": 90216941,
+   "Value2": 90216941
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 271,
+   "Value1": 90567894,
+   "Value2": 90567894
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 272,
+   "Value1": 90918847,
+   "Value2": 90918847
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 273,
+   "Value1": 91269800,
+   "Value2": 91269800
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 274,
+   "Value1": 91620753,
+   "Value2": 91620753
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 275,
+   "Value1": 91971706,
+   "Value2": 91971706
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 276,
+   "Value1": 92322659,
+   "Value2": 92322659
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 277,
+   "Value1": 92673612,
+   "Value2": 92673612
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 278,
+   "Value1": 93024565,
+   "Value2": 93024565
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 279,
+   "Value1": 93375518,
+   "Value2": 93375518
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 280,
+   "Value1": 93726471,
+   "Value2": 93726471
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 281,
+   "Value1": 94077424,
+   "Value2": 94077424
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 282,
+   "Value1": 94428377,
+   "Value2": 94428377
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 283,
+   "Value1": 94779330,
+   "Value2": 94779330
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 284,
+   "Value1": 95130283,
+   "Value2": 95130283
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 285,
+   "Value1": 95481236,
+   "Value2": 95481236
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 286,
+   "Value1": 95832189,
+   "Value2": 95832189
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 287,
+   "Value1": 96183142,
+   "Value2": 96183142
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 288,
+   "Value1": 96534095,
+   "Value2": 96534095
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 289,
+   "Value1": 96885048,
+   "Value2": 96885048
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 290,
+   "Value1": 97236001,
+   "Value2": 97236001
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 291,
+   "Value1": 97586954,
+   "Value2": 97586954
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 292,
+   "Value1": 97937907,
+   "Value2": 97937907
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 293,
+   "Value1": 98288860,
+   "Value2": 98288860
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 294,
+   "Value1": 98639813,
+   "Value2": 98639813
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 295,
+   "Value1": 98990766,
+   "Value2": 98990766
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 296,
+   "Value1": 99341719,
+   "Value2": 99341719
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 297,
+   "Value1": 99692672,
+   "Value2": 99692672
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 298,
+   "Value1": 100043625,
+   "Value2": 100043625
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 299,
+   "Value1": 100394578,
+   "Value2": 100394578
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 300,
+   "Value1": 100745531,
+   "Value2": 100745531
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 301,
+   "Value1": 101096484,
+   "Value2": 101096484
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 302,
+   "Value1": 101447437,
+   "Value2": 101447437
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 303,
+   "Value1": 101798390,
+   "Value2": 101798390
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 304,
+   "Value1": 102149343,
+   "Value2": 102149343
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 305,
+   "Value1": 102500296,
+   "Value2": 102500296
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 306,
+   "Value1": 102851249,
+   "Value2": 102851249
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 307,
+   "Value1": 103202202,
+   "Value2": 103202202
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 308,
+   "Value1": 103553155,
+   "Value2": 103553155
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 309,
+   "Value1": 103904108,
+   "Value2": 103904108
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 310,
+   "Value1": 104255061,
+   "Value2": 104255061
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 311,
+   "Value1": 104606014,
+   "Value2": 104606014
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 312,
+   "Value1": 104956967,
+   "Value2": 104956967
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 313,
+   "Value1": 105307920,
+   "Value2": 105307920
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 314,
+   "Value1": 105658873,
+   "Value2": 105658873
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 315,
+   "Value1": 106009826,
+   "Value2": 106009826
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 316,
+   "Value1": 106360779,
+   "Value2": 106360779
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 317,
+   "Value1": 106711732,
+   "Value2": 106711732
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 318,
+   "Value1": 107062685,
+   "Value2": 107062685
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 319,
+   "Value1": 107413638,
+   "Value2": 107413638
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 320,
+   "Value1": 107764591,
+   "Value2": 107764591
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 321,
+   "Value1": 108115544,
+   "Value2": 108115544
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 322,
+   "Value1": 108466497,
+   "Value2": 108466497
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 323,
+   "Value1": 108817450,
+   "Value2": 108817450
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 324,
+   "Value1": 109168403,
+   "Value2": 109168403
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 325,
+   "Value1": 109519356,
+   "Value2": 109519356
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 326,
+   "Value1": 109870309,
+   "Value2": 109870309
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 327,
+   "Value1": 110221262,
+   "Value2": 110221262
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 328,
+   "Value1": 110572215,
+   "Value2": 110572215
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 329,
+   "Value1": 110923168,
+   "Value2": 110923168
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 330,
+   "Value1": 111274121,
+   "Value2": 111274121
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 331,
+   "Value1": 111625074,
+   "Value2": 111625074
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 332,
+   "Value1": 111976027,
+   "Value2": 111976027
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 333,
+   "Value1": 112326980,
+   "Value2": 112326980
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 334,
+   "Value1": 112677933,
+   "Value2": 112677933
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 335,
+   "Value1": 113028886,
+   "Value2": 113028886
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 336,
+   "Value1": 113379839,
+   "Value2": 113379839
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 337,
+   "Value1": 113730792,
+   "Value2": 113730792
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 338,
+   "Value1": 114081745,
+   "Value2": 114081745
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 339,
+   "Value1": 114432698,
+   "Value2": 114432698
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 340,
+   "Value1": 114783651,
+   "Value2": 114783651
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 341,
+   "Value1": 115134604,
+   "Value2": 115134604
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 342,
+   "Value1": 115485557,
+   "Value2": 115485557
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 343,
+   "Value1": 115836510,
+   "Value2": 115836510
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 344,
+   "Value1": 116187463,
+   "Value2": 116187463
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 345,
+   "Value1": 116538416,
+   "Value2": 116538416
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 346,
+   "Value1": 116889369,
+   "Value2": 116889369
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 347,
+   "Value1": 117240322,
+   "Value2": 117240322
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 348,
+   "Value1": 117591275,
+   "Value2": 117591275
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 349,
+   "Value1": 117942228,
+   "Value2": 117942228
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 350,
+   "Value1": 118293181,
+   "Value2": 118293181
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 351,
+   "Value1": 118644134,
+   "Value2": 118644134
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 352,
+   "Value1": 118995087,
+   "Value2": 118995087
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 353,
+   "Value1": 119346040,
+   "Value2": 119346040
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 354,
+   "Value1": 119696993,
+   "Value2": 119696993
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 355,
+   "Value1": 120047946,
+   "Value2": 120047946
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 356,
+   "Value1": 120398899,
+   "Value2": 120398899
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 357,
+   "Value1": 120749852,
+   "Value2": 120749852
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 358,
+   "Value1": 121100805,
+   "Value2": 121100805
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 359,
+   "Value1": 121451758,
+   "Value2": 121451758
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 360,
+   "Value1": 121802711,
+   "Value2": 121802711
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 361,
+   "Value1": 122153664,
+   "Value2": 122153664
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 362,
+   "Value1": 122504617,
+   "Value2": 122504617
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 363,
+   "Value1": 122855570,
+   "Value2": 122855570
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 364,
+   "Value1": 123206523,
+   "Value2": 123206523
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 365,
+   "Value1": 123557476,
+   "Value2": 123557476
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 366,
+   "Value1": 123908429,
+   "Value2": 123908429
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 367,
+   "Value1": 124259382,
+   "Value2": 124259382
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 368,
+   "Value1": 124610335,
+   "Value2": 124610335
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 369,
+   "Value1": 124961288,
+   "Value2": 124961288
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 370,
+   "Value1": 125312241,
+   "Value2": 125312241
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 371,
+   "Value1": 125663194,
+   "Value2": 125663194
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 372,
+   "Value1": 126014147,
+   "Value2": 126014147
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 373,
+   "Value1": 126365100,
+   "Value2": 126365100
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 374,
+   "Value1": 126716053,
+   "Value2": 126716053
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 375,
+   "Value1": 127067006,
+   "Value2": 127067006
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 376,
+   "Value1": 127417959,
+   "Value2": 127417959
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 377,
+   "Value1": 127768912,
+   "Value2": 127768912
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 378,
+   "Value1": 128119865,
+   "Value2": 128119865
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 379,
+   "Value1": 128470818,
+   "Value2": 128470818
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 380,
+   "Value1": 128821771,
+   "Value2": 128821771
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 381,
+   "Value1": 129172724,
+   "Value2": 129172724
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 382,
+   "Value1": 129523677,
+   "Value2": 129523677
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 383,
+   "Value1": 129874630,
+   "Value2": 129874630
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 384,
+   "Value1": 130225583,
+   "Value2": 130225583
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 385,
+   "Value1": 130576536,
+   "Value2": 130576536
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 386,
+   "Value1": 130927489,
+   "Value2": 130927489
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 387,
+   "Value1": 131278442,
+   "Value2": 131278442
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 388,
+   "Value1": 131629395,
+   "Value2": 131629395
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 389,
+   "Value1": 131980348,
+   "Value2": 131980348
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 390,
+   "Value1": 132331301,
+   "Value2": 132331301
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 391,
+   "Value1": 132682254,
+   "Value2": 132682254
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 392,
+   "Value1": 133033207,
+   "Value2": 133033207
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 393,
+   "Value1": 133384160,
+   "Value2": 133384160
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 394,
+   "Value1": 133735113,
+   "Value2": 133735113
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 395,
+   "Value1": 134086066,
+   "Value2": 134086066
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 396,
+   "Value1": 134437019,
+   "Value2": 134437019
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 397,
+   "Value1": 134787972,
+   "Value2": 134787972
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 398,
+   "Value1": 135138925,
+   "Value2": 135138925
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 399,
+   "Value1": 135489878,
+   "Value2": 135489878
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 400,
+   "Value1": 135840831,
+   "Value2": 135840831
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 401,
+   "Value1": 136191784,
+   "Value2": 136191784
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 402,
+   "Value1": 136542737,
+   "Value2": 136542737
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 403,
+   "Value1": 136893690,
+   "Value2": 136893690
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 404,
+   "Value1": 137244643,
+   "Value2": 137244643
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 405,
+   "Value1": 137595596,
+   "Value2": 137595596
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 406,
+   "Value1": 137946549,
+   "Value2": 137946549
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 407,
+   "Value1": 138297502,
+   "Value2": 138297502
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 408,
+   "Value1": 138648455,
+   "Value2": 138648455
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 409,
+   "Value1": 138999408,
+   "Value2": 138999408
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 410,
+   "Value1": 139350361,
+   "Value2": 139350361
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 411,
+   "Value1": 139701314,
+   "Value2": 139701314
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 412,
+   "Value1": 140052267,
+   "Value2": 140052267
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 413,
+   "Value1": 140403220,
+   "Value2": 140403220
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 414,
+   "Value1": 140754173,
+   "Value2": 140754173
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 415,
+   "Value1": 141105126,
+   "Value2": 141105126
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 416,
+   "Value1": 141456079,
+   "Value2": 141456079
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 417,
+   "Value1": 141807032,
+   "Value2": 141807032
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 418,
+   "Value1": 142157985,
+   "Value2": 142157985
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 419,
+   "Value1": 142508938,
+   "Value2": 142508938
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 420,
+   "Value1": 142859891,
+   "Value2": 142859891
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 421,
+   "Value1": 143210844,
+   "Value2": 143210844
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 422,
+   "Value1": 143561797,
+   "Value2": 143561797
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 423,
+   "Value1": 143912750,
+   "Value2": 143912750
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 424,
+   "Value1": 144263703,
+   "Value2": 144263703
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 425,
+   "Value1": 144614656,
+   "Value2": 144614656
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 426,
+   "Value1": 144965609,
+   "Value2": 144965609
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 427,
+   "Value1": 145316562,
+   "Value2": 145316562
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 428,
+   "Value1": 145667515,
+   "Value2": 145667515
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 429,
+   "Value1": 146018468,
+   "Value2": 146018468
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 430,
+   "Value1": 146369421,
+   "Value2": 146369421
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 431,
+   "Value1": 146720374,
+   "Value2": 146720374
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 432,
+   "Value1": 147071327,
+   "Value2": 147071327
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 433,
+   "Value1": 147422280,
+   "Value2": 147422280
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 434,
+   "Value1": 147773233,
+   "Value2": 147773233
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 435,
+   "Value1": 148124186,
+   "Value2": 148124186
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 436,
+   "Value1": 148475139,
+   "Value2": 148475139
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 437,
+   "Value1": 148826092,
+   "Value2": 148826092
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 438,
+   "Value1": 149177045,
+   "Value2": 149177045
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 439,
+   "Value1": 149527998,
+   "Value2": 149527998
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 440,
+   "Value1": 149878951,
+   "Value2": 149878951
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 441,
+   "Value1": 150229904,
+   "Value2": 150229904
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 442,
+   "Value1": 150580857,
+   "Value2": 150580857
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 443,
+   "Value1": 150931810,
+   "Value2": 150931810
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 444,
+   "Value1": 151282763,
+   "Value2": 151282763
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 445,
+   "Value1": 151633716,
+   "Value2": 151633716
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 446,
+   "Value1": 151984669,
+   "Value2": 151984669
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 447,
+   "Value1": 152335622,
+   "Value2": 152335622
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 448,
+   "Value1": 152686575,
+   "Value2": 152686575
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 449,
+   "Value1": 153037528,
+   "Value2": 153037528
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 450,
+   "Value1": 153388481,
+   "Value2": 153388481
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 451,
+   "Value1": 153739434,
+   "Value2": 153739434
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 452,
+   "Value1": 154090387,
+   "Value2": 154090387
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 453,
+   "Value1": 154441340,
+   "Value2": 154441340
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 454,
+   "Value1": 154792293,
+   "Value2": 154792293
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 455,
+   "Value1": 155143246,
+   "Value2": 155143246
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 456,
+   "Value1": 155494199,
+   "Value2": 155494199
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 457,
+   "Value1": 155845152,
+   "Value2": 155845152
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 458,
+   "Value1": 156196105,
+   "Value2": 156196105
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 459,
+   "Value1": 156547058,
+   "Value2": 156547058
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 460,
+   "Value1": 156898011,
+   "Value2": 156898011
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 461,
+   "Value1": 157248964,
+   "Value2": 157248964
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 462,
+   "Value1": 157599917,
+   "Value2": 157599917
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 463,
+   "Value1": 157950870,
+   "Value2": 157950870
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 464,
+   "Value1": 158301823,
+   "Value2": 158301823
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 465,
+   "Value1": 158652776,
+   "Value2": 158652776
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 466,
+   "Value1": 159003729,
+   "Value2": 159003729
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 467,
+   "Value1": 159354682,
+   "Value2": 159354682
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 468,
+   "Value1": 159705635,
+   "Value2": 159705635
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 469,
+   "Value1": 160056588,
+   "Value2": 160056588
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 470,
+   "Value1": 160407541,
+   "Value2": 160407541
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 471,
+   "Value1": 160758494,
+   "Value2": 160758494
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 472,
+   "Value1": 161109447,
+   "Value2": 161109447
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 473,
+   "Value1": 161460400,
+   "Value2": 161460400
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 474,
+   "Value1": 161811353,
+   "Value2": 161811353
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 475,
+   "Value1": 162162306,
+   "Value2": 162162306
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 476,
+   "Value1": 162513259,
+   "Value2": 162513259
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 477,
+   "Value1": 162864212,
+   "Value2": 162864212
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 478,
+   "Value1": 163215165,
+   "Value2": 163215165
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 479,
+   "Value1": 163566118,
+   "Value2": 163566118
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 480,
+   "Value1": 163917071,
+   "Value2": 163917071
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 481,
+   "Value1": 164268024,
+   "Value2": 164268024
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 482,
+   "Value1": 164618977,
+   "Value2": 164618977
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 483,
+   "Value1": 164969930,
+   "Value2": 164969930
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 484,
+   "Value1": 165320883,
+   "Value2": 165320883
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 485,
+   "Value1": 165671836,
+   "Value2": 165671836
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 486,
+   "Value1": 166022789,
+   "Value2": 166022789
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 487,
+   "Value1": 166373742,
+   "Value2": 166373742
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 488,
+   "Value1": 166724695,
+   "Value2": 166724695
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 489,
+   "Value1": 167075648,
+   "Value2": 167075648
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 490,
+   "Value1": 167426601,
+   "Value2": 167426601
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 491,
+   "Value1": 167777554,
+   "Value2": 167777554
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 492,
+   "Value1": 168128507,
+   "Value2": 168128507
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 493,
+   "Value1": 168479460,
+   "Value2": 168479460
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 494,
+   "Value1": 168830413,
+   "Value2": 168830413
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 495,
+   "Value1": 169181366,
+   "Value2": 169181366
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 496,
+   "Value1": 169532319,
+   "Value2": 169532319
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 497,
+   "Value1": 169883272,
+   "Value2": 169883272
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 498,
+   "Value1": 170234225,
+   "Value2": 170234225
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 499,
+   "Value1": 170585178,
+   "Value2": 170585178
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 500,
+   "Value1": 170936131,
+   "Value2": 170936131
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 501,
+   "Value1": 171287084,
+   "Value2": 171287084
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 502,
+   "Value1": 171638037,
+   "Value2": 171638037
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 503,
+   "Value1": 171988990,
+   "Value2": 171988990
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 504,
+   "Value1": 172339943,
+   "Value2": 172339943
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 505,
+   "Value1": 172690896,
+   "Value2": 172690896
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 506,
+   "Value1": 173041849,
+   "Value2": 173041849
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 507,
+   "Value1": 173392802,
+   "Value2": 173392802
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 508,
+   "Value1": 173743755,
+   "Value2": 173743755
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 509,
+   "Value1": 174094708,
+   "Value2": 174094708
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 510,
+   "Value1": 174445661,
+   "Value2": 174445661
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 511,
+   "Value1": 174796614,
+   "Value2": 174796614
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 512,
+   "Value1": 175147567,
+   "Value2": 175147567
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 513,
+   "Value1": 175498520,
+   "Value2": 175498520
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 514,
+   "Value1": 175849473,
+   "Value2": 175849473
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 515,
+   "Value1": 176200426,
+   "Value2": 176200426
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 516,
+   "Value1": 176551379,
+   "Value2": 176551379
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 517,
+   "Value1": 176902332,
+   "Value2": 176902332
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 518,
+   "Value1": 177253285,
+   "Value2": 177253285
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 519,
+   "Value1": 177604238,
+   "Value2": 177604238
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 520,
+   "Value1": 177955191,
+   "Value2": 177955191
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 521,
+   "Value1": 178306144,
+   "Value2": 178306144
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 522,
+   "Value1": 178657097,
+   "Value2": 178657097
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 523,
+   "Value1": 179008050,
+   "Value2": 179008050
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 524,
+   "Value1": 179359003,
+   "Value2": 179359003
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 525,
+   "Value1": 179709956,
+   "Value2": 179709956
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 526,
+   "Value1": 180060909,
+   "Value2": 180060909
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 527,
+   "Value1": 180411862,
+   "Value2": 180411862
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 528,
+   "Value1": 180762815,
+   "Value2": 180762815
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 529,
+   "Value1": 181113768,
+   "Value2": 181113768
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 530,
+   "Value1": 181464721,
+   "Value2": 181464721
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 531,
+   "Value1": 181815674,
+   "Value2": 181815674
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 532,
+   "Value1": 182166627,
+   "Value2": 182166627
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 533,
+   "Value1": 182517580,
+   "Value2": 182517580
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 534,
+   "Value1": 182868533,
+   "Value2": 182868533
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 535,
+   "Value1": 183219486,
+   "Value2": 183219486
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 536,
+   "Value1": 183570439,
+   "Value2": 183570439
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 537,
+   "Value1": 183921392,
+   "Value2": 183921392
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 538,
+   "Value1": 184272345,
+   "Value2": 184272345
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 539,
+   "Value1": 184623298,
+   "Value2": 184623298
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 540,
+   "Value1": 184974251,
+   "Value2": 184974251
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 541,
+   "Value1": 185325204,
+   "Value2": 185325204
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 542,
+   "Value1": 185676157,
+   "Value2": 185676157
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 543,
+   "Value1": 186027110,
+   "Value2": 186027110
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 544,
+   "Value1": 186378063,
+   "Value2": 186378063
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 545,
+   "Value1": 186729016,
+   "Value2": 186729016
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 546,
+   "Value1": 187079969,
+   "Value2": 187079969
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 547,
+   "Value1": 187430922,
+   "Value2": 187430922
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 548,
+   "Value1": 187781875,
+   "Value2": 187781875
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 549,
+   "Value1": 188132828,
+   "Value2": 188132828
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 550,
+   "Value1": 188483781,
+   "Value2": 188483781
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 551,
+   "Value1": 188834734,
+   "Value2": 188834734
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 552,
+   "Value1": 189185687,
+   "Value2": 189185687
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 553,
+   "Value1": 189536640,
+   "Value2": 189536640
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 554,
+   "Value1": 189887593,
+   "Value2": 189887593
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 555,
+   "Value1": 190238546,
+   "Value2": 190238546
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 556,
+   "Value1": 190589499,
+   "Value2": 190589499
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 557,
+   "Value1": 190940452,
+   "Value2": 190940452
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 558,
+   "Value1": 191291405,
+   "Value2": 191291405
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 559,
+   "Value1": 191642358,
+   "Value2": 191642358
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 560,
+   "Value1": 191993311,
+   "Value2": 191993311
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 561,
+   "Value1": 192344264,
+   "Value2": 192344264
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 562,
+   "Value1": 192695217,
+   "Value2": 192695217
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 563,
+   "Value1": 193046170,
+   "Value2": 193046170
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 564,
+   "Value1": 193397123,
+   "Value2": 193397123
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 565,
+   "Value1": 193748076,
+   "Value2": 193748076
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 566,
+   "Value1": 194099029,
+   "Value2": 194099029
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 567,
+   "Value1": 194449982,
+   "Value2": 194449982
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 568,
+   "Value1": 194800935,
+   "Value2": 194800935
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 569,
+   "Value1": 195151888,
+   "Value2": 195151888
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 570,
+   "Value1": 195502841,
+   "Value2": 195502841
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 571,
+   "Value1": 195853794,
+   "Value2": 195853794
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 572,
+   "Value1": 196204747,
+   "Value2": 196204747
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 573,
+   "Value1": 196555700,
+   "Value2": 196555700
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 574,
+   "Value1": 196906653,
+   "Value2": 196906653
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 575,
+   "Value1": 197257606,
+   "Value2": 197257606
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 576,
+   "Value1": 197608559,
+   "Value2": 197608559
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 577,
+   "Value1": 197959512,
+   "Value2": 197959512
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 578,
+   "Value1": 198310465,
+   "Value2": 198310465
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 579,
+   "Value1": 198661418,
+   "Value2": 198661418
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 580,
+   "Value1": 199012371,
+   "Value2": 199012371
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 581,
+   "Value1": 199363324,
+   "Value2": 199363324
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 582,
+   "Value1": 199714277,
+   "Value2": 199714277
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 583,
+   "Value1": 200065230,
+   "Value2": 200065230
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 584,
+   "Value1": 200416183,
+   "Value2": 200416183
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 585,
+   "Value1": 200767136,
+   "Value2": 200767136
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 586,
+   "Value1": 201118089,
+   "Value2": 201118089
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 587,
+   "Value1": 201469042,
+   "Value2": 201469042
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 588,
+   "Value1": 201819995,
+   "Value2": 201819995
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 589,
+   "Value1": 202170948,
+   "Value2": 202170948
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 590,
+   "Value1": 202521901,
+   "Value2": 202521901
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 591,
+   "Value1": 202872854,
+   "Value2": 202872854
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 592,
+   "Value1": 203223807,
+   "Value2": 203223807
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 593,
+   "Value1": 203574760,
+   "Value2": 203574760
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 594,
+   "Value1": 203925713,
+   "Value2": 203925713
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 595,
+   "Value1": 204276666,
+   "Value2": 204276666
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 596,
+   "Value1": 204627619,
+   "Value2": 204627619
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 597,
+   "Value1": 204978572,
+   "Value2": 204978572
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 598,
+   "Value1": 205329525,
+   "Value2": 205329525
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 599,
+   "Value1": 205680478,
+   "Value2": 205680478
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 600,
+   "Value1": 206031431,
+   "Value2": 206031431
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 601,
+   "Value1": 206382384,
+   "Value2": 206382384
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 602,
+   "Value1": 206733337,
+   "Value2": 206733337
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 603,
+   "Value1": 207084290,
+   "Value2": 207084290
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 604,
+   "Value1": 207435243,
+   "Value2": 207435243
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 605,
+   "Value1": 207786196,
+   "Value2": 207786196
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 606,
+   "Value1": 208137149,
+   "Value2": 208137149
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 607,
+   "Value1": 208488102,
+   "Value2": 208488102
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 608,
+   "Value1": 208839055,
+   "Value2": 208839055
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 609,
+   "Value1": 209190008,
+   "Value2": 209190008
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 610,
+   "Value1": 209540961,
+   "Value2": 209540961
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 611,
+   "Value1": 209891914,
+   "Value2": 209891914
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 612,
+   "Value1": 210242867,
+   "Value2": 210242867
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 613,
+   "Value1": 210593820,
+   "Value2": 210593820
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 614,
+   "Value1": 210944773,
+   "Value2": 210944773
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 615,
+   "Value1": 211295726,
+   "Value2": 211295726
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 616,
+   "Value1": 211646679,
+   "Value2": 211646679
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 617,
+   "Value1": 211997632,
+   "Value2": 211997632
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 618,
+   "Value1": 212348585,
+   "Value2": 212348585
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 619,
+   "Value1": 212699538,
+   "Value2": 212699538
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 620,
+   "Value1": 213050491,
+   "Value2": 213050491
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 621,
+   "Value1": 213401444,
+   "Value2": 213401444
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 622,
+   "Value1": 213752397,
+   "Value2": 213752397
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 623,
+   "Value1": 214103350,
+   "Value2": 214103350
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 624,
+   "Value1": 214454303,
+   "Value2": 214454303
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 625,
+   "Value1": 214805256,
+   "Value2": 214805256
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 626,
+   "Value1": 215156209,
+   "Value2": 215156209
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 627,
+   "Value1": 215507162,
+   "Value2": 215507162
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 628,
+   "Value1": 215858115,
+   "Value2": 215858115
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 629,
+   "Value1": 216209068,
+   "Value2": 216209068
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 630,
+   "Value1": 216560021,
+   "Value2": 216560021
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 631,
+   "Value1": 216910974,
+   "Value2": 216910974
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 632,
+   "Value1": 217261927,
+   "Value2": 217261927
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 633,
+   "Value1": 217612880,
+   "Value2": 217612880
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 634,
+   "Value1": 217963833,
+   "Value2": 217963833
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 635,
+   "Value1": 218314786,
+   "Value2": 218314786
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 636,
+   "Value1": 218665739,
+   "Value2": 218665739
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 637,
+   "Value1": 219016692,
+   "Value2": 219016692
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 638,
+   "Value1": 219367645,
+   "Value2": 219367645
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 639,
+   "Value1": 219718598,
+   "Value2": 219718598
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 640,
+   "Value1": 220069551,
+   "Value2": 220069551
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 641,
+   "Value1": 220420504,
+   "Value2": 220420504
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 642,
+   "Value1": 220771457,
+   "Value2": 220771457
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 643,
+   "Value1": 221122410,
+   "Value2": 221122410
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 644,
+   "Value1": 221473363,
+   "Value2": 221473363
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 645,
+   "Value1": 221824316,
+   "Value2": 221824316
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 646,
+   "Value1": 222175269,
+   "Value2": 222175269
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 647,
+   "Value1": 222526222,
+   "Value2": 222526222
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 648,
+   "Value1": 222877175,
+   "Value2": 222877175
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 649,
+   "Value1": 223228128,
+   "Value2": 223228128
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 650,
+   "Value1": 223579081,
+   "Value2": 223579081
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 651,
+   "Value1": 223930034,
+   "Value2": 223930034
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 652,
+   "Value1": 224280987,
+   "Value2": 224280987
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 653,
+   "Value1": 224631940,
+   "Value2": 224631940
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 654,
+   "Value1": 224982893,
+   "Value2": 224982893
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 655,
+   "Value1": 225333846,
+   "Value2": 225333846
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 656,
+   "Value1": 225684799,
+   "Value2": 225684799
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 657,
+   "Value1": 226035752,
+   "Value2": 226035752
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 658,
+   "Value1": 226386705,
+   "Value2": 226386705
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 659,
+   "Value1": 226737658,
+   "Value2": 226737658
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 660,
+   "Value1": 227088611,
+   "Value2": 227088611
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 661,
+   "Value1": 227439564,
+   "Value2": 227439564
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 662,
+   "Value1": 227790517,
+   "Value2": 227790517
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 663,
+   "Value1": 228141470,
+   "Value2": 228141470
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 664,
+   "Value1": 228492423,
+   "Value2": 228492423
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 665,
+   "Value1": 228843376,
+   "Value2": 228843376
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 666,
+   "Value1": 229194329,
+   "Value2": 229194329
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 667,
+   "Value1": 229545282,
+   "Value2": 229545282
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 668,
+   "Value1": 229896235,
+   "Value2": 229896235
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 669,
+   "Value1": 230247188,
+   "Value2": 230247188
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 670,
+   "Value1": 230598141,
+   "Value2": 230598141
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 671,
+   "Value1": 230949094,
+   "Value2": 230949094
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 672,
+   "Value1": 231300047,
+   "Value2": 231300047
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 673,
+   "Value1": 231651000,
+   "Value2": 231651000
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 674,
+   "Value1": 232001953,
+   "Value2": 232001953
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 675,
+   "Value1": 232352906,
+   "Value2": 232352906
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 676,
+   "Value1": 232703859,
+   "Value2": 232703859
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 677,
+   "Value1": 233054812,
+   "Value2": 233054812
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 678,
+   "Value1": 233405765,
+   "Value2": 233405765
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 679,
+   "Value1": 233756718,
+   "Value2": 233756718
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 680,
+   "Value1": 234107671,
+   "Value2": 234107671
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 681,
+   "Value1": 234458624,
+   "Value2": 234458624
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 682,
+   "Value1": 234809577,
+   "Value2": 234809577
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 683,
+   "Value1": 235160530,
+   "Value2": 235160530
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 684,
+   "Value1": 235511483,
+   "Value2": 235511483
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 685,
+   "Value1": 235862436,
+   "Value2": 235862436
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 686,
+   "Value1": 236213389,
+   "Value2": 236213389
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 687,
+   "Value1": 236564342,
+   "Value2": 236564342
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 688,
+   "Value1": 236915295,
+   "Value2": 236915295
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 689,
+   "Value1": 237266248,
+   "Value2": 237266248
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 690,
+   "Value1": 237617201,
+   "Value2": 237617201
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 691,
+   "Value1": 237968154,
+   "Value2": 237968154
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 692,
+   "Value1": 238319107,
+   "Value2": 238319107
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 693,
+   "Value1": 238670060,
+   "Value2": 238670060
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 694,
+   "Value1": 239021013,
+   "Value2": 239021013
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 695,
+   "Value1": 239371966,
+   "Value2": 239371966
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 696,
+   "Value1": 239722919,
+   "Value2": 239722919
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 697,
+   "Value1": 240073872,
+   "Value2": 240073872
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 698,
+   "Value1": 240424825,
+   "Value2": 240424825
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 699,
+   "Value1": 240775778,
+   "Value2": 240775778
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 700,
+   "Value1": 241126731,
+   "Value2": 241126731
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 701,
+   "Value1": 241477684,
+   "Value2": 241477684
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 702,
+   "Value1": 241828637,
+   "Value2": 241828637
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 703,
+   "Value1": 242179590,
+   "Value2": 242179590
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 704,
+   "Value1": 242530543,
+   "Value2": 242530543
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 705,
+   "Value1": 242881496,
+   "Value2": 242881496
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 706,
+   "Value1": 243232449,
+   "Value2": 243232449
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 707,
+   "Value1": 243583402,
+   "Value2": 243583402
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 708,
+   "Value1": 243934355,
+   "Value2": 243934355
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 709,
+   "Value1": 244285308,
+   "Value2": 244285308
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 710,
+   "Value1": 244636261,
+   "Value2": 244636261
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 711,
+   "Value1": 244987214,
+   "Value2": 244987214
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 712,
+   "Value1": 245338167,
+   "Value2": 245338167
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 713,
+   "Value1": 245689120,
+   "Value2": 245689120
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 714,
+   "Value1": 246040073,
+   "Value2": 246040073
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 715,
+   "Value1": 246391026,
+   "Value2": 246391026
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 716,
+   "Value1": 246741979,
+   "Value2": 246741979
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 717,
+   "Value1": 247092932,
+   "Value2": 247092932
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 718,
+   "Value1": 247443885,
+   "Value2": 247443885
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 719,
+   "Value1": 247794838,
+   "Value2": 247794838
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 720,
+   "Value1": 248145791,
+   "Value2": 248145791
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 721,
+   "Value1": 248496744,
+   "Value2": 248496744
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 722,
+   "Value1": 248847697,
+   "Value2": 248847697
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 723,
+   "Value1": 249198650,
+   "Value2": 249198650
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 724,
+   "Value1": 249549603,
+   "Value2": 249549603
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 725,
+   "Value1": 249900556,
+   "Value2": 249900556
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 726,
+   "Value1": 250251509,
+   "Value2": 250251509
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 727,
+   "Value1": 250602462,
+   "Value2": 250602462
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 728,
+   "Value1": 250953415,
+   "Value2": 250953415
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 729,
+   "Value1": 251304368,
+   "Value2": 251304368
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 730,
+   "Value1": 251655321,
+   "Value2": 251655321
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 731,
+   "Value1": 252006274,
+   "Value2": 252006274
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 732,
+   "Value1": 252357227,
+   "Value2": 252357227
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 733,
+   "Value1": 252708180,
+   "Value2": 252708180
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 734,
+   "Value1": 253059133,
+   "Value2": 253059133
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 735,
+   "Value1": 253410086,
+   "Value2": 253410086
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 736,
+   "Value1": 253761039,
+   "Value2": 253761039
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 737,
+   "Value1": 254111992,
+   "Value2": 254111992
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 738,
+   "Value1": 254462945,
+   "Value2": 254462945
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 739,
+   "Value1": 254813898,
+   "Value2": 254813898
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 740,
+   "Value1": 255164851,
+   "Value2": 255164851
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 741,
+   "Value1": 255515804,
+   "Value2": 255515804
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 742,
+   "Value1": 255866757,
+   "Value2": 255866757
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 743,
+   "Value1": 256217710,
+   "Value2": 256217710
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 744,
+   "Value1": 256568663,
+   "Value2": 256568663
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 745,
+   "Value1": 256919616,
+   "Value2": 256919616
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 746,
+   "Value1": 257270569,
+   "Value2": 257270569
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 747,
+   "Value1": 257621522,
+   "Value2": 257621522
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 748,
+   "Value1": 257972475,
+   "Value2": 257972475
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 749,
+   "Value1": 258323428,
+   "Value2": 258323428
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 750,
+   "Value1": 258674381,
+   "Value2": 258674381
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 751,
+   "Value1": 259025334,
+   "Value2": 259025334
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 752,
+   "Value1": 259376287,
+   "Value2": 259376287
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 753,
+   "Value1": 259727240,
+   "Value2": 259727240
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 754,
+   "Value1": 260078193,
+   "Value2": 260078193
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 755,
+   "Value1": 260429146,
+   "Value2": 260429146
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 756,
+   "Value1": 260780099,
+   "Value2": 260780099
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 757,
+   "Value1": 261131052,
+   "Value2": 261131052
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 758,
+   "Value1": 261482005,
+   "Value2": 261482005
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 759,
+   "Value1": 261832958,
+   "Value2": 261832958
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 760,
+   "Value1": 262183911,
+   "Value2": 262183911
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 761,
+   "Value1": 262534864,
+   "Value2": 262534864
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 762,
+   "Value1": 262885817,
+   "Value2": 262885817
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 763,
+   "Value1": 263236770,
+   "Value2": 263236770
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 764,
+   "Value1": 263587723,
+   "Value2": 263587723
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 765,
+   "Value1": 263938676,
+   "Value2": 263938676
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 766,
+   "Value1": 264289629,
+   "Value2": 264289629
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 767,
+   "Value1": 264640582,
+   "Value2": 264640582
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 768,
+   "Value1": 264991535,
+   "Value2": 264991535
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 769,
+   "Value1": 265342488,
+   "Value2": 265342488
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 770,
+   "Value1": 265693441,
+   "Value2": 265693441
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 771,
+   "Value1": 266044394,
+   "Value2": 266044394
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 772,
+   "Value1": 266395347,
+   "Value2": 266395347
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 773,
+   "Value1": 266746300,
+   "Value2": 266746300
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 774,
+   "Value1": 267097253,
+   "Value2": 267097253
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 775,
+   "Value1": 267448206,
+   "Value2": 267448206
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 776,
+   "Value1": 267799159,
+   "Value2": 267799159
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 777,
+   "Value1": 268150112,
+   "Value2": 268150112
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 778,
+   "Value1": 268501065,
+   "Value2": 268501065
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 779,
+   "Value1": 268852018,
+   "Value2": 268852018
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 780,
+   "Value1": 269202971,
+   "Value2": 269202971
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 781,
+   "Value1": 269553924,
+   "Value2": 269553924
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 782,
+   "Value1": 269904877,
+   "Value2": 269904877
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 783,
+   "Value1": 270255830,
+   "Value2": 270255830
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 784,
+   "Value1": 270606783,
+   "Value2": 270606783
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 785,
+   "Value1": 270957736,
+   "Value2": 270957736
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 786,
+   "Value1": 271308689,
+   "Value2": 271308689
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 787,
+   "Value1": 271659642,
+   "Value2": 271659642
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 788,
+   "Value1": 272010595,
+   "Value2": 272010595
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 789,
+   "Value1": 272361548,
+   "Value2": 272361548
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 790,
+   "Value1": 272712501,
+   "Value2": 272712501
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 791,
+   "Value1": 273063454,
+   "Value2": 273063454
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 792,
+   "Value1": 273414407,
+   "Value2": 273414407
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 793,
+   "Value1": 273765360,
+   "Value2": 273765360
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 794,
+   "Value1": 274116313,
+   "Value2": 274116313
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 795,
+   "Value1": 274467266,
+   "Value2": 274467266
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 796,
+   "Value1": 274818219,
+   "Value2": 274818219
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 797,
+   "Value1": 275169172,
+   "Value2": 275169172
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 798,
+   "Value1": 275520125,
+   "Value2": 275520125
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 799,
+   "Value1": 275871078,
+   "Value2": 275871078
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 800,
+   "Value1": 276222031,
+   "Value2": 276222031
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 801,
+   "Value1": 276572984,
+   "Value2": 276572984
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 802,
+   "Value1": 276923937,
+   "Value2": 276923937
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 803,
+   "Value1": 277274890,
+   "Value2": 277274890
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 804,
+   "Value1": 277625843,
+   "Value2": 277625843
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 805,
+   "Value1": 277976796,
+   "Value2": 277976796
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 806,
+   "Value1": 278327749,
+   "Value2": 278327749
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 807,
+   "Value1": 278678702,
+   "Value2": 278678702
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 808,
+   "Value1": 279029655,
+   "Value2": 279029655
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 809,
+   "Value1": 279380608,
+   "Value2": 279380608
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 810,
+   "Value1": 279731561,
+   "Value2": 279731561
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 811,
+   "Value1": 280082514,
+   "Value2": 280082514
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 812,
+   "Value1": 280433467,
+   "Value2": 280433467
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 813,
+   "Value1": 280784420,
+   "Value2": 280784420
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 814,
+   "Value1": 281135373,
+   "Value2": 281135373
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 815,
+   "Value1": 281486326,
+   "Value2": 281486326
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 816,
+   "Value1": 281837279,
+   "Value2": 281837279
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 817,
+   "Value1": 282188232,
+   "Value2": 282188232
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 818,
+   "Value1": 282539185,
+   "Value2": 282539185
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 819,
+   "Value1": 282890138,
+   "Value2": 282890138
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 820,
+   "Value1": 283241091,
+   "Value2": 283241091
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 821,
+   "Value1": 283592044,
+   "Value2": 283592044
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 822,
+   "Value1": 283942997,
+   "Value2": 283942997
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 823,
+   "Value1": 284293950,
+   "Value2": 284293950
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 824,
+   "Value1": 284644903,
+   "Value2": 284644903
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 825,
+   "Value1": 284995856,
+   "Value2": 284995856
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 826,
+   "Value1": 285346809,
+   "Value2": 285346809
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 827,
+   "Value1": 285697762,
+   "Value2": 285697762
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 828,
+   "Value1": 286048715,
+   "Value2": 286048715
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 829,
+   "Value1": 286399668,
+   "Value2": 286399668
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 830,
+   "Value1": 286750621,
+   "Value2": 286750621
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 831,
+   "Value1": 287101574,
+   "Value2": 287101574
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 832,
+   "Value1": 287452527,
+   "Value2": 287452527
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 833,
+   "Value1": 287803480,
+   "Value2": 287803480
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 834,
+   "Value1": 288154433,
+   "Value2": 288154433
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 835,
+   "Value1": 288505386,
+   "Value2": 288505386
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 836,
+   "Value1": 288856339,
+   "Value2": 288856339
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 837,
+   "Value1": 289207292,
+   "Value2": 289207292
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 838,
+   "Value1": 289558245,
+   "Value2": 289558245
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 839,
+   "Value1": 289909198,
+   "Value2": 289909198
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 840,
+   "Value1": 290260151,
+   "Value2": 290260151
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 841,
+   "Value1": 290611104,
+   "Value2": 290611104
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 842,
+   "Value1": 290962057,
+   "Value2": 290962057
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 843,
+   "Value1": 291313010,
+   "Value2": 291313010
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 844,
+   "Value1": 291663963,
+   "Value2": 291663963
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 845,
+   "Value1": 292014916,
+   "Value2": 292014916
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 846,
+   "Value1": 292365869,
+   "Value2": 292365869
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 847,
+   "Value1": 292716822,
+   "Value2": 292716822
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 848,
+   "Value1": 293067775,
+   "Value2": 293067775
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 849,
+   "Value1": 293418728,
+   "Value2": 293418728
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 850,
+   "Value1": 293769681,
+   "Value2": 293769681
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 851,
+   "Value1": 294120634,
+   "Value2": 294120634
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 852,
+   "Value1": 294471587,
+   "Value2": 294471587
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 853,
+   "Value1": 294822540,
+   "Value2": 294822540
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 854,
+   "Value1": 295173493,
+   "Value2": 295173493
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 855,
+   "Value1": 295524446,
+   "Value2": 295524446
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 856,
+   "Value1": 295875399,
+   "Value2": 295875399
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 857,
+   "Value1": 296226352,
+   "Value2": 296226352
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 858,
+   "Value1": 296577305,
+   "Value2": 296577305
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 859,
+   "Value1": 296928258,
+   "Value2": 296928258
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 860,
+   "Value1": 297279211,
+   "Value2": 297279211
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 861,
+   "Value1": 297630164,
+   "Value2": 297630164
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 862,
+   "Value1": 297981117,
+   "Value2": 297981117
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 863,
+   "Value1": 298332070,
+   "Value2": 298332070
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 864,
+   "Value1": 298683023,
+   "Value2": 298683023
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 865,
+   "Value1": 299033976,
+   "Value2": 299033976
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 866,
+   "Value1": 299384929,
+   "Value2": 299384929
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 867,
+   "Value1": 299735882,
+   "Value2": 299735882
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 868,
+   "Value1": 300086835,
+   "Value2": 300086835
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 869,
+   "Value1": 300437788,
+   "Value2": 300437788
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 870,
+   "Value1": 300788741,
+   "Value2": 300788741
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 871,
+   "Value1": 301139694,
+   "Value2": 301139694
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 872,
+   "Value1": 301490647,
+   "Value2": 301490647
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 873,
+   "Value1": 301841600,
+   "Value2": 301841600
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 874,
+   "Value1": 302192553,
+   "Value2": 302192553
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 875,
+   "Value1": 302543506,
+   "Value2": 302543506
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 876,
+   "Value1": 302894459,
+   "Value2": 302894459
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 877,
+   "Value1": 303245412,
+   "Value2": 303245412
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 878,
+   "Value1": 303596365,
+   "Value2": 303596365
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 879,
+   "Value1": 303947318,
+   "Value2": 303947318
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 880,
+   "Value1": 304298271,
+   "Value2": 304298271
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 881,
+   "Value1": 304649224,
+   "Value2": 304649224
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 882,
+   "Value1": 305000177,
+   "Value2": 305000177
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 883,
+   "Value1": 305351130,
+   "Value2": 305351130
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 884,
+   "Value1": 305702083,
+   "Value2": 305702083
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 885,
+   "Value1": 306053036,
+   "Value2": 306053036
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 886,
+   "Value1": 306403989,
+   "Value2": 306403989
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 887,
+   "Value1": 306754942,
+   "Value2": 306754942
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 888,
+   "Value1": 307105895,
+   "Value2": 307105895
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 889,
+   "Value1": 307456848,
+   "Value2": 307456848
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 890,
+   "Value1": 307807801,
+   "Value2": 307807801
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 891,
+   "Value1": 308158754,
+   "Value2": 308158754
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 892,
+   "Value1": 308509707,
+   "Value2": 308509707
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 893,
+   "Value1": 308860660,
+   "Value2": 308860660
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 894,
+   "Value1": 309211613,
+   "Value2": 309211613
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 895,
+   "Value1": 309562566,
+   "Value2": 309562566
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 896,
+   "Value1": 309913519,
+   "Value2": 309913519
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 897,
+   "Value1": 310264472,
+   "Value2": 310264472
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 898,
+   "Value1": 310615425,
+   "Value2": 310615425
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 899,
+   "Value1": 310966378,
+   "Value2": 310966378
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 900,
+   "Value1": 311317331,
+   "Value2": 311317331
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 901,
+   "Value1": 311668284,
+   "Value2": 311668284
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 902,
+   "Value1": 312019237,
+   "Value2": 312019237
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 903,
+   "Value1": 312370190,
+   "Value2": 312370190
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 904,
+   "Value1": 312721143,
+   "Value2": 312721143
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 905,
+   "Value1": 313072096,
+   "Value2": 313072096
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 906,
+   "Value1": 313423049,
+   "Value2": 313423049
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 907,
+   "Value1": 313774002,
+   "Value2": 313774002
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 908,
+   "Value1": 314124955,
+   "Value2": 314124955
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 909,
+   "Value1": 314475908,
+   "Value2": 314475908
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 910,
+   "Value1": 314826861,
+   "Value2": 314826861
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 911,
+   "Value1": 315177814,
+   "Value2": 315177814
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 912,
+   "Value1": 315528767,
+   "Value2": 315528767
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 913,
+   "Value1": 315879720,
+   "Value2": 315879720
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 914,
+   "Value1": 316230673,
+   "Value2": 316230673
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 915,
+   "Value1": 316581626,
+   "Value2": 316581626
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 916,
+   "Value1": 316932579,
+   "Value2": 316932579
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 917,
+   "Value1": 317283532,
+   "Value2": 317283532
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 918,
+   "Value1": 317634485,
+   "Value2": 317634485
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 919,
+   "Value1": 317985438,
+   "Value2": 317985438
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 920,
+   "Value1": 318336391,
+   "Value2": 318336391
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 921,
+   "Value1": 318687344,
+   "Value2": 318687344
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 922,
+   "Value1": 319038297,
+   "Value2": 319038297
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 923,
+   "Value1": 319389250,
+   "Value2": 319389250
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 924,
+   "Value1": 319740203,
+   "Value2": 319740203
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 925,
+   "Value1": 320091156,
+   "Value2": 320091156
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 926,
+   "Value1": 320442109,
+   "Value2": 320442109
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 927,
+   "Value1": 320793062,
+   "Value2": 320793062
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 928,
+   "Value1": 321144015,
+   "Value2": 321144015
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 929,
+   "Value1": 321494968,
+   "Value2": 321494968
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 930,
+   "Value1": 321845921,
+   "Value2": 321845921
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 931,
+   "Value1": 322196874,
+   "Value2": 322196874
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 932,
+   "Value1": 322547827,
+   "Value2": 322547827
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 933,
+   "Value1": 322898780,
+   "Value2": 322898780
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 934,
+   "Value1": 323249733,
+   "Value2": 323249733
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 935,
+   "Value1": 323600686,
+   "Value2": 323600686
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 936,
+   "Value1": 323951639,
+   "Value2": 323951639
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 937,
+   "Value1": 324302592,
+   "Value2": 324302592
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 938,
+   "Value1": 324653545,
+   "Value2": 324653545
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 939,
+   "Value1": 325004498,
+   "Value2": 325004498
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 940,
+   "Value1": 325355451,
+   "Value2": 325355451
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 941,
+   "Value1": 325706404,
+   "Value2": 325706404
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 942,
+   "Value1": 326057357,
+   "Value2": 326057357
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 943,
+   "Value1": 326408310,
+   "Value2": 326408310
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 944,
+   "Value1": 326759263,
+   "Value2": 326759263
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 945,
+   "Value1": 327110216,
+   "Value2": 327110216
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 946,
+   "Value1": 327461169,
+   "Value2": 327461169
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 947,
+   "Value1": 327812122,
+   "Value2": 327812122
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 948,
+   "Value1": 328163075,
+   "Value2": 328163075
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 949,
+   "Value1": 328514028,
+   "Value2": 328514028
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 950,
+   "Value1": 328864981,
+   "Value2": 328864981
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 951,
+   "Value1": 329215934,
+   "Value2": 329215934
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 952,
+   "Value1": 329566887,
+   "Value2": 329566887
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 953,
+   "Value1": 329917840,
+   "Value2": 329917840
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 954,
+   "Value1": 330268793,
+   "Value2": 330268793
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 955,
+   "Value1": 330619746,
+   "Value2": 330619746
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 956,
+   "Value1": 330970699,
+   "Value2": 330970699
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 957,
+   "Value1": 331321652,
+   "Value2": 331321652
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 958,
+   "Value1": 331672605,
+   "Value2": 331672605
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 959,
+   "Value1": 332023558,
+   "Value2": 332023558
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 960,
+   "Value1": 332374511,
+   "Value2": 332374511
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 961,
+   "Value1": 332725464,
+   "Value2": 332725464
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 962,
+   "Value1": 333076417,
+   "Value2": 333076417
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 963,
+   "Value1": 333427370,
+   "Value2": 333427370
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 964,
+   "Value1": 333778323,
+   "Value2": 333778323
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 965,
+   "Value1": 334129276,
+   "Value2": 334129276
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 966,
+   "Value1": 334480229,
+   "Value2": 334480229
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 967,
+   "Value1": 334831182,
+   "Value2": 334831182
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 968,
+   "Value1": 335182135,
+   "Value2": 335182135
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 969,
+   "Value1": 335533088,
+   "Value2": 335533088
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 970,
+   "Value1": 335884041,
+   "Value2": 335884041
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 971,
+   "Value1": 336234994,
+   "Value2": 336234994
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 972,
+   "Value1": 336585947,
+   "Value2": 336585947
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 973,
+   "Value1": 336936900,
+   "Value2": 336936900
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 974,
+   "Value1": 337287853,
+   "Value2": 337287853
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 975,
+   "Value1": 337638806,
+   "Value2": 337638806
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 976,
+   "Value1": 337989759,
+   "Value2": 337989759
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 977,
+   "Value1": 338340712,
+   "Value2": 338340712
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 978,
+   "Value1": 338691665,
+   "Value2": 338691665
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 979,
+   "Value1": 339042618,
+   "Value2": 339042618
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 980,
+   "Value1": 339393571,
+   "Value2": 339393571
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 981,
+   "Value1": 339744524,
+   "Value2": 339744524
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 982,
+   "Value1": 340095477,
+   "Value2": 340095477
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 983,
+   "Value1": 340446430,
+   "Value2": 340446430
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 984,
+   "Value1": 340797383,
+   "Value2": 340797383
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 985,
+   "Value1": 341148336,
+   "Value2": 341148336
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 986,
+   "Value1": 341499289,
+   "Value2": 341499289
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 987,
+   "Value1": 341850242,
+   "Value2": 341850242
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 988,
+   "Value1": 342201195,
+   "Value2": 342201195
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 989,
+   "Value1": 342552148,
+   "Value2": 342552148
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 990,
+   "Value1": 342903101,
+   "Value2": 342903101
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 991,
+   "Value1": 343254054,
+   "Value2": 343254054
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 992,
+   "Value1": 343605007,
+   "Value2": 343605007
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 993,
+   "Value1": 343955960,
+   "Value2": 343955960
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 994,
+   "Value1": 344306913,
+   "Value2": 344306913
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 995,
+   "Value1": 344657866,
+   "Value2": 344657866
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 996,
+   "Value1": 345008819,
+   "Value2": 345008819
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 997,
+   "Value1": 345359772,
+   "Value2": 345359772
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 998,
+   "Value1": 345710725,
+   "Value2": 345710725
+  },
+  {
+   "FactorIndex": 1,
+   "Level": 999,
+   "Value1": 346061678,
+   "Value2": 346061678
+  }
+ ]
+}

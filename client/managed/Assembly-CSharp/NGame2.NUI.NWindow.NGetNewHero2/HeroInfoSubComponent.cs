@@ -310,6 +310,7 @@ public class HeroInfoSubComponent : MonoBehaviour
 				if (CommonUi.TranscendSelector != null)
 				{
 					CommonUi.TranscendSelector.SelectInt(_heroInfo.Transcended);
+					SprkAscendStars.Show(CommonUi.TranscendSelector.GetTargetSprite(), SprkAscension.Shown(_heroInfo));
 				}
 				UIHelper.EnableGameObject(CommonUi.TranscendSelector, enable: true);
 				UIHelper.EnableGameObject(CommonUi.StarSelector, enable: false);
@@ -474,8 +475,16 @@ public class HeroInfoSubComponent : MonoBehaviour
 			VespaDebug.LogError("Current Transcended is more than MaxHeroTranscended");
 			return;
 		}
-		string text = LocalizationManager.GetString(HeroTranscend.TRANSCEND_RESULT_MSG, transcended);
+		// SPRK: 6-9 announce their number and stat bonus; they unlock no new skills.
+		int ascend = SprkAscension.Shown(_heroInfo);
+		string text = LocalizationManager.GetString(HeroTranscend.TRANSCEND_RESULT_MSG, transcended + ascend);
 		UIHelper.SetLabelText(TranscendUi.AttrUiData.Label_SelectTranscendAttrSelect, text);
+		if (ascend > 0)
+		{
+			UIHelper.SetLabelText(TranscendUi.AttrUiData.TranscendSkillPointLabel, LocalizationManager.GetStringDirect("SPRK_ASCEND_BONUS", SprkAscension.StatPercentPerStep * ascend));
+			UIHelper.SetLabelText(TranscendUi.AttrUiData.Label_SkillListTitle, "");
+			return;
+		}
 		int num = _heroInfo.CreatureData.GetTranscendSkillPoint[_heroInfo.Transcended - 1];
 		string stringDirect = LocalizationManager.GetStringDirect("ADDED_TRANSCEND_SKILL_POINT", num);
 		UIHelper.SetLabelText(TranscendUi.AttrUiData.TranscendSkillPointLabel, stringDirect);
@@ -553,7 +562,7 @@ public class HeroInfoSubComponent : MonoBehaviour
 	private void SetupTranscendReqItems(Func<int, ReqItemUiData> ItemUiGetter)
 	{
 		int valueInt = GameRoot.Instance.ConstantDataContainer.GetValueInt("HeroMaxTranscend");
-		if (_heroInfo.Transcended == valueInt)
+		if (_heroInfo.Transcended == valueInt && !SprkAscension.HasNextStep(_heroInfo))
 		{
 			UIHelper.EnableGameObject(TranscendUi.StatAndTranscendInfoUiData.TranscendReqItemRoot, enable: false);
 			UIHelper.EnableGameObject(TranscendUi.StatAndTranscendInfoUiData.MaxTranscendedRoot, enable: true);
@@ -567,7 +576,7 @@ public class HeroInfoSubComponent : MonoBehaviour
 			return;
 		}
 		sbyte transcended = _heroInfo.Transcended;
-		int awakeHeroItemCount = HeroTrialDungeonManagement.GetAwakeHeroItemCount(_heroInfo.Star, transcended);
+		int awakeHeroItemCount = HeroTrialDungeonManagement.GetAwakeHeroItemCount(_heroInfo);
 		CreatureAwakeChallengeItemData data = GameRoot.Instance.CreatureAwakeChallengeItemDataContainer.GetData(_heroInfo.CreatureData.TagType);
 		if (data == null)
 		{
@@ -585,7 +594,7 @@ public class HeroInfoSubComponent : MonoBehaviour
 				UIHelper.SetLabelText(reqItemUiData.CountLabel, awakeHeroItemCount);
 			}
 		}
-		CreatureStarData nextData = GameRoot.Instance.CreatureStarDataContainer.GetNextData(_heroInfo.Star, _heroInfo.Transcended);
+		CreatureStarData nextData = SprkAscension.NextStarData(_heroInfo);
 		if (nextData == null)
 		{
 			VespaDebug.LogError("creatureStar Data is not found, heroStar = " + _heroInfo.Star + ", Transcended = " + _heroInfo.Transcended);

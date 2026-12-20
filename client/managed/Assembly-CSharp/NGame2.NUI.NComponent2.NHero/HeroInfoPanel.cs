@@ -69,6 +69,7 @@ public class HeroInfoPanel : MonoBehaviour, IHeroPanel
 		if (_heroInfo.Transcended > 0 && TranscendStarSelector != null)
 		{
 			TranscendStarSelector.SelectInt(_heroInfo.Transcended);
+			SprkAscendStars.Show(TranscendStarSelector.GetTargetSprite(), SprkAscension.Shown(_heroInfo));
 		}
 	}
 

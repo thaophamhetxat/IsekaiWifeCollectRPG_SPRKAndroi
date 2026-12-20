@@ -78,6 +78,8 @@ BRILLIANT_ETHER, ETHER_FLOORS, ETHER_COUNT = "SOULWEAPON_ETHER_4", {90, 100}, 50
 # registered as items by client/tables/tower/20-tower-stones.json and server/tables.
 STONES = ("SPRK_TOWER_BREAKTHROUGH_STONE", "SPRK_TOWER_POTENTIAL_STONE")
 STONE_COUNT = (1, 5)
+# Every floor's big reward also gives the 200M EXP potion (client/tables/ascend).
+EXP_POTION, EXP_POTION_COUNT = "SPRK_EXPPOTION_BLUE", 3
 # Repeats and sweeps in the same period: gold and Artifact Pieces that rise with the floor.
 REPEAT_GOLD, REPEAT_PIECES = (1800, 3000), (10, 12)
 ARTIFACT_PIECE = "MATERIAL_56"
@@ -101,7 +103,8 @@ def first_items(floor):
     items = [(TICKET_3_STAR if floor in MILESTONES else TICKET_1_STAR, 1, 1)]
     if floor in ETHER_FLOORS:
         items.append((BRILLIANT_ETHER, ETHER_COUNT, ETHER_COUNT))
-    return items + [(code, *STONE_COUNT) for code in STONES]
+    items += [(code, *STONE_COUNT) for code in STONES]
+    return items + [(EXP_POTION, EXP_POTION_COUNT, EXP_POTION_COUNT)]
 
 
 FLOORS = {floor: dict(boss=BOSSES[floor], gold=first_gold(floor),

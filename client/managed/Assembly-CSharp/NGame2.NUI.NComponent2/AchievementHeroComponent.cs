@@ -124,6 +124,7 @@ public sealed class AchievementHeroComponent : UIScrollItemBehaviour
 			if (HeroInfo.Transcended > 0 && TranscendStarSelector != null)
 			{
 				TranscendStarSelector.SelectInt(HeroInfo.Transcended);
+				SprkAscendStars.Show(TranscendStarSelector.GetTargetSprite(), SprkAscension.Shown(HeroInfo));
 			}
 			ClassTagInfos.ForEach(delegate(HeroPortraitComponent.ClassTagInfo info)
 			{

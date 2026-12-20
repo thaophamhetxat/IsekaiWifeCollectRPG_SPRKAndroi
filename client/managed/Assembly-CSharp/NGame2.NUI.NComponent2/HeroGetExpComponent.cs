@@ -29,7 +29,8 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 		MaxHeroLevel,
 		ItemNotSelected,
 		FlaskEquipped,
-		CanLimitBreak
+		CanLimitBreak,
+		SprkPotionNeedsLevel100
 	}
 
 	public interface Listener
@@ -118,7 +119,7 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 
 	private int _UsedPotion;
 
-	private int _TotalAddedExp;
+	private long _TotalAddedExp;
 
 	private int _AddHeroExp;
 
@@ -126,7 +127,7 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 
 	private int _ChangeHeroLevel;
 
-	private List<int> _ListNeededExp = new List<int>();
+	private List<long> _ListNeededExp = new List<long>();
 
 	private int _SelectedExpPotionItemIndex;
 
@@ -273,7 +274,13 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 		_ChangeHeroLevel = HeroInfo.Level;
 	}
 
-	private string GetHeroExpDisplayValue(int curTotalExp)
+	// SPRK: the total EXP at which this hero reaches its own level cap.
+	private long GetCapTotalExp()
+	{
+		return GameRoot.Instance.CreatureLevelDataContainer.GetTotalExp(HeroInfo.GetMaxLevel(), 0L);
+	}
+
+	private string GetHeroExpDisplayValue(long curTotalExp)
 	{
 		int level = 1;
 		long localExp = 0L;
@@ -284,9 +291,9 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 		{
 			return "MAX";
 		}
-		int num = 0;
-		int num2 = 0;
-		if (curTotalExp == Helper.GetMaxHeroTotalExp())
+		long num = 0L;
+		long num2 = 0L;
+		if (curTotalExp == GetCapTotalExp())
 		{
 			return "MAX";
 		}
@@ -299,7 +306,7 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 				break;
 			}
 		}
-		return $"{curTotalExp - num}/{Mathf.Max(0, num2 - num)}";
+		return $"{curTotalExp - num}/{System.Math.Max(0L, num2 - num)}";
 	}
 
 	public void OnPressComponent()
@@ -365,7 +372,7 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 
 	private string GetHeroExpPercent(float value)
 	{
-		if (_gaugeAnimator != null && _gaugeAnimator.CurrentValue == Helper.GetMaxHeroTotalExp())
+		if (_gaugeAnimator != null && _gaugeAnimator.CurrentValue == GetCapTotalExp())
 		{
 			return "100%";
 		}
@@ -387,7 +394,7 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 		_startTime = Time.time;
 		long totalExp = GameRoot.Instance.CreatureLevelDataContainer.GetTotalExp(HeroInfo.GetMaxLevel(), 0L);
 		long totalExp2 = GameRoot.Instance.CreatureLevelDataContainer.GetTotalExp(HeroInfo.Level, HeroInfo.Exp);
-		long num = System.Math.Min(totalExp, totalExp2 + _AddHeroExp * _UsedPotion);
+		long num = System.Math.Min(totalExp, totalExp2 + (long)_AddHeroExp * _UsedPotion);
 		long num2 = System.Math.Min(totalExp, num + _AddHeroExp);
 		_PrevHeroLevel = _ChangeHeroLevel;
 		Helper.GetChangedHeroLevelExpInfo(_PrevHeroLevel, num2, _ListNeededExp, out _ChangeHeroLevel);
@@ -408,7 +415,7 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 			num2 = totalExp;
 		}
 		_gaugeAnimator.Init(startPercentage, targetPercentage, num2 == totalExp);
-		_gaugeAnimator.InitDisplayValue((int)num, (int)num2);
+		_gaugeAnimator.InitDisplayValue(num, num2);
 		_gaugeAnimator.TimeLength = GetTimeLength();
 		LevelUpCount += _ChangeHeroLevel - _PrevHeroLevel;
 		return true;
@@ -523,6 +530,9 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 		case ECheckAddHeroExpResult.CanLimitBreak:
 			text = LocalizationManager.GetStringDirect("LIMITBREAK_NORMAL_EXPUP_NOT_INFO");
 			break;
+		case ECheckAddHeroExpResult.SprkPotionNeedsLevel100:
+			text = LocalizationManager.GetStringDirect("SPRK_EXP_POTION_NEEDS_LV100");
+			break;
 		}
 		if (text != null)
 		{
@@ -544,9 +554,9 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 			}
 			return ECheckAddHeroExpResult.MaxHeroLevel;
 		}
-		int maxHeroTotalExp = Helper.GetMaxHeroTotalExp();
+		long maxHeroTotalExp = GetCapTotalExp();
 		long num = (GameRoot.Instance.CreatureLevelDataContainer.GetData(HeroInfo.Level)?.TotalExp ?? 0) + HeroInfo.Exp;
-		if (Mathf.Min(maxHeroTotalExp, num + _AddHeroExp * _UsedPotion) == (float)maxHeroTotalExp)
+		if (System.Math.Min(maxHeroTotalExp, num + (long)_AddHeroExp * _UsedPotion) == maxHeroTotalExp)
 		{
 			if (HeroInfo.CanIncLimitBreakLevel())
 			{
@@ -557,6 +567,10 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 		if (_dataProvider.GetSelectedItemInfo() == null)
 		{
 			return ECheckAddHeroExpResult.ItemNotSelected;
+		}
+		if (_dataProvider.GetSelectedItemInfo().ItemIndex == SprkAscension.BluePotionItemIndex && HeroInfo.Level < SprkAscension.BluePotionMinLevel)
+		{
+			return ECheckAddHeroExpResult.SprkPotionNeedsLevel100;
 		}
 		return ECheckAddHeroExpResult.Success;
 	}
@@ -648,15 +662,11 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 		InitExpGaugeAniVariables();
 		long MaxHeroExp = GameRoot.Instance.CreatureLevelDataContainer.GetTotalExp(HeroInfo.GetMaxLevel(), 0L);
 		long totalExp = GameRoot.Instance.CreatureLevelDataContainer.GetTotalExp(HeroInfo.Level, HeroInfo.Exp);
-		long curHeroTotalExp = System.Math.Min(MaxHeroExp, totalExp + _AddHeroExp * _UsedPotion);
+		long curHeroTotalExp = System.Math.Min(MaxHeroExp, totalExp + (long)_AddHeroExp * _UsedPotion);
 		long num = MaxHeroExp - curHeroTotalExp;
-		int usablePotion = Convert.ToInt32(num / _AddHeroExp);
-		if (num % _AddHeroExp > 0)
-		{
-			usablePotion++;
-		}
-		usablePotion = System.Math.Min(usablePotion, itemInfo.Count);
-		long nextHeroTotalExp = System.Math.Min(MaxHeroExp, curHeroTotalExp + _AddHeroExp * usablePotion);
+		long potionsToCap = num / _AddHeroExp + ((num % _AddHeroExp > 0) ? 1 : 0);
+		int usablePotion = (int)System.Math.Min(potionsToCap, itemInfo.Count);
+		long nextHeroTotalExp = System.Math.Min(MaxHeroExp, curHeroTotalExp + (long)_AddHeroExp * usablePotion);
 		_ListNeededExp.Clear();
 		int changeLevel = HeroInfo.Level;
 		short num2 = HeroInfo.Level;
@@ -670,7 +680,7 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 			changeLevel = num2;
 			num2++;
 		}
-		LevelUpMaxPopup.Open(HeroInfo, itemInfo, usablePotion, usablePotion * _AddHeroExp, changeLevel, delegate
+		LevelUpMaxPopup.Open(HeroInfo, itemInfo, usablePotion, (long)usablePotion * _AddHeroExp, changeLevel, delegate
 		{
 			UseMax(itemInfo, MaxHeroExp, curHeroTotalExp, nextHeroTotalExp, usablePotion);
 		}, null);
@@ -691,7 +701,7 @@ public class HeroGetExpComponent : LinkFactoryComponent, InitOnCreate
 			nextHeroTotalExp = MaxHeroExp;
 		}
 		UIHelper.SetLabelText(Label_HeroLevel, "Lv " + _ChangeHeroLevel);
-		UIHelper.SetLabelText(Label_HeroExp, GetHeroExpDisplayValue((int)nextHeroTotalExp));
+		UIHelper.SetLabelText(Label_HeroExp, GetHeroExpDisplayValue(nextHeroTotalExp));
 		if (_ChangeHeroLevel >= HeroInfo.GetMaxLevel())
 		{
 			UIHelper.SetSpriteFillAmount(GaugeSprite, 1f);

@@ -352,22 +352,20 @@ async fn reward_action(
     match (action[0].as_str(), values.as_slice()) {
         ("AddHeroExp", [amount, heroes @ ..]) if *amount >= 0 && !heroes.is_empty() => {
             for index in heroes {
-                let row = crate::db::query("SELECT level, exp, star, transcend FROM heroes WHERE account_id = $1 AND hero_index = $2")
+                let row = crate::db::query("SELECT level, exp, star, transcend, ascend FROM heroes WHERE account_id = $1 AND hero_index = $2")
                     .bind(account_id).bind(index).fetch_optional(&mut *db).await?;
                 // Alternate tutorial routes can run without all four starter heroes.
                 let Some(row) = row else {
                     continue;
                 };
                 let support = &state.tables.tutorials.support;
-                let cap = support
-                    .hero_stars
-                    .iter()
-                    .find(|s| {
-                        s.star == row.get::<i32, _>("star")
-                            && s.transcended == row.get::<i32, _>("transcend")
-                    })
-                    .ok_or_else(|| ServerError::Internal("Missing hero level cap".into()))?
-                    .max_hero_level;
+                let cap = crate::tables::hero_level_cap(
+                    &support.hero_stars,
+                    row.get("star"),
+                    row.get("transcend"),
+                    row.get("ascend"),
+                )
+                .ok_or_else(|| ServerError::Internal("Missing hero level cap".into()))?;
                 let (level, exp) = add_exp(
                     &support.hero_levels,
                     row.get("level"),

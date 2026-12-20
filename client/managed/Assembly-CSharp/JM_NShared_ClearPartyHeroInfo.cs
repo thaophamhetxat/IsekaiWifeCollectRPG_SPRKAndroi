@@ -83,6 +83,7 @@ public static class JM_NShared_ClearPartyHeroInfo
 		o.ApplyRunePage = BaseJsonMarshaler.ParseValueInt(d, "ApplyRunePage");
 		o.HeroRunePageInfos = BaseJsonMarshaler.ParseArray(d, "HeroRunePageInfos", JM_NShared_HeroRunePageInfo.Parse);
 		SprkAccessories.Read(o, d);
+		o.SprkAscend = BaseJsonMarshaler.ParseValueInt(d, "SprkAscend");
 		return o;
 	}
 
@@ -97,6 +98,10 @@ public static class JM_NShared_ClearPartyHeroInfo
 		if (o == null)
 		{
 			SprkAccessories.Write(dictionary, o);
+		if (o.SprkAscend != 0)
+		{
+			dictionary.Add("SprkAscend", o.SprkAscend.ToString());
+		}
 			return dictionary;
 		}
 		dictionary.Add("PunishmentRuneOptionInfos", BaseJsonMarshaler.EncodeArray(o.PunishmentRuneOptionInfos, JM_NShared_PunishmentRuneOptionInfo.EncodeJsonObject));
@@ -196,6 +201,10 @@ public static class JM_NShared_ClearPartyHeroInfo
 		dictionary.Add("ApplyRunePage", o.ApplyRunePage.ToString());
 		dictionary.Add("HeroRunePageInfos", BaseJsonMarshaler.EncodeArray(o.HeroRunePageInfos, JM_NShared_HeroRunePageInfo.EncodeJsonObject));
 		SprkAccessories.Write(dictionary, o);
+		if (o.SprkAscend != 0)
+		{
+			dictionary.Add("SprkAscend", o.SprkAscend.ToString());
+		}
 		return dictionary;
 	}
 }

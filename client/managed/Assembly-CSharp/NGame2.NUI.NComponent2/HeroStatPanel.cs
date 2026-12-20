@@ -420,6 +420,11 @@ public class HeroStatPanel : MonoBehaviour, IHeroPanel, IUserObserver<NGame2.NAc
 		{
 			awakeType = HeroAwakeType.Transcend;
 		}
+		// SPRK: 6-9 use the transcendence section again.
+		else if (SprkAscension.IsOpen(CachedHeroInfo))
+		{
+			awakeType = HeroAwakeType.Transcend;
+		}
 		else
 		{
 			if (flag4)
@@ -501,8 +506,8 @@ public class HeroStatPanel : MonoBehaviour, IHeroPanel, IUserObserver<NGame2.NAc
 		{
 			UIHelper.EnableGameObject(WidgetAwakeTranscendInfo, enable: true);
 			UIHelper.EnableGameObject(TranscendModeRoot, enable: true);
-			int awakeHeroItemCount2 = HeroTrialDungeonManagement.GetAwakeHeroItemCount(CachedHeroInfo.Star, CachedHeroInfo.Transcended);
-			CreatureStarData nextData = GameRoot.Instance.CreatureStarDataContainer.GetNextData(CachedHeroInfo.Star, CachedHeroInfo.Transcended);
+			int awakeHeroItemCount2 = HeroTrialDungeonManagement.GetAwakeHeroItemCount(CachedHeroInfo);
+			CreatureStarData nextData = SprkAscension.NextStarData(CachedHeroInfo);
 			int num2 = 0;
 			ItemData itemData = ((nextData != null) ? GameRoot.Instance.ItemDataContainer.GetData(nextData.HeroTranscendItemIndex) : null);
 			if (itemData != null)
@@ -562,7 +567,7 @@ public class HeroStatPanel : MonoBehaviour, IHeroPanel, IUserObserver<NGame2.NAc
 		}
 		else if (awakeType == HeroAwakeType.LimitBreak)
 		{
-			int maxLevel = GameRoot.Instance.CreatureLevelDataContainer.MaxLevel;
+			int maxLevel = CreatureLevelDataContainer.BaseMaxLevel;
 			bool flag5 = CachedHeroInfo.Level >= maxLevel;
 			if (flag2 || !flag5)
 			{

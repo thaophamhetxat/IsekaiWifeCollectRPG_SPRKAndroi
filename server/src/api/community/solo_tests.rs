@@ -308,3 +308,18 @@ async fn arena_rank_mail_pays_the_hundred_player_brackets() {
         }
     }
 }
+
+#[tokio::test]
+async fn levels_past_160_add_no_solo_strength() {
+    let s = setup().await;
+    let u = login(&s, "solo-level-cap").await;
+    let a = n(&u["UserInfo"], "AccountId");
+    let gear = bot_gear::Gear::load(&s);
+    let mut power = Vec::new();
+    for level in [100, 160, 161, 999] {
+        crate::db::query("UPDATE heroes SET level=$1 WHERE account_id=$2 AND hero_index=1").bind(level).bind(a).execute(&s.db).await.unwrap();
+        power.push(hero_power(&mut s.db.acquire().await.unwrap(), &gear, a, 1).await.unwrap().unwrap());
+    }
+    assert!(power[0] < power[1]);
+    assert_eq!((power[2], power[3]), (power[1], power[1]));
+}

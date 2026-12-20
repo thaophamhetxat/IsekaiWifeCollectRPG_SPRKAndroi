@@ -293,7 +293,7 @@ public class TrialChallengeHeroSelect : BaseWindow, HeroPortraitComponent.Listen
 			{
 				return;
 			}
-			CreatureStarData nextData = GameRoot.Instance.CreatureStarDataContainer.GetNextData(heroInfo.Star, heroInfo.Transcended);
+			CreatureStarData nextData = SprkAscension.NextStarData(heroInfo);
 			if (nextData == null)
 			{
 				return;
@@ -342,7 +342,7 @@ public class TrialChallengeHeroSelect : BaseWindow, HeroPortraitComponent.Listen
 		if (NGame2.NAccount.UserHeroManager.IsMaxStar(heroInfo))
 		{
 			int valueInt = GameRoot.Instance.ConstantDataContainer.GetValueInt("HeroMaxTranscend");
-			if (heroInfo.Transcended >= valueInt)
+			if (heroInfo.Transcended >= valueInt && !SprkAscension.IsOpen(heroInfo))
 			{
 				return false;
 			}
@@ -383,7 +383,7 @@ public class TrialChallengeHeroSelect : BaseWindow, HeroPortraitComponent.Listen
 			}
 			return true;
 		}
-		CreatureStarData nextData = GameRoot.Instance.CreatureStarDataContainer.GetNextData(heroInfo.Star, heroInfo.Transcended);
+		CreatureStarData nextData = SprkAscension.NextStarData(heroInfo);
 		if (nextData == null)
 		{
 			return false;
@@ -470,7 +470,7 @@ public class TrialChallengeHeroSelect : BaseWindow, HeroPortraitComponent.Listen
 			string text = LocalizationManager.GetString(NShared.NLocalization.Common.INFORM);
 			string empty = string.Empty;
 			int reqSelectedItemCount = 0;
-			CreatureStarData nextData = GameRoot.Instance.CreatureStarDataContainer.GetNextData(_SelectedPortrait.HeroInfo.Star, _SelectedPortrait.HeroInfo.Transcended);
+			CreatureStarData nextData = SprkAscension.NextStarData(_SelectedPortrait.HeroInfo);
 			int itemCount = GlobalAutoBehaviour<AccountManager>.instance.ItemManager.GetItemCount(This.ItemData.Code);
 			int num = 0;
 			if (This.ItemData.Type == ItemType.AwakeChallenge)
@@ -532,7 +532,7 @@ public class TrialChallengeHeroSelect : BaseWindow, HeroPortraitComponent.Listen
 		}
 		if (_toggle == HeroAwakeType.Transcend && _SelectedPortrait != null)
 		{
-			CreatureStarData nextData = GameRoot.Instance.CreatureStarDataContainer.GetNextData(_SelectedPortrait.HeroInfo.Star, _SelectedPortrait.HeroInfo.Transcended);
+			CreatureStarData nextData = SprkAscension.NextStarData(_SelectedPortrait.HeroInfo);
 			if (nextData != null)
 			{
 				int reqCount = ((changedInfo.ItemIndex == nextData.HeroTranscendItemIndex) ? nextData.HeroTranscendItemCount : nextData.HeroAwakeItemCount);

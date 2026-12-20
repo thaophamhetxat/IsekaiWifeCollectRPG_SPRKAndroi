@@ -88,6 +88,8 @@ public class HeroAwakeData : IDataKeySelector<int>
 			2 => TranscendMaterialItemCode2, 
 			3 => TranscendMaterialItemCode3, 
 			4 => TranscendMaterialItemCode4, 
+			// SPRK: transcendence 6-9 reuse the fifth trial's material.
+			5 => TranscendMaterialItemCode4, 
 			_ => string.Empty, 
 		};
 	}
@@ -162,7 +164,8 @@ public class HeroAwakeData : IDataKeySelector<int>
 		{
 			return true;
 		}
-		return false;
+		// SPRK: the trials of transcendence 6-9.
+		return dungeonIndex >= SprkAscension.FirstTrialDungeon && dungeonIndex < SprkAscension.FirstTrialDungeon + SprkAscension.Steps;
 	}
 
 	public int[] GetDungeonIndex(int star, int transcend)

@@ -147,6 +147,10 @@ public class HeroInfo : IAccountAttrKey<int>
 	[NonDbSchema]
 	public virtual int SprkMarried { get; set; }
 
+	/// <summary>SPRK: transcendence steps 1-4 above T5, shown as 6-9 (server heroes.ascend); see SprkAscension.</summary>
+	[NonDbSchema]
+	public virtual int SprkAscend { get; set; }
+
 	[NonDbSchema]
 	public HeroRunePageInfo[] HeroRunePageInfos { get; set; }
 
@@ -352,8 +356,14 @@ public class HeroInfo : IAccountAttrKey<int>
 		TranscendSkillPages.Add(pageNum, transcendSkillPageInfo);
 	}
 
+	private static readonly int[] SprkAscendLevelCaps = new int[4] { 120, 140, 160, 999 };
+
 	public int GetMaxLevel()
 	{
+		if (SprkAscend >= 1 && SprkAscend <= 4 && Star == 5 && Transcended == 5)
+		{
+			return SprkAscendLevelCaps[SprkAscend - 1];
+		}
 		return GameRoot.Instance.CreatureStarDataContainer.GetHeroMaxLevel(Star, Transcended);
 	}
 

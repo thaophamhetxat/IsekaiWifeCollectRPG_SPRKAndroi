@@ -118,7 +118,7 @@ public class HeroListBook : BaseWindow, HeroContentsTabComponent.Listener, HeroP
 			if (allDatum.OpenType != CreatureOpenType.None && allDatum.OpenType != CreatureOpenType.CommingSoon)
 			{
 				int valueInt = GameRoot.Instance.ConstantDataContainer.GetValueInt("HeroMaxStar");
-				int maxLevel = GameRoot.Instance.CreatureLevelDataContainer.MaxLevel;
+				int maxLevel = CreatureLevelDataContainer.BaseMaxLevel;
 				int valueInt2 = GameRoot.Instance.ConstantDataContainer.GetValueInt("MaxSkillExtend");
 				CachedHeroInfo cachedHeroInfo = new CachedHeroInfo(allDatum);
 				cachedHeroInfo.Star = (sbyte)valueInt;

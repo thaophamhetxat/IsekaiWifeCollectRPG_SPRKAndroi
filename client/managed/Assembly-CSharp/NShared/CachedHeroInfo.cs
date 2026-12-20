@@ -767,6 +767,18 @@ public class CachedHeroInfo : HeroInfo
 		}
 	}
 
+	public override int SprkAscend
+	{
+		get
+		{
+			return _heroInfo.SprkAscend;
+		}
+		set
+		{
+			_heroInfo.SprkAscend = value;
+		}
+	}
+
 	public int BookmarkPriority { get; set; }
 
 	public PunishmentRuneOptionInfo[] PunishmentRuneOptionInfos { get; set; }

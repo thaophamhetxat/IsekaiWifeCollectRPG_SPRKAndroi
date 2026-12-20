@@ -122,7 +122,11 @@ public class PurifyHeroSelect : BaseWindow, HeroPortraitComponent.Listener
 			else
 			{
 				cachedHeroInfo.Star = heroInfo.Star;
-				cachedHeroInfo.Transcended = (sbyte)(heroInfo.Transcended + 1);
+				cachedHeroInfo.Transcended = (sbyte)System.Math.Min(heroInfo.Transcended + 1, 5);
+				if (SprkAscension.IsFifth(heroInfo))
+				{
+					cachedHeroInfo.SprkAscend = heroInfo.SprkAscend + 1;
+				}
 			}
 			cachedHeroInfo.Level = heroInfo.Level;
 			cachedHeroInfo.Purified = heroInfo.Purified;
@@ -130,7 +134,7 @@ public class PurifyHeroSelect : BaseWindow, HeroPortraitComponent.Listener
 			HeroPortraitComponent heroPortraitComponent = UIHelper.AddGridItem(HeroListGrid, HeroPortraitComponent.PrefabAuto);
 			heroPortraitComponent.Open(cachedHeroInfo, this);
 			heroPortraitComponent.ShowCreatureName();
-			float num = PurifyHeroRoom.GetMaxPurified(heroInfo.Star, heroInfo.Transcended);
+			float num = PurifyHeroRoom.GetMaxPurified(heroInfo);
 			float purifyGauge = (float)cachedHeroInfo.Purified / num;
 			heroPortraitComponent.SetPurifyGauge(purifyGauge);
 			_ListPurifyHeroes.Add(heroPortraitComponent);

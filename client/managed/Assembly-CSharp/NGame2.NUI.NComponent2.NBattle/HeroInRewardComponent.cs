@@ -504,7 +504,7 @@ public class HeroInRewardComponent : LinkFactoryComponent, IInspectorGuiDrawer
 		_add_booster_exp = expResultInfo.AddBoosterValue;
 		_add_teamlevel_exp = expResultInfo.AddTeamLevelValue;
 		SetHeroLevelExp(_prev_hero_exp);
-		string text = ((int)_cur_hero_exp - _prev_hero_exp).ToString();
+		string text = (_cur_hero_exp - _prev_hero_exp).ToString();
 		UIHelper.EnableGameObject(AddExpLabel, enable: true);
 		if (_add_booster_exp > 0 || _add_teamlevel_exp > 0)
 		{

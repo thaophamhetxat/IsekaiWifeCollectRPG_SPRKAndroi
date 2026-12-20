@@ -13,11 +13,11 @@ public class GaugeAnimator
 
 	private float _currentPercentage;
 
-	private int _startValue;
+	private long _startValue;
 
-	private int _currentValue;
+	private long _currentValue;
 
-	private int _targetValue;
+	private long _targetValue;
 
 	private bool _isMaxTarget;
 
@@ -33,7 +33,7 @@ public class GaugeAnimator
 
 	private Func<float, string> _displayFormat;
 
-	private Func<int, string> _displayFormat2;
+	private Func<long, string> _displayFormat2;
 
 	private List<Action<float>> _CurPercentageActionList = new List<Action<float>>();
 
@@ -53,11 +53,11 @@ public class GaugeAnimator
 
 	public float TimeLength { get; set; }
 
-	public int StartValue => _startValue;
+	public long StartValue => _startValue;
 
-	public int CurrentValue => _currentValue;
+	public long CurrentValue => _currentValue;
 
-	public int TargetValue => _targetValue;
+	public long TargetValue => _targetValue;
 
 	public void Init(float startPercentage, float targetPercentage, bool isMaxTarget)
 	{
@@ -71,7 +71,7 @@ public class GaugeAnimator
 		_isInitialized = true;
 	}
 
-	public void InitDisplayValue(int startValue, int targetValue)
+	public void InitDisplayValue(long startValue, long targetValue)
 	{
 		_startValue = startValue;
 		_targetValue = targetValue;
@@ -100,7 +100,7 @@ public class GaugeAnimator
 		_displayFormat = format;
 	}
 
-	public void SetLabel2(UILabel label, Func<int, string> format)
+	public void SetLabel2(UILabel label, Func<long, string> format)
 	{
 		_displayLabel2 = label;
 		_displayFormat2 = format;
@@ -140,7 +140,7 @@ public class GaugeAnimator
 			_elapsedTime += (float)UnitySystemTimer.unscaledDeltaTick * 0.001f;
 			float t = Mathf.Clamp01(_elapsedTime / TimeLength);
 			_currentPercentage = Mathf.Lerp(_startPercentage, _targetPercentage, t);
-			_currentValue = Vespa_Int_Extension_Method.Lerp(_startValue, _targetValue, t);
+			_currentValue = ((t >= 1f) ? _targetValue : (_startValue + (long)((double)(_targetValue - _startValue) * t)));
 			_isCompleted = Mathf.Abs(_currentPercentage - _targetPercentage) < Mathf.Epsilon;
 			UpdateLabel();
 			UpdateGauge();

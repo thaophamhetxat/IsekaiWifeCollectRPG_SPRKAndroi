@@ -387,3 +387,19 @@ không ghi ở đây; xem `git log`.
   quét, reset, sang tháng, mở hai thẻ, bán đá. Chưa xem túi/popup hai đá trên giao diện.
 - APK `sprk-towerreward-v18-20261220-1131.apk` (md5 672af8e4…). Commit theo yêu cầu anh trước nghiệm thu máy.
   Việc bù tầng 81 (hạ CompletedFloor 81→80 trên máy chính) chờ nghiệm thu APK.
+
+## 2026-12-20 — Siêu Việt 6–9, cấp tới 999, lọ EXP xanh
+
+- Trên Siêu Việt 5 thêm 4 bậc (lưu `heroes.ascend` 1–4, migration 0019 / SQLite 0006): trần cấp 120/140/160/999,
+  +2% HP, công, thủ mỗi bậc. Mỗi bậc cần đạt trần cấp bậc trước, 250 tinh chất mỗi loại và 10/15/20/25 Đá Siêu Việt
+  (43090); vàng thanh tẩy 1,0/1,2/1,4/1,6 triệu mỗi lần bấm.
+- Boss thử thách là bản tối của hero (dungeon 15–18, Lv100/120/140/160), đủ 101 hero (Kirze lấy creature 571 vì
+  không có trận thức tỉnh bóng tối). Vật phẩm thắng boss dùng lại của hero ánh sáng bậc 5.
+- Lọ EXP Chòm Sao (43093, 200 triệu EXP, từ Lv100, cảnh báo EXP thừa); Tháp thêm 3 lọ mỗi tầng.
+- Sao 6/7/8/9 lớn và mini (`SprkAscendStars`). Placeholder chuỗi của game là `{1}`, không phải `{0}`.
+- TableUpdateVersion 19; danh sách APK thêm `CreatureLevelTable`, `CreatureLevelFactorTable`, `PotionItemTable`
+  và `TutorialSupport.json`.
+- `build_tables.py --check` 0; `cargo test` 1025 đạt, 20 bỏ qua. PC (DB nháp): sao, cấp 117–999, +8% ở bậc 9,
+  phòng thử thách, boss tối, thanh tẩy đến bậc 9. Chưa thấy trên giao diện: mục Siêu Việt ở khung chỉ số
+  (máy test PC không vẽ khung này), popup và icon lọ xanh, thao tác tay Siêu Việt 1–5.
+- APK `sprk-ascend69-v19-20261220-1736.apk` (md5 f400b53a…). Commit theo yêu cầu anh; chưa ghi nhận nghiệm thu máy.

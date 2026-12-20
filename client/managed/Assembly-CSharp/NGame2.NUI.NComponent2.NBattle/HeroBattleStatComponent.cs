@@ -98,7 +98,7 @@ public class HeroBattleStatComponent : LinkFactoryComponent, InitOnCreate
 		if (_heroInfo.Transcended > 0)
 		{
 			UIHelper.EnableGameObject(TranscendLabel, enable: true);
-			UIHelper.SetLabelText(TranscendLabel, "+" + _heroInfo.Transcended);
+			UIHelper.SetLabelText(TranscendLabel, "+" + (_heroInfo.Transcended + SprkAscension.Shown(_heroInfo)));
 		}
 		else
 		{

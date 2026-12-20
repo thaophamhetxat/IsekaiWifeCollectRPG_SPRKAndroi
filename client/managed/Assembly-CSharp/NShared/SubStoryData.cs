@@ -207,7 +207,7 @@ public class SubStoryData : IDataKeySelector<ChapterDungeonKey2>
 		HeroInfo heroInfo = new HeroInfo();
 		heroInfo.HeroIndex = ForcedHeroIndex[0];
 		heroInfo.Star = (sbyte)HeroStar1;
-		heroInfo.Level = (sbyte)HeroLevel1;
+		heroInfo.Level = (short)HeroLevel1;
 		heroInfo.CostumeIndex = HeroCostume1;
 		return new ForcedHeroInfo
 		{
@@ -228,7 +228,7 @@ public class SubStoryData : IDataKeySelector<ChapterDungeonKey2>
 		HeroInfo heroInfo = new HeroInfo();
 		heroInfo.HeroIndex = ForcedHeroIndex[1];
 		heroInfo.Star = (sbyte)HeroStar2;
-		heroInfo.Level = (sbyte)HeroLevel2;
+		heroInfo.Level = (short)HeroLevel2;
 		heroInfo.CostumeIndex = HeroCostume2;
 		return new ForcedHeroInfo
 		{
@@ -249,7 +249,7 @@ public class SubStoryData : IDataKeySelector<ChapterDungeonKey2>
 		HeroInfo heroInfo = new HeroInfo();
 		heroInfo.HeroIndex = ForcedHeroIndex[2];
 		heroInfo.Star = (sbyte)HeroStar3;
-		heroInfo.Level = (sbyte)HeroLevel3;
+		heroInfo.Level = (short)HeroLevel3;
 		heroInfo.CostumeIndex = HeroCostume3;
 		return new ForcedHeroInfo
 		{
@@ -270,7 +270,7 @@ public class SubStoryData : IDataKeySelector<ChapterDungeonKey2>
 		HeroInfo heroInfo = new HeroInfo();
 		heroInfo.HeroIndex = ForcedHeroIndex[3];
 		heroInfo.Star = (sbyte)HeroStar4;
-		heroInfo.Level = (sbyte)HeroLevel4;
+		heroInfo.Level = (short)HeroLevel4;
 		heroInfo.CostumeIndex = HeroCostume4;
 		return new ForcedHeroInfo
 		{

@@ -34,7 +34,7 @@ public class InitBattleHero : ITutorialRuntimeImmediate, ITutorialRuntime, IEven
 		int argInt6 = TutorialUtility.GetArgInt(tutorialData, 5);
 		int argInt7 = TutorialUtility.GetArgInt(tutorialData, 6);
 		argInt5 = ((argInt5 > 0) ? argInt5 : GameRoot.Instance.ConstantDataContainer.GetValueInt("HeroMaxStar"));
-		argInt7 = ((argInt7 > 0) ? argInt7 : GameRoot.Instance.CreatureLevelDataContainer.MaxLevel);
+		argInt7 = ((argInt7 > 0) ? argInt7 : CreatureLevelDataContainer.BaseMaxLevel);
 		BattlePlayerCreateInfo playerCreateInfo = new BattlePlayerCreateInfo
 		{
 			Id = GlobalAutoBehaviour<AccountManager>.instance.UserManager.Id,

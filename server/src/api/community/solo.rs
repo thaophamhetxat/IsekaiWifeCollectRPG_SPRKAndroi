@@ -80,13 +80,16 @@ fn show_solo(info: &mut Value, rank: i64, score: i64, wins: i64, losses: i64) {
     battle["SeasonLose"] = json!(losses);
 }
 
+/// Levels above this add nothing to Solo strength (bots stop at 100).
+const SOLO_LEVEL_CAP: i64 = 160;
+
 /// Hero strength, the same measure the bots use for their teams.
 async fn hero_power(db: &mut DbConn, gear: &bot_gear::Gear, a: i64, hero: i64) -> Result<Option<f64>> {
     let row: Option<(i64, i64, i64)> = crate::db::query_as("SELECT level,star,transcend FROM heroes WHERE account_id=$1 AND hero_index=$2")
         .bind(a).bind(hero).fetch_optional(&mut *db).await?;
     let Some((level, star, transcend)) = row else { return Ok(None) };
     let worn = bot_gear::hero_score(db, gear, a, hero).await?;
-    Ok(Some(((level as f64) * (star + 2 * transcend).max(1) as f64 * (1.0 + worn / 60.0)).max(1.0)))
+    Ok(Some(((level.min(SOLO_LEVEL_CAP) as f64) * (star + 2 * transcend).max(1) as f64 * (1.0 + worn / 60.0)).max(1.0)))
 }
 
 /// Draw a tier by `TIER_WEIGHTS` from a roll in 0..100.
@@ -232,8 +235,8 @@ async fn representative(db: &mut DbConn, gear: &bot_gear::Gear, e: &Entry) -> Re
         let pool: Vec<i64> = serde_json::from_str(&pool.unwrap_or_default()).unwrap_or_default();
         best_hero(db, gear, e.account, pool).await?.map_or(0, |h| h.0)
     } else { e.hero };
-    let row: Option<(i64, i64, i64)> = crate::db::query_as("SELECT hero_index,star,level FROM heroes WHERE account_id=$1 ORDER BY hero_index=$2 DESC,level*(star+2*transcend) DESC,hero_index LIMIT 1")
-        .bind(e.account).bind(hero).fetch_optional(&mut *db).await?;
+    let row: Option<(i64, i64, i64)> = crate::db::query_as("SELECT hero_index,star,level FROM heroes WHERE account_id=$1 ORDER BY hero_index=$2 DESC,MIN(level,$3)*(star+2*transcend) DESC,hero_index LIMIT 1")
+        .bind(e.account).bind(hero).bind(SOLO_LEVEL_CAP).fetch_optional(&mut *db).await?;
     Ok(row.map_or(json!([]), |(index, star, level)| json!([{"Index": index, "Star": star, "Level": level}])))
 }
 
