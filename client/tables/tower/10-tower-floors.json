@@ -12,7 +12,9 @@
    ],
    "RepeatRewardIndex": [
     500281
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -25,7 +27,9 @@
    ],
    "RepeatRewardIndex": [
     500282
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -38,7 +42,9 @@
    ],
    "RepeatRewardIndex": [
     500283
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -51,7 +57,9 @@
    ],
    "RepeatRewardIndex": [
     500284
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -64,7 +72,9 @@
    ],
    "RepeatRewardIndex": [
     500285
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -77,7 +87,9 @@
    ],
    "RepeatRewardIndex": [
     500286
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -90,7 +102,9 @@
    ],
    "RepeatRewardIndex": [
     500287
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -103,7 +117,9 @@
    ],
    "RepeatRewardIndex": [
     500288
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -116,7 +132,9 @@
    ],
    "RepeatRewardIndex": [
     500289
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -129,7 +147,9 @@
    ],
    "RepeatRewardIndex": [
     500290
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -142,7 +162,9 @@
    ],
    "RepeatRewardIndex": [
     500291
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -155,7 +177,9 @@
    ],
    "RepeatRewardIndex": [
     500292
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -168,7 +192,9 @@
    ],
    "RepeatRewardIndex": [
     500293
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -181,7 +207,9 @@
    ],
    "RepeatRewardIndex": [
     500294
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -194,7 +222,9 @@
    ],
    "RepeatRewardIndex": [
     500295
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -207,7 +237,9 @@
    ],
    "RepeatRewardIndex": [
     500296
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -220,7 +252,9 @@
    ],
    "RepeatRewardIndex": [
     500297
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -233,7 +267,9 @@
    ],
    "RepeatRewardIndex": [
     500298
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -246,7 +282,9 @@
    ],
    "RepeatRewardIndex": [
     500299
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   },
   {
    "TowerIndex": 21,
@@ -259,7 +297,9 @@
    ],
    "RepeatRewardIndex": [
     500300
-   ]
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   }
  ]
 }

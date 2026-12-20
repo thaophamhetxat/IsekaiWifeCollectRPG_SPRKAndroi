@@ -268,6 +268,16 @@ pub(super) fn selected_heroes(s: &AppState, r: &Request) -> Result<Vec<i64>> {
             || (heroes.len() - support.len()) as i64 > n(raid,"MainPartyCount") {
             return Err(rule("NotMatchHeroIndices"));
         }
+    } else if battle_type == 14 && n(d, "SubSquardCount") > 0 {
+        // Tower floors 81+: HeroIndices holds both teams and AiHeroIndices marks
+        // the automatic one, as the campaign's sub party does.
+        let support = ids(r, "AiHeroIndices", 32)?;
+        if !group.is_empty() || support.iter().any(|id| !heroes.contains(id))
+            || support.len() as i64 > n(d, "SubSquardCount")
+            || (heroes.len() - support.len().min(heroes.len())) as i64 > n(d, "MainSquardCount")
+        {
+            return Err(rule("NotMatchHeroIndices"));
+        }
     } else if matches!(battle_type, 38 | 45 | 46) && !group.is_empty() {
         // Squard.GetBattlePartyInfo already includes both teams in HeroIndices.
         // Shakmeh and Enchantment use GroupHeroIndices to mark the second

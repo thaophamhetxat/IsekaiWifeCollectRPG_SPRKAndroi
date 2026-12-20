@@ -25,6 +25,10 @@ TOWER, CHAPTER = 21, 5001
 # Floors 81+ fight for five minutes; 1-80 keep the native 90 s + 30 s.
 BATTLE_DEFINE = "ChallengeTowerLong"
 BATTLE_SECONDS = 300
+# Floors 81+ are fought by a main team the player controls and two automatic supports,
+# cost one Ruby per entry instead of a Tower key, and remember their own teams.
+MAIN_HEROES, SUB_HEROES, ENTRY_RUBY = 4, 2, 1
+LONG_STORAGE = "ChallengeTowerSix"
 # Challenge Tower keys and the sweep count cover a whole climb.
 CLIMB_LIMIT = 100
 GUILD_RAID_BUFFS = {342896, 342897, 342899, 59}
@@ -318,7 +322,8 @@ def main():
         wave_rows.append(wave)
         floors.append({"TowerIndex": TOWER, "Floor": floor, "OpenTime": "", "ChapterIndex": CHAPTER,
                        "DungeonIndex": floor, "RewardIndex": [first_index(floor)],
-                       "RepeatRewardIndex": [repeat_index(floor)]})
+                       "RepeatRewardIndex": [repeat_index(floor)],
+                       "BattleCostType": "Gem", "BattleStartCost": ENTRY_RUBY})
         first = ((spec["gold"], spec["gold"]), spec["gem"], spec.get("items", []))
         repeat = ((repeat_gold(floor), repeat_gold(floor) * 3 // 2), 0, [("MATERIAL_56", 11)])
         for index, (gold, gem, items) in ((first_index(floor), first), (repeat_index(floor), repeat)):
@@ -337,6 +342,10 @@ def main():
     for floor in sorted(FLOORS):
         row = dict(template, DungeonIndex=floor, BattleDefineCode=BATTLE_DEFINE, SweepTicketMaxCount=CLIMB_LIMIT)
         row.pop("NextDungeonIndex", None)
+        # The client reads the entry cost from the dungeon row, to show it and to
+        # refuse a start without the Ruby. The server charges it from TowerFloor.
+        row.update(MainSquardCount=MAIN_HEROES, SubSquardCount=SUB_HEROES, ReqStaminaType="Gem",
+                   ReqStamina=ENTRY_RUBY, LocalStorageKey=LONG_STORAGE)
         if floor < top:
             row["NextDungeonIndex"] = floor + 1
         rows.append(row)
@@ -364,8 +373,8 @@ def main():
     support = JsonRows(tables_dir / "BattleSupport.json")
     support.upsert("TowerFloor", [dict(row, DungeonSelectType=0, DungeonIndices=None, ReqTeamLevel=0,
                                        ReqChapterIndex=0, ReqDungeonIndex=0, ReqClearedChapterIndex=None,
-                                       ReqClearedChapterDifficulty=0, ReqClass=0, BattleCostType=0,
-                                       BattleStartCost=0, BattleEndCost=0) for row in floors],
+                                       ReqClearedChapterDifficulty=0, ReqClass=0, BattleCostType=3,
+                                       BattleStartCost=ENTRY_RUBY, BattleEndCost=0) for row in floors],
                    lambda r: (r.get("TowerIndex"), r.get("Floor")))
     existing = {(r["ChapterIndex"], r["DungeonIndex"]): r for r in
                 json.loads(support.text)["Tables"]["CampaignDungeon"] if r["ChapterIndex"] == CHAPTER}
@@ -374,7 +383,9 @@ def main():
         row = dict(existing.get((CHAPTER, floor), existing[(CHAPTER, last)]), DungeonIndex=floor,
                    SweepTicketMaxCount=CLIMB_LIMIT)
         if floor > last:
-            row["BattleDefineCode"] = BATTLE_DEFINE
+            row.update(BattleDefineCode=BATTLE_DEFINE, MainSquardCount=MAIN_HEROES,
+                       SubSquardCount=SUB_HEROES, ReqStaminaType=0, ReqStamina=0,
+                       LocalStorageKey=LONG_STORAGE)
         if "NextDungeonIndex" in row and floor >= last:
             row["NextDungeonIndex"] = floor + 1 if floor < top else 0
         server_dungeons.append(row)

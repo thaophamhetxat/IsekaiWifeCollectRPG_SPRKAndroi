@@ -423,7 +423,8 @@ public static class SprkAndroidBuild
     // 15: SkillTable regenerated; restores the operations of Siegfried perks 60010340/60010352.
     // 16: Tower of Challenge floors 81-100 (TowerFloor, monster tiers, rewards, the five-minute
     //     battle define, 100 keys and sweeps, the ARCDIM copy without its raid HP lock).
-    const int TableUpdateVersion = 16;
+    // 17: Tower floors 81+: 4+2 teams and one Ruby per entry (CampaignDungeonTable, TowerFloorTable).
+    const int TableUpdateVersion = 17;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =

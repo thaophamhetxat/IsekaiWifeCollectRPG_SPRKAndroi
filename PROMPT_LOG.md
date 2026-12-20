@@ -362,3 +362,14 @@ không ghi ở đây; xem `git log`.
 - `build_tables.py --check` 0; `cargo test` 1017 + 3 đạt, 20 bỏ qua. PC: chạy trận không giao diện đủ tầng
   81–100; trên giao diện mới đánh tầng 81. Đội tối đa đánh auto không qua được tầng 80 (216 đội hình).
 - APK `sprk-tower100-20261220-0128.apk` (md5 f8463798…). Commit theo yêu cầu anh; chưa ghi nhận nghiệm thu máy.
+
+## 2026-12-20 — Tháp 81–100: đội 4+2, 1 ruby, background theo tầng
+
+- Tầng 81+: đội chính 4 (tự điều khiển) + đội phụ 2 (tự đánh), 2 ô còn lại khóa xích; đội lưu riêng với tầng 1–80.
+  Vào trận/quét tốn 1 ruby, không tốn vé tháp, không x2 vật phẩm. Tầng 1–80 giữ nguyên.
+- Nền màn Tháp: tầng 81–99 Tower Strike, tầng 100 Huyết Nguyệt (`SprkTowerFloors`, phủ lớp mới, không ghi đè atlas).
+- Sửa `IsEnoughStamina` chưa tính ruby (báo không đủ tiền khi vào tầng 81). TableUpdateVersion 17.
+- `client/dev.py build` 0 lỗi, `build_tables.py --check` 0; `cargo test` 1017 đạt, 20 bỏ qua, 1 test chat websocket
+  hỏng khi chạy cả bộ, đạt khi chạy riêng. PC (DB nháp): xem tầng 80/81/100, đánh tầng 81, Retry trừ đúng 1 ruby.
+  Chưa thử trên giao diện: quét tầng 81+, đánh liên tiếp 80→81, preset 6 hero.
+- APK `sprk-tower100-doi6-20261220-0500.apk` (md5 f2000877…). Commit theo yêu cầu anh; chưa ghi nhận nghiệm thu máy.

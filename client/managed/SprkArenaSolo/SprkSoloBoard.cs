@@ -471,7 +471,7 @@ public static class SprkSoloLocks
 		}
 	}
 
-	internal static void Set(PartySlotComponent slot, bool locked)
+	public static void Set(PartySlotComponent slot, bool locked, string message = Message)
 	{
 		Transform old = slot.transform.Find(LockName);
 		if (old != null)
@@ -499,7 +499,7 @@ public static class SprkSoloLocks
 		box.size = new Vector3(width, height, 0f);
 		UIEventListener.Get(root.gameObject).onClick = delegate
 		{
-			CenterMessage.Open(Message);
+			CenterMessage.Open(message);
 		};
 		// The padlocked card of the Arena select screen has the art.
 		MatchSelect art = VespaResource.Load<GameObject>(MatchSelect.PrefabPath).GetComponent<MatchSelect>();

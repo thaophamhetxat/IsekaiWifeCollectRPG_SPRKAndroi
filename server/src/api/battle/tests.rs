@@ -2404,6 +2404,7 @@ async fn tower_floors_above_80_pay_rare_rewards_once_across_monthly_resets() {
         put(&mut db,a,"tower",21,&tower).await.unwrap();
         put(&mut db,a,"key",9,&json!({"Count":100,"RechargeTime":now()})).await.unwrap();
         drop(db);
+        crate::db::query("UPDATE user_info SET gem=gem+$1 WHERE account_id=$2").bind(i64::from(floor>80)).bind(a).execute(&s.db).await.unwrap();
         let entry=format!("ChapterIndex=5001&DungeonIndex={floor}&DungeonDifficulty=0&HeroIndices=[1]&TowerIndex=21&TowerFloor={floor}");
         let start=call(s,u,"campaign/begin_campaign",&entry).await;
         assert_eq!(start["Result"],"Success","{start}");
@@ -2426,6 +2427,7 @@ async fn tower_floors_above_80_pay_rare_rewards_once_across_monthly_resets() {
     clear_again(&s,&u,a).await;
     async fn clear_again(s:&AppState,u:&Value,a:i64) {
         put(&mut s.db.acquire().await.unwrap(),a,"key",9,&json!({"Count":100,"RechargeTime":now()})).await.unwrap();
+        crate::db::query("UPDATE user_info SET gem=gem+1 WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
         let entry="ChapterIndex=5001&DungeonIndex=85&DungeonDifficulty=0&HeroIndices=[1]&TowerIndex=21&TowerFloor=85";
         assert_eq!(call(s,u,"campaign/begin_campaign",entry).await["Result"],"Success");
         assert_eq!(call(s,u,"campaign/end_campaign","ChapterIndex=5001&DungeonIndex=85&DungeonDifficulty=0&Completed=true&AliveHeroIndices=[1]").await["Result"],"Success");
@@ -2455,12 +2457,52 @@ async fn tower_climb_of_100_keys_and_sweeps_fits_one_month() {
     put(&mut db,a,"top_clear",1,&json!({"SweepDungeonType":1,"DungeonIndex":85})).await.unwrap();
     put(&mut db,a,"key",9,&json!({"Count":100,"RechargeTime":now()})).await.unwrap();
     crate::db::query("INSERT INTO items(account_id,item_index,count) VALUES($1,120125,100) ON CONFLICT(account_id,item_index) DO UPDATE SET count=100").bind(a).execute(&mut *db).await.unwrap();
+    crate::db::query("UPDATE user_info SET gem=1000,pay_gem=0 WHERE account_id=$1").bind(a).execute(&mut *db).await.unwrap();
     drop(db);
     let sweep=call(&s,&u,"sweep/sweep_dungeon","ChapterIndex=5001&DungeonIndex=1&DungeonDifficulty=0&SweepCount=100").await;
     assert_eq!(sweep["Result"],"Success","{sweep}");
     assert_eq!(sweep["TowerInfoResult"]["CompletedFloor"],85);
     assert_eq!(sweep["EndDungeonIndex"],85);
-    assert_eq!(sweep["StaminaResult"]["NewValue"],0);
+    // Floors 1-80 take a key each; the 20 sweeps of floors 81-85 take a Ruby each.
+    assert_eq!(sweep["StaminaResult"]["NewValue"],20);
+    let ruby=sweep["CurrencyResults"].as_array().unwrap().iter().rfind(|v|v["CurrencyType"]=="Gem").unwrap();
+    assert_eq!(n(ruby,"NewValue"),balance(&s,"gem").await);
+}
+
+#[tokio::test]
+async fn tower_floors_above_80_take_two_teams_and_one_ruby() {
+    let (s,u)=setup().await;
+    let a=account(&u);
+    let mut db=s.db.acquire().await.unwrap();
+    for hero in 2..=7 {
+        crate::db::query("INSERT INTO heroes(account_id,hero_id,hero_index,level,star) VALUES($1,$2,$2,100,5)").bind(a).bind(hero).execute(&mut *db).await.unwrap();
+    }
+    let mut tower=dungeons::tower(&mut db,&s,a,21).await.unwrap();
+    tower["CompletedFloor"]=json!(80);
+    put(&mut db,a,"tower",21,&tower).await.unwrap();
+    put(&mut db,a,"key",9,&json!({"Count":100,"RechargeTime":now()})).await.unwrap();
+    crate::db::query("UPDATE user_info SET gem=0,pay_gem=0 WHERE account_id=$1").bind(a).execute(&mut *db).await.unwrap();
+    drop(db);
+    let entry=|heroes:&str,support:&str| format!("ChapterIndex=5001&DungeonIndex=81&DungeonDifficulty=0&HeroIndices={heroes}&AiHeroIndices={support}&TowerIndex=21&TowerFloor=81");
+    let six=entry("[1,2,3,4,5,6]","[5,6]");
+    // No Ruby, no battle.
+    assert_ne!(call(&s,&u,"campaign/begin_campaign",&six).await["Result"],"Success");
+    crate::db::query("UPDATE user_info SET gem=10 WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
+    // Five controlled heroes, three supports, or a support outside the party.
+    for bad in [entry("[1,2,3,4,5]","[]"),entry("[1,2,3,4,5,6]","[4,5,6]"),entry("[1,2,3,4,5]","[7]")] {
+        assert_ne!(call(&s,&u,"campaign/begin_campaign",&bad).await["Result"],"Success","{bad}");
+    }
+    assert_eq!(balance(&s,"gem").await,10);
+    let start=call(&s,&u,"campaign/begin_campaign",&six).await;
+    assert_eq!(start["Result"],"Success","{start}");
+    assert_eq!(balance(&s,"gem").await,9);
+    let mut db=s.db.acquire().await.unwrap();
+    assert_eq!(get(&mut db,a,"key",9).await.unwrap()["Count"],100);
+    drop(db);
+    // A defeat keeps the charge and takes nothing more.
+    let lost=call(&s,&u,"campaign/end_campaign","ChapterIndex=5001&DungeonIndex=81&DungeonDifficulty=0&Completed=false&AliveHeroIndices=[]").await;
+    assert_eq!(lost["Result"],"Success","{lost}");
+    assert_eq!(balance(&s,"gem").await,9);
 }
 
 #[tokio::test]

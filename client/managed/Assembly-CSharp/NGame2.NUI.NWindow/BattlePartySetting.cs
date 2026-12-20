@@ -635,6 +635,7 @@ public class BattlePartySetting : BaseWindow, IBattlePartySetting, HeroPortraitC
 		SetBannedHeroList();
 		SetSquardEmptySlot();
 		SprkSoloLocks.Apply(_currentSquard);
+		SprkLockTowerSupportSlots(enterDungeon);
 		SetSquardHeroList(out var mainHeroList, out var subHeroList);
 		SetSquardMiniPortrait();
 		SetUserHeroList();
@@ -938,6 +939,15 @@ public class BattlePartySetting : BaseWindow, IBattlePartySetting, HeroPortraitC
 			}
 			heroPortraitComponent.SetPortraitState(portraitState);
 		}
+	}
+
+	// SPRK: tower floors 81+ use two of the four sub team slots; the other two are chained.
+	private void SprkLockTowerSupportSlots(EnterDungeonData enterDungeon)
+	{
+		CampaignDungeonData data = enterDungeon?.LinkedDungeonData;
+		bool tower = data != null && data.BattleType == BattleType.ChallengeTower && data.SubSquardCount > 0;
+		_currentSquard?.SubSquard?.SprkSetLockedSlots(tower ? DefaultSubPartySlotCount - data.SubSquardCount : 0,
+			slot => SprkSoloLocks.Set(slot, locked: true, "Tầng 81–100 chỉ dùng 2 anh hùng ở đội phụ."));
 	}
 
 	private void SetupMiniPortrait(bool isMain)

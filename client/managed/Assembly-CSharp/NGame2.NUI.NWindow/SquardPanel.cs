@@ -71,6 +71,37 @@ public class SquardPanel
 		UIHelper.EnableGameObject(EmptySlotTemplate, enable: false);
 	}
 
+	// SPRK: chained cards after the real slots. They are not in the slot list, so they
+	// take no hero and do not count towards the team's size.
+	[NonSerialized]
+	private List<PartySlotComponent> _sprkLockedSlots;
+
+	public void SprkSetLockedSlots(int count, Action<PartySlotComponent> decorate)
+	{
+		_sprkLockedSlots ??= new List<PartySlotComponent>();
+		if (count == _sprkLockedSlots.Count)
+		{
+			return;
+		}
+		foreach (PartySlotComponent old in _sprkLockedSlots)
+		{
+			VespaObject.DestroyGoAndDetachFromParent(old.gameObject);
+		}
+		_sprkLockedSlots.Clear();
+		for (int i = 0; i < count; i++)
+		{
+			PartySlotComponent slot = UIHelper.AddEmptySlotTemplate(EmptySlotGrid, EmptySlotTemplate);
+			if (slot != null)
+			{
+				_sprkLockedSlots.Add(slot);
+				// The grid lays slots out from right to left: first child, rightmost card.
+				slot.transform.SetAsFirstSibling();
+				decorate(slot);
+			}
+		}
+		UIHelper.ResetGridPosition(EmptySlotGrid);
+	}
+
 	public void SetEmptySlot(int squardSlotCount)
 	{
 		if (squardSlotCount == __Extension_Method_ICollection__.COUNT(_listEmptySlotComponents))

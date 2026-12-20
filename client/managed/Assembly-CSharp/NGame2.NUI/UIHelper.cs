@@ -2694,6 +2694,10 @@ public static class UIHelper
 		long num2 = num;
 		switch (staminaType)
 		{
+		// SPRK: tower floors 81+ cost a Ruby; the stamina manager does not track Rubies.
+		case StaminaType.Gem:
+			num2 = GlobalAutoBehaviour<AccountManager>.instance.UserManager.TotalGem;
+			break;
 		case StaminaType.HideoutKey:
 		{
 			int chapterRemainCount2 = GlobalAutoBehaviour<AccountManager>.instance.HideoutDungeonManager.GetChapterRemainCount(chapterIndex);
@@ -3301,6 +3305,11 @@ public static class UIHelper
 			return false;
 		}
 		if (!isUseOnetimeBooster || isScenario)
+		{
+			return false;
+		}
+		// SPRK: tower floors 81+ (the two-team floors) never double their loot.
+		if (dungeonData.BattleType == BattleType.ChallengeTower && dungeonData.SubSquardCount > 0)
 		{
 			return false;
 		}

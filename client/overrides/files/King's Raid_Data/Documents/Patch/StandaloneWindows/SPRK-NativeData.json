@@ -31,7 +31,7 @@
       "originalSha256": "f7e3a4cae1b9d9744577e171e34bf2ea6e18fc23e43f8e9e348ea2b2b7f4abbc"
     },
     "TableJit/CampaignDungeonTable.jit": {
-      "sha256": "3eb94e31eac8cd5bbaa66348e855b12474039a2dfc3e13ff8876fc09a26e85ce",
+      "sha256": "92fbf4e4fc8b3014135717ae6b890f5b0db4f634f94c1579ce268ff9df4caff6",
       "originalSha256": "161ebb58251503bb0c3309aecdb544372a37a098386cb7c1a92bd203066c7183"
     },
     "TableJit/CampaignNodeTable.jit": {
@@ -231,7 +231,7 @@
       "originalSha256": "84b9439d6f4983b9104bb19574953fe67d472f58553eacb21a2e6f9ed3fa91ed"
     },
     "TableJit/TowerFloorTable.jit": {
-      "sha256": "d4b919530afe46da835c8f4ac86b18ac3b7f20c39ad2e61a9b70aa182eb96481",
+      "sha256": "078d081eb4f4ef53ea2d175f5c99090b004abe95bb2cd92f8d0aa792cb4f1a0c",
       "originalSha256": "4764c72bce2dfd7f986a612385a1fa8e6533a3e26933a7352e4833f5c5143989"
     },
     "TableJit/WeaponCostumeTable.jit": {

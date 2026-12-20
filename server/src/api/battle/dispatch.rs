@@ -507,15 +507,19 @@ pub(super) async fn sweep(
     }
     let stages = sweep_stages(db, s, a, r, count, diff).await?;
     let mut tickets = 0;
-    let mut cost = 0;
+    // A sweep may cross from Tower-key floors to Ruby floors (81+), so costs are
+    // summed by kind. A Ruby floor's own cost is charged by `dungeons::enter`.
+    let mut costs = BTreeMap::new();
+    costs.insert(n(d, "ReqStaminaType"), 0);
     for stage in &stages {
         let dungeon = campaign::dungeon(s, stage)?;
-        if n(dungeon,"ReqStaminaType") != n(d,"ReqStaminaType") ||
+        if (n(d,"BattleType") != 14 && n(dungeon,"ReqStaminaType") != n(d,"ReqStaminaType")) ||
             n(dungeon,"SweepDungeonType") != n(d,"SweepDungeonType") {
             return Err(rule("NotSweepDungeon"));
         }
         tickets += n(dungeon,"SweepTicketCount");
-        cost += campaign::stamina_cost(dungeon,diff) + n(dungeon,"AdvancedReqStamina");
+        *costs.entry(n(dungeon,"ReqStaminaType")).or_insert(0) +=
+            campaign::stamina_cost(dungeon,diff) + n(dungeon,"AdvancedReqStamina");
     }
     let max = n(d, "SweepTicketMaxCount");
     if max > 0 && count > max {
@@ -534,7 +538,14 @@ pub(super) async fn sweep(
     } else {
         None
     };
-    let stamina = dungeons::charge(db, s, a, n(d, "ReqStaminaType"), cost).await?;
+    let mut stamina = Value::Null;
+    for (kind, cost) in costs {
+        let result = dungeons::charge(db, s, a, kind, cost).await?;
+        if !result.is_null() {
+            stamina = result;
+        }
+    }
+    let mut paid_ruby = false;
     let mut out = item::success();
     let mut campaigns = BTreeMap::new();
     for request in &stages {
@@ -543,6 +554,7 @@ pub(super) async fn sweep(
         let mut entry = json!({});
         let mut start = json!({});
         dungeons::enter(db, s, a, &request, &mut entry, &mut start).await?;
+        paid_ruby |= start["CurrencyResults2"][0]["CurrencyType"] == "Gem";
         let mut result = campaign::complete(db, s, a, &request, &[], 3, 1).await?;
         dungeons::finish(
             db,
@@ -566,7 +578,9 @@ pub(super) async fn sweep(
         }
     }
     out["CampaignResults"] = json!(campaigns.into_values().collect::<Vec<_>>());
-    let mut stamina = stamina;
+    if paid_ruby {
+        show_ruby_balance(db, a, &mut out).await?;
+    }
     if let Some(award) = stamina.as_object_mut().and_then(|v| v.remove("EclipsePointAward")) {
         dungeons::attach_eclipse_points(&mut out, &award);
     }
@@ -577,6 +591,24 @@ pub(super) async fn sweep(
         out["ItemResults"].as_array_mut().unwrap().push(v);
     }
     Ok(out)
+}
+
+/// SPRK: the sweep reply has no field for what was paid, and the reward popup keeps one
+/// entry per currency. So the last Ruby reward takes the final balance; with no Ruby
+/// reward, a zero entry (not drawn by the popup) carries it.
+async fn show_ruby_balance(db: &mut DbConn, a: i64, out: &mut Value) -> Result<()> {
+    let mut now = crate::api::heroes::currency(db, a, "Gem", 0).await?;
+    now["AddValue"] = json!(0);
+    let mut results = out["CurrencyResults"].as_array().cloned().unwrap_or_default();
+    match results.iter().rposition(|v| v["CurrencyType"] == "Gem") {
+        Some(last) => {
+            now["AddValue"] = results[last]["AddValue"].clone();
+            results[last] = now;
+        }
+        None => results.push(now),
+    }
+    out["CurrencyResults"] = json!(results);
+    Ok(())
 }
 
 // The native tower window submits the next floor, including when the popup

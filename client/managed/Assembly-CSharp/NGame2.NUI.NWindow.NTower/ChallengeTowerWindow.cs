@@ -161,6 +161,8 @@ public class ChallengeTowerWindow : BattleDungeonInfo, OrdealTowerFloorComponent
 
 	private void SetFloorTitle()
 	{
+		// SPRK: every change of the selected floor comes through here.
+		SprkTowerBackground.Apply(this, FloorData?.Floor ?? 0);
 		UIHelper.SetLabelText(PageLabel, FloorIndex);
 	}
 

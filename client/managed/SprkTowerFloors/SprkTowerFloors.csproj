@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="Backgrounds/*.png" LogicalName="SprkTowerFloors.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

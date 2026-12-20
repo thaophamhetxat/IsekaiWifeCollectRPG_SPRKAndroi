@@ -25,6 +25,10 @@ pub(super) async fn prepare(
         .find(|(_, b)| b["IsOnetime"] == true && n(b, "Type") == 2)
         .ok_or_else(|| rule("ItemDataNotFound"))?;
     let dungeon = campaign::dungeon(s, r)?;
+    // SPRK: tower floors 81+ (the two-team floors) never double their loot.
+    if n(dungeon, "BattleType") == 14 && n(dungeon, "SubSquardCount") > 0 {
+        return Ok(());
+    }
     if boolean(r, "ScenarioDungeon", false)?
         || !booster["BattleTypes"]
             .as_array()

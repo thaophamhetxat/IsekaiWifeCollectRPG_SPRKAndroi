@@ -279,6 +279,11 @@ public class TowerManagement : BaseManagement<TowerManagement>, BattlePartySetti
 		int onetimeBoosterCount = battlePartyInfo.OnetimeBoosterCount;
 		obj.ItemBoosterCount = onetimeBoosterCount;
 		obj.AffixIndices = battlePartyInfo.AffixIndices;
+		// SPRK: floors 81+ have a sub team, whose skills are automatic like the campaign's.
+		if (!__Extension_Method_ICollection__.IsNullOrEmpty(battlePartyInfo.subHeroIndices))
+		{
+			obj.AiHeroIndices = battlePartyInfo.subHeroIndices;
+		}
 		NShared.BeginCampaign.Request request = obj;
 		SingletonAuto<BattleContext>.instance.BeginCampaign(request, delegate(NShared.BeginCampaign.Response successResponse)
 		{

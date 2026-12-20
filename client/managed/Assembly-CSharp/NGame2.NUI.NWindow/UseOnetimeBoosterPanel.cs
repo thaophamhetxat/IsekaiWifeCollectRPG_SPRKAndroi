@@ -192,6 +192,11 @@ public class UseOnetimeBoosterPanel
 
 	private bool IsEnableOnetimeBoosterRoot(CampaignDungeonData dungeonData)
 	{
+		// SPRK: tower floors 81+ (the two-team floors) show no loot doubling at all.
+		if (dungeonData != null && dungeonData.BattleType == BattleType.ChallengeTower && dungeonData.SubSquardCount > 0)
+		{
+			return false;
+		}
 		if (GetBoosterItemData == null)
 		{
 			return false;
