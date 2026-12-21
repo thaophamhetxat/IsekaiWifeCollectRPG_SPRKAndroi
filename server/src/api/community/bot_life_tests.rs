@@ -37,7 +37,9 @@ fn bot_with(list: &[Bot], t: Trait, tier: Tier) -> &Bot {
 fn any_with(list: &[Bot], t: Trait) -> &Bot { list.iter().find(|b| life().profiles[&b.slot].trait_ == t).unwrap() }
 
 fn env<'a>(s: &'a AppState, gear: &'a bot_gear::Gear, player: Option<(i64, String, i64)>) -> Env<'a> {
-    Env { s, life: life(), gear, player, day: super::super::bots::today(), mail_ok: true }
+    // No multiplier: these tests do not measure PvE results.
+    static NONE: std::sync::LazyLock<HashMap<i64, f64>> = std::sync::LazyLock::new(HashMap::new);
+    Env { s, life: life(), gear, pve: &NONE, player, day: super::super::bots::today(), mail_ok: true }
 }
 
 fn all_vars() -> Vars {
@@ -399,7 +401,7 @@ async fn the_daily_gear_update_leaves_news_for_gear_lovers() {
     tx.commit().await.unwrap();
     assert!(!worn.is_empty());
     for w in &worn {
-        let still: bool = crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM heroes h JOIN equip_items e ON e.account_id=h.account_id AND e.slot_index IN (h.equip_item_slot_index_1,h.equip_item_slot_index_2,h.equip_item_slot_index_3,h.equip_item_slot_index_4) WHERE h.account_id=$1 AND h.hero_index=$2 AND e.item_index=$3)")
+        let still: bool = crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM heroes h JOIN equip_items e ON e.account_id=h.account_id AND e.slot_index IN (h.equip_item_slot_index_1,h.equip_item_slot_index_2,h.equip_item_slot_index_3,h.equip_item_slot_index_4,h.equip_item_slot_index_6) WHERE h.account_id=$1 AND h.hero_index=$2 AND e.item_index=$3)")
             .bind(bot.account).bind(w.hero).bind(w.item).fetch_one(&s.db).await.unwrap();
         assert!(still, "{w:?} was reported but is not worn");
     }

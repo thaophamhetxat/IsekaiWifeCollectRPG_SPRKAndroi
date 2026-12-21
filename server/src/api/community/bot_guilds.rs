@@ -60,9 +60,10 @@ impl Tier {
     }
 }
 /// Bots hit harder as they age: doubled after sixty days.
-fn damage(bot: &Bot, day: i64, rng: &mut Rng, boss: i64) -> i64 {
+/// `gear` is the bot's `bot_gear::pve_factors` multiplier.
+fn damage(bot: &Bot, day: i64, rng: &mut Rng, boss: i64, gear: f64) -> i64 {
     let age = (day - bot.born).clamp(0, 60) as f64 / 60.0;
-    ((boss as f64) * bot.tier.damage() * (1.0 + age) * (0.8 + rng.unit() * 0.4)) as i64
+    ((boss as f64) * bot.tier.damage() * (1.0 + age) * (0.8 + rng.unit() * 0.4) * gear) as i64
 }
 
 async fn guild_of_slot(db: &mut DbConn, slot: i64) -> Result<i64> {
@@ -262,7 +263,7 @@ async fn check_in(db: &mut DbConn, s: &AppState, bot: &Bot, rng: &mut Rng) -> Re
 
 /// The guild concentrates on one raid boss: the lowest step open, and there
 /// the one with the least HP left.
-pub(super) async fn raid(db: &mut DbConn, s: &AppState, bot: &Bot, g: i64, day: i64, rng: &mut Rng) -> Result<i64> {
+pub(super) async fn raid(db: &mut DbConn, s: &AppState, bot: &Bot, g: i64, day: i64, rng: &mut Rng, gear: f64) -> Result<i64> {
     let mut hits = 0;
     for _ in 0..GUILD_RAID_TICKETS {
         if n(&super::guild_ticket(db, s, bot.account, 0).await?, "NewValue") < 1 { break; }
@@ -272,7 +273,7 @@ pub(super) async fn raid(db: &mut DbConn, s: &AppState, bot: &Bot, g: i64, day: 
         let (chapter, dungeon) = (n(boss, "ChapterIndex"), n(boss, "DungeonIndex"));
         let first = s.tables.arena_guild.rows("GuildRaidBoss").iter().filter(|v| n(v, "ChapterIndex") == chapter)
             .map(|v| n(v, "MaxHp")).min().unwrap_or(0);
-        let hit = damage(bot, day, rng, first).clamp(0, n(boss, "MonsterHp0"));
+        let hit = damage(bot, day, rng, first, gear).clamp(0, n(boss, "MonsterHp0"));
         let request = form(&[("ChapterIndex", chapter.to_string()), ("DungeonIndex", dungeon.to_string()), ("TotalDamage", hit.to_string())]);
         warfare::raid_validate(db, s, bot.account, &request).await?;
         let mut entry = json!({"ChapterIndex": chapter, "DungeonIndex": dungeon});
@@ -284,7 +285,7 @@ pub(super) async fn raid(db: &mut DbConn, s: &AppState, bot: &Bot, g: i64, day: 
     Ok(hits)
 }
 
-async fn conquest_attacks(db: &mut DbConn, s: &AppState, bot: &Bot, g: i64, day: i64, rng: &mut Rng) -> Result<()> {
+async fn conquest_attacks(db: &mut DbConn, s: &AppState, bot: &Bot, g: i64, day: i64, rng: &mut Rng, gear: f64) -> Result<()> {
     let first = n(row(s, "GuildSuppressBoss", &[("Level", 1)])?, "MaxHp");
     for _ in 0..CONQUEST_KEYS {
         if n(&conquest::tickets(db, s, bot.account, 0).await?, "NewValue") < 1 { break; }
@@ -300,7 +301,7 @@ async fn conquest_attacks(db: &mut DbConn, s: &AppState, bot: &Bot, g: i64, day:
         conquest::enter(db, s, bot.account, &request, &mut entry, &mut out).await?;
         // A tenth of a raid hit: a guild needs most of the week for boss one.
         let hp = n(&entry, "ConquestBossHp");
-        let hit = damage(bot, day, rng, first / 10).clamp(0, hp);
+        let hit = damage(bot, day, rng, first / 10, gear).clamp(0, hp);
         let left = if level == 3 { hp } else { hp - hit };
         let mut creatures = vec![json!({"TeamId": 1, "Index": n(&entry, "ConquestBossIndex"), "Hp": left, "GivedDamage": hit})];
         creatures.extend(heroes.iter().map(|h| json!({"TeamId": 0, "Index": h, "Hp": 1, "GivedDamage": hit / heroes.len() as i64})));
@@ -402,8 +403,14 @@ pub(super) async fn run(s: &AppState, list: &[Bot], day: i64) -> Result<usize> {
         let due = |key: &str, open: bool| open && n(&mark, key) < day;
         let what = Due { daily: due("Day", true), conquest: due("Conquest", conquest_open), war: due("War", war_open) };
         if !(what.daily || what.conquest || what.war) { continue; }
-        let gear = gear.get_or_insert_with(|| Gear::load(s));
-        match duties(s, gear, bot, mark, day, what).await {
+        if gear.is_none() {
+            let loaded = Gear::load(s);
+            let mut db = s.db.acquire().await?;
+            let pve = super::bot_gear::pve_factors(&mut db, &loaded).await?;
+            gear = Some((loaded, pve));
+        }
+        let Some((gear, pve)) = gear.as_ref() else { continue };
+        match duties(s, gear, super::bot_gear::pve_factor(pve, bot.account), bot, mark, day, what).await {
             Ok(()) => played += 1,
             Err(e) => tracing::warn!(error = %e, bot = bot.account, "SPRK bots: guild duties failed"),
         }
@@ -426,7 +433,7 @@ pub(super) async fn run(s: &AppState, list: &[Bot], day: i64) -> Result<usize> {
 
 struct Due { daily: bool, conquest: bool, war: bool }
 
-async fn duties(s: &AppState, gear: &Gear, bot: &Bot, mut mark: Value, day: i64, due: Due) -> Result<()> {
+async fn duties(s: &AppState, gear: &Gear, pve: f64, bot: &Bot, mut mark: Value, day: i64, due: Due) -> Result<()> {
     let mut tx = crate::database::begin(&s.db).await?;
     let Ok((g, _)) = guild::membership(&mut tx, bot.account).await else { return Ok(()); };
     crate::postgres::lock_guild(&mut tx, g).await?;
@@ -435,12 +442,12 @@ async fn duties(s: &AppState, gear: &Gear, bot: &Bot, mut mark: Value, day: i64,
         if active {
             let mut rng = Rng::new(bot.account, day, 0x6011D);
             check_in(&mut tx, s, bot, &mut rng).await?;
-            raid(&mut tx, s, bot, g, day, &mut rng).await?;
+            raid(&mut tx, s, bot, g, day, &mut rng, pve).await?;
         }
         mark["Day"] = json!(day);
     }
     if due.conquest {
-        if active { conquest_attacks(&mut tx, s, bot, g, day, &mut Rng::new(bot.account, day, 0xC09)).await?; }
+        if active { conquest_attacks(&mut tx, s, bot, g, day, &mut Rng::new(bot.account, day, 0xC09), pve).await?; }
         mark["Conquest"] = json!(day);
     }
     if due.war {

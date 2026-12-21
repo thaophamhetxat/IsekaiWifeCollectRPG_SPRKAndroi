@@ -474,3 +474,20 @@ không ghi ở đây; xem `git log`.
 - Bản sao DB 20/12: đội đủ Knight + Priest + 2 DPS Đấu Trường 13/99 → 99/99, Danh Dự 10/99 → 99/99; 15 bot thay 16 hero;
   chạy lại không đổi; hero/đồ/vật phẩm người chơi giống hệt.
 - `cargo test api::community` 155 đạt. APK `sprk-botclass-20261221-1645.apk` (md5 c60de395…). Sư Huynh yêu cầu commit.
+
+## 2026-12-21 — Bot build đồ PvP/PvE (Technomagic) và công thức PvE mô phỏng
+
+- `build_bot_pvp_build.py` sinh `BotPvpBuild.json` (102 hero: set, cờ yếu PvP, dòng TM) từ bảng
+  "TM PvP Additional Option Builds" của Shinx; bảng xlsx không commit.
+- `bot_gear.rs`: medium trở lên, hero Lv91+ mặc 4 món TM đúng set và class (giáp, phụ, trang sức, orb ô 6). Dòng đúng:
+  medium 2/4, strong 3–4/4, elite 4/4; sao medium ≤2, strong ≤4, elite 5. Cố định theo (bot, hero); lên sao giữ dòng,
+  tự thức tỉnh theo giờ không đụng TM. Weak và Maya/Cassandra/Yanne/Ophelia giữ đồ thường; hero yếu PvP không có dòng
+  trong bảng dùng bộ dòng phổ biến nhất của class. `GEAR_VERSION` 3.
+- Đội strong/elite và Solo đẩy hero yếu PvP ra sau. `daily()` mặc đồ trước rồi mới đăng ký đội; đổi đồ thì đăng ký lại.
+- PvE mô phỏng (World Boss, Challenge Raid, Guild Raid, Conquest) nhân `(1 + đồ bot/60) / (1 + đồ TB tầng/60)`, đồ bot
+  là trung bình trên pool; nhánh World Boss/Raid tính theo lực đội (chưa có kỷ lục người chơi) không nhân.
+- PC (trận cốt truyện thật): dòng ATK +50%, Crit +250, orb và set bonus đổi chỉ số. `combat-simulation` của automation
+  không kích kỹ năng OnStart nên không dùng để đo dòng TM.
+- Bản sao DB 20/12: Đấu Trường/Danh Dự vẫn 99/99 đủ Knight + Priest + 2 DPS; hero/đồ người chơi giống hệt; chạy lại
+  không thêm món. `cargo test api::community` 158 đạt. APK `sprk-botgear-20261221-2101.apk` (md5 1492fa81…).
+  Sư Huynh nghiệm thu điện thoại đạt.

@@ -281,6 +281,8 @@ struct Env<'a> {
     s: &'a AppState,
     life: &'static Life,
     gear: &'a bot_gear::Gear,
+    /// `bot_gear::pve_factors` of the run.
+    pve: &'a HashMap<i64, f64>,
     /// The player the bots address: account, nick, guild.
     player: Option<(i64, String, i64)>,
     day: i64,
@@ -393,7 +395,7 @@ async fn boss(db: &mut DbConn, env: &Env<'_>, bot: &Bot, rng: &mut Rng) -> Resul
     let Ok((id, season, best)) = crate::api::battle::world_boss_target(db, env.s, player).await else { return Ok(None) };
     let before = best_boss_score(db, id, season, bot.account).await?;
     let power = super::bots::team_power(db, env.gear, bot.account, 0).await.unwrap_or(1.0);
-    let base = if best > 0 { best as f64 * bot.tier.boss() } else { power * 2500.0 };
+    let base = if best > 0 { best as f64 * bot.tier.boss() * bot_gear::pve_factor(env.pve, bot.account) } else { power * 2500.0 };
     let damage = (base * (0.85 + rng.unit() * 0.45)) as i64;
     crate::api::battle::bot_world_boss_score(db, id, season, bot.account, damage, 60 + rng.below(120) as i64).await?;
     let after = best_boss_score(db, id, season, bot.account).await?;
@@ -410,7 +412,7 @@ async fn gear_action(db: &mut DbConn, env: &Env<'_>, bot: &Bot, mem: &mut Value)
     let first = news.remove(0);
     mem["News"] = json!(news);
     // Still worn? The daily update may have replaced it by now.
-    let worn: bool = crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM heroes h JOIN equip_items e ON e.account_id=h.account_id AND e.slot_index IN (h.equip_item_slot_index_1,h.equip_item_slot_index_2,h.equip_item_slot_index_3,h.equip_item_slot_index_4) WHERE h.account_id=$1 AND h.hero_index=$2 AND e.item_index=$3)")
+    let worn: bool = crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM heroes h JOIN equip_items e ON e.account_id=h.account_id AND e.slot_index IN (h.equip_item_slot_index_1,h.equip_item_slot_index_2,h.equip_item_slot_index_3,h.equip_item_slot_index_4,h.equip_item_slot_index_6) WHERE h.account_id=$1 AND h.hero_index=$2 AND e.item_index=$3)")
         .bind(bot.account).bind(n(&first, "Hero")).bind(n(&first, "Item")).fetch_one(&mut *db).await?;
     if !worn { return Ok(None); }
     Ok(Done::says("vip_gear", vec![("item", item_name(env.life, n(&first, "Item"))), ("stat", stat_text(n(&first, "Tier"), n(&first, "Star"))),
@@ -425,7 +427,7 @@ async fn costume(db: &mut DbConn, env: &Env<'_>, bot: &Bot, rng: &mut Rng) -> Re
 async fn guild_action(db: &mut DbConn, env: &Env<'_>, bot: &Bot, rng: &mut Rng) -> Result<Option<Done>> {
     let Ok((g, _)) = guild::membership(db, bot.account).await else { return Ok(None) };
     crate::postgres::lock_guild(db, g).await?;
-    let hits = if rng.unit() < 0.6 { bot_guilds::raid(db, env.s, bot, g, env.day, rng).await? } else { 0 };
+    let hits = if rng.unit() < 0.6 { bot_guilds::raid(db, env.s, bot, g, env.day, rng, bot_gear::pve_factor(env.pve, bot.account)).await? } else { 0 };
     let gave = bot_guilds::contribute_once(db, env.s, bot).await?;
     let vars: Vars = vec![("guild", guild_name(db, g).await?)];
     if hits > 0 { return Ok(Done::says("guild_boss", vars)); }
@@ -572,6 +574,7 @@ pub(super) async fn simulate(s: &AppState, list: &[Bot], start: i64, end: i64, m
     let gear = bot_gear::Gear::load(s);
     let day = super::bots::today();
     let player = { let mut db = s.db.acquire().await?; player_info(&mut db).await? };
+    let pve = { let mut db = s.db.acquire().await?; bot_gear::pve_factors(&mut db, &gear).await? };
     let mut lines = vec![];
     let now = now();
     for hour in start..=end {
@@ -582,7 +585,7 @@ pub(super) async fn simulate(s: &AppState, list: &[Bot], start: i64, end: i64, m
             let mut rng = Rng::new(bot.account, hour, 0x11FE);
             if !plays(profile, hour) || rng.unit() >= profile.trait_.session_chance() { continue; }
             let at = (hour_start(hour) + 60 + rng.below(3500) as i64).min(now);
-            let env = Env { s, life, gear: &gear, player: player.clone(), day, mail_ok };
+            let env = Env { s, life, gear: &gear, pve: &pve, player: player.clone(), day, mail_ok };
             match session(&mut tx, &env, bot, profile, at, &mut rng).await {
                 Ok(played) => for p in played {
                     if p.action == Action::Mail { mail_ok = false; }

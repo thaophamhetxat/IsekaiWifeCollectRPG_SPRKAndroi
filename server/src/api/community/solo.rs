@@ -102,15 +102,18 @@ pub(crate) fn tier_for(roll: u32) -> &'static str {
     "elite"
 }
 
-/// The strongest Hero of a bot's pool, with its power.
-async fn best_hero(db: &mut DbConn, gear: &bot_gear::Gear, bot: i64, pool: Vec<i64>) -> Result<Option<(i64, f64)>> {
-    let mut best: Option<(i64, f64)> = None;
+/// The strongest Hero of a bot's pool, with its power. Strong and elite bots
+/// pass over Heroes weak in PvP while the pool has another.
+async fn best_hero(db: &mut DbConn, gear: &bot_gear::Gear, bot: i64, tier: &str, pool: Vec<i64>) -> Result<Option<(i64, f64)>> {
+    let tier = super::bots::Tier::parse(tier);
+    let mut best: Option<(bool, i64, f64)> = None;
     for hero in pool {
         if let Some(p) = hero_power(db, gear, bot, hero).await? {
-            if best.map_or(true, |(_, b)| p > b) { best = Some((hero, p)); }
+            let fit = !bot_gear::avoids(tier, hero);
+            if best.map_or(true, |(f, _, b)| (fit, p) > (f, b)) { best = Some((fit, hero, p)); }
         }
     }
-    Ok(best)
+    Ok(best.map(|(_, hero, p)| (hero, p)))
 }
 
 /// (bot, its best Hero, that Hero's power) for every bot of `tier`.
@@ -120,7 +123,7 @@ async fn candidates(db: &mut DbConn, gear: &bot_gear::Gear, tier: &str) -> Resul
     let mut out = vec![];
     for (bot, pool) in bots {
         let pool: Vec<i64> = serde_json::from_str(&pool).unwrap_or_default();
-        if let Some((hero, p)) = best_hero(db, gear, bot, pool).await? { out.push((bot, hero, p)); }
+        if let Some((hero, p)) = best_hero(db, gear, bot, tier, pool).await? { out.push((bot, hero, p)); }
     }
     Ok(out)
 }
@@ -231,9 +234,10 @@ pub(super) async fn settle(db: &mut DbConn, s: &AppState, a: i64) -> Result<()> 
 /// player last registered for Solo (their strongest before a first match).
 async fn representative(db: &mut DbConn, gear: &bot_gear::Gear, e: &Entry) -> Result<Value> {
     let hero = if e.bot {
-        let pool: Option<String> = crate::db::query_scalar("SELECT pool FROM bot_accounts WHERE account_id=$1").bind(e.account).fetch_optional(&mut *db).await?;
-        let pool: Vec<i64> = serde_json::from_str(&pool.unwrap_or_default()).unwrap_or_default();
-        best_hero(db, gear, e.account, pool).await?.map_or(0, |h| h.0)
+        let row: Option<(String, String)> = crate::db::query_as("SELECT tier,pool FROM bot_accounts WHERE account_id=$1").bind(e.account).fetch_optional(&mut *db).await?;
+        let (tier, pool) = row.unwrap_or_default();
+        let pool: Vec<i64> = serde_json::from_str(&pool).unwrap_or_default();
+        best_hero(db, gear, e.account, &tier, pool).await?.map_or(0, |h| h.0)
     } else { e.hero };
     let row: Option<(i64, i64, i64)> = crate::db::query_as("SELECT hero_index,star,level FROM heroes WHERE account_id=$1 ORDER BY hero_index=$2 DESC,MIN(level,$3)*(star+2*transcend) DESC,hero_index LIMIT 1")
         .bind(e.account).bind(hero).bind(SOLO_LEVEL_CAP).fetch_optional(&mut *db).await?;

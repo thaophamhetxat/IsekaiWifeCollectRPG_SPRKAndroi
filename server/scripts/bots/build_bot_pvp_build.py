@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Build server/tables/BotPvpBuild.json: the Technomagic set and options the
+bots aim for, per Hero, from Shinx's "TM PvP Additional Option Builds"
+spreadsheet (19/02/2022), downloaded as xlsx. Run once when the source changes;
+only the JSON and this script are committed.
+
+    python server/scripts/bots/build_bot_pvp_build.py <builds.xlsx> [--check]
+
+A Hero has its set (1 Gargoria, 2 Siegfried, 3 Ascalon; the first one when the
+cell names two), `WeakPvp` for the Heroes the guide gives up on, and up to three
+options, each four Technomagic line numbers (armor, secondary, accessory, orb:
+EquipOptionTable 8100/8200/8300/8400 + line). Heroes without options keep an
+empty list. The guide's UT and artifact columns are broken (#REF!) and unused.
+"""
+import argparse
+import json
+import re
+import sys
+import zipfile
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+TABLES = ROOT / "server" / "tables"
+OUT = TABLES / "BotPvpBuild.json"
+NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+
+# The guide's wording -> Technomagic line number (first match wins).
+LINES = [
+    (r"reduces all def 25%", 35), (r"reduces all atk 20%", 36), (r"when hp above 95%", 6),
+    (r"max hp by 25%", 43), (r"fixes atk spd to 1000", 39), (r"ignores def", 20),
+    (r"def penetration by 250", 42), (r"recover mana by 200", 18), (r"atk sp(ee)?d by 250", 41),
+    (r"atk of all allies", 26), (r"all block by 20", 14), (r"cooldown of skill 2", 10),
+    (r"cooldown of skill 3", 11), (r"cooldown of skill 1", 9), (r"normal attacks", 30),
+    (r"dodge chance by 200", 38), (r"3% reduced dmg", 13), (r"def of all allies", 28),
+    (r"own shield", 32), (r"contin(u)?ous dmg", 21), (r"crit(ical)? chance by 250$", 46),
+    (r"crit dam(age)? by 50%?$", 40),
+]
+# A cell line offering either Crit or Crit DMG: alternate, Crit first.
+BOTH = (46, 40)
+SETS = {"galgoria": 1, "gargoria": 1, "seigfried": 2, "siegfried": 2, "ascalon": 3, "asscalon": 3}
+# Guide names BotNames.json does not have (or has translated), by CodeName.
+ALIASES = {"rebel clause": 83, "dark lord kasel": 84, "fallen frey": 85, "riheet": 88, "ripine": 89,
+           "isaiah": 102, "valance": 111}
+
+
+def cells(path):
+    """Rows of the first sheet as {column letter: text}."""
+    z = zipfile.ZipFile(path)
+    shared = ["".join(t.text or "" for t in si.iter(NS + "t"))
+              for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall(NS + "si")]
+    sheet = ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
+    for row in sheet.iter(NS + "row"):
+        out = {}
+        for c in row.findall(NS + "c"):
+            v = c.find(NS + "v")
+            if v is None:
+                continue
+            text = shared[int(v.text)] if c.get("t") == "s" else v.text
+            if text and text.strip():
+                out[re.match("[A-Z]+", c.get("r")).group()] = text
+        yield int(row.get("r")), out
+
+
+def option(text, unknown):
+    lines, both = [], 0
+    for raw in text.split("\n"):
+        s = raw.strip().lower()
+        if not s:
+            continue
+        if "crit" in s and "/" in s:
+            lines.append(BOTH[both % 2])
+            both += 1
+            continue
+        hit = next((n for pattern, n in LINES if re.search(pattern, s)), None)
+        if hit is None:
+            unknown.append(raw.strip())
+        else:
+            lines.append(hit)
+    return lines
+
+
+def build(path):
+    names = json.loads((TABLES / "BotNames.json").read_text(encoding="utf8"))["heroes"]
+    ids = {name.lower(): int(i) for i, name in names.items()} | ALIASES
+    heroes, missing, unknown, two_sets = {}, [], [], []
+    for number, row in cells(path):
+        name = row.get("B", "").strip()
+        if number < 3 or not name:
+            continue
+        hero = ids.get(name.lower())
+        if hero is None:
+            missing.append(name)
+            continue
+        sets = [s.strip().lower() for s in row.get("E", "").split("\n") if s.strip()]
+        if not sets:
+            continue
+        if len(sets) > 1:
+            two_sets.append(name)
+        options, weak = [], False
+        for columns in ("FGH", "IJK", "LMN"):
+            text = next((row[c] for c in columns if c in row), "")
+            if re.search(r"pretty dead|no one uses", text, re.I):
+                weak = True
+                continue
+            lines = option(text, unknown)
+            if lines:
+                assert len(lines) == 4, (name, lines)
+                options.append(lines)
+        heroes[hero] = {"Set": SETS[sets[0]], "WeakPvp": weak, "Options": options}
+    assert not unknown, f"unknown lines: {sorted(set(unknown))}"
+    return heroes, missing, two_sets
+
+
+def render(heroes):
+    rows = ",\n".join(f'"{h}":{json.dumps(heroes[h], separators=(",", ":"))}' for h in sorted(heroes))
+    return ('{"Version":1,\n"Note":"Generated by server/scripts/bots/build_bot_pvp_build.py from Shinx\'s '
+            'TM PvP Additional Option Builds (19/02/2022).",\n"Heroes":{\n' + rows + "\n}}\n")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("xlsx", type=Path)
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args()
+    heroes, missing, two_sets = build(args.xlsx)
+    body = render(heroes)
+    json.loads(body)
+    if args.check:
+        same = OUT.exists() and OUT.read_text(encoding="utf8") == body
+        print("BotPvpBuild.json is up to date" if same else "BotPvpBuild.json is stale")
+        return 0 if same else 1
+    OUT.write_text(body, encoding="utf8", newline="\n")
+    print(len(heroes), "heroes ->", OUT.relative_to(ROOT), OUT.stat().st_size, "bytes")
+    print("names without a Hero ID (skipped):", missing)
+    print("two sets (first taken):", two_sets)
+    print("weak in PvP:", [h for h, v in heroes.items() if v["WeakPvp"]])
+    print("set but no options:", [h for h, v in heroes.items() if not v["Options"] and not v["WeakPvp"]])
+    catalog = json.loads((TABLES / "BotCatalog.json").read_text(encoding="utf8"))["Heroes"]
+    print("catalog Heroes not in the guide:", [h for h in catalog if h not in heroes])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

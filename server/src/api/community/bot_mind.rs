@@ -103,11 +103,22 @@ pub(super) fn counter_classes(team: &[i64]) -> Option<Vec<Class>> {
 /// liner (Knight, else Warrior), a healer and two damage dealers; `counter`
 /// puts up to `swaps` damage dealers of the wanted classes first. Short of a
 /// role the next Heroes of the pool fill the team.
+#[cfg(test)]
 pub(super) fn standard_team(order: &[i64], counter: Option<&Counter>) -> Vec<i64> {
+    team_avoiding(order, counter, |_| false)
+}
+
+/// `standard_team` for a bot that keeps the `avoid` Heroes out when it can:
+/// they come last for every role and never come in as a counter.
+pub(super) fn team_avoiding(order: &[i64], counter: Option<&Counter>, avoid: impl Fn(i64) -> bool) -> Vec<i64> {
     let mut left: Vec<i64> = order.to_vec();
+    left.sort_by_key(|h| avoid(*h));
     let mut team = vec![];
     fn take(left: &mut Vec<i64>, team: &mut Vec<i64>, want: impl Fn(&Meta) -> bool) -> bool {
-        let Some(i) = left.iter().position(|h| meta(*h).is_some_and(|m| want(&m))) else { return false };
+        take_unless(left, team, want, |_| false)
+    }
+    fn take_unless(left: &mut Vec<i64>, team: &mut Vec<i64>, want: impl Fn(&Meta) -> bool, skip: impl Fn(i64) -> bool) -> bool {
+        let Some(i) = left.iter().position(|h| !skip(*h) && meta(*h).is_some_and(|m| want(&m))) else { return false };
         team.push(left.remove(i));
         true
     }
@@ -118,7 +129,7 @@ pub(super) fn standard_team(order: &[i64], counter: Option<&Counter>) -> Vec<i64
     let mut damage = 0;
     if let Some(c) = counter {
         for _ in 0..c.swaps.min(2) {
-            if take(&mut left, &mut team, |m| deals_damage(m) && c.classes.contains(&m.class)) { damage += 1; }
+            if take_unless(&mut left, &mut team, |m| deals_damage(m) && c.classes.contains(&m.class), &avoid) { damage += 1; }
         }
     }
     while damage < 2 && take(&mut left, &mut team, deals_damage) { damage += 1; }
@@ -358,7 +369,7 @@ pub(super) async fn solo_choices(db: &mut DbConn, bot: i64, player: i64, player_
     if chance > 0.0 && beaten_by_player(&mem) && unit < chance {
         let team: Vec<i64> = mem["Team"].as_array().into_iter().flatten().filter_map(Value::as_i64).chain([player_hero]).collect();
         if let Some(classes) = counter_classes(&team) {
-            let found: Vec<i64> = bot.pool.iter().copied().filter(|h| meta(*h).is_some_and(|m| classes.contains(&m.class))).collect();
+            let found: Vec<i64> = bot.pool.iter().copied().filter(|h| !super::bot_gear::avoids(bot.tier, *h) && meta(*h).is_some_and(|m| classes.contains(&m.class))).collect();
             if !found.is_empty() { return Ok(found); }
         }
     }
@@ -372,7 +383,7 @@ pub(super) async fn solo_choices(db: &mut DbConn, bot: i64, player: i64, player_
     };
     // Only a bot that has met the player picks by taste.
     if favourite.is_empty() || unit < 0.5 || n(&mem, "Games") == 0 { return Ok(vec![]); }
-    Ok(bot.pool.iter().copied().filter(|h| meta(*h).is_some_and(|m| favourite.contains(&m.class))).collect())
+    Ok(bot.pool.iter().copied().filter(|h| !super::bot_gear::avoids(bot.tier, *h) && meta(*h).is_some_and(|m| favourite.contains(&m.class))).collect())
 }
 
 // ---- growth --------------------------------------------------------------

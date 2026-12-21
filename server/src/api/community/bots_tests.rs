@@ -367,6 +367,22 @@ async fn upgrade_copy_of_existing_database() {
     }
     for (a, rows) in players.iter().zip(&before) { assert_eq!(&owned_rows(&s, *a).await, rows, "player {a} changed"); }
     println!("unchanged players: {players:?}");
+    // Simulated PvE: the gear multiplier per tier, on the player's World Boss
+    // record (jitter left out, so only the multiplier differs).
+    {
+        let gear = bot_gear::Gear::load(&s);
+        let mut db = s.db.acquire().await.unwrap();
+        let pve = bot_gear::pve_factors(&mut db, &gear).await.unwrap();
+        let best = match players.first() { Some(&p) => crate::api::battle::world_boss_target(&mut db, &s, p).await.map_or(0, |t| t.2), None => 0 };
+        for tier in ["weak", "medium", "strong", "elite"] {
+            let list: Vec<i64> = crate::db::query_scalar("SELECT account_id FROM bot_accounts WHERE tier=$1").bind(tier).fetch_all(&mut *db).await.unwrap();
+            let f: Vec<f64> = list.iter().map(|a| bot_gear::pve_factor(&pve, *a)).collect();
+            assert!(f.iter().all(|x| x.is_finite() && *x > 0.0), "{tier} {f:?}");
+            let (mean, min, max) = (f.iter().sum::<f64>() / f.len() as f64, f.iter().copied().fold(f64::MAX, f64::min), f.iter().copied().fold(0.0, f64::max));
+            let base = best as f64 * Tier::parse(tier).boss();
+            println!("pve {tier}: bots {} factor mean {mean:.4} min {min:.4} max {max:.4}; World Boss base {base:.0} -> mean {:.0}, {:.0}..{:.0}", f.len(), base * mean, base * min, base * max);
+        }
+    }
     for sql in ["SELECT name||' L'||level||' '||member_count||'/'||max_members||' exp '||exp FROM guilds ORDER BY guild_id",
         "SELECT kind||' s'||season||' guild '||guild_id||' '||SUM(score) FROM guild_battle_scores GROUP BY kind,season,guild_id",
         "SELECT 'event_group '||idx||' '||data FROM extension_state WHERE kind='event_group'",
@@ -404,4 +420,193 @@ async fn bot_gear_leaves_ring_slot_eleven_alone() {
     assert_eq!(slot, ring);
     drop(db);
     assert_eq!(scalar(&s, &format!("SELECT count(*) FROM equip_items WHERE slot_index={ring}")).await, 1);
+}
+
+/// PvP builds: at a level 100 player, medium and better wear the four pieces of
+/// their build's set with the tier's right lines and stars; weak bots none.
+#[tokio::test]
+async fn bots_wear_technomagic_builds_by_tier() {
+    let s = setup().await;
+    let (_, a) = player(&s, "bots-tm", 6, 100).await;
+    let before = player_rows(&s, a).await;
+    daily(&s).await.unwrap();
+    let rows = tm_rows(&s).await;
+    assert!(!rows.is_empty());
+    let gear = bot_gear::Gear::load(&s);
+    let item = |id: i64| s.tables.extensions.rows("EquipItem").iter().find(|r| n(r, "ItemIndex") == id).unwrap().clone();
+
+    let mut worn: HashMap<(i64, i64), Vec<&TmRow>> = HashMap::new();
+    for row in &rows { worn.entry((row.account, row.hero)).or_default().push(row); }
+    let mut expected = 0;
+    let pools: Vec<(i64, String, String)> = crate::db::query_as("SELECT account_id,tier,pool FROM bot_accounts").fetch_all(&s.db).await.unwrap();
+    for (account, tier, pool) in pools {
+        let tier_ = Tier::parse(&tier);
+        for hero in parse::<Vec<i64>>(&pool).unwrap() {
+            let level: i64 = crate::db::query_scalar("SELECT level FROM heroes WHERE account_id=$1 AND hero_index=$2").bind(account).bind(hero).fetch_one(&s.db).await.unwrap();
+            let plan = bot_gear::tm_plan(tier_, account, hero).filter(|_| level >= 91);
+            let have = worn.get(&(account, hero));
+            let Some(plan) = plan else { assert!(have.is_none(), "{tier} hero {hero} wears Technomagic"); continue };
+            expected += 4;
+            let have = have.unwrap_or_else(|| panic!("{tier} hero {hero} level {level} has no Technomagic"));
+            assert_eq!(have.len(), 4, "{tier} hero {hero}");
+            let class = n(&s.tables.hero_shop.heroes[&(hero as i32)], "TagType");
+            let mut named = plan.wanted.to_vec();
+            let mut right = 0;
+            for row in have {
+                let data = item(row.item);
+                assert_eq!((n(&data, "SetGroupType"), n(&data, "EquipType"), n(&data, "PartType")), (plan.set, 1, row.part));
+                assert!(data["TagType"].as_array().unwrap().contains(&json!(class)));
+                let base = match row.part { 2 => 8100, 4 => 8200, 3 => 8300, _ => 8400 };
+                if let Some(i) = named.iter().position(|l| base + l == row.line) { named.remove(i); right += 1; }
+                assert!(row.line > base && row.line <= base + 47);
+                assert!(row.option_1 >= 8001 && row.option_2 >= 8001 && row.option_1 <= 8020);
+                let cap = match tier_ { Tier::Medium => 2, Tier::Strong => 4, _ => 5 };
+                assert!(row.star <= cap && (tier_ != Tier::Elite || row.star == 5), "{tier} star {}", row.star);
+            }
+            match tier_ {
+                Tier::Medium => assert_eq!(right, 2),
+                Tier::Strong => assert!(right == 3 || right == 4),
+                _ => assert_eq!(right, 4),
+            }
+        }
+    }
+    assert_eq!(rows.len(), expected);
+    // Orbs are Technomagic only.
+    assert_eq!(scalar(&s, "SELECT count(*) FROM heroes WHERE account_id>=900001 AND equip_item_slot_index_6>0").await, rows.len() as i64 / 4);
+
+    // Registered teams carry the gear: the newest Victory snapshot of an elite
+    // bot holds the orb and its line.
+    let (elite, hero): (i64, i64) = crate::db::query_as("SELECT h.account_id,h.hero_index FROM heroes h JOIN bot_accounts b ON b.account_id=h.account_id WHERE b.tier='elite' AND h.equip_item_slot_index_6>0 AND EXISTS(SELECT 1 FROM arena_runs r,json_each(json_extract(r.data,'$.Heroes')) j WHERE r.account=h.account_id AND r.kind=0 AND r.squad=1 AND r.status='complete' AND j.value=h.hero_index) LIMIT 1")
+        .fetch_one(&s.db).await.unwrap();
+    let raw: String = crate::db::query_scalar("SELECT data FROM arena_runs WHERE account=$1 AND kind=0 AND status='complete' AND squad=1 ORDER BY id DESC LIMIT 1").bind(elite).fetch_one(&s.db).await.unwrap();
+    let snapshot = &parse::<Value>(&raw).unwrap()["Register"]["AccountInfo"]["HeroInfos"][hero.to_string()];
+    assert!(n(&snapshot["EquipItemInfo6"], "ExtraOptionIndex1") > 8400, "{snapshot}");
+
+    // Solo: a strong or elite opponent never fields a Hero weak in PvP.
+    let mut db = s.db.acquire().await.unwrap();
+    let mut seen = 0;
+    for roll in 0..100 {
+        for near in 0..3 {
+            for mine in [1.0, 5_000.0, 1_000_000.0] {
+                let (_, hero, tier) = super::super::solo::pick(&mut db, &s, mine, roll, near).await.unwrap().unwrap();
+                assert!(!bot_gear::avoids(Tier::parse(&tier), hero), "{tier} fields weak hero {hero}");
+                seen += usize::from(matches!(tier.as_str(), "strong" | "elite"));
+            }
+        }
+    }
+    assert!(seen > 0);
+    drop(db);
+
+    // Running again, even forced, adds, replaces and registers nothing.
+    let runs = scalar(&s, "SELECT count(*) FROM arena_runs").await;
+    let pieces = scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await;
+    let mut db = s.db.acquire().await.unwrap();
+    for account in 900_001..=900_099 { put(&mut db, account, "bot_gear", 0, &json!({"Day": 0, "Version": 0})).await.unwrap(); }
+    drop(db);
+    daily(&s).await.unwrap();
+    assert_eq!(tm_rows(&s).await, rows);
+    assert_eq!(scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pieces);
+    assert_eq!(scalar(&s, "SELECT count(*) FROM arena_runs").await, runs);
+
+    // A later day raises stars in place (lines kept) and never past the cap;
+    // the hourly awakening leaves Technomagic alone.
+    let day = today();
+    let mut list_db = s.db.acquire().await.unwrap();
+    let list = bots(&mut list_db).await.unwrap();
+    for bot in &list { bot_gear::equip(&mut list_db, &s, &gear, bot, day + 60).await.unwrap(); }
+    drop(list_db);
+    let later = tm_rows(&s).await;
+    assert_eq!(later.len(), rows.len());
+    for (old, new) in rows.iter().zip(&later) {
+        assert_eq!((old.account, old.hero, old.part, old.slot, old.item, old.line), (new.account, new.hero, new.part, new.slot, new.item, new.line));
+        let cap = match old.tier.as_str() { "medium" => 2, "strong" => 4, _ => 5 };
+        assert_eq!(new.star, cap, "{}", old.tier);
+    }
+    assert_eq!(player_rows(&s, a).await, before);
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct TmRow { account: i64, hero: i64, part: i64, tier: String, slot: i64, item: i64, star: i64, line: i64, option_1: i64, option_2: i64 }
+
+/// Every Technomagic piece a bot Hero wears.
+async fn tm_rows(s: &AppState) -> Vec<TmRow> {
+    let mut out = vec![];
+    for part in [2, 3, 4, 6] {
+        let rows: Vec<(i64, i64, String, i64, i64, i64, i64, i64, i64)> = crate::db::query_as(sqlx::AssertSqlSafe(format!(
+            "SELECT h.account_id,h.hero_index,b.tier,e.slot_index,e.item_index,e.star,e.extra_option_index_1,e.option_index_1,e.option_index_2 FROM heroes h JOIN bot_accounts b ON b.account_id=h.account_id \
+             JOIN equip_items e ON e.account_id=h.account_id AND e.slot_index=h.equip_item_slot_index_{part} WHERE e.extra_option_index_1>0")))
+            .fetch_all(&s.db).await.unwrap();
+        out.extend(rows.into_iter().map(|(account, hero, tier, slot, item, star, line, option_1, option_2)| TmRow { account, hero, part, tier, slot, item, star, line, option_1, option_2 }));
+    }
+    out.sort_by_key(|r| (r.account, r.hero, r.part));
+    out
+}
+
+/// Strong and elite bots keep the Heroes weak in PvP out of their teams while
+/// the role has another Hero; a counter never brings one in.
+#[test]
+fn teams_put_weak_pvp_heroes_last() {
+    use super::super::bot_mind::{metas, team_avoiding, Role};
+    let pick = |role: Role, weak: bool| metas().iter().filter(|(h, m)| m.role == role && bot_gear::weak_pvp(**h) == weak).map(|(h, _)| *h).min();
+    let (tank, healer) = (pick(Role::Tank, false).unwrap(), pick(Role::Healer, false).unwrap());
+    let weak_healer = pick(Role::Healer, true).unwrap();
+    let mut dps: Vec<i64> = metas().iter().filter(|(h, m)| m.role == Role::Dps && !bot_gear::weak_pvp(**h)).map(|(h, _)| *h).collect();
+    dps.sort_unstable();
+    let weak_dps = pick(Role::Dps, true).unwrap();
+    let order = [weak_healer, weak_dps, tank, healer, dps[0], dps[1]];
+    let avoid = |h| bot_gear::avoids(Tier::Elite, h);
+    assert_eq!(team_avoiding(&order, None, avoid), vec![tank, healer, dps[0], dps[1]]);
+    // Weak and medium bots use them.
+    let team = team_avoiding(&order, None, |h| bot_gear::avoids(Tier::Medium, h));
+    assert!(team.contains(&weak_healer) && team.contains(&weak_dps));
+    // The only healer is used, weak or not.
+    assert!(team_avoiding(&[weak_healer, tank, dps[0], dps[1]], None, avoid).contains(&weak_healer));
+}
+
+/// Simulated PvE results take the bot's gear against its tier's average, once;
+/// a rerun of the day adds nothing.
+#[tokio::test]
+async fn simulated_boss_scores_follow_gear_within_the_tier() {
+    let s = setup().await;
+    let (_, a) = player(&s, "bots-pve", 6, 100).await;
+    daily(&s).await.unwrap();
+    let before = player_rows(&s, a).await;
+    let gear = bot_gear::Gear::load(&s);
+    let mut db = s.db.acquire().await.unwrap();
+    // One elite bot loses all its gear: it falls behind its tier.
+    let bare: i64 = crate::db::query_scalar("SELECT account_id FROM bot_accounts WHERE tier='elite' ORDER BY slot LIMIT 1").fetch_one(&mut *db).await.unwrap();
+    crate::db::query("UPDATE heroes SET equip_item_slot_index_1=0,equip_item_slot_index_2=0,equip_item_slot_index_3=0,equip_item_slot_index_4=0,equip_item_slot_index_6=0 WHERE account_id=$1")
+        .bind(bare).execute(&mut *db).await.unwrap();
+    let pve = bot_gear::pve_factors(&mut db, &gear).await.unwrap();
+    assert_eq!(pve.len(), 99);
+    assert!(pve.values().all(|f| f.is_finite() && *f > 0.0));
+    for tier in ["weak", "medium", "strong", "elite"] {
+        let list: Vec<i64> = crate::db::query_scalar("SELECT account_id FROM bot_accounts WHERE tier=$1").bind(tier).fetch_all(&mut *db).await.unwrap();
+        let mean = list.iter().map(|b| pve[b]).sum::<f64>() / list.len() as f64;
+        assert!((mean - 1.0).abs() < 1e-9, "{tier} {mean}");
+        if tier == "elite" { assert!(list.iter().all(|b| *b == bare || pve[b] > pve[&bare])); }
+    }
+    // The player's record on the running boss.
+    let (boss, season, _) = crate::api::battle::world_boss_target(&mut db, &s, a).await.unwrap();
+    crate::api::battle::bot_world_boss_score(&mut db, boss, season, a, 10_000_000, 90).await.unwrap();
+    crate::db::query("DELETE FROM battle_scores WHERE family='world_boss' AND account IN (SELECT account_id FROM bot_accounts)").execute(&mut *db).await.unwrap();
+    let day = today();
+    let list = bots(&mut db).await.unwrap();
+    let due: Vec<&Bot> = list.iter().collect();
+    let mut runs = vec![];
+    for _ in 0..2 {
+        bosses(&mut db, &s, &gear, &due, a, day).await.unwrap();
+        let scores: Vec<(i64, i64)> = crate::db::query_as("SELECT account,score FROM battle_scores WHERE family='world_boss' AND account IN (SELECT account_id FROM bot_accounts) ORDER BY account").fetch_all(&mut *db).await.unwrap();
+        runs.push(scores);
+    }
+    assert_eq!(runs[0], runs[1], "a rerun added score");
+    assert_eq!(runs[0].len(), 99);
+    for (account, score) in &runs[0] {
+        let bot = list.iter().find(|b| b.account == *account).unwrap();
+        let jitter = 0.85 + Rng::new(bot.account, day, 0xB055).unit() * 0.3;
+        let expected = (10_000_000.0 * bot.tier.boss() * pve[account] * jitter) as i64;
+        assert_eq!(*score, expected, "bot {account}");
+    }
+    drop(db);
+    assert_eq!(player_rows(&s, a).await, before);
 }

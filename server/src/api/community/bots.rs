@@ -169,26 +169,15 @@ pub(crate) async fn daily(s: &AppState) -> Result<usize> {
         tx.commit().await?;
     }
     let list = { let mut db = s.db.acquire().await?; bots(&mut db).await? };
-    // Teams of an older roster are registered again (once), with today's.
-    let mut stale = vec![];
-    {
-        let mut db = s.db.acquire().await?;
-        for bot in &list {
-            if n(&get(&mut db, bot.account, "bot_roster", 0).await?, "Version") < ROSTER_VERSION { stale.push(bot.account); }
-        }
-    }
-    // Today's bots; one that only changed guild or roster registers its decks again.
-    let due: Vec<&Bot> = list.iter().filter(|b| b.last < day || moved.contains(&b.account) || stale.contains(&b.account)).collect();
-    for bot in &due {
+    for bot in list.iter().filter(|b| b.last < day || moved.contains(&b.account)) {
         let mut tx = crate::database::begin(&s.db).await?;
-        crate::postgres::lock_arena_queue(&mut tx).await?;
-        if bot.last < day || moved.contains(&bot.account) { grow(&mut tx, s, &catalog, bot, level, team, day).await?; }
-        rotate(&mut tx, s, bot, day).await?;
-        if stale.contains(&bot.account) { put(&mut tx, bot.account, "bot_roster", 0, &json!({"Version": ROSTER_VERSION})).await?; }
+        grow(&mut tx, s, &catalog, bot, level, team, day).await?;
         tx.commit().await?;
     }
     // Gear after growth: once a day, and again when GEAR_VERSION changes
     // (an upgraded phone database gets its bots dressed on the first start).
+    // A registered team keeps the gear it was registered with, so a bot whose
+    // gear changed registers again below.
     let gear = bot_gear::Gear::load(s);
     for bot in list.iter().filter(|b| !b.pool.is_empty()) {
         let mut tx = crate::database::begin(&s.db).await?;
@@ -197,6 +186,24 @@ pub(crate) async fn daily(s: &AppState) -> Result<usize> {
         let worn = bot_gear::equip(&mut tx, s, &gear, bot, day).await?;
         super::bot_life::gear_news(&mut tx, bot, &worn, day).await?;
         put(&mut tx, bot.account, "bot_gear", 0, &json!({"Day": day, "Version": bot_gear::GEAR_VERSION})).await?;
+        if !worn.is_empty() { put(&mut tx, bot.account, "bot_roster", 0, &json!({"Version": 0})).await?; }
+        tx.commit().await?;
+    }
+    // Teams of an older roster or gear are registered again (once), with today's.
+    let mut stale = vec![];
+    {
+        let mut db = s.db.acquire().await?;
+        for bot in &list {
+            if n(&get(&mut db, bot.account, "bot_roster", 0).await?, "Version") < ROSTER_VERSION { stale.push(bot.account); }
+        }
+    }
+    // Today's bots; one that only changed guild, roster or gear registers its decks again.
+    let due: Vec<&Bot> = list.iter().filter(|b| b.last < day || moved.contains(&b.account) || stale.contains(&b.account)).collect();
+    for bot in &due {
+        let mut tx = crate::database::begin(&s.db).await?;
+        crate::postgres::lock_arena_queue(&mut tx).await?;
+        rotate(&mut tx, s, bot, day).await?;
+        if stale.contains(&bot.account) { put(&mut tx, bot.account, "bot_roster", 0, &json!({"Version": ROSTER_VERSION})).await?; }
         tx.commit().await?;
     }
     let due: Vec<&Bot> = due.into_iter().filter(|b| b.last < day).collect();
@@ -409,7 +416,7 @@ pub(super) async fn rotate(db: &mut DbConn, s: &AppState, bot: &Bot, day: i64) -
     let mut teams: Vec<Vec<i64>> = vec![];
     for i in 0..3 {
         if left.len() < 4 { break; }
-        let team = bot_mind::standard_team(&left, if i < 2 { counter.as_ref() } else { None });
+        let team = bot_mind::team_avoiding(&left, if i < 2 { counter.as_ref() } else { None }, |h| bot_gear::avoids(bot.tier, h));
         left.retain(|h| !team.contains(h));
         teams.push(team);
     }
@@ -417,7 +424,7 @@ pub(super) async fn rotate(db: &mut DbConn, s: &AppState, bot: &Bot, day: i64) -
     // Honor is its own league: its team takes what Victory left first, and
     // Victory's Knight or Priest again when there is no other.
     let spare: Vec<i64> = order.iter().copied().filter(|h| !victory.contains(h)).chain(victory.iter().copied()).collect();
-    let honor = bot_mind::standard_team(&spare, counter.as_ref());
+    let honor = bot_mind::team_avoiding(&spare, counter.as_ref(), |h| bot_gear::avoids(bot.tier, h));
     arena::bot_register(db, s, bot.account, 0, &victory, &victory).await?;
     if bot.pool.len() >= constant(s, "MatchingBanPickHeroCountMin", 12) as usize {
         arena::bot_register(db, s, bot.account, 1, &bot.pool, &honor).await?;
@@ -520,17 +527,19 @@ async fn pvp(db: &mut DbConn, s: &AppState, gear: &bot_gear::Gear, list: &[&Bot]
 async fn bosses(db: &mut DbConn, s: &AppState, gear: &bot_gear::Gear, list: &[&Bot], player: i64, day: i64) -> Result<()> {
     let boss = crate::api::battle::world_boss_target(db, s, player).await.ok();
     let raid = crate::api::battle::challenge::bot_target(db, s, player).await.ok().flatten();
+    let pve = bot_gear::pve_factors(db, gear).await?;
     for bot in list.iter().filter(|b| !b.pool.is_empty()) {
         let mut rng = Rng::new(bot.account, day, 0xB055);
         let power = team_power(db, gear, bot.account, 0).await?;
         let jitter = 0.85 + rng.unit() * 0.3;
         if let Some((id, season, best)) = boss {
-            let base = if best > 0 { best as f64 * bot.tier.boss() } else { power * 2500.0 };
+            // Team power already counts gear; the player's record does not.
+            let base = if best > 0 { best as f64 * bot.tier.boss() * bot_gear::pve_factor(&pve, bot.account) } else { power * 2500.0 };
             let seconds = 60 + rng.below(120) as i64;
             crate::api::battle::bot_world_boss_score(db, id, season, bot.account, (base * jitter) as i64, seconds).await?;
         }
         if let Some((id, season, best)) = raid {
-            let base = if best > 0 { best as f64 * bot.tier.boss() } else { power / 4.0 };
+            let base = if best > 0 { best as f64 * bot.tier.boss() * bot_gear::pve_factor(&pve, bot.account) } else { power / 4.0 };
             let millis = 120_000 + rng.below(480_000) as i64;
             crate::api::battle::challenge::bot_record(db, id, season, bot.account, (base * jitter).max(1.0) as i64, millis).await?;
         }
