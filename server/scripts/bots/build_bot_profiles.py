@@ -46,7 +46,7 @@ GOALS = {
 }
 # Plays more often at these windows. Never more than 3 windows.
 WINDOWS = [(6, 8), (8, 10), (11, 13), (12, 14), (14, 16), (16, 18), (18, 20), (19, 21), (20, 22), (21, 23), (22, 24), (0, 2)]
-# Hero classes: 1 Knight, 2 Warrior, 3 Assassin, 4 Archer, 5 Mechanic, 6 Wizard, 7 Priest.
+# Hero classes (CreatureTagType): 1 Warrior, 2 Archer, 3 Knight, 4 Wizard, 5 Priest, 6 Assassin, 7 Mechanic.
 CLASSES = [1, 2, 3, 4, 5, 6, 7]
 
 

@@ -463,3 +463,14 @@ không ghi ở đây; xem `git log`.
 - Automation: probe `chapel-wed-*` (`SprkChapelProbe`). Server không đổi.
 - APK `sprk-nhancuoi-uwfx-20261221-1204.apk` (md5 d6981886…), ảnh `sprk-nhancuoi-uwfx-anh`; mã này cũng nằm trong
   `sprk-auralung-20261221-1444.apk`. Sư Huynh yêu cầu commit.
+
+## 2026-12-21 — Sửa class bot (trước khi build đồ PvP)
+
+- Lỗi: `build_hero_meta.py` gán TagType 1=Knight, 2=Warrior…, trong khi `CreatureTagType` là 1 Warrior, 2 Archer, 3 Knight,
+  4 Wizard, 5 Priest, 6 Assassin, 7 Mechanic. Đội bot lấy Warrior làm tank, Mechanic làm healer. AttrType đã đúng.
+- Sửa mapping, sinh lại `HeroMeta.json`. Pool bot thiếu Knight/Priest được thay hero (cố định theo bot, cùng level/sao/
+  transcend). Đội Danh Dự được dùng lại Knight/Priest của đội Đấu Trường. Đăng ký lại đội một lần (`ROSTER_VERSION`),
+  `GEAR_VERSION` 2 (thay món sai class; thực tế 0 món).
+- Bản sao DB 20/12: đội đủ Knight + Priest + 2 DPS Đấu Trường 13/99 → 99/99, Danh Dự 10/99 → 99/99; 15 bot thay 16 hero;
+  chạy lại không đổi; hero/đồ/vật phẩm người chơi giống hệt.
+- `cargo test api::community` 155 đạt. APK `sprk-botclass-20261221-1645.apk` (md5 c60de395…). Sư Huynh yêu cầu commit.

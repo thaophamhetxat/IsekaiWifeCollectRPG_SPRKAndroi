@@ -60,6 +60,18 @@ fn hero_meta_covers_the_catalog_with_every_role() {
     assert!(metas.values().filter(|m| m.class == Class::Priest).all(|m| m.role == Role::Healer));
 }
 
+/// The class names must follow the game's `CreatureTagType`, the tag the
+/// equipment tables use: 1 Warrior … 7 Mechanic.
+#[tokio::test]
+async fn hero_meta_classes_are_the_games_classes() {
+    let s = setup().await;
+    let classes = [Class::Warrior, Class::Archer, Class::Knight, Class::Wizard, Class::Priest, Class::Assassin, Class::Mechanic];
+    for (hero, meta) in metas() {
+        let tag = n(&s.tables.hero_shop.heroes[&(*hero as i32)], "TagType");
+        assert_eq!(meta.class, classes[tag as usize - 1], "hero {hero}");
+    }
+}
+
 #[test]
 fn a_standard_team_is_front_healer_and_two_damage_dealers() {
     let by = |f: &dyn Fn(&Meta) -> bool| -> Vec<i64> { let mut v: Vec<i64> = metas().iter().filter(|(_, m)| f(m)).map(|(h, _)| *h).collect(); v.sort(); v };

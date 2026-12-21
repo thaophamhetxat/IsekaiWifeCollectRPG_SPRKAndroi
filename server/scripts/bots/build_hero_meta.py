@@ -15,16 +15,16 @@ ROOT = Path(__file__).resolve().parents[3]
 TABLES = ROOT / "server" / "tables"
 OUT = TABLES / "HeroMeta.json"
 
-# TagType -> (class, position, role). Knights hold the front line, Priests
-# heal, the rest deal damage.
+# The game's CreatureTagType (NShared/CreatureTagType.cs) -> (class, position,
+# role). Knights hold the front line, Priests heal, the rest deal damage.
 CLASSES = {
-    1: ("Knight", "Forward", "Tank"),
-    2: ("Warrior", "Forward", "SubDps"),
-    3: ("Assassin", "Middle", "Dps"),
-    4: ("Archer", "Rear", "Dps"),
-    5: ("Wizard", "Rear", "Dps"),
-    6: ("Mechanic", "Middle", "SubDps"),
-    7: ("Priest", "Rear", "Healer"),
+    1: ("Warrior", "Forward", "SubDps"),
+    2: ("Archer", "Rear", "Dps"),
+    3: ("Knight", "Forward", "Tank"),
+    4: ("Wizard", "Rear", "Dps"),
+    5: ("Priest", "Rear", "Healer"),
+    6: ("Assassin", "Middle", "Dps"),
+    7: ("Mechanic", "Middle", "SubDps"),
 }
 DAMAGE = {1: "Physical", 2: "Magic"}
 

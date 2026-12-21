@@ -211,6 +211,74 @@ async fn bots_wear_class_gear_by_tier_without_duplicates() {
     assert_eq!(player_rows(&s, a).await, before);
 }
 
+/// Every bot's newest Victory and Honor team has a Knight, a Priest and two
+/// damage dealers, and every pool keeps its size.
+async fn assert_roles(s: &AppState) {
+    use bot_mind::{Class, Role};
+    let class = |h: i64| bot_mind::metas()[&h].class;
+    for kind in [0, 1] {
+        let teams: Vec<(i64, String)> = crate::db::query_as("SELECT account,json_extract(data,'$.Heroes') FROM (SELECT account,data,ROW_NUMBER() OVER (PARTITION BY account ORDER BY id DESC) r FROM arena_runs WHERE kind=$1 AND status='complete' AND account>=900001) WHERE r=1")
+            .bind(kind).fetch_all(&s.db).await.unwrap();
+        assert_eq!(teams.len(), 99);
+        for (account, raw) in teams {
+            let team: Vec<i64> = parse(&raw).unwrap();
+            assert_eq!(team.len(), 4, "bot {account} kind {kind}");
+            assert!(team.iter().any(|h| class(*h) == Class::Knight), "no Knight: bot {account} kind {kind} {team:?}");
+            assert!(team.iter().any(|h| class(*h) == Class::Priest), "no Priest: bot {account} kind {kind} {team:?}");
+            assert!(team.iter().filter(|h| matches!(bot_mind::metas()[h].role, Role::Dps | Role::SubDps)).count() >= 2, "bot {account} kind {kind} {team:?}");
+        }
+    }
+    let list = { let mut db = s.db.acquire().await.unwrap(); bots(&mut db).await.unwrap() };
+    for bot in list {
+        assert_eq!(bot.pool.len(), match bot.tier { Tier::Weak => 12, Tier::Medium => 13, Tier::Strong => 14, Tier::Elite => 16 });
+        assert_eq!(bot.pool.iter().collect::<std::collections::HashSet<_>>().len(), bot.pool.len());
+    }
+}
+
+#[tokio::test]
+async fn pools_without_a_knight_or_priest_get_one_once() {
+    use bot_mind::Class;
+    let s = setup().await;
+    let (_, a) = player(&s, "bots-roles", 6, 50).await;
+    let before = player_rows(&s, a).await;
+    daily(&s).await.unwrap();
+    assert_roles(&s).await;
+
+    // An older database: a bot without a Knight or a Priest, gear at version 1
+    // and teams that were never checked.
+    let list = { let mut db = s.db.acquire().await.unwrap(); bots(&mut db).await.unwrap() };
+    let bot = &list[0];
+    let class = |h: i64| bot_mind::metas()[&h].class;
+    let mut others: Vec<i64> = bot_mind::metas().keys().copied().filter(|h| !bot.pool.contains(h) && !matches!(class(*h), Class::Knight | Class::Priest)).collect();
+    others.sort();
+    let mut broken = bot.pool.clone();
+    for slot in broken.iter_mut().filter(|h| matches!(class(**h), Class::Knight | Class::Priest)) {
+        let new = others.pop().unwrap();
+        crate::db::query("UPDATE heroes SET hero_index=$1 WHERE account_id=$2 AND hero_index=$3").bind(new).bind(bot.account).bind(*slot).execute(&s.db).await.unwrap();
+        *slot = new;
+    }
+    crate::db::query("UPDATE bot_accounts SET pool=$1 WHERE account_id=$2").bind(json!(broken).to_string()).bind(bot.account).execute(&s.db).await.unwrap();
+    crate::db::query("DELETE FROM community_state WHERE kind IN ('bot_roster','bot_gear') AND owner>=900001").execute(&s.db).await.unwrap();
+    let pieces = scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await;
+
+    daily(&s).await.unwrap();
+    assert_roles(&s).await;
+    let fixed = { let mut db = s.db.acquire().await.unwrap(); bots(&mut db).await.unwrap() };
+    let changed = fixed[0].pool.iter().zip(&broken).filter(|(x, y)| x != y).count();
+    assert_eq!(changed, 2, "one Knight and one Priest");
+    // The two new Heroes are dressed; nothing else gained a piece.
+    assert_eq!(scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pieces + 8);
+    assert_eq!(player_rows(&s, a).await, before);
+
+    // Again: nothing to replace and nothing to register.
+    let runs = scalar(&s, "SELECT count(*) FROM arena_runs").await;
+    let worn = bot_gear_rows(&s).await;
+    assert_eq!(daily(&s).await.unwrap(), 0);
+    assert_eq!(scalar(&s, "SELECT count(*) FROM arena_runs").await, runs);
+    assert_eq!(bot_gear_rows(&s).await, worn);
+    assert_eq!(player_rows(&s, a).await, before);
+}
+
 #[tokio::test]
 async fn offline_arena_and_honor_match_bots_near_the_player() {
     let s = setup().await.with_offline_mode(true);

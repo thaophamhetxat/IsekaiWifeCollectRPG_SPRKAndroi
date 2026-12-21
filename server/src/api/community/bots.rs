@@ -18,6 +18,9 @@ use super::{bot_events, bot_gear, bot_guilds, bot_life, bot_mind};
 const MAX_CATCH_UP_DAYS: i64 = 7;
 const PVP_ROUNDS_PER_DAY: usize = 3;
 const MAX_LEVEL: i64 = 100;
+/// Raise to register every bot's teams again on the next start, without
+/// waiting for the next day.
+pub(super) const ROSTER_VERSION: i64 = 1;
 /// Heroes and costumes verified against table data and the Android bundles
 /// (server/scripts/bots/build_bot_catalog.py).
 const CATALOG: &str = include_str!("../../../tables/BotCatalog.json");
@@ -158,13 +161,30 @@ pub(crate) async fn daily(s: &AppState) -> Result<usize> {
         tx.commit().await?;
         moved
     };
-    // Today's bots; one that only changed guild registers its decks again.
-    let due: Vec<&Bot> = list.iter().filter(|b| b.last < day || moved.contains(&b.account)).collect();
+    // Every pool holds a Knight and a Priest; one seeded without them takes
+    // one in the place of another Hero.
+    for bot in list.iter().filter(|b| !b.pool.is_empty()) {
+        let mut tx = crate::database::begin(&s.db).await?;
+        complete_roles(&mut tx, s, &catalog, bot).await?;
+        tx.commit().await?;
+    }
+    let list = { let mut db = s.db.acquire().await?; bots(&mut db).await? };
+    // Teams of an older roster are registered again (once), with today's.
+    let mut stale = vec![];
+    {
+        let mut db = s.db.acquire().await?;
+        for bot in &list {
+            if n(&get(&mut db, bot.account, "bot_roster", 0).await?, "Version") < ROSTER_VERSION { stale.push(bot.account); }
+        }
+    }
+    // Today's bots; one that only changed guild or roster registers its decks again.
+    let due: Vec<&Bot> = list.iter().filter(|b| b.last < day || moved.contains(&b.account) || stale.contains(&b.account)).collect();
     for bot in &due {
         let mut tx = crate::database::begin(&s.db).await?;
         crate::postgres::lock_arena_queue(&mut tx).await?;
-        grow(&mut tx, s, &catalog, bot, level, team, day).await?;
+        if bot.last < day || moved.contains(&bot.account) { grow(&mut tx, s, &catalog, bot, level, team, day).await?; }
         rotate(&mut tx, s, bot, day).await?;
+        if stale.contains(&bot.account) { put(&mut tx, bot.account, "bot_roster", 0, &json!({"Version": ROSTER_VERSION})).await?; }
         tx.commit().await?;
     }
     // Gear after growth: once a day, and again when GEAR_VERSION changes
@@ -241,7 +261,7 @@ async fn seed(db: &mut DbConn, s: &AppState, catalog: &Catalog, bot: &Bot, playe
     let mut rng = Rng::new(bot.account, 0, 0x5EED);
     let mut heroes = catalog.heroes.clone();
     rng.shuffle(&mut heroes);
-    let pool: Vec<i64> = heroes.into_iter().take(bot.tier.pool()).collect();
+    let pool = with_roles(s, catalog, bot, heroes.into_iter().take(bot.tier.pool()).collect());
     let cap = bot.tier.level_cap(player_level);
     let (star, transcend) = (bot.tier.star(0), bot.tier.transcend(0));
     for &hero in &pool {
@@ -254,6 +274,47 @@ async fn seed(db: &mut DbConn, s: &AppState, catalog: &Catalog, bot: &Bot, playe
     crate::db::query("UPDATE accounts SET nick=$1 WHERE account_id=$2").bind(nick(bot.slot)).bind(bot.account).execute(&mut *db).await?;
     crate::db::query("UPDATE bot_accounts SET pool=$1,born_day=$2,last_day=0 WHERE account_id=$3")
         .bind(json!(pool).to_string()).bind(day).bind(bot.account).execute(&mut *db).await?;
+    Ok(())
+}
+
+/// `pool` with at least one Knight and one Priest of the catalog: a missing
+/// class takes the place of one other Hero, the same choice for this bot every
+/// time. The size stays. The newcomer starts at no more stars than the bot's
+/// tier gives, so the tier's strength stays.
+fn with_roles(s: &AppState, catalog: &Catalog, bot: &Bot, mut pool: Vec<i64>) -> Vec<i64> {
+    let class = |h: i64| bot_mind::metas().get(&h).map(|m| m.class);
+    let start = |h: i64| s.tables.hero_shop.heroes.get(&(h as i32)).map_or(i64::MAX, |v| n(v, "StartHeroStar"));
+    let mut rng = Rng::new(bot.account, 0, 0xC1A5);
+    for want in [bot_mind::Class::Knight, bot_mind::Class::Priest] {
+        if pool.iter().any(|h| class(*h) == Some(want)) { continue; }
+        let spare: Vec<usize> = (0..pool.len())
+            .filter(|i| !matches!(class(pool[*i]), Some(bot_mind::Class::Knight | bot_mind::Class::Priest))).collect();
+        let mut incoming: Vec<i64> = catalog.heroes.iter().copied().filter(|h| class(*h) == Some(want)).collect();
+        if incoming.iter().any(|h| start(*h) <= bot.tier.star(0)) { incoming.retain(|h| start(*h) <= bot.tier.star(0)); }
+        if spare.is_empty() || incoming.is_empty() { continue; }
+        pool[spare[rng.below(spare.len())]] = incoming[rng.below(incoming.len())];
+    }
+    pool
+}
+
+/// Apply `with_roles` to a seeded bot. A new Hero takes the level, star and
+/// transcendence of the one it replaces; that Hero stays owned, with its gear,
+/// outside the pool.
+async fn complete_roles(db: &mut DbConn, s: &AppState, catalog: &Catalog, bot: &Bot) -> Result<()> {
+    let pool = with_roles(s, catalog, bot, bot.pool.clone());
+    if pool == bot.pool { return Ok(()); }
+    for (&old, &new) in bot.pool.iter().zip(&pool).filter(|(old, new)| old != new) {
+        let (level, star, transcend): (i64, i64, i64) = crate::db::query_as("SELECT level,star,transcend FROM heroes WHERE account_id=$1 AND hero_index=$2")
+            .bind(bot.account).bind(old).fetch_one(&mut *db).await?;
+        let owned: bool = crate::db::query_scalar("SELECT EXISTS(SELECT 1 FROM heroes WHERE account_id=$1 AND hero_index=$2)")
+            .bind(bot.account).bind(new).fetch_one(&mut *db).await?;
+        if owned { continue; }
+        let start = n(s.tables.hero_shop.heroes.get(&(new as i32)).ok_or_else(|| rule("HeroDataNotFound"))?, "StartHeroStar");
+        let star = star.max(start);
+        hero::recruit_at(db, s, bot.account, new as i32, star, level, if star == 5 { transcend } else { 0 }).await?;
+        dress(db, s, catalog, bot, new, &mut Rng::new(bot.account, new, 0xD3E55)).await?;
+    }
+    crate::db::query("UPDATE bot_accounts SET pool=$1 WHERE account_id=$2").bind(json!(pool).to_string()).bind(bot.account).execute(&mut *db).await?;
     Ok(())
 }
 
@@ -353,7 +414,10 @@ pub(super) async fn rotate(db: &mut DbConn, s: &AppState, bot: &Bot, day: i64) -
         teams.push(team);
     }
     let victory: Vec<i64> = teams.first().cloned().unwrap_or_default();
-    let honor: Vec<i64> = teams.get(1).cloned().unwrap_or_default();
+    // Honor is its own league: its team takes what Victory left first, and
+    // Victory's Knight or Priest again when there is no other.
+    let spare: Vec<i64> = order.iter().copied().filter(|h| !victory.contains(h)).chain(victory.iter().copied()).collect();
+    let honor = bot_mind::standard_team(&spare, counter.as_ref());
     arena::bot_register(db, s, bot.account, 0, &victory, &victory).await?;
     if bot.pool.len() >= constant(s, "MatchingBanPickHeroCountMin", 12) as usize {
         arena::bot_register(db, s, bot.account, 1, &bot.pool, &honor).await?;

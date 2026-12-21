@@ -19,7 +19,7 @@ use crate::models::equip::EquipItemInfo;
 use std::collections::HashMap;
 
 /// Raise to make every bot re-check its gear on the next start.
-pub(super) const GEAR_VERSION: i64 = 1;
+pub(super) const GEAR_VERSION: i64 = 2;
 /// Ordinary gear tiers (tier 9 is Technomagic, with its own rules).
 const MAX_TIER: i64 = 8;
 /// Weapon, Armor, Accessory, SecondGear: native HeroPartIndex 1-4.
@@ -38,11 +38,13 @@ pub(super) struct Gear {
     unique: HashMap<i64, i64>,
     /// item -> (tier, grade)
     rank: HashMap<i64, (i64, i64)>,
+    /// ordinary item -> the classes that may wear it
+    classes: HashMap<i64, Vec<i64>>,
 }
 
 impl Gear {
     pub(super) fn load(s: &AppState) -> Gear {
-        let mut gear = Gear { pieces: HashMap::new(), unique: HashMap::new(), rank: HashMap::new() };
+        let mut gear = Gear { pieces: HashMap::new(), unique: HashMap::new(), rank: HashMap::new(), classes: HashMap::new() };
         for r in s.tables.extensions.rows("EquipItem") {
             let item = n(r, "ItemIndex");
             let part = n(r, "PartType");
@@ -67,6 +69,7 @@ impl Gear {
             gear.rank.insert(item, (tier, grade));
             for class in r["TagType"].as_array().into_iter().flatten().filter_map(Value::as_i64) {
                 gear.pieces.entry((part, class)).or_default().push(Piece { item, tier, grade, req: n(r, "ReqLevel") });
+                gear.classes.entry(item).or_default().push(class);
             }
         }
         for list in gear.pieces.values_mut() { list.sort_by_key(|p| (p.tier, p.grade, p.item)); }
@@ -152,7 +155,9 @@ pub(super) async fn equip(db: &mut DbConn, s: &AppState, gear: &Gear, bot: &Bot,
             let wanted = Rank { tier, grade, star };
             if let Some((have, have_star, have_level)) = current {
                 let (t, g) = gear.rank.get(&have).copied().unwrap_or((0, 0));
-                if (Rank { tier: t, grade: g, star: have_star }) >= wanted {
+                // A piece of another class is replaced whatever its quality.
+                let suits = gear.classes.get(&have).is_none_or(|c| c.contains(&class));
+                if suits && (Rank { tier: t, grade: g, star: have_star }) >= wanted {
                     // A unique weapon's level is the Hero's level.
                     if t == 10 && have_level != level {
                         crate::db::query("UPDATE equip_items SET level=$1 WHERE account_id=$2 AND slot_index=$3")
