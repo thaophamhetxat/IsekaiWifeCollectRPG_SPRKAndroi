@@ -238,14 +238,17 @@ public sealed class SprkAscendAura : MonoBehaviour
 		bool created = false;
 		if (smoke == null && smokeLoad.IsDone && smokeLoad.IsValid)
 		{
-			smoke = Spawn(smokeLoad.Asset, spine, "SprkAscendSmoke", smokeMaterials);
+			// The smoke keeps the prefab's own queue (2400). Its shader ignores depth, so what
+			// keeps it off the hero is being drawn before the body (2450), as on Glenwys.
+			smoke = Spawn(smokeLoad.Asset, spine, "SprkAscendSmoke", 0, smokeMaterials);
 			smoke.transform.localPosition = SmokeOffset;
 			Play(smoke);
 			created = true;
 		}
 		if (spark == null && sparkLoad.IsDone && sparkLoad.IsValid)
 		{
-			spark = Spawn(sparkLoad.Asset, transform, "SprkAscendSpark", null);
+			// After the models so the body's depth hides it, before the UI so a popup covers it.
+			spark = Spawn(sparkLoad.Asset, transform, "SprkAscendSpark", 2999, null);
 			SetupSpark(spark);
 			Play(spark);
 			created = true;
@@ -268,7 +271,7 @@ public sealed class SprkAscendAura : MonoBehaviour
 		}
 	}
 
-	private GameObject Spawn(GameObject prefab, Transform parent, string name, List<Material> own)
+	private GameObject Spawn(GameObject prefab, Transform parent, string name, int queue, List<Material> own)
 	{
 		GameObject holder = new GameObject(name);
 		holder.transform.SetParent(parent, false);
@@ -281,8 +284,10 @@ public sealed class SprkAscendAura : MonoBehaviour
 				if (copies[i] != null)
 				{
 					copies[i] = new Material(copies[i]);
-					// After the models, before the UI: a popup over the hero covers the aura too.
-					copies[i].renderQueue = 2999;
+					if (queue != 0)
+					{
+						copies[i].renderQueue = queue;
+					}
 					materials.Add(copies[i]);
 					own?.Add(copies[i]);
 				}
@@ -309,7 +314,7 @@ public sealed class SprkAscendAura : MonoBehaviour
 			shape.shapeType = ParticleSystemShapeType.Box;
 			shape.position = Vector3.zero;
 			shape.rotation = Vector3.zero;
-			shape.scale = new Vector3(0.7f, 0.9f, 0.1f) * height;
+			shape.scale = new Vector3(1.1f, 1f, 0.1f) * height;
 		}
 	}
 
@@ -361,8 +366,8 @@ public sealed class SprkAscendAura : MonoBehaviour
 		}
 	}
 
-	// Upright from the hips to the shoulders (below the face) and in front of the trunk as
-	// the camera sees it: inside the body the depth test would hide the lightning.
+	// Upright from the hips to the shoulders (below the face) and behind the trunk as the
+	// camera sees it: the body hides the middle, the lightning shows around its outline.
 	private void PlaceSpark()
 	{
 		float unit = height * Mathf.Abs(transform.lossyScale.y);
@@ -373,7 +378,7 @@ public sealed class SprkAscendAura : MonoBehaviour
 		if (forward.sqrMagnitude > 0.01f)
 		{
 			forward.Normalize();
-			position -= forward * (0.35f * unit);
+			position += forward * (0.25f * unit);
 			spark.transform.rotation = Quaternion.LookRotation(forward, Vector3.up);
 		}
 		spark.transform.position = position;

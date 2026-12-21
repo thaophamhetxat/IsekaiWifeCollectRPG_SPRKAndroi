@@ -442,3 +442,15 @@ không ghi ở đây; xem `git log`.
 - Server `assistant.rs` gửi thêm `Equips` (ItemIndex, Star, Count). Test trợ lý 7/7.
 - PC (server thử, 3 thư quà thật): số dư trước/sau màn quà giống nhau. Automation `assistant-probe` text `popup-*`.
 - APK `sprk-trolypopup-20261221-0953.apk` (md5 65043c83…), ảnh `sprk-trolypopup-anh`. Sư Huynh nghiệm thu đạt.
+
+## 2026-12-21 — Sửa aura Siêu Việt che nhân vật trong battle
+
+- Nguyên nhân: shader khói Glenwys (`Vespa/Effect2/Overlay`) luôn vẽ đè (ZTest Always), bản gốc nằm sau người nhờ được vẽ
+  trước thân (renderQueue 2400, thân 2450). Bản cấy ép 2999 nên phủ lên mặt, giáp, chân. Vị trí, scale, kích thước hạt,
+  lifetime, lượng phát và màu T6 #00DBFF đều trùng bản gốc.
+- Sửa `SprkAscendAura.cs`: khói giữ queue gốc; tia sét (queue 2999, có depth test) dời ra sau thân (0,25 chiều cao thay vì
+  trước ngực 0,35), vùng phát 0,7×0,9 → 1,1×1,0. Không đổi màu, số hạt, cỡ hạt, hệ số bậc, bundle/material gốc.
+- PC đạt: Siegfried T6 Lv120, Glenwys 8709 (tắt = costume gốc, bật = 1 lớp), T5 không aura, battle 6 hero 9-20
+  (12 emitter, ~50–54 hạt).
+- Giới hạn: nhân vật trên bản đồ lobby không thấy aura quanh người (nền bản đồ vẽ đè khói). FPS và pin chưa đo.
+- APK `sprk-auralung-20261221-1444.apk` (md5 e39941da…), ảnh `sprk-auralung-anh`. Sư Huynh nghiệm thu đạt.
