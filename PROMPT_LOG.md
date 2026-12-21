@@ -431,3 +431,14 @@ không ghi ở đây; xem `git log`.
 - PC đạt: T5 không có, T6–T9 đủ mốc, Lv999 giữ đỏ, bật/tắt và lưu qua khởi động lại, Hero Info/Tủ đồ/Phòng Nhà/Inn/trận.
   Chưa kiểm: hero của người chơi khác, Siegfried dạng NPC, hero rất nhỏ/to, FPS và pin (cần máy thật).
 - APK `sprk-aura-v21-20261221-0120.apk` (md5 9fc987f5…). Commit theo yêu cầu anh; chưa ghi nhận nghiệm thu máy.
+
+## 2026-12-21 — Popup Thông báo Trợ lý: chữ to căn trái + màn quà gốc
+
+- Popup tổng kết giữ khung/tiêu đề/X/OK của game; thân thay bằng danh sách cỡ 30 (`ReferenceBoldFont`), căn trái, dấu chấm
+  thẳng cột, dòng xuống hàng thẳng với nội dung, cuộn được. Bỏ dòng "Nhận: ...", dòng "Tốn" tách bằng đường kẻ.
+  Module `SprkAssistant/SprkAssistantPopup.cs`.
+- OK (hoặc X) mở `BaseRewardPopup` gốc: tiền tệ trước, vật phẩm, trang bị (`SprkCurrencyFirst`); chỉ hiển thị, không cộng
+  lại. Không có quà thì đóng luôn. Cửa sổ Trợ lý giữ nguyên.
+- Server `assistant.rs` gửi thêm `Equips` (ItemIndex, Star, Count). Test trợ lý 7/7.
+- PC (server thử, 3 thư quà thật): số dư trước/sau màn quà giống nhau. Automation `assistant-probe` text `popup-*`.
+- APK `sprk-trolypopup-20261221-0953.apk` (md5 65043c83…), ảnh `sprk-trolypopup-anh`. Sư Huynh nghiệm thu đạt.

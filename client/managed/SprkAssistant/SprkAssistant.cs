@@ -97,7 +97,7 @@ public static class SprkAssistant
 			}
 			PlayerPrefs.SetString(key, time);
 			PlayerPrefs.Save();
-			MessagePopup.OpenInform(SummaryText(summary, forPopup: true));
+			SprkAssistantPopup.Show(summary);
 		}, null);
 	}
 
@@ -125,7 +125,7 @@ public static class SprkAssistant
 		return "0";
 	}
 
-	private static MonoBehaviour Runner()
+	internal static MonoBehaviour Runner()
 	{
 		if (runner == null)
 		{
@@ -258,26 +258,45 @@ public static class SprkAssistant
 		return value.ToString("#,0").Replace(',', '.');
 	}
 
-	/// <summary>Human summary of a run (server JSON).</summary>
-	internal static string SummaryText(IDictionary s, bool forPopup)
+	internal static string AbsentLine(IDictionary s)
+	{
+		long absent = Number(s, "AbsentDays");
+		return absent > 0 ? ("Sư Huynh vắng " + absent + " ngày — đã chạy bù (tối đa 7 ngày).") : "Không có ngày vắng cần bù.";
+	}
+
+	internal static string TaskLine(IDictionary t)
+	{
+		return Text(t, "Name") + " — " + StatusText(Text(t, "Status")) + ": " + Text(t, "Detail");
+	}
+
+	internal static string SpentLine(IDictionary s)
+	{
+		List<string> spent = new List<string>();
+		if (Number(s, "GoldSpent") > 0)
+		{
+			spent.Add(Money(Number(s, "GoldSpent")) + " vàng");
+		}
+		if (Number(s, "StaminaSpent") > 0)
+		{
+			spent.Add(Money(Number(s, "StaminaSpent")) + " năng lượng (Dispatch)");
+		}
+		return "Tốn: " + (spent.Count > 0 ? string.Join(", ", spent) : "không") + ". Không dùng ruby.";
+	}
+
+	/// <summary>The window's short summary of a run (server JSON).</summary>
+	internal static string SummaryText(IDictionary s)
 	{
 		if (s == null || string.IsNullOrEmpty(Text(s, "Time")))
 		{
 			return "Chưa có lần chạy nào.";
 		}
 		StringBuilder sb = new StringBuilder();
-		if (forPopup)
-		{
-			sb.AppendLine("Trợ lý đã chạy lúc " + Text(s, "Time") + " (giờ server).");
-		}
-		long absent = Number(s, "AbsentDays");
-		sb.AppendLine(absent > 0 ? ("Sư Huynh vắng " + absent + " ngày — đã chạy bù (tối đa 7 ngày).") : "Không có ngày vắng cần bù.");
+		sb.AppendLine(AbsentLine(s));
 		if (s["Tasks"] is IList tasks)
 		{
 			foreach (object o in tasks)
 			{
-				IDictionary t = o as IDictionary;
-				sb.AppendLine("• " + Text(t, "Name") + " — " + StatusText(Text(t, "Status")) + ": " + Text(t, "Detail"));
+				sb.AppendLine("• " + TaskLine(o as IDictionary));
 			}
 		}
 		List<string> got = new List<string>();
@@ -319,16 +338,7 @@ public static class SprkAssistant
 			}
 		}
 		sb.AppendLine("Nhận: " + (got.Count > 0 ? string.Join(", ", got) : "không có"));
-		List<string> spent = new List<string>();
-		if (Number(s, "GoldSpent") > 0)
-		{
-			spent.Add(Money(Number(s, "GoldSpent")) + " vàng");
-		}
-		if (Number(s, "StaminaSpent") > 0)
-		{
-			spent.Add(Money(Number(s, "StaminaSpent")) + " năng lượng (Dispatch)");
-		}
-		sb.Append("Tốn: " + (spent.Count > 0 ? string.Join(", ", spent) : "không") + ". Không dùng ruby.");
+		sb.Append(SpentLine(s));
 		return sb.ToString();
 	}
 

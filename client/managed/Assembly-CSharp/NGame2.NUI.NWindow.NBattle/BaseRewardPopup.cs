@@ -31,6 +31,9 @@ public class BaseRewardPopup : BaseWindow, IInspectorGuiDrawer, ItemIconComponen
 
 		public bool ShowOnlyReward { get; set; }
 
+		/// <summary>SPRK: currencies (in CurrencyType order), then items, then equipment.</summary>
+		public bool SprkCurrencyFirst { get; set; }
+
 		public ExpResultInfo expResult { get; private set; }
 
 		public ItemResultInfo[] itemResultInfos { get; private set; }
@@ -1291,6 +1294,17 @@ public class BaseRewardPopup : BaseWindow, IInspectorGuiDrawer, ItemIconComponen
 
 	protected virtual void SetupRewardItems()
 	{
+		if (_popupOpen.SprkCurrencyFirst)
+		{
+			foreach (KeyValuePair<CurrencyType, List<CurrencyResultInfo3>> info in _popupOpen.GetCurrencyResultInfos().OrderBy((KeyValuePair<CurrencyType, List<CurrencyResultInfo3>> p) => p.Key))
+			{
+				SetupRewardItems(info.Value.ToArray(), isSum: true);
+			}
+			SetupRewardItems(_popupOpen.itemResultInfos);
+			SetupRewardItems(_popupOpen.equipResultInfos);
+			Reposition();
+			return;
+		}
 		RewardItemIconOrderData[] array = GameRoot.Instance.RewardItemIconOrderDataContainer.GetAllData().ToArray();
 		Array.Sort(array, (RewardItemIconOrderData x, RewardItemIconOrderData y) => x.Priority.CompareTo(y.Priority));
 		ItemResultInfo[] items = CheckSelected_Item();

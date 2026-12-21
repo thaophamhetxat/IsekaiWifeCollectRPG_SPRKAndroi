@@ -9,6 +9,7 @@ using NGame2.NUI.NAtlasAssignComponent;
 using NGame2.NUI.NWindow;
 using NGame2.NUI.NWindow.NEventCalendar;
 using NGameAsset;
+using NShared;
 using NVespa;
 using UnityEngine;
 
@@ -49,6 +50,10 @@ public static class SprkAssistantProbe
 			UnityEngine.Object.DestroyImmediate(cal);
 			shown.Clear();
 			return "tree written";
+		}
+		if (mode.StartsWith("popup-"))
+		{
+			return Popup(mode.Substring("popup-".Length));
 		}
 		foreach (GameObject go in shown)
 		{
@@ -109,6 +114,63 @@ public static class SprkAssistantProbe
 		}
 		SprkAssistantWindow.ProbeSource = null;
 		return result;
+	}
+
+	/// <summary>The run popup with fixture data: "sample" (the 2026-12-21 totals),
+	/// "long" (7 days away, long lines, 40 item kinds), "none" (nothing received),
+	/// "before" (the previous plain popup). Needs the item tables except for "before".</summary>
+	private static string Popup(string kind)
+	{
+		if (kind == "scroll")
+		{
+			// The drag area must be above every collider of the popup under it (the PC
+			// player has no 3D raycast, so compare NGUI's depths), then show the end.
+			UIScrollView list = SprkAssistantPopup.Content.GetComponentInChildren<UIScrollView>();
+			UIDragScrollView drag = SprkAssistantPopup.Content.GetComponentInChildren<UIDragScrollView>();
+			int mine = NGUITools.CalculateRaycastDepth(drag.gameObject);
+			int under = SprkAssistantPopup.Content.transform.parent.parent.GetComponentsInChildren<BoxCollider>()
+				.Where((BoxCollider c) => c.gameObject != drag.gameObject && !c.name.StartsWith("Button") && c.name != "Close")
+				.Max((BoxCollider c) => NGUITools.CalculateRaycastDepth(c.gameObject));
+			Check(mine > under, "drag area under the popup: " + mine + " <= " + under);
+			list.SetDragAmount(0f, 1f, updateScrollbars: false);
+			return "drag depth=" + mine + " popup=" + under + " canDrag=" + list.shouldMoveVertically;
+		}
+		bool many = kind == "long";
+		bool none = kind == "none";
+		int[] ids = GameRoot.Instance.ItemDataContainer.GetAllData()
+			.Where((NShared.ItemData d) => d.Type != NShared.ItemType.Equip && d.Index >= 40001).Select((NShared.ItemData d) => d.Index)
+			.OrderBy((int i) => i).Take(many ? 40 : 6).ToArray();
+		int[] counts = new int[6] { 50, 30, 10, 8, 5, 2 };
+		List<object> items = new List<object>();
+		for (int i = 0; !none && i < ids.Length; i++)
+		{
+			items.Add(new Dictionary<string, object> { { "ItemIndex", ids[i] }, { "Count", many ? i + 1 : counts[i] } });
+		}
+		List<object> tasks = new List<object>();
+		string[] names = new string[7] { "Điểm danh", "Dispatch", "Check-in guild", "Shop giá vàng", "Nhiệm vụ hằng ngày", "Nhiệm vụ tuần", "Nhận thư" };
+		foreach (string name in names)
+		{
+			tasks.Add(new Dictionary<string, object> { { "Name", name }, { "Status", "done" }, { "Detail", many
+				? "Nhận 8 đợt xong, gửi lại 8 đợt. Ngày vắng không có tiến độ nhiệm vụ nên không bù, còn 3 mục chưa nhận được (túi đầy?)."
+				: "Đã nhận xong." } });
+		}
+		Dictionary<string, object> s = new Dictionary<string, object>
+		{
+			{ "Time", "2026-12-21 08:15:00" }, { "AbsentDays", many ? 7 : 0 }, { "Tasks", tasks },
+			{ "Gold", none ? 0 : 275000 }, { "Gem", none ? 0 : 3020 }, { "Stamina", none ? 0 : 698 },
+			{ "GoldSpent", 2000 }, { "Items", items },
+			{ "Currencies", none ? new Dictionary<string, object>() : new Dictionary<string, object> { { "PvpCoin", 3300 } } },
+		};
+		IDictionary summary = Json.Deserialize(Json.Serialize(s)) as IDictionary;
+		if (kind == "before")
+		{
+			MessagePopup.OpenInform("Trợ lý đã chạy lúc 2026-12-21 08:15:00 (giờ server).\n" + SprkAssistant.SummaryText(summary));
+			return "before";
+		}
+		SprkAssistantPopup.Show(summary);
+		UIPanel view = SprkAssistantPopup.Content.GetComponentInChildren<UIPanel>();
+		Bounds b = NGUIMath.CalculateRelativeWidgetBounds(view.transform, view.transform);
+		return kind + ": items=" + items.Count + " list=" + b.size.x + "x" + b.size.y + " view=" + view.width + "x" + view.height + " rewards=" + (SprkAssistantPopup.Rewards(summary) != null);
 	}
 
 	private static void Tree(Transform root, Transform t, int level, StringBuilder sb)

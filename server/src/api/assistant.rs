@@ -148,8 +148,9 @@ async fn wallet(db: &mut DbConn, a: i64) -> Result<(i64, i64, i64)> {
     Ok(crate::db::query_as("SELECT gold,gem,stamina FROM user_info WHERE account_id=$1").bind(a).fetch_one(&mut *db).await?)
 }
 
-/// Items, equipment and other currencies from native reward responses.
-fn collect(v: &Value, items: &mut std::collections::BTreeMap<i64, i64>, equipment: &mut i64, other: &mut std::collections::BTreeMap<String, i64>) {
+/// Items, equipment (count per (item, star)) and other currencies from native
+/// reward responses.
+fn collect(v: &Value, items: &mut std::collections::BTreeMap<i64, i64>, equipment: &mut std::collections::BTreeMap<(i64, i64), i64>, other: &mut std::collections::BTreeMap<String, i64>) {
     match v {
         Value::Object(map) => {
             for (k, x) in map {
@@ -158,7 +159,9 @@ fn collect(v: &Value, items: &mut std::collections::BTreeMap<i64, i64>, equipmen
                         *items.entry(n(r, "ItemIndex")).or_default() += n(r, "AddCount");
                     },
                     "ItemResult" if x.is_object() => { *items.entry(n(x, "ItemIndex")).or_default() += n(x, "AddCount"); }
-                    "EquipItemResults" | "equipItemInfos" | "EquipItems" => { *equipment += x.as_array().map_or(0, |v| v.len() as i64); }
+                    "EquipItemResults" | "equipItemInfos" | "EquipItems" => for r in x.as_array().into_iter().flatten() {
+                        *equipment.entry((n(r, "ItemIndex"), n(r, "Star"))).or_default() += 1;
+                    },
                     "CurrencyResults" => for r in x.as_array().into_iter().flatten() {
                         let kind = r["CurrencyType"].as_str().unwrap_or("").to_owned();
                         if !matches!(kind.as_str(), "Gold" | "Gem" | "") && n(r, "AddValue") > 0 {
@@ -188,7 +191,8 @@ pub(crate) async fn run_for(s: &AppState, a: i64, day: i64) -> Result<Value> {
     let last = n(&state, "LastRunDay");
     let absent = if last > 0 { (day - last - 1).clamp(0, MAX_CATCH_UP_DAYS) } else { 0 };
     let mut reports = vec![];
-    let (mut gold_in, mut gold_out, mut gem_in, mut stamina_in, mut stamina_out, mut equipment) = (0, 0, 0, 0, 0, 0);
+    let (mut gold_in, mut gold_out, mut gem_in, mut stamina_in, mut stamina_out) = (0, 0, 0, 0, 0);
+    let mut equipment = std::collections::BTreeMap::new();
     let mut items = std::collections::BTreeMap::new();
     let mut other = std::collections::BTreeMap::new();
     if ticked(&state, "mail") || ticked(&state, "guild") {
@@ -264,7 +268,8 @@ pub(crate) async fn run_for(s: &AppState, a: i64, day: i64) -> Result<Value> {
         "AbsentDays": absent, "Tasks": reports,
         "Gold": gold_in, "GoldSpent": gold_out, "Gem": gem_in, "Stamina": stamina_in, "StaminaSpent": stamina_out,
         "Items": items.iter().filter(|(k, c)| **k > 0 && **c > 0).map(|(k, c)| json!({"ItemIndex": k, "Count": c})).collect::<Vec<_>>(),
-        "Equipment": equipment, "Currencies": other,
+        "Equipment": equipment.values().sum::<i64>(), "Currencies": other,
+        "Equips": equipment.iter().filter(|((k, _), _)| *k > 0).map(|((k, star), c)| json!({"ItemIndex": k, "Star": star, "Count": c})).collect::<Vec<_>>(),
     });
     let mut summary = summary;
     {

@@ -231,3 +231,17 @@ async fn assistant_claims_missions_completed_after_its_first_run() {
     assert_eq!(info["LastStep"], 1, "{info}");
     assert_eq!(reply["BaseResult"], "Success");
 }
+
+/// The client's reward screen needs every reward by id, not only totals.
+#[test]
+fn assistant_summary_lists_each_item_and_equipment() {
+    let (mut items, mut equips, mut other) = Default::default();
+    collect(&json!({"ItemResults": [{"ItemIndex": 7, "AddCount": 2}, {"ItemIndex": 7, "AddCount": 3}],
+        "EquipItemResults": [{"ItemIndex": 9, "Star": 4}, {"ItemIndex": 9, "Star": 4}],
+        "Nested": {"equipItemInfos": [{"ItemIndex": 9, "Star": 5}]},
+        "CurrencyResults": [{"CurrencyType": "PvpCoin", "AddValue": 3300}, {"CurrencyType": "Gold", "AddValue": 5}]}),
+        &mut items, &mut equips, &mut other);
+    assert_eq!(items.into_iter().collect::<Vec<(i64, i64)>>(), vec![(7, 5)]);
+    assert_eq!(equips.into_iter().collect::<Vec<((i64, i64), i64)>>(), vec![((9, 4), 2), ((9, 5), 1)]);
+    assert_eq!(other.into_iter().collect::<Vec<(String, i64)>>(), vec![("PvpCoin".to_owned(), 3300)]);
+}

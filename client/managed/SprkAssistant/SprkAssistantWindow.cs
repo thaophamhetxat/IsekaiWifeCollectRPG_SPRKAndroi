@@ -499,7 +499,7 @@ internal sealed class SprkAssistantWindow : MonoBehaviour
 		}
 		sb.Append("Trợ lý tự chạy khi Sư Huynh vào game; vắng tối đa 7 ngày được chạy bù.");
 		lastRun.text = sb.ToString();
-		summary.text = SprkAssistant.SummaryText(reply["Summary"] as IDictionary, forPopup: false);
+		summary.text = SprkAssistant.SummaryText(reply["Summary"] as IDictionary);
 	}
 
 	private void Refresh()
@@ -580,7 +580,7 @@ internal sealed class SprkAssistantWindow : MonoBehaviour
 				SetStatus("Chưa chọn nhiệm vụ nào.");
 				return;
 			}
-			summary.text = SprkAssistant.SummaryText(run, forPopup: false);
+			summary.text = SprkAssistant.SummaryText(run);
 			SprkAssistant.ApplyBalances(run);
 			SprkAssistant.ApplyMissions(reply);
 			string time = SprkAssistant.Text(run, "Time");

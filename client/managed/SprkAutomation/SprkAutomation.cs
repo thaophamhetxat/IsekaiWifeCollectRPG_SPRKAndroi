@@ -785,7 +785,7 @@ public sealed class SprkAutomation : MonoBehaviour
 			if (command.action == "assistant-probe")
 			{
 				string assistantProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");
-				if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Login" || string.IsNullOrEmpty(assistantProfile) || !assistantProfile.StartsWith("assistant-"))
+				if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Login" && !(command.text ?? "").StartsWith("popup-") || string.IsNullOrEmpty(assistantProfile) || !assistantProfile.StartsWith("assistant-"))
 				{
 					throw new InvalidOperationException("Assistant fixture requires isolated Login and assistant profile");
 				}

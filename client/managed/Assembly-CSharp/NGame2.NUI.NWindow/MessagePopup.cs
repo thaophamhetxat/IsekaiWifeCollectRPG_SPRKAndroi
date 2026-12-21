@@ -78,6 +78,16 @@ public class MessagePopup : BaseWindow
 		Open(LocalizationManager.GetString(NShared.NLocalization.Common.INFORM), message, null);
 	}
 
+	/// <summary>SPRK: OpenInform that returns the popup (Trợ lý summary).</summary>
+	public static MessagePopup SprkOpenInform(string message, Action onOk)
+	{
+		WindowPrefab<MessagePopup> windowPrefab = new WindowPrefab<MessagePopup>(PrefabPath, GetCurrentLayerType());
+		MessagePopup popup = windowPrefab.instance;
+		popup.OpenInternal(LocalizationManager.GetString(NShared.NLocalization.Common.INFORM), message, onOk);
+		GlobalAutoBehaviour<PopupManegement>.instance.Add(windowPrefab);
+		return popup;
+	}
+
 	public static void Open(string title, string message)
 	{
 		Open(title, message, null);
