@@ -454,3 +454,12 @@ không ghi ở đây; xem `git log`.
   (12 emitter, ~50–54 hạt).
 - Giới hạn: nhân vật trên bản đồ lobby không thấy aura quanh người (nền bản đồ vẽ đè khói). FPS và pin chưa đo.
 - APK `sprk-auralung-20261221-1444.apk` (md5 e39941da…), ảnh `sprk-auralung-anh`. Sư Huynh nghiệm thu đạt.
+
+## 2026-12-21 — Hiệu ứng nhận nhẫn cưới kiểu vũ khí/kho báu độc quyền
+
+- Nhẫn mới sau lễ cưới hiện bằng popup 3D vật phẩm của game (`SprkWeddingRingDirection`): cảnh `SPRK_WEDDING_RING` là bản
+  cảnh UW của Kasel bỏ model vũ khí và giọng (`SprkNodeTreeFallbacks`), vẽ icon nhẫn riêng của vợ, tên nhẫn và
+  "Bạn đời: <tên>". Chạm để đóng rồi về Orvel; cảnh không tải được sau 8 giây thì dùng popup quà thường.
+- Automation: probe `chapel-wed-*` (`SprkChapelProbe`). Server không đổi.
+- APK `sprk-nhancuoi-uwfx-20261221-1204.apk` (md5 d6981886…), ảnh `sprk-nhancuoi-uwfx-anh`; mã này cũng nằm trong
+  `sprk-auralung-20261221-1444.apk`. Sư Huynh yêu cầu commit.

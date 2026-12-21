@@ -6,6 +6,9 @@ using NGame2.N3D;
 using NGame2.NRender;
 using NGame2.NRender.NRenderFacade;
 using NGame2.NUI;
+using NGame2.NUI.NWindow;
+using NGame2.NUI.NManager;
+using NVespa.NSingleton;
 using NGameAsset;
 using NGameAsset.NCreature;
 using NShared;
@@ -58,8 +61,71 @@ public static class SprkChapelProbe
 
 	private static Driver driver;
 
+	/// <summary>A real wedding in the lobby: "chapel-wed-open", "chapel-wed-propose:&lt;hero&gt;",
+	/// "chapel-wed-marry", "chapel-wed-state", "chapel-wed-tap".</summary>
+	private static string Wed(string mode)
+	{
+		if (mode == "chapel-wed-open")
+		{
+			SprkWedding.OpenHall();
+			return "opening";
+		}
+		SprkWeddingWindow window = SceneAutoBehaviour<SprkHomeManagement>.instance.Window<SprkWeddingWindow>();
+		if (mode.StartsWith("chapel-wed-propose:"))
+		{
+			window.AutomationWed("propose", int.Parse(mode.Substring(19)));
+			return "proposing";
+		}
+		if (mode == "chapel-wed-marry")
+		{
+			window.AutomationWed("marry", 0);
+			return "marrying";
+		}
+		if (mode == "chapel-wed-uw")
+		{
+			// The game's own new-unique-weapon popup, to compare with.
+			ItemData weapon = GameRoot.Instance.ItemDataContainer.GetDataByCode("WEAPON_UNIQUE_KASEL_1");
+			Item3dModelPopup.PreLoadGlobal(weapon, weapon.Item3dModelNodeTree).OpenPopup(null);
+			return "uw opening";
+		}
+		Item3dModelPopup popup = null;
+		foreach (Item3dModelPopup found in Resources.FindObjectsOfTypeAll<Item3dModelPopup>())
+		{
+			if (found.IsOpen())
+			{
+				popup = found;
+			}
+		}
+		if (mode == "chapel-wed-tap")
+		{
+			Check(popup != null, "no effect popup to tap");
+			popup.OnClickClose();
+			return "tapped";
+		}
+		string text = "hall open=" + window.IsOpen() + " blessing=" + window.Blessing + " reward=" + window.RewardOpen + " effect=" + (popup != null);
+		if (popup != null)
+		{
+			foreach (UILabel label in popup.GetComponentsInChildren<UILabel>())
+			{
+				text += " | " + label.name + ": " + label.text;
+			}
+		}
+		foreach (NGame2.NUI.NWindow.NBattle.BaseRewardPopup plain in Resources.FindObjectsOfTypeAll<NGame2.NUI.NWindow.NBattle.BaseRewardPopup>())
+		{
+			if (plain.IsOpen())
+			{
+				text += " | PLAIN reward popup open";
+			}
+		}
+		return text;
+	}
+
 	public static string Run(string mode)
 	{
+		if (mode.StartsWith("chapel-wed"))
+		{
+			return Wed(mode);
+		}
 		if (mode == "chapel-card")
 		{
 			Setup();

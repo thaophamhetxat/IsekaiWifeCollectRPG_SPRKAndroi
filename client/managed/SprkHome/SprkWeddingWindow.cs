@@ -148,6 +148,18 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 	/// <summary>The reward popup is open: Orvel waits until it is closed.</summary>
 	private bool rewardOpen;
 
+	[NonSerialized]
+	private Item3dModelPopup direction;
+
+	/// <summary>Set while the effect is still loading.</summary>
+	[NonSerialized]
+	private EquipItemInfo[] directionRings;
+
+	[NonSerialized]
+	private float directionDeadline;
+
+	private const float DirectionLoadLimit = 8f;
+
 	/// <summary>The ring scene is shown this long before the reward popup opens.</summary>
 	private const float RewardDelay = 1.5f;
 
@@ -287,6 +299,7 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 		leaveTime = 0f;
 		rewardTime = 0f;
 		rewardRings = null;
+		directionRings = null;
 		blessStart = 0f;
 		EndTalk();
 		ShowList(List.None);
@@ -404,6 +417,7 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 			rewardTime = 0f;
 			OpenReward();
 		}
+		WatchDirection();
 		if (blessStart > 0f && Blessed(Time.unscaledTime - blessStart))
 		{
 			blessStart = 0f;
@@ -419,7 +433,7 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 		OnClickClose();
 	}
 
-	/// <summary>The game's reward popup with the wife's ring; closing it leads back to Orvel.
+	/// <summary>The new ring shown like a new unique weapon; tapping it away leads back to Orvel.
 	/// Without a ring in the reply (she held hers already) Orvel comes after RingTime.</summary>
 	private void OpenReward()
 	{
@@ -431,28 +445,72 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 			return;
 		}
 		rewardOpen = true;
-		BaseRewardPopup popup = BaseRewardPopup.OpenPopup(new BaseRewardPopup.PopupOpenData().SetTitle(SprkWeddingRing.Name(rings[0].ItemIndex)).SetEquipResultInfos(rings), isGlobal: true, delegate
+		int item = rings[0].ItemIndex;
+		direction = SprkWeddingRingDirection.Open(SprkWeddingRing.Name(item), HeroName(item - SprkWeddingRing.First), RingPng(item), RewardClosed);
+		if (direction != null)
 		{
-			rewardOpen = false;
-			if (IsOpen())
-			{
-				leaveTime = Time.unscaledTime + 0.3f;
-			}
-		});
+			directionRings = rings;
+			directionDeadline = Time.unscaledTime + DirectionLoadLimit;
+			return;
+		}
+		OpenPlainReward(rings);
+	}
+
+	private void RewardClosed()
+	{
+		direction = null;
+		directionRings = null;
+		rewardOpen = false;
+		if (IsOpen())
+		{
+			leaveTime = Time.unscaledTime + 0.3f;
+		}
+	}
+
+	/// <summary>Only when the effect cannot load: the game's plain reward popup.</summary>
+	private void OpenPlainReward(EquipItemInfo[] rings)
+	{
+		BaseRewardPopup popup = BaseRewardPopup.OpenPopup(new BaseRewardPopup.PopupOpenData().SetTitle(SprkWeddingRing.Name(rings[0].ItemIndex)).SetEquipResultInfos(rings), isGlobal: true, RewardClosed);
 		if (popup == null)
 		{
 			rewardOpen = false;
 		}
 	}
 
-	/// <summary>Automation only: the reward popup for the new ring is open.</summary>
+	/// <summary>Falls back to the plain popup when the effect's scene never opens.</summary>
+	private void WatchDirection()
+	{
+		if (directionRings == null)
+		{
+			return;
+		}
+		if (direction.IsOpen())
+		{
+			directionRings = null;
+		}
+		else if (Time.unscaledTime >= directionDeadline)
+		{
+			EquipItemInfo[] rings = directionRings;
+			direction.Reset();
+			direction = null;
+			directionRings = null;
+			OpenPlainReward(rings);
+		}
+	}
+
+	/// <summary>Automation only: the popup for the new ring is up.</summary>
 	internal bool RewardOpen => rewardOpen;
+
+	private static byte[] RingPng(int item)
+	{
+		return SprkEmbeddedResources.Read(typeof(SprkImageRecovery).Assembly, SprkWeddingRing.IconResource(item))
+			?? SprkEmbeddedResources.Read(typeof(SprkImageRecovery).Assembly, "SprkIcons.Item." + SprkWeddingRing.FallbackIcon + ".png");
+	}
 
 	/// <summary>The wife's ring icon in the ring scene (her own, or the shared one).</summary>
 	private void ShowRingPicture(int hero)
 	{
-		byte[] png = SprkEmbeddedResources.Read(typeof(SprkImageRecovery).Assembly, SprkWeddingRing.IconResource(SprkWeddingRing.First + hero))
-			?? SprkEmbeddedResources.Read(typeof(SprkImageRecovery).Assembly, "SprkIcons.Item." + SprkWeddingRing.FallbackIcon + ".png");
+		byte[] png = RingPng(SprkWeddingRing.First + hero);
 		if (png != null)
 		{
 			ringPicture.LoadImage(png, markNonReadable: false);
@@ -577,6 +635,24 @@ public sealed class SprkWeddingWindow : SprkInnWindow
 		{
 			ShowList(List.None);
 		});
+	}
+
+	/// <summary>Automation only: the panel's "Cầu hôn" then the altar, or the wedding the
+	/// confirmation's Yes starts.</summary>
+	internal void AutomationWed(string step, int hero)
+	{
+		if (step == "propose")
+		{
+			Request("propose", hero, delegate
+			{
+				ShowList(List.None);
+				Go(hero);
+			});
+		}
+		else
+		{
+			Marry();
+		}
 	}
 
 	private static string HeroName(int hero)

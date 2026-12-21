@@ -52,7 +52,7 @@ public static class SprkNodeTreeFallbacks
 		public string LinkName;
 	}
 
-	private static readonly Fallback[] Fallbacks = new Fallback[10]
+	private static readonly Fallback[] Fallbacks = new Fallback[11]
 	{
 		new Fallback
 		{
@@ -153,6 +153,18 @@ public static class SprkNodeTreeFallbacks
 			// Unique01). Siegfried's raid model has no such weapon variant; switching to it made Unity
 			// open an asset bundle named "none" and crash the game (PC and phone, 2026-12-19).
 			RemoveNodes = new long[1] { 136L }
+		},
+		new Fallback
+		{
+			Pack = "Item/3dModel_UniqueItem",
+			Tree = "SPRK_WEDDING_RING",
+			DonorPack = "Item/3dModel_UniqueItem",
+			// The unique weapon scene for the wedding ring (SprkWeddingRingDirection): Kasel's
+			// light, flash and sounds without his weapon model (120) and voice (122); the
+			// client draws the ring icon over it.
+			DonorTree = "WEAPON_UNIQUE_KASEL_1",
+			Replace = new string[0][],
+			RemoveNodes = new long[2] { 120L, 122L }
 		},
 		new Fallback
 		{
