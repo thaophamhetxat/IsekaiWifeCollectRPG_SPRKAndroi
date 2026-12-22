@@ -713,6 +713,20 @@ public sealed class SprkAutomation : MonoBehaviour
 				Write(reply);
 				return;
 			}
+			if (command.action == "tower-boss-probe")
+			{
+				string towerBossProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");
+				if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Login" || string.IsNullOrEmpty(towerBossProfile) || !towerBossProfile.StartsWith("tower-boss-"))
+				{
+					throw new InvalidOperationException("Tower boss fixture requires isolated Login and tower-boss profile");
+				}
+				string towerBossResult = (string)Assembly.Load("SprkTowerFloors").GetType("SprkTowerBossProbe").GetMethod("Run")
+					.Invoke(null, new object[1] { command.text });
+				reply = Snapshot(command.id);
+				reply.materials.Add(towerBossResult);
+				Write(reply);
+				return;
+			}
 			if (command.action == "home-probe")
 			{
 				string homeProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");

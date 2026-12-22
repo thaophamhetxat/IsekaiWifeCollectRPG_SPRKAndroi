@@ -503,3 +503,16 @@ không ghi ở đây; xem `git log`.
 - Bản sao DB 20/12 (release): 1311/1311 hero max, 12.783 món, 1311 SW, khởi động lần đầu 9,6 giây trên PC; chạy lại không đổi; dữ liệu người chơi giống hệt.
   Trận mô phỏng engine thật 8 tổ hợp vai trò: artifact, UT chính, perk, SW đều đổi chỉ số/kích hoạt; model 98/98 hero dựng được với SW; trận Đấu Trường thật không crash.
 - `cargo test api::community` 159 đạt. APK `sprk-botmax-20261222-0701.apk` (md5 fcdf65b0cba1cfc998bd61086bd9d7a2). Sư Huynh nghiệm thu điện thoại đạt.
+
+## 2026-12-22 — Info boss Tháp 81–100 trong khung phải
+
+- Tầng 81–100: bấm boss mở trang monster-book trong khung phải cửa sổ tháp (`BossMonsterInfoBook.OpenTower`), tầng 1–80 giữ popup cũ.
+  Nền sương điện xanh của tháp, tiêu đề "Tháp Thách Đấu • Tầng NN" (mọi tầng), nút X cuối hàng 3 tab, model tự khung,
+  tab thiếu dữ liệu bị tắt, Status là số thật của trận (`BattleCreatureCreateInfo`).
+- Vòng 4 sửa 3 lỗi nghiệm thu: (1) trang tháp không về pool cửa sổ (trước đó `Destroy(…, 1f)` hủy bản pool cấp lại → info tự tắt,
+  cửa sổ hủy khi đang mở kẹt trong stack → sảnh mất nút); (2) kỹ năng thiếu dữ liệu gốc ở mọi ngôn ngữ (82, 85, 86, 87, 89, 94)
+  hiện "Kỹ năng N" + "Chưa có mô tả" + icon `Guide_Question`, tầng 83 lấy mô tả skill gốc 6605xx qua liên kết icon,
+  tầng 99 skill 3595010 có `{1}{2}` không tham số hiện "?"; (3) toggle Giới thiệu ẩn chưa Start báo `startsActive` → đổi tab
+  hiện nhầm nội dung Giới thiệu, nay bỏ qua toggle ẩn.
+- PC (probe `tower-boss-*`): 24 lần mở/đóng nhiều tầng không sót trang/stack; quét 20 tầng không còn mã thô; chụp từng khung đổi tab sạch.
+  APK `sprk-tower-infoframe4-20261222-2246.apk` (md5 22457f981bd61b9f4a4a8bfc5c0927d4). Sư Huynh nghiệm thu điện thoại đạt.

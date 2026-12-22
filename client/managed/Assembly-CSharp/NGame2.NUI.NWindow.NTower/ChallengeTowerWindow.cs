@@ -145,6 +145,7 @@ public class ChallengeTowerWindow : BattleDungeonInfo, OrdealTowerFloorComponent
 	public override void Reset()
 	{
 		base.Reset();
+		BossMonsterInfoBook.CloseTower();
 		FactoryBase.ReleaseAndClearList(_floorComponentList);
 		_onChangeFloor = null;
 	}
@@ -163,7 +164,61 @@ public class ChallengeTowerWindow : BattleDungeonInfo, OrdealTowerFloorComponent
 	{
 		// SPRK: every change of the selected floor comes through here.
 		SprkTowerBackground.Apply(this, FloorData?.Floor ?? 0);
+		BossMonsterInfoBook.CloseTower();
 		UIHelper.SetLabelText(PageLabel, FloorIndex);
+		SetSprkFloorTitle();
+	}
+
+	// SPRK: the title bar shows the tower's name, then "<Floor> <n>" (Korean "<n>층"), on one
+	// centred label: "Tháp Thách Đấu • Tầng 88". The native layout puts the number and the word
+	// of the floor on top of each other, which in Vietnamese read "88Tầng".
+	private void SetSprkFloorTitle()
+	{
+		if (PageLabel == null || PageLabel.transform.parent == null)
+		{
+			return;
+		}
+		Transform title = PageLabel.transform.parent;
+		Transform nameNode = title.Find("Label_Name");
+		Transform floorNode = title.Find("Label_Floor");
+		UILabel nameLabel = nameNode != null ? nameNode.GetComponent<UILabel>() : null;
+		if (nameLabel == null)
+		{
+			return;
+		}
+		string towerName = SprkTitleText(nameLabel);
+		string floorWord = floorNode != null ? SprkTitleText(floorNode.GetComponent<UILabel>()) : string.Empty;
+		string floorText = string.IsNullOrEmpty(floorWord) ? FloorIndex.ToString() : (SingletonAuto<LocalizationManager>.instance.Language == SystemLanguage.Korean ? FloorIndex + floorWord : floorWord + " " + FloorIndex);
+		if (floorNode != null)
+		{
+			floorNode.gameObject.SetActive(value: false);
+		}
+		PageLabel.gameObject.SetActive(value: false);
+		nameLabel.overflowMethod = UILabel.Overflow.ResizeFreely;
+		nameLabel.pivot = UIWidget.Pivot.Center;
+		nameLabel.alignment = NGUIText.Alignment.Center;
+		nameLabel.transform.localPosition = new Vector3(0f, nameLabel.transform.localPosition.y, nameLabel.transform.localPosition.z);
+		nameLabel.text = towerName + "  •  " + floorText;
+	}
+
+	// The localized text of a title label, taken from its key (its own text is overwritten here).
+	private static string SprkTitleText(UILabel label)
+	{
+		if (label == null)
+		{
+			return string.Empty;
+		}
+		UILocalizeEx localize = label.GetComponent<UILocalizeEx>();
+		if (localize != null)
+		{
+			// the key's text, not the label: the label of the name already holds the whole title
+			localize.enabled = false;
+			if (localize.PlatformLink.IsValid())
+			{
+				return localize.PlatformLink.GetLocalize();
+			}
+		}
+		return label.text;
 	}
 
 	public void SetTopClearedFloor()

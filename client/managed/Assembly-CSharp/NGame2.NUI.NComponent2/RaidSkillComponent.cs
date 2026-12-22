@@ -43,8 +43,12 @@ public class RaidSkillComponent : MonoBehaviour, InitOnCreate
 
 	private UIWidget _wg;
 
+	// SPRK: the skill this row shows (a property: not serialized by Unity).
+	public int SprkSkillIndex { get; private set; }
+
 	public void Open(SkillData skillData, int heroIndex, int heroStar, int heroLevel)
 	{
+		SprkSkillIndex = skillData != null ? skillData.Index : 0;
 		if (skillData != null)
 		{
 			int index = skillData.Index;
@@ -57,7 +61,8 @@ public class RaidSkillComponent : MonoBehaviour, InitOnCreate
 			string desc = SingletonAuto<SkillDescContainer>.instance.GetDesc(heroIndex, heroStar, num, 0, index, heroLevel, statData);
 			UIHelper.SetLabelText(DescLabel, desc);
 			int coolTimeMs = skillData.CoolTimeMs;
-			if (coolTimeMs > 0)
+			// SPRK: a cooldown of ten minutes or more is a placeholder ("9999 s" of a passive), not something to show.
+			if (coolTimeMs > 0 && coolTimeMs < 600000)
 			{
 				UIHelper.EnableGameObject(CooltimeLabel, enable: true);
 				UIHelper.SetLabelText(CooltimeLabel, SkillBuilder.GetCooltimeDisplayText(coolTimeMs));
