@@ -635,6 +635,21 @@ pub(super) fn initial_info(state: &AppState, slot: i64, item: i32) -> Value {
     json!({"EquipItemSlotIndex":slot,"ItemIndex":item,"Grade":0,"ReinforceLevel":0,"ReinforceRatio":0,"Exp":0,"OptionRatio1":500,"OptionRatio2":500,"OptionBonusRatio1":0,"OptionBonusRatio2":0,"RenewOptionCount":0,"CreatedTime":state.server_time_str()})
 }
 
+/// A fully raised Soul Weapon record for the piece in `slot` (SPRK offline
+/// bots): the last grade and enhancement level, ATK share `atk` in 1/1000 and
+/// both bonuses at the top of the roll.
+pub(crate) fn maxed_info(state: &AppState, slot: i64, item: i32, atk: i64) -> Result<Value> {
+    let top = |table: &str, key: &str| state.tables.extensions.rows(table).iter().map(|r| n(r, key)).max().unwrap_or(0);
+    let mut info = initial_info(state, slot, item);
+    info["Grade"] = json!(top("SoulWeaponUpgrade", "Grade"));
+    info["ReinforceLevel"] = json!(top("SoulWeaponReinforce", "ReinforceLevel"));
+    info["OptionRatio1"] = json!(atk);
+    info["OptionRatio2"] = json!(1000 - atk);
+    info["OptionBonusRatio1"] = json!(BONUS_MAX);
+    info["OptionBonusRatio2"] = json!(BONUS_MAX);
+    stats(state, &mut info)?;
+    Ok(info)
+}
 pub(super) fn stats(state: &AppState, info: &mut Value) -> Result<()> {
     let data = meta(state, n(info, "ItemIndex") as i32)?;
     let option = row(

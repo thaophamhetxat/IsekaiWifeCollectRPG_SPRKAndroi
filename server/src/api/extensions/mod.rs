@@ -27,6 +27,7 @@ pub(crate) mod punishment;
 mod runes;
 pub(crate) mod schema;
 mod soul;
+pub(crate) use soul::maxed_info as maxed_soul_weapon;
 mod storage;
 #[cfg(test)]
 mod tests;

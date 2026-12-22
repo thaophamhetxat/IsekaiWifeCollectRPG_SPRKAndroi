@@ -43,6 +43,10 @@ public static class SprkHomeProbe
 			File.WriteAllText(Output("live.txt"), sb.ToString());
 			return "live written";
 		}
+		if (mode.StartsWith("botmax-"))
+		{
+			return SprkBotMaxProbe.Run(mode);
+		}
 		if (mode == "ring-battle")
 		{
 			return SprkRingBattleProbe.Run();

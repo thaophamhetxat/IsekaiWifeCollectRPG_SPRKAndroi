@@ -491,3 +491,15 @@ không ghi ở đây; xem `git log`.
 - Bản sao DB 20/12: Đấu Trường/Danh Dự vẫn 99/99 đủ Knight + Priest + 2 DPS; hero/đồ người chơi giống hệt; chạy lại
   không thêm món. `cargo test api::community` 158 đạt. APK `sprk-botgear-20261221-2101.apk` (md5 1492fa81…).
   Sư Huynh nghiệm thu điện thoại đạt.
+
+## 2026-12-22 — Bot nâng max mọi tầng (UT/UW/artifact/skill/T5/SW)
+
+- Mọi hero pool của bot, mọi tầng: 5 sao, T5 (perk 95 điểm: T1×2, T2×1, T3×3, T5×1), skill 1–4 = min(level, 91) cùng cường hóa I–III,
+  UW 5 sao (nâng tại chỗ, SW không mất), artifact 5 sao theo vai trò, 4 UT 5 sao (ô 7 là UT chính, ô 8–10 chỉ có dòng phụ),
+  SW Grade 2 +20, bonus 200/200 (ATK 700/300 DPS, 500/500 healer, 300/700 tank). Ascend T6–9 để đợt riêng.
+- `bot_max.rs` mới; `bot_gear.rs` (UW mọi tầng, `GEAR_VERSION` 4), `bots.rs` (5 sao/T5 mọi tầng, bỏ trần transcend), `soul.rs` (`maxed_info`).
+  Bảng `BotMaxBuild.json` sinh bằng `build_bot_max.py` (UT, artifact, perk); bảng T3 từng hero: `docs/bots/bot-max-perks-t3.md`.
+  Cột `awakened` không có nơi ghi/đọc, `ExtraSkill` tự lấy level hero: không cần thêm.
+- Bản sao DB 20/12 (release): 1311/1311 hero max, 12.783 món, 1311 SW, khởi động lần đầu 9,6 giây trên PC; chạy lại không đổi; dữ liệu người chơi giống hệt.
+  Trận mô phỏng engine thật 8 tổ hợp vai trò: artifact, UT chính, perk, SW đều đổi chỉ số/kích hoạt; model 98/98 hero dựng được với SW; trận Đấu Trường thật không crash.
+- `cargo test api::community` 159 đạt. APK `sprk-botmax-20261222-0701.apk` (md5 fcdf65b0cba1cfc998bd61086bd9d7a2). Sư Huynh nghiệm thu điện thoại đạt.

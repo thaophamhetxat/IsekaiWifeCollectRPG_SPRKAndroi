@@ -1,4 +1,5 @@
 use super::*;
+use crate::api::community::bot_max;
 use crate::api::community::tests::{call, login, setup};
 
 async fn scalar(s: &AppState, sql: &str) -> i64 {
@@ -104,7 +105,6 @@ async fn bots_grow_rotate_teams_and_play_on_a_new_day() {
     daily(&s).await.unwrap();
     let before = player_rows(&s, a).await;
     let levels = scalar(&s, "SELECT sum(level) FROM heroes WHERE account_id>=900001").await;
-    let transcend = scalar(&s, "SELECT sum(transcend) FROM heroes WHERE account_id>=900001").await;
     let games = scalar(&s, "SELECT sum(wins+losses) FROM arena_scores WHERE account>=900001").await;
     let decks: Vec<String> = crate::db::query_scalar("SELECT json_extract(data,'$.Heroes') FROM arena_runs WHERE kind=0 AND status='complete' AND account>=900001 ORDER BY account")
         .fetch_all(&s.db).await.unwrap();
@@ -113,7 +113,7 @@ async fn bots_grow_rotate_teams_and_play_on_a_new_day() {
     crate::db::query("UPDATE bot_accounts SET born_day=$1,last_day=$2").bind(day - 10).bind(day - 1).execute(&s.db).await.unwrap();
     assert_eq!(daily(&s).await.unwrap(), 99);
     assert!(scalar(&s, "SELECT sum(level) FROM heroes WHERE account_id>=900001").await > levels);
-    assert!(scalar(&s, "SELECT sum(transcend) FROM heroes WHERE account_id>=900001").await > transcend);
+    assert_eq!(scalar(&s, "SELECT count(*) FROM heroes h JOIN bot_accounts b ON b.account_id=h.account_id AND h.hero_index IN (SELECT value FROM json_each(b.pool)) WHERE h.star<>5 OR h.transcend<>5").await, 0);
     assert!(scalar(&s, "SELECT sum(wins+losses) FROM arena_scores WHERE account>=900001").await > games);
     // Teams are drawn per calendar day: register tomorrow's.
     let list = { let mut db = s.db.acquire().await.unwrap(); bots(&mut db).await.unwrap() };
@@ -153,11 +153,12 @@ async fn bots_wear_class_gear_by_tier_without_duplicates() {
     daily(&s).await.unwrap();
     assert_eq!(player_rows(&s, a).await, before, "bot gear changed the player's data");
 
-    // Four pieces on every pool Hero, and no loose bot equipment.
+    // Four ordinary pieces on every pool Hero (and the artifact and four
+    // Unique Treasures of `bot_max`), and no loose bot equipment.
     let worn = bot_gear_rows(&s).await;
     let pool = scalar(&s, "SELECT sum(json_array_length(pool)) FROM bot_accounts").await;
     assert_eq!(worn.len() as i64, pool * 4);
-    assert_eq!(scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pool * 4);
+    assert_eq!(scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pool * 9);
 
     // Right class, wearable at the Hero's level; unique weapons on their own Hero.
     for (_, tier, hero, level, part, item, _) in &worn {
@@ -169,7 +170,7 @@ async fn bots_wear_class_gear_by_tier_without_duplicates() {
             assert!(row["TagType"].as_array().unwrap().contains(&json!(class)), "item {item} not for class {class}");
             assert!(n(row, "ReqLevel") <= *level, "item {item} needs {} > {level}", n(row, "ReqLevel"));
         } else {
-            assert!(creatures.contains(hero) && matches!(tier.as_str(), "strong" | "elite"), "unique {item} on {hero} ({tier})");
+            assert!(creatures.contains(hero), "unique {item} on {hero} ({tier})");
         }
     }
 
@@ -194,7 +195,7 @@ async fn bots_wear_class_gear_by_tier_without_duplicates() {
     drop(db);
     daily(&s).await.unwrap();
     assert_eq!(bot_gear_rows(&s).await, worn, "a re-check replaced gear");
-    assert_eq!(scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pool * 4);
+    assert_eq!(scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pool * 9);
 
     // Twenty days later: better gear, old pieces gone, never more pieces.
     let day = today();
@@ -207,7 +208,7 @@ async fn bots_wear_class_gear_by_tier_without_duplicates() {
     let total = |rows: &[(i64, String, i64, i64, i64, i64, i64)]| rows.iter().map(|w| gear.score(w.5, w.6)).sum::<f64>();
     assert!(total(&later) > total(&worn), "gear did not improve");
     assert_eq!(later.len() as i64, pool * 4);
-    assert_eq!(scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pool * 4);
+    assert_eq!(scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pool * 9);
     assert_eq!(player_rows(&s, a).await, before);
 }
 
@@ -266,8 +267,9 @@ async fn pools_without_a_knight_or_priest_get_one_once() {
     let fixed = { let mut db = s.db.acquire().await.unwrap(); bots(&mut db).await.unwrap() };
     let changed = fixed[0].pool.iter().zip(&broken).filter(|(x, y)| x != y).count();
     assert_eq!(changed, 2, "one Knight and one Priest");
-    // The two new Heroes are dressed; nothing else gained a piece.
-    assert_eq!(scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pieces + 8);
+    // The two new Heroes are dressed (four ordinary pieces, artifact and four
+    // treasures each); nothing else gained a piece.
+    assert_eq!(scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pieces + 18);
     assert_eq!(player_rows(&s, a).await, before);
 
     // Again: nothing to replace and nothing to register.
@@ -364,7 +366,22 @@ async fn upgrade_copy_of_existing_database() {
         let grown = start.elapsed();
         tick(&s).await.unwrap();
         println!("{name}: {updated} bots, daily {grown:?}, with guild duties {:?}", start.elapsed());
+        let (heroes, ok) = maxed(&s).await;
+        let pieces = scalar(&s, "SELECT count(*) FROM equip_items WHERE account_id>=900001").await;
+        let souls = scalar(&s, "SELECT count(*) FROM extension_state WHERE kind='soul' AND account_id>=900001").await;
+        println!("{name}: maxed {ok}/{heroes} pool Heroes, bot equipment {pieces}, Soul Weapons {souls}");
+        assert_eq!(ok, heroes);
     }
+    // A forced re-check adds and changes nothing.
+    let bot_rows = "SELECT group_concat(x) FROM (SELECT account_id||':'||slot_index||':'||item_index||':'||star||':'||level AS x FROM equip_items WHERE account_id>=900001 ORDER BY slot_index)";
+    let first: String = crate::db::query_scalar(bot_rows).fetch_one(&s.db).await.unwrap();
+    {
+        let mut db = s.db.acquire().await.unwrap();
+        for account in 900_001..=900_099 { put(&mut db, account, "bot_gear", 0, &json!({"Day": 0, "Version": 3})).await.unwrap(); }
+    }
+    daily(&s).await.unwrap();
+    let again: String = crate::db::query_scalar(bot_rows).fetch_one(&s.db).await.unwrap();
+    assert_eq!(first, again, "a re-check changed bot equipment");
     for (a, rows) in players.iter().zip(&before) { assert_eq!(&owned_rows(&s, *a).await, rows, "player {a} changed"); }
     println!("unchanged players: {players:?}");
     // Simulated PvE: the gear multiplier per tier, on the player's World Boss
@@ -608,5 +625,77 @@ async fn simulated_boss_scores_follow_gear_within_the_tier() {
         assert_eq!(*score, expected, "bot {account}");
     }
     drop(db);
+    assert_eq!(player_rows(&s, a).await, before);
+}
+
+/// Every value `bot_max` sets, over all pool Heroes: (heroes, ok heroes).
+async fn maxed(s: &AppState) -> (i64, i64) {
+    let pool = "heroes h JOIN bot_accounts b ON b.account_id=h.account_id AND h.hero_index IN (SELECT value FROM json_each(b.pool))";
+    let piece = |p: i64| format!("EXISTS(SELECT 1 FROM equip_items e WHERE e.account_id=h.account_id AND e.slot_index=h.equip_item_slot_index_{p} AND e.star=5 AND e.level={})", if p == 5 { "0" } else { "h.level" });
+    let pieces = [1, 5, 7, 8, 9, 10].map(piece).join(" AND ");
+    let ok = format!("SELECT count(*) FROM {pool} WHERE h.star=5 AND h.transcend=5 AND min(h.skill_level_1,h.skill_level_2,h.skill_level_3,h.skill_level_4)>=min(h.level,91) AND {pieces} \
+        AND EXISTS(SELECT 1 FROM hero_details d WHERE d.account_id=h.account_id AND d.hero_index=h.hero_index AND json_extract(d.data,'$.SkillExtend1')=3 AND json_extract(d.data,'$.SkillExtend4')=3 AND json_extract(d.data,'$.TranscendPoint')=15 AND json_array_length(json_extract(d.data,'$.TranscendSkillPage1'))=7) \
+        AND EXISTS(SELECT 1 FROM extension_state x WHERE x.account_id=h.account_id AND x.kind='soul' AND x.idx=h.equip_item_slot_index_1 AND json_extract(x.data,'$.Grade')=2 AND json_extract(x.data,'$.ReinforceLevel')=20 AND json_extract(x.data,'$.OptionBonusRatio1')=200)");
+    (scalar(s, &format!("SELECT count(*) FROM {pool}")).await, scalar(s, &ok).await)
+}
+
+/// Every Hero of every tier is maxed once; a unique weapon gains its stars in
+/// place (its Soul Weapon stays), and running again changes nothing.
+#[tokio::test]
+async fn every_bot_tier_is_maxed_once() {
+    let s = setup().await;
+    let (_, a) = player(&s, "bots-max", 6, 50).await;
+    let before = player_rows(&s, a).await;
+    daily(&s).await.unwrap();
+    let (heroes, ok) = maxed(&s).await;
+    assert_eq!(ok, heroes, "not maxed");
+    assert_eq!(player_rows(&s, a).await, before);
+    assert_eq!(scalar(&s, "SELECT count(*) FROM extension_state WHERE kind='soul' AND account_id<900001").await, 0);
+
+    // The main treasure is the one the table names; the others are the Hero's too.
+    for (hero, build) in &bot_max::builds().heroes {
+        let all = bot_max::treasures(*hero, build.ut);
+        assert_eq!(all[0], bot_max::treasure(*hero, build.ut));
+        for item in all.into_iter().chain([build.artifact]) {
+            let row = s.tables.extensions.rows("EquipItem").iter().find(|r| n(r, "ItemIndex") == item).unwrap_or_else(|| panic!("item {item}"));
+            assert!(s.tables.inventory.equipment.contains_key(&(item as i32)), "item {item}");
+            if item != build.artifact { assert_eq!(row["CreatureIndex"][0], json!(hero)); }
+        }
+    }
+
+    // A registered team carries the artifact, the treasures and the Soul Weapon.
+    let (bot, raw): (i64, String) = crate::db::query_as("SELECT account,data FROM arena_runs WHERE account>=900001 AND kind=0 AND status='complete' AND squad=1 ORDER BY id DESC LIMIT 1").fetch_one(&s.db).await.unwrap();
+    let register = parse::<Value>(&raw).unwrap();
+    for (_, hero) in register["Register"]["AccountInfo"]["HeroInfos"].as_object().unwrap() {
+        assert_eq!(n(&hero["EquipItemInfo1"]["SoulWeaponInfo"], "ReinforceLevel"), 20, "bot {bot}");
+        assert!(n(&hero["EquipItemInfo5"], "ItemIndex") > 0 && n(&hero["EquipItemInfo7"], "ItemIndex") > 100_000);
+        assert_eq!(n(hero, "Transcended"), 5);
+    }
+
+    // As before this change: an unraised unique weapon with its old Soul Weapon.
+    let rows = |sql: &'static str| { let s = s.clone(); async move { scalar(&s, sql).await } };
+    let pieces = rows("SELECT count(*) FROM equip_items WHERE account_id>=900001").await;
+    let souls = rows("SELECT count(*) FROM extension_state WHERE kind='soul'").await;
+    let weapons: Vec<i64> = crate::db::query_scalar("SELECT equip_item_slot_index_1 FROM heroes WHERE account_id>=900001 AND equip_item_slot_index_1>0 ORDER BY account_id,hero_index").fetch_all(&s.db).await.unwrap();
+    crate::db::query("UPDATE equip_items SET star=2 WHERE slot_index IN (SELECT equip_item_slot_index_1 FROM heroes WHERE account_id>=900001)").execute(&s.db).await.unwrap();
+    crate::db::query("UPDATE heroes SET star=3,transcend=0 WHERE account_id>=900001").execute(&s.db).await.unwrap();
+    let mut db = s.db.acquire().await.unwrap();
+    for account in 900_001..=900_099 { put(&mut db, account, "bot_gear", 0, &json!({"Day": 0, "Version": 3})).await.unwrap(); }
+    drop(db);
+    daily(&s).await.unwrap();
+    assert_eq!(maxed(&s).await, (heroes, heroes));
+    let after: Vec<i64> = crate::db::query_scalar("SELECT equip_item_slot_index_1 FROM heroes WHERE account_id>=900001 AND equip_item_slot_index_1>0 ORDER BY account_id,hero_index").fetch_all(&s.db).await.unwrap();
+    assert_eq!(after, weapons, "a unique weapon was replaced, not raised");
+    assert_eq!(rows("SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pieces);
+    assert_eq!(rows("SELECT count(*) FROM extension_state WHERE kind='soul'").await, souls);
+
+    // Forced again: no new row and no new registration.
+    let runs = rows("SELECT count(*) FROM arena_runs").await;
+    let mut db = s.db.acquire().await.unwrap();
+    for account in 900_001..=900_099 { put(&mut db, account, "bot_gear", 0, &json!({"Day": 0, "Version": 3})).await.unwrap(); }
+    drop(db);
+    daily(&s).await.unwrap();
+    assert_eq!(rows("SELECT count(*) FROM equip_items WHERE account_id>=900001").await, pieces);
+    assert_eq!(rows("SELECT count(*) FROM arena_runs").await, runs);
     assert_eq!(player_rows(&s, a).await, before);
 }

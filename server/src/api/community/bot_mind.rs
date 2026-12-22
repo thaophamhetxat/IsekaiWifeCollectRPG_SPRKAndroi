@@ -420,8 +420,6 @@ pub(super) fn target_level(cap: i64, growth: i64, age: i64, pace_pct: i64, hero:
     let days = age * growth * pace_pct / 100;
     (cap - 6 + days - (hero % 3)).clamp(1, cap)
 }
-/// Transcendence an early player cannot yet have chased: one step per 12 levels.
-pub(super) fn transcend_limit(player_level: i64) -> i64 { (player_level / 12).max(0) }
 
 pub(super) fn trait_for(bot: &Bot) -> Trait { trait_of(bot) }
 

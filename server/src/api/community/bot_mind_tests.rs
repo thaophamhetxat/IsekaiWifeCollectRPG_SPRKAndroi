@@ -375,7 +375,6 @@ fn growth_follows_the_personality_with_catch_up_and_brake() {
     assert_eq!(Tier::Elite.level_cap(90), 100);
     assert_eq!(Tier::Strong.level_cap(20), 24);
     assert_eq!(Tier::Weak.level_cap(20), 12);
-    assert!(transcend_limit(10) == 0 && transcend_limit(60) == 5);
 }
 
 #[tokio::test]

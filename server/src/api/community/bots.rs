@@ -13,7 +13,7 @@
 //! `daily` runs once when the server starts and again whenever the UTC day
 //! changes. A bot catches up at most `MAX_CATCH_UP_DAYS` of PvP at once.
 use super::*;
-use super::{bot_events, bot_gear, bot_guilds, bot_life, bot_mind};
+use super::{bot_events, bot_gear, bot_guilds, bot_life, bot_max, bot_mind};
 
 const MAX_CATCH_UP_DAYS: i64 = 7;
 const PVP_ROUNDS_PER_DAY: usize = 3;
@@ -46,20 +46,6 @@ impl Tier {
     }
     /// Levels gained per day until the cap (a new bot starts 6 below it).
     fn growth(self) -> i64 { if self == Tier::Elite { 2 } else { 1 } }
-    fn star(self, age: i64) -> i64 {
-        match self {
-            Tier::Weak => if age >= 14 { 4 } else { 3 },
-            Tier::Medium => if age >= 10 { 5 } else { 4 },
-            Tier::Strong | Tier::Elite => 5,
-        }
-    }
-    fn transcend(self, age: i64) -> i64 {
-        match self {
-            Tier::Weak | Tier::Medium => 0,
-            Tier::Strong => (age / 7).min(2),
-            Tier::Elite => (1 + age / 4).min(5),
-        }
-    }
     fn team_level(self, player: i64) -> i64 {
         // Guilds need team level 25; Arena needs 10.
         (player + match self { Tier::Weak => -5, Tier::Medium => 0, Tier::Strong => 3, Tier::Elite => 10 }).clamp(25, 99)
@@ -184,9 +170,13 @@ pub(crate) async fn daily(s: &AppState) -> Result<usize> {
         let mark = get(&mut tx, bot.account, "bot_gear", 0).await?;
         if n(&mark, "Day") >= day && n(&mark, "Version") >= bot_gear::GEAR_VERSION { continue; }
         let worn = bot_gear::equip(&mut tx, s, &gear, bot, day).await?;
-        super::bot_life::gear_news(&mut tx, bot, &worn, day).await?;
+        let raised = bot_max::apply(&mut tx, s, &gear, bot).await?;
+        // The one-off change of an older gear version is not news for chat.
+        if !(1..bot_gear::GEAR_VERSION).contains(&n(&mark, "Version")) {
+            super::bot_life::gear_news(&mut tx, bot, &worn, day).await?;
+        }
         put(&mut tx, bot.account, "bot_gear", 0, &json!({"Day": day, "Version": bot_gear::GEAR_VERSION})).await?;
-        if !worn.is_empty() { put(&mut tx, bot.account, "bot_roster", 0, &json!({"Version": 0})).await?; }
+        if !worn.is_empty() || raised { put(&mut tx, bot.account, "bot_roster", 0, &json!({"Version": 0})).await?; }
         tx.commit().await?;
     }
     // Teams of an older roster or gear are registered again (once), with today's.
@@ -268,9 +258,9 @@ async fn seed(db: &mut DbConn, s: &AppState, catalog: &Catalog, bot: &Bot, playe
     let mut rng = Rng::new(bot.account, 0, 0x5EED);
     let mut heroes = catalog.heroes.clone();
     rng.shuffle(&mut heroes);
-    let pool = with_roles(s, catalog, bot, heroes.into_iter().take(bot.tier.pool()).collect());
+    let pool = with_roles(catalog, bot, heroes.into_iter().take(bot.tier.pool()).collect());
     let cap = bot.tier.level_cap(player_level);
-    let (star, transcend) = (bot.tier.star(0), bot.tier.transcend(0));
+    let (star, transcend) = (bot_max::STAR, bot_max::TRANSCEND);
     for &hero in &pool {
         let start = n(s.tables.hero_shop.heroes.get(&(hero as i32)).ok_or_else(|| rule("HeroDataNotFound"))?, "StartHeroStar");
         let star = star.max(start);
@@ -286,18 +276,15 @@ async fn seed(db: &mut DbConn, s: &AppState, catalog: &Catalog, bot: &Bot, playe
 
 /// `pool` with at least one Knight and one Priest of the catalog: a missing
 /// class takes the place of one other Hero, the same choice for this bot every
-/// time. The size stays. The newcomer starts at no more stars than the bot's
-/// tier gives, so the tier's strength stays.
-fn with_roles(s: &AppState, catalog: &Catalog, bot: &Bot, mut pool: Vec<i64>) -> Vec<i64> {
+/// time. The size stays.
+fn with_roles(catalog: &Catalog, bot: &Bot, mut pool: Vec<i64>) -> Vec<i64> {
     let class = |h: i64| bot_mind::metas().get(&h).map(|m| m.class);
-    let start = |h: i64| s.tables.hero_shop.heroes.get(&(h as i32)).map_or(i64::MAX, |v| n(v, "StartHeroStar"));
     let mut rng = Rng::new(bot.account, 0, 0xC1A5);
     for want in [bot_mind::Class::Knight, bot_mind::Class::Priest] {
         if pool.iter().any(|h| class(*h) == Some(want)) { continue; }
         let spare: Vec<usize> = (0..pool.len())
             .filter(|i| !matches!(class(pool[*i]), Some(bot_mind::Class::Knight | bot_mind::Class::Priest))).collect();
-        let mut incoming: Vec<i64> = catalog.heroes.iter().copied().filter(|h| class(*h) == Some(want)).collect();
-        if incoming.iter().any(|h| start(*h) <= bot.tier.star(0)) { incoming.retain(|h| start(*h) <= bot.tier.star(0)); }
+        let incoming: Vec<i64> = catalog.heroes.iter().copied().filter(|h| class(*h) == Some(want)).collect();
         if spare.is_empty() || incoming.is_empty() { continue; }
         pool[spare[rng.below(spare.len())]] = incoming[rng.below(incoming.len())];
     }
@@ -308,7 +295,7 @@ fn with_roles(s: &AppState, catalog: &Catalog, bot: &Bot, mut pool: Vec<i64>) ->
 /// transcendence of the one it replaces; that Hero stays owned, with its gear,
 /// outside the pool.
 async fn complete_roles(db: &mut DbConn, s: &AppState, catalog: &Catalog, bot: &Bot) -> Result<()> {
-    let pool = with_roles(s, catalog, bot, bot.pool.clone());
+    let pool = with_roles(catalog, bot, bot.pool.clone());
     if pool == bot.pool { return Ok(()); }
     for (&old, &new) in bot.pool.iter().zip(&pool).filter(|(old, new)| old != new) {
         let (level, star, transcend): (i64, i64, i64) = crate::db::query_as("SELECT level,star,transcend FROM heroes WHERE account_id=$1 AND hero_index=$2")
@@ -346,9 +333,9 @@ async fn dress(db: &mut DbConn, s: &AppState, catalog: &Catalog, bot: &Bot, hero
     Ok(())
 }
 
-/// Daily growth: level toward the tier's cap (which follows the player),
-/// star and transcendence by age, team level, and a fresh costume for a few
-/// Heroes. Never lowers anything.
+/// Daily growth: level toward the tier's cap (which follows the player), team
+/// level, and a fresh costume for a few Heroes. Stars and transcendence are
+/// the maximum in every tier (`bot_max`). Never lowers anything.
 async fn grow(db: &mut DbConn, s: &AppState, catalog: &Catalog, bot: &Bot, player_level: i64, player_team: i64, day: i64) -> Result<()> {
     let age = (day - bot.born).max(0);
     let cap = bot.tier.level_cap(player_level);
@@ -357,15 +344,11 @@ async fn grow(db: &mut DbConn, s: &AppState, catalog: &Catalog, bot: &Bot, playe
     // ahead of the player slows down (see bot_mind::adjusted_pace).
     let best: Option<i64> = crate::db::query_scalar("SELECT MAX(level) FROM heroes WHERE account_id=$1").bind(bot.account).fetch_one(&mut *db).await?;
     let pace = bot_mind::adjusted_pace(bot.tier, trait_, best.unwrap_or(0), player_level);
-    let transcend_cap = bot_mind::transcend_limit(player_level);
     let mut rng = Rng::new(bot.account, day, 0x6E0);
     for &hero in &bot.pool {
-        let start = n(s.tables.hero_shop.heroes.get(&(hero as i32)).ok_or_else(|| rule("HeroDataNotFound"))?, "StartHeroStar");
-        let star = bot.tier.star(age).max(start);
-        let transcend = if star == 5 { bot.tier.transcend(age).min(transcend_cap.max(1)) } else { 0 };
         let level = bot_mind::target_level(cap, bot.tier.growth(), age, pace, hero);
-        crate::db::query("UPDATE heroes SET level=MAX(level,$1),star=MAX(star,$2),transcend=CASE WHEN MAX(star,$3)=5 THEN MAX(transcend,$4) ELSE transcend END WHERE account_id=$5 AND hero_index=$6")
-            .bind(level).bind(star).bind(star).bind(transcend).bind(bot.account).bind(hero).execute(&mut *db).await?;
+        crate::db::query("UPDATE heroes SET level=MAX(level,$1),star=MAX(star,$2),transcend=MAX(transcend,$3) WHERE account_id=$4 AND hero_index=$5")
+            .bind(level).bind(bot_max::STAR).bind(bot_max::TRANSCEND).bind(bot.account).bind(hero).execute(&mut *db).await?;
         if rng.unit() < bot_mind::costume_rate(trait_) { dress(db, s, catalog, bot, hero, &mut rng).await?; }
     }
     let lead: Option<(i64, i64)> = crate::db::query_as("SELECT hero_index,star FROM heroes WHERE account_id=$1 ORDER BY level DESC,star DESC,hero_index LIMIT 1")

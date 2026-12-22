@@ -1,13 +1,15 @@
 //! SPRK offline bots: equipment (F4.3). Every pool Hero of a bot wears a
 //! weapon, armor, accessory and secondary gear for its own class, no higher
-//! than its level allows (`ReqLevel`). The tier sets the quality:
+//! than its level allows (`ReqLevel`). The weapon is the Hero's unique weapon
+//! at 5 stars in every tier (artifact, Unique Treasures and Soul Weapon are in
+//! `bot_max`). The tier sets the quality of the rest:
 //!
-//! | Tier   | Gear tier          | Grade | Awakening (star)   | Options        | Weapon        |
-//! |--------|--------------------|-------|--------------------|----------------|---------------|
-//! | weak   | one below its level| 2     | 0 (1 from day 14)  | rolled         | ordinary      |
-//! | medium | its level          | 3 → 4 | 0 → 2 by age       | rolled         | ordinary      |
-//! | strong | its level          | 5     | 2 → 4 by age       | max - 1 step   | unique (UW)   |
-//! | elite  | its level          | 6     | 5                  | max step       | unique (UW) 5 |
+//! | Tier   | Gear tier          | Grade | Awakening (star)   | Options        |
+//! |--------|--------------------|-------|--------------------|----------------|
+//! | weak   | one below its level| 2     | 0 (1 from day 14)  | rolled         |
+//! | medium | its level          | 3 → 4 | 0 → 2 by age       | rolled         |
+//! | strong | its level          | 5     | 2 → 4 by age       | max - 1 step   |
+//! | elite  | its level          | 6     | 5                  | max step       |
 //!
 //! From medium up, a Hero of level 91 or more that has a PvP build
 //! (`BotPvpBuild.json`) also wears the four Technomagic pieces of the build's
@@ -19,9 +21,9 @@
 //! Gear follows the Hero's level and the bot's age day by day, so it improves
 //! gradually and never jumps. A piece is replaced only by a strictly better
 //! one (gear tier, grade, then star), and the old bot-owned row is deleted, so
-//! running again never adds pieces. A Technomagic piece gains its stars in
-//! place and keeps its lines; the hourly awakening never touches it. Only bot
-//! rows are written.
+//! running again never adds pieces. A Technomagic piece and a unique weapon
+//! gain their stars in place (the weapon's Soul Weapon stays with its row);
+//! the hourly awakening never touches them. Only bot rows are written.
 use super::*;
 use super::bots::{Bot, Rng, Tier};
 use super::bot_mind::{self, Class, Role};
@@ -29,10 +31,13 @@ use crate::models::equip::EquipItemInfo;
 use std::collections::HashMap;
 
 /// Raise to make every bot re-check its gear on the next start.
-pub(super) const GEAR_VERSION: i64 = 3;
+pub(super) const GEAR_VERSION: i64 = 4;
 /// Ordinary gear tiers (tier 9 is Technomagic, with its own rules).
 const MAX_TIER: i64 = 8;
 const TM_TIER: i64 = 9;
+/// The rank tier of a unique weapon.
+const UW_TIER: i64 = 10;
+pub(super) const MAX_STAR: i64 = 5;
 /// Weapon, Armor, Accessory, SecondGear (native HeroPartIndex 1-4) and Orb (6).
 const PARTS: [i64; 5] = [1, 2, 3, 4, 6];
 /// The Technomagic parts in the order of a build's lines, with the base of
@@ -169,7 +174,7 @@ impl Gear {
             if !creatures.is_empty() {
                 if part == 1 && r["IsOpenSoulWeapon"] == true {
                     for hero in creatures { gear.unique.entry(hero).or_insert(item); }
-                    gear.rank.insert(item, (10, 0));
+                    gear.rank.insert(item, (UW_TIER, 0));
                 }
                 continue;
             }
@@ -194,6 +199,9 @@ impl Gear {
         gear
     }
 
+    /// The Hero's unique weapon (the one a Soul Weapon is made from).
+    pub(super) fn unique_of(&self, hero: i64) -> Option<i64> { self.unique.get(&hero).copied() }
+
     /// An ordinary piece (not a unique weapon, whose level follows its Hero).
     pub(super) fn is_ordinary(&self, item: i64) -> bool { self.rank.get(&item).is_some_and(|(tier, _)| (1..=MAX_TIER).contains(tier)) }
 
@@ -203,7 +211,7 @@ impl Gear {
     /// Gear strength of one piece, for bot-versus-bot matches.
     pub(super) fn score(&self, item: i64, star: i64) -> f64 {
         let (tier, grade) = self.rank.get(&item).copied().unwrap_or((0, 0));
-        let tier = if tier == 10 { MAX_TIER + 2 } else { tier };
+        let tier = if tier == UW_TIER { MAX_TIER + 2 } else { tier };
         (tier as f64) * (1.0 + grade as f64 / 6.0) * (1.0 + star as f64 / 5.0)
     }
 }
@@ -249,8 +257,8 @@ pub(super) async fn equip(db: &mut DbConn, s: &AppState, gear: &Gear, bot: &Bot,
                 crate::db::query_as("SELECT item_index,star,level FROM equip_items WHERE account_id=$1 AND slot_index=$2")
                     .bind(bot.account).bind(current_slot).fetch_optional(&mut *db).await?
             } else { None };
-            // Strong and elite bots fight with the Hero's unique weapon.
-            let unique = (part == 1 && matches!(bot.tier, Tier::Strong | Tier::Elite)).then(|| gear.unique.get(&hero).copied()).flatten();
+            // Every bot fights with the Hero's unique weapon.
+            let unique = (part == 1).then(|| gear.unique_of(hero)).flatten();
             // The build's Technomagic piece and line for this part.
             let technomagic = plan.as_ref().and_then(|p| {
                 let index = TM_PARTS.iter().position(|(q, _)| *q == part)?;
@@ -283,21 +291,23 @@ pub(super) async fn equip(db: &mut DbConn, s: &AppState, gear: &Gear, bot: &Bot,
             };
             let Some(item) = choice else { continue };
             let (tier, grade) = gear.rank.get(&item).copied().unwrap_or((0, 0));
+            let star = if tier == UW_TIER { MAX_STAR } else { star };
             let wanted = Rank { tier, grade, star };
             if let Some((have, have_star, have_level)) = current {
                 let (t, g) = gear.rank.get(&have).copied().unwrap_or((0, 0));
                 // A piece of another class is replaced whatever its quality.
                 let suits = gear.classes.get(&have).is_none_or(|c| c.contains(&class));
-                // The same Technomagic piece gains stars and keeps its lines.
-                if have == item && tier == TM_TIER && have_star < star {
-                    crate::db::query("UPDATE equip_items SET star=$1 WHERE account_id=$2 AND slot_index=$3")
-                        .bind(star).bind(bot.account).bind(current_slot).execute(&mut *db).await?;
+                // The same Technomagic piece or unique weapon gains stars in
+                // place: it keeps its lines and its Soul Weapon.
+                if have == item && (tier == TM_TIER || tier == UW_TIER) && have_star < star {
+                    crate::db::query("UPDATE equip_items SET star=$1,level=CASE WHEN $2>0 THEN $2 ELSE level END WHERE account_id=$3 AND slot_index=$4")
+                        .bind(star).bind(if tier == UW_TIER { level } else { 0 }).bind(bot.account).bind(current_slot).execute(&mut *db).await?;
                     changed.push(Worn { hero, item, star, tier, grade });
                     continue;
                 }
                 if suits && (Rank { tier: t, grade: g, star: have_star }) >= wanted {
                     // A unique weapon's level is the Hero's level.
-                    if t == 10 && have_level != level {
+                    if t == UW_TIER && have_level != level {
                         crate::db::query("UPDATE equip_items SET level=$1 WHERE account_id=$2 AND slot_index=$3")
                             .bind(level).bind(bot.account).bind(current_slot).execute(&mut *db).await?;
                     }
@@ -305,7 +315,7 @@ pub(super) async fn equip(db: &mut DbConn, s: &AppState, gear: &Gear, bot: &Bot,
                 }
             }
             let mut piece = EquipItemInfo { item_index: item as i32, star: star as i32, created_time: s.server_time_str(), ..Default::default() };
-            if tier == 10 { piece.level = level as i32; }
+            if tier == UW_TIER { piece.level = level as i32; }
             let line = technomagic.filter(|t| t.0 == item).map(|t| t.1);
             let chosen: &[i32] = &match line {
                 Some(_) => tm_options(role, &mut Rng::new(bot.account, hero * 16 + part, 0x0B7)),
@@ -344,7 +354,7 @@ pub(super) fn describe(gear: &Gear, item: i64, star: i64) -> (i64, i64, i64, i64
 }
 
 /// Raise rolled option steps: 1 to one below the maximum, 2 to the maximum.
-fn raise(s: &AppState, piece: &mut EquipItemInfo, mode: i64) {
+pub(super) fn raise(s: &AppState, piece: &mut EquipItemInfo, mode: i64) {
     let opts = &s.tables.inventory.options;
     for (index, step) in [
         (piece.option_index_1, &mut piece.option_step_1),
