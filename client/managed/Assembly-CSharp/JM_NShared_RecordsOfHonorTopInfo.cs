@@ -26,6 +26,7 @@ public static class JM_NShared_RecordsOfHonorTopInfo
 		o.CountryCode = BaseJsonMarshaler.ParseValueString(d, "CountryCode");
 		o.Name = BaseJsonMarshaler.ParseValueString(d, "Name");
 		o.AvatarHeroIndex = BaseJsonMarshaler.ParseValueInt(d, "AvatarHeroIndex");
+		o.Score = BaseJsonMarshaler.ParseValueLong(d, "Score");
 		return o;
 	}
 
@@ -51,6 +52,7 @@ public static class JM_NShared_RecordsOfHonorTopInfo
 			dictionary.Add("Name", o.Name);
 		}
 		dictionary.Add("AvatarHeroIndex", o.AvatarHeroIndex.ToString());
+		dictionary.Add("Score", o.Score.ToString());
 		return dictionary;
 	}
 }

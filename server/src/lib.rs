@@ -648,6 +648,7 @@ pub(crate) fn game_routes(state: AppState) -> Router {
         .route("/sprk/assistant/get", post(api::assistant::get))
         .route("/sprk/assistant/save", post(api::assistant::save))
         .route("/sprk/assistant/run", post(api::assistant::run))
+        .route("/sprk/honor/top", post(api::services::records::top))
         .route("/sprk/home/get", post(api::home::get))
         .route("/sprk/home/save", post(api::home::save))
         .route("/sprk/home/greet", post(api::home::greet))

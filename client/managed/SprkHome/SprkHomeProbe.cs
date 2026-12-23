@@ -59,6 +59,10 @@ public static class SprkHomeProbe
 		{
 			return SprkHomeMenuProbe.Run(mode);
 		}
+		if (mode.StartsWith("honor-"))
+		{
+			return SprkHonorStatuesProbe.Run(mode);
+		}
 		if (mode.StartsWith("chapel-"))
 		{
 			return SprkChapelProbe.Run(mode);

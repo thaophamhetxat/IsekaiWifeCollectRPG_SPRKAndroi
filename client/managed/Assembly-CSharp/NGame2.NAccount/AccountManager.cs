@@ -2566,7 +2566,7 @@ public class AccountManager : GlobalAutoBehaviour<AccountManager>, IAccountInfo
 		}
 		AutoOpenInGameEvent = response.AutoOpenInGameEvent;
 		CountryServerName = string.Empty;
-		SingletonAuto<HonoraryChamberManager>.instance.Set(response.RecordsOfHonorTopInfos);
+		SprkHonorStatues.OnLogin(response.RecordsOfHonorTopInfos);
 		IsTutorialSkip = response.IsTutorialSkip;
 		SprkOpeningSkip.OnLogin(response);
 		SingletonUpdater<LoginManager>.instance.FirstLogined.Value = true;

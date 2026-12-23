@@ -82,6 +82,11 @@ public static class SprkHome
 	public static void AddSign(MapNode node)
 	{
 		RemoveSign(node);
+		if (node.Function == NodeFunctionType.HonoraryChamber)
+		{
+			signs[node] = new Sign { Touch = SprkHonorStatues.AddTouch(node) };
+			return;
+		}
 		if (!SprkHomeNode.Is(node.NodeData) || node.VisitableObject == null)
 		{
 			return;
@@ -102,7 +107,7 @@ public static class SprkHome
 		Vector3 offset = new Vector3(at.x - node.NodeData.UiPositionX, node.NodeData.UiPositionY - at.y, 0f);
 		Vector3 wanted = node.transform.parent.TransformPoint(node.transform.localPosition + offset);
 		name.transform.position += wanted - scroll.worldCenter;
-		sign.Touch = TouchArea(node, scroll, wanted);
+		sign.Touch = TouchArea(node, node.gameObject, scroll.depth + 2, scroll.width, scroll.height, wanted);
 
 		if (wedding)
 		{
@@ -112,13 +117,13 @@ public static class SprkHome
 
 	/// <summary>The sign hangs away from the node's collider: touches and drags on it
 	/// go to the node.</summary>
-	private static GameObject TouchArea(MapNode node, UISprite scroll, Vector3 position)
+	internal static GameObject TouchArea(MapNode node, GameObject parent, int depth, int width, int height, Vector3 position)
 	{
-		UIWidget area = NGUITools.AddChild<UIWidget>(node.gameObject);
+		UIWidget area = NGUITools.AddChild<UIWidget>(parent);
 		area.name = "SprkHomeSignTouch";
-		area.depth = scroll.depth + 2;
-		area.width = scroll.width;
-		area.height = scroll.height;
+		area.depth = depth;
+		area.width = width;
+		area.height = height;
 		area.transform.position = position;
 		area.gameObject.AddComponent<BoxCollider>().size = new Vector3(area.width, area.height, 1f);
 		UIEventListener listener = UIEventListener.Get(area.gameObject);

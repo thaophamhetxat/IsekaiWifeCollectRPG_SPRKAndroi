@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using NGame2.N3D;
 using NGame2.NHonoraryChamber;
 using NGameAsset;
 using NGameAsset.NPatch;
+using NNguiExtension;
 using NShared;
 using NVespa;
 using NVespa.NGlobal;
@@ -44,14 +46,40 @@ internal class HonorRenderFacadePropDecorator : NGame2.NUI.NWorldMap.NMapLayout.
 
 	private RecordsOfHonorTopInfo _topRankerInfo;
 
+	private string[] _propActionArgs;
+
+	private float _shownAlpha = 1f;
+
 	public override void SetPropComponent(PropComponent prop, string[] propActionArgs, Mediator mapMediator)
 	{
 		base.SetPropComponent(prop, propActionArgs, mapMediator);
 		SetUICache();
-		SetTopRankerInfo(propActionArgs);
+		_propActionArgs = propActionArgs;
+		Show();
+	}
+
+	private void Show()
+	{
+		SetTopRankerInfo(_propActionArgs);
 		SetRankerInfoLabels();
-		CreateRenderFacadeStock(propActionArgs);
+		CreateRenderFacadeStock(_propActionArgs);
 		PauseMotion();
+	}
+
+	/// <summary>SPRK: the server sent the best players again.</summary>
+	public override void Refresh()
+	{
+		base.Refresh();
+		RecordsOfHonorTopInfo old = _topRankerInfo;
+		SetTopRankerInfo(_propActionArgs);
+		RecordsOfHonorTopInfo now = _topRankerInfo;
+		if (old == now || (old != null && now != null && old.Name == now.Name && old.Score == now.Score && old.AvatarHeroIndex == now.AvatarHeroIndex))
+		{
+			return;
+		}
+		base.Release();
+		Show();
+		SetExtraAlpha(_shownAlpha);
 	}
 
 	private void SetUICache()
@@ -84,28 +112,53 @@ internal class HonorRenderFacadePropDecorator : NGame2.NUI.NWorldMap.NMapLayout.
 	{
 		UIHelper.EnableGameObject(_spriteLabelBg, _topRankerInfo != null);
 		UIHelper.EnableGameObject(_clipPanel, _topRankerInfo != null);
+		SetLabelPosition(ArgParser.GetValueInt(_propActionArgs, 4));
+		if (_topRankerInfo != null)
+		{
+			SetSign();
+		}
 	}
 
 	protected void CreateRenderFacadeStock(string[] propActionArgs)
 	{
 		if (!GlobalAutoBehaviour<PatchDownloader>.instance.IsPatchDownloading() && _topRankerInfo != null)
 		{
-			int heroIndex = new UIAvatarHelper.AvatarInfo(_topRankerInfo.AvatarHeroIndex).HeroIndex;
+			UIAvatarHelper.AvatarInfo avatar = new UIAvatarHelper.AvatarInfo(_topRankerInfo.AvatarHeroIndex);
+			int heroIndex = avatar.HeroIndex;
 			int valueInt = ArgParser.GetValueInt(propActionArgs, 2);
 			int valueInt2 = ArgParser.GetValueInt(propActionArgs, 3);
-			int valueInt3 = ArgParser.GetValueInt(propActionArgs, 4);
-			SetLabelPosition(valueInt3);
-			string name = _topRankerInfo.Name;
 			CreatureData creatureDataForPrefix = GetCreatureDataForPrefix(heroIndex, "Trans");
 			if (creatureDataForPrefix == null)
 			{
-				VespaDebug.LogError(string.Format("HonorRenderFacadeProp:: GetCreatureDataForPrefix Fail ( heroIndex : ({0}) , CreaturePrefix : ({1}) )", heroIndex, "Trans"));
+				// SPRK: Heroes without a statue form (Demon Clause, Dark Lord Kasel, Fallen
+				// Frey, Siegfried) stand here as they are, in the avatar's costume.
+				CreatureData hero = avatar.GetCreatureData();
+				RenderFacadeCreateStock stock = CreateStock(hero, valueInt, valueInt2);
+				if (stock == null)
+				{
+					VespaDebug.LogError($"HonorRenderFacadeProp:: no creature for avatar {_topRankerInfo.AvatarHeroIndex}");
+					return;
+				}
+				stock.RenderFacadeBuilder = new RenderFacadeBuilder(GetFacadeTransform(), TeamType.Left, hero.CodeName, avatar.Star);
+				stock.RenderFacadeBuilder.SetCostume(avatar.CostumeIndex);
+				CreateRenderFacade(stock);
 				return;
 			}
-			UIHelper.SetLabelText(_titleLabel, GetContentsLocale(_topRankerInfo.ContentType));
-			UIHelper.SetLabelText(_nameLabel, name);
-			SetCountryTexture(_topRankerInfo.CountryCode);
 			CreateRenderFacade(CreateStock(creatureDataForPrefix, valueInt, valueInt2));
+		}
+	}
+
+	/// <summary>SPRK: "Rank 1 in ... name, score", scrolling through the sign.</summary>
+	private void SetSign()
+	{
+		UIHelper.SetLabelText(_titleLabel, GetContentsLocale(_topRankerInfo.ContentType));
+		string score = LocalizationManager.GetStringDirect("HONOR_RANK_SCORE") + " " + Vespa_Long_Extension_Method.ToCommaString(_topRankerInfo.Score);
+		UIHelper.SetLabelText(_nameLabel, _topRankerInfo.Name + "  " + score);
+		SetCountryTexture(_topRankerInfo.CountryCode);
+		UIFlowWidget flow = _propComponent.GetComponentInChildren<UIFlowWidget>(includeInactive: true);
+		if (flow != null)
+		{
+			flow.Refresh();
 		}
 	}
 
@@ -159,6 +212,7 @@ internal class HonorRenderFacadePropDecorator : NGame2.NUI.NWorldMap.NMapLayout.
 	public override void SetExtraAlpha(float alpha)
 	{
 		base.SetExtraAlpha(alpha);
+		_shownAlpha = alpha;
 		if (!(_clipPanel == null))
 		{
 			_clipPanel.alpha = alpha;

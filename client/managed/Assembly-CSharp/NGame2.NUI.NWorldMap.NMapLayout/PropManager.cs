@@ -68,6 +68,7 @@ public class PropManager : ITutorialListener, IUserObserver<DropBonusEventManage
 		GlobalAutoBehaviour<DropBonusEventManager>.instance.ObserverManager.AddObserver(this);
 		GlobalAutoBehaviour<OrdealArenaManager>.instance.AddObserver(this);
 		InitProp();
+		SprkHonorStatues.OnLoadMap(this);
 	}
 
 	public void Close()
@@ -326,6 +327,18 @@ public class PropManager : ITutorialListener, IUserObserver<DropBonusEventManage
 				_propComponentList.Add(component);
 			}
 		});
+	}
+
+	/// <summary>SPRK: new best players arrived for the statues of the Records of Honor.</summary>
+	public void RefreshHonorProps()
+	{
+		foreach (PropComponent prop in _propComponentList)
+		{
+			if (prop != null)
+			{
+				prop.Refresh();
+			}
+		}
 	}
 
 	public void ChangedPropPrefabList()

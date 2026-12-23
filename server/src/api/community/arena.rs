@@ -365,7 +365,7 @@ async fn ranked_count(db: &mut DbConn, season: i64, kind: i64) -> Result<i64> {
 pub(crate) type RegisteredDeck = std::sync::Arc<Vec<(i64, Option<(Value, Value)>)>>;
 const REGISTERED_DECKS_KEPT: usize = 4096;
 
-async fn ranking_deck(db: &mut DbConn, s: &AppState, account: i64, season: i64, kind: i64) -> Result<Value> {
+pub(crate) async fn ranking_deck(db: &mut DbConn, s: &AppState, account: i64, season: i64, kind: i64) -> Result<Value> {
     // Honor registration contains the eligible collection, not the final four.
     // Its draft persists the actual combat formation in Heroes before loading.
     // Never substitute another league/season, a friendly duel or a random team.

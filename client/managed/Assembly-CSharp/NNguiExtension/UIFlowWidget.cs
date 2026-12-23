@@ -31,6 +31,14 @@ public class UIFlowWidget : MonoBehaviour
 		Init();
 	}
 
+	/// <summary>SPRK: measures again after its labels changed.</summary>
+	public void Refresh()
+	{
+		_flowWidget = false;
+		RootWidget.transform.localPosition = Vector3.zero;
+		Init();
+	}
+
 	private void Init()
 	{
 		SetClipRegion();

@@ -667,6 +667,11 @@ pub async fn login(
     live.as_object_mut().unwrap().remove("PetInfos");
     let supporting=crate::api::services::login(&state,account_id).await?;
     for(k,v)in supporting.as_object().unwrap(){live[k]=v.clone();}
+    // The statues before the Records of Honor in Orvel; a login never fails for them.
+    live["RecordsOfHonorTopInfos"] = match crate::api::services::records::tops(&mut *state.db.acquire().await?, &state).await {
+        Ok(infos) => infos.into(),
+        Err(e) => { tracing::warn!(error = %e, "Records of Honor statues failed"); serde_json::json!([]) }
+    };
     for key in ["OpenPunishmentRaidInfos", "PunishmentRaidInfos"] {
         live[key] = battle[key].clone();
     }

@@ -81,6 +81,20 @@ fn stamp(s: &AppState) -> i64 {
     now()
 }
 fn current(s: &AppState) -> Session { Session::at(stamp(s)) }
+/// The season now (`Session::season`).
+pub(crate) fn season_index(s: &AppState) -> i64 { current(s).season() }
+/// `Session::season` of a `guild_battle_scores.season` (a session index) in SQL;
+/// sessions before the first season are season 0.
+pub(crate) const SEASON_OF_SESSION: &str = "(CASE WHEN season>=10041 THEN 1+(season-10041)/8 ELSE 0 END)";
+#[cfg(test)]
+#[tokio::test]
+async fn sql_seasons_match_the_sessions() {
+    let mut db = crate::database::test_pool().await.acquire().await.unwrap();
+    for index in FIRST_SEASON_SESSION..FIRST_SEASON_SESSION + 3 * SEASON_WEEKS {
+        let season: i64 = crate::db::query_scalar(sqlx::AssertSqlSafe(format!("SELECT {SEASON_OF_SESSION} FROM (SELECT $1 AS season)"))).bind(index).fetch_one(&mut *db).await.unwrap();
+        assert_eq!(season, Session::by_index(index).season(), "{index}");
+    }
+}
 #[cfg(test)]
 pub(super) fn calendar_for_test(epoch:i64)->Vec<(i64,&'static str)> {
     [0,47*3600,47*3600+1800,WEEK-3600,WEEK].iter().map(|delta| {

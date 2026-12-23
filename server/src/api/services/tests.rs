@@ -440,6 +440,86 @@ async fn honor_ranking_uses_scores_and_deterministic_ties() {
     assert!(v["ServerInfo"].as_array().unwrap().is_empty());
 }
 
+async fn arena_score(s: &AppState, a: i64, kind: i64, season: i64, score: i64, wins: i64, losses: i64) {
+    crate::db::query("INSERT INTO arena_scores(account,kind,season,score,wins,losses) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(account,kind,season) DO UPDATE SET score=excluded.score,wins=excluded.wins,losses=excluded.losses")
+        .bind(a).bind(kind).bind(season).bind(score).bind(wins).bind(losses).execute(&s.db).await.unwrap();
+}
+#[tokio::test]
+async fn honor_board_orders_ties_like_the_arena_and_shows_the_team_that_fought() {
+    let (s, u) = setup().await;
+    let other = json!(user::test_login(State(s.clone()), Bytes::from("LoginId=honor-tie")).await.unwrap().0);
+    let (first, second) = (aid(&u), aid(&other));
+    assert!(first < second);
+    // The same score: more wins go first, though the account is newer.
+    for kind in [0, 1] {
+        arena_score(&s, first, kind, 7, 1390, 19, 0).await;
+        arena_score(&s, second, kind, 7, 1390, 20, 2).await;
+    }
+    let heroes: serde_json::Map<String, Value> = (1..=16).map(|h| (h.to_string(), json!({"HeroIndex":h,"Star":5,"Level":100}))).collect();
+    let data = json!({"Season":7,"DuelType":0,"Heroes":[4,9,2,16],"Register":{}});
+    let run: i64 = crate::db::query_scalar("INSERT INTO arena_runs(account,kind,status,started,data) VALUES($1,1,'complete',1,$2) RETURNING id")
+        .bind(second).bind(data.to_string()).fetch_one(&s.db).await.unwrap();
+    crate::db::query("INSERT INTO arena_snapshots(run,data) VALUES($1,$2)").bind(run).bind(json!({"HeroInfos":heroes}).to_string()).execute(&s.db).await.unwrap();
+    for kind in [3, 4] {
+        let v = call(&s, &u, "records_of_honor/get_records_of_honor_ranking_list", &format!("ContentType={kind}&Season=7")).await;
+        ok(&v);
+        assert_eq!((v["ServerInfo"][0]["Id"].as_i64(), v["ServerInfo"][1]["Id"].as_i64()), (Some(second), Some(first)));
+        assert_eq!(v["MyInfo"][0]["Rank"], 1);
+        if kind == 4 {
+            let team: Vec<i64> = v["ServerInfo"][0]["Deck"].as_array().unwrap().iter().map(|h| n(h, "Index")).collect();
+            assert_eq!(team, [4, 9, 2, 16]);
+            assert_eq!(v["ServerInfo"][0]["Deck"][0]["Level"], 100);
+        }
+    }
+}
+
+#[tokio::test]
+async fn honor_statues_are_this_seasons_best_players() {
+    let (s, u) = setup().await;
+    let other = json!(user::test_login(State(s.clone()), Bytes::from("LoginId=honor-statue")).await.unwrap().0);
+    let (me, bot) = (aid(&u), aid(&other));
+    let arena = crate::api::community::arena::season(&s).0;
+    let top = || async { records::top(State(s.clone()), form(&u, "")).await.unwrap().0["RecordsOfHonorTopInfos"].clone() };
+    // Everybody starts a season at the same score: nobody is its best before a match.
+    arena_score(&s, me, 1, arena, 1000, 0, 0).await;
+    arena_score(&s, bot, 1, arena, 1000, 0, 0).await;
+    arena_score(&s, bot, 1, arena - 1, 5000, 9, 0).await;
+    assert_eq!(top().await, json!([]));
+    crate::db::query("UPDATE user_info SET avatar_hero_index=855 WHERE account_id=$1").bind(bot).execute(&s.db).await.unwrap();
+    // One lost match counts, below the untouched 1000 of the others.
+    arena_score(&s, bot, 1, arena, 990, 0, 1).await;
+    let v = top().await;
+    assert_eq!((v.as_array().unwrap().len(), &v[0]["ContentType"], &v[0]["AvatarHeroIndex"], &v[0]["Score"]), (1, &json!("BanPick"), &json!(855), &json!(990)));
+    // The player, by more wins.
+    arena_score(&s, bot, 1, arena, 1390, 20, 1).await;
+    arena_score(&s, me, 1, arena, 1390, 21, 3).await;
+    assert_eq!(top().await[0]["Name"], u["UserInfo"]["Nick"]);
+    crate::db::query("INSERT INTO battle_scores(family,boss,season,account,day,score) VALUES('world_boss',3,$1,$2,'2026-11-13',777)")
+        .bind(crate::api::battle::world_boss_season_index(&s)).bind(bot).execute(&s.db).await.unwrap();
+    let g: i64 = crate::db::query_scalar("INSERT INTO guilds(name,master_account_id) VALUES('Statue guild',$1) RETURNING guild_id").bind(bot).fetch_one(&s.db).await.unwrap();
+    // Two sessions of the season now add up; one of another season does not.
+    let first = 10041 + 8 * (crate::api::community::conquest::season_index(&s) - 1);
+    for (session, score) in [(first, 5), (first + 7, 6), (first + 8, 100)] {
+        crate::db::query("INSERT INTO guild_battle_scores(guild_id,account,kind,season,stage,score) VALUES($1,$2,'suppress',$3,1,$4)")
+            .bind(g).bind(bot).bind(session).bind(score).execute(&s.db).await.unwrap();
+    }
+    let v = top().await;
+    assert_eq!(v.as_array().unwrap().iter().map(|t| t["ContentType"].as_str().unwrap()).collect::<Vec<_>>(), ["BanPick", "WorldBoss", "GuildSuppress"]);
+    assert_eq!((&v[1]["Score"], &v[2]["Score"], &v[2]["Name"], &v[2]["AvatarHeroIndex"]), (&json!(777), &json!(11), &json!("Statue guild"), &json!(855)));
+    // The login carries the same statues.
+    let again = json!(user::test_login(State(s.clone()), Bytes::from("LoginId=services-test")).await.unwrap().0);
+    assert_eq!(again["RecordsOfHonorTopInfos"], v);
+    // The board shows the season (not its session) and the guild's logo.
+    crate::db::query("INSERT INTO community_state(owner,kind,idx,data) VALUES($1,'guild',0,'{\"Logo\":6}') ON CONFLICT(owner,kind,idx) DO UPDATE SET data=excluded.data").bind(g).execute(&s.db).await.unwrap();
+    let season = crate::api::community::conquest::season_index(&s);
+    let v = call(&s, &again, "records_of_honor/get_records_of_honor_ranking_list", &format!("ContentType=2&Season={season}")).await;
+    // The client knows the board by its name only.
+    assert_eq!((&v["SeasonInfo"][0]["ContentType"], &v["ServerInfo"][0]["ContentType"]), (&json!("GuildSuppress"), &json!("GuildSuppress")));
+    ok(&v);
+    assert_eq!(v["SeasonInfo"][0]["Season"], json!([season + 1, season]));
+    assert_eq!((&v["ServerInfo"][0]["Season"], &v["ServerInfo"][0]["PictureIndex"], &v["ServerInfo"][0]["Score"]), (&json!(season), &json!(6), &json!(11)));
+}
+
 #[tokio::test]
 async fn honor_ranking_wire_indices_start_at_zero_in_every_category() {
     let (s, u) = setup().await;
@@ -460,7 +540,7 @@ async fn honor_ranking_wire_indices_start_at_zero_in_every_category() {
         guilds.push(guild);
         crate::db::query("INSERT INTO guild_members(guild_id,account_id) VALUES($1,$2)")
             .bind(guild).bind(account).execute(&s.db).await.unwrap();
-        crate::db::query("INSERT INTO guild_battle_scores(guild_id,account,kind,season,stage,score) VALUES($1,$2,'suppress',7,1,$3)")
+        crate::db::query("INSERT INTO guild_battle_scores(guild_id,account,kind,season,stage,score) VALUES($1,$2,'suppress',10089,1,$3)")
             .bind(guild).bind(account).bind(score).execute(&s.db).await.unwrap();
     }
     for kind in 1..=4 {
@@ -476,7 +556,7 @@ async fn honor_ranking_wire_indices_start_at_zero_in_every_category() {
         for mine in response["MyInfo"].as_array().unwrap() { assert_eq!(mine["Rank"], 0); }
         let second = call(&s, &other, "records_of_honor/get_records_of_honor_ranking_list", &format!("ContentType={kind}&Season=7")).await;
         for mine in second["MyInfo"].as_array().unwrap() { assert_eq!(mine["Rank"], 1); }
-        let popup = call(&s, &u, "records_of_honor/get_contents_notice_popup_ranker_list", &format!("ContentsType={}&SeasonIndex=7", kind - 1)).await;
+        let popup = call(&s, &u, "records_of_honor/get_contents_notice_popup_ranker_list", &format!("ContentsType={}&SeasonIndex={}", kind - 1, if kind == 2 { 10089 } else { 7 })).await;
         ok(&popup);
         for rank in 0..3 { assert_eq!(popup["RankerInfos"][rank]["Rank"], rank as i64); }
         assert_eq!(popup["ServerRankInfos"][0]["Rank"], 0);

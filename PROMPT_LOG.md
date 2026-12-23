@@ -531,3 +531,16 @@ không ghi ở đây; xem `git log`.
 - PC: probe `tower-fight` 70/70 boss chết dưới 300 giây (đội giả lập, máu hồi liên tục); xem đủ 70 thẻ và 70 trang Info.
   `cargo test` 1032 đạt, 4 hỏng ở test lọ EXP/trang bị hero do `potion()` chọn lọ ngẫu nhiên (có từ trước, chạy lại đạt).
 - `TableUpdateVersion` 22. APK `sprk-tower150-boss-20261223-0843.apk` (md5 a11ffb9e8f3bd28f18e1b36fbfcbc2d4). Sư Huynh nghiệm thu đạt.
+
+## 2026-12-23 — Hồ sơ vinh quang: tượng top 1 ở sảnh Orvel, sửa màn Hồ sơ
+
+- Bật 3 bệ tượng có sẵn của game trước toà Hồ sơ (`WorldMapPropTable` chương 99): Danh Dự trái, Boss Thế Giới giữa, Chinh phạt Guild phải.
+  Bảng tên có thêm điểm; tượng guild dùng tên guild + avatar hội trưởng. Chỉ tính mùa hiện tại và người đã đánh ít nhất 1 trận;
+  chưa có top 1 thì bệ trống, ẩn bảng tên. Hero 83/84/85/103 không có mẫu tượng (`ModelPrefix=Trans`) dùng model thường + trang phục avatar.
+- Dữ liệu: login gửi `RecordsOfHonorTopInfos`; về Orvel làm mới tối đa 10 phút một lần qua `/sprk/honor/top` (`SprkHonorStatues.cs`), không dùng API màn Hồ sơ.
+- Màn Hồ sơ: server gửi `ContentType` dạng số trong khi client chỉ đọc dạng tên nên ô mùa, bảng điểm, logo guild chưa từng hiện → gửi tên.
+  Tab Danh Dự hiện 4 hero ra trận; đồng điểm xếp theo số trận thắng như bảng Danh Dự; tab Guild gộp 8 kỳ thành 1 mùa, lấy logo guild thật.
+- Bấm nhãn toà nhà (trước là prop không có collider) hoặc tượng: nhân vật chạy tới rồi mở Hồ sơ.
+- PC: probe `honor-*` (`SprkHonorStatuesProbe.cs`) xem đủ 83/84/85/103, bệ trống, người chơi top 1, 4 tab, đổi mùa, làm mới đúng 1 lần/10 phút.
+  `cargo test`: 967 test API đạt; test chat websocket trượt 1 lần khi máy quá tải, chạy lại đạt.
+  APK `sprk-honorstatues-20261223-1114.apk` (md5 cc83b940c56b38a2c165c4dcccd4eed1). Commit theo lệnh Sư Huynh.

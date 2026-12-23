@@ -212,6 +212,60 @@ pub(crate) async fn record_clear(
     }
     Ok(())
 }
+/// Where each Records of Honor board comes from: 1 World Boss, 2 Guild Conquest,
+/// 3 League of Victory, 4 League of Honor. Rank source is persisted server score
+/// state; no ranking payload is accepted from clients. Guild Conquest scores are
+/// kept per weekly session; the board adds up the sessions of a season.
+fn board(kind: i64) -> String {
+    match kind {
+        1=>"SELECT account AS id,season,MAX(score) AS score,0 AS wins,0 AS losses,MAX(boss) AS idx FROM battle_scores WHERE family='world_boss' GROUP BY account,season".into(),
+        2=>format!("SELECT guild_id AS id,{season} AS season,SUM(score) AS score,0 AS wins,0 AS losses,0 AS idx FROM guild_battle_scores WHERE kind='suppress' GROUP BY guild_id,{season}", season=crate::api::community::conquest::SEASON_OF_SESSION),
+        3=>"SELECT account AS id,season,score,wins,losses,0 AS idx FROM arena_scores WHERE kind=0".into(),
+        _=>"SELECT account AS id,season,score,wins,losses,0 AS idx FROM arena_scores WHERE kind=1".into(),
+    }
+}
+/// The boards' names on the wire (the client's RecordsOfHonorContentType).
+const BOARDS: [&str; 4] = ["WorldBoss", "GuildSuppress", "Match", "BanPick"];
+/// The order of every board, the same as the Arena's own (`arena::RANKED_ORDER`).
+const BOARD_ORDER: &str = "ORDER BY score DESC,wins DESC,id";
+/// Name (with its tag), team level and avatar of an account.
+async fn profile(db: &mut DbConn, a: i64) -> Result<Option<(String, i64, i64)>> {
+    let u=crate::db::query("SELECT (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1").bind(a).fetch_optional(&mut *db).await?;
+    Ok(u.map(|u| (u.get::<Option<String>, _>("nick").unwrap_or_default(), u.get::<i64, _>("team_level"), u.get::<i64, _>("avatar_hero_index"))))
+}
+/// This season's best of the League of Honor, World Boss and Guild Conquest: the
+/// statues before the Records of Honor in Orvel. A board nobody has played this
+/// season has none (everyone starts an Arena season at the same score). A
+/// guild's statue is its master's avatar.
+pub(crate) async fn tops(db: &mut DbConn, s: &AppState) -> Result<Vec<Value>> {
+    let mut out = vec![];
+    for (kind, season, played) in [
+        (4, crate::api::community::arena::season(s).0, "wins+losses>0"),
+        (1, crate::api::battle::world_boss_season_index(s), "score>0"),
+        (2, crate::api::community::conquest::season_index(s), "score>0"),
+    ] {
+        let best = crate::db::query_as::<(i64, i64)>(sqlx::AssertSqlSafe(format!("SELECT id,score FROM ({}) WHERE season=$1 AND {played} {BOARD_ORDER} LIMIT 1", board(kind))))
+            .bind(season).fetch_optional(&mut *db).await?;
+        let Some((id, score)) = best else { continue; };
+        let (guild, account) = if kind == 2 {
+            match crate::db::query_as::<(String, i64)>("SELECT name,master_account_id FROM guilds WHERE guild_id=$1").bind(id).fetch_optional(&mut *db).await? {
+                Some((name, master)) => (Some(name), master),
+                None => continue,
+            }
+        } else { (None, id) };
+        let Some((nick, _, avatar)) = profile(db, account).await? else { continue; };
+        out.push(json!({"ContentType":BOARDS[kind as usize - 1],"CountryCode":"","Name":guild.unwrap_or(nick),"AvatarHeroIndex":avatar,"Score":score}));
+    }
+    Ok(out)
+}
+/// `/sprk/honor/top`: the statues again for a lobby entered long after login.
+/// Three small reads on the reader pool, never the boards themselves.
+pub(crate) async fn top(State(s): State<AppState>, body: Bytes) -> Result<Json<Value>> {
+    Request::parse(&body)?.account(&s)?;
+    let mut db = s.reads.acquire().await?;
+    let infos = tops(&mut db, &s).await?;
+    Ok(Json(json!({"BaseResult":"Success","Result":"Success","SprkHonor":1,"RecordsOfHonorTopInfos":infos})))
+}
 async fn honor(
     db: &mut DbConn,
     s: &AppState,
@@ -229,13 +283,13 @@ async fn honor(
     if !(1..=4).contains(&kind) || season < 0 {
         return Err(rule("Fail"));
     }
-    // Rank source is persisted server score state; no ranking payload is accepted from clients.
-    let source=match kind {
-        1=>"SELECT account AS id,season,MAX(score) AS score,0 AS wins,0 AS losses,MAX(boss) AS idx FROM battle_scores WHERE family='world_boss' GROUP BY account,season",
-        2=>"SELECT guild_id AS id,season,SUM(score) AS score,0 AS wins,0 AS losses,0 AS idx FROM guild_battle_scores WHERE kind='suppress' GROUP BY guild_id,season",
-        3=>"SELECT account AS id,season,score,wins,losses,0 AS idx FROM arena_scores WHERE kind=0",
-        _=>"SELECT account AS id,season,score,wins,losses,0 AS idx FROM arena_scores WHERE kind=1"
-    };
+    // The client reads the board by its name; a number is no board to it and hides
+    // the season list, the score and the guild's logo.
+    let content = BOARDS[kind as usize - 1];
+    // The season-result popup asks for one Guild Conquest session, not a season.
+    let source = if popup && kind == 2 {
+        "SELECT guild_id AS id,season,SUM(score) AS score,0 AS wins,0 AS losses,0 AS idx FROM guild_battle_scores WHERE kind='suppress' GROUP BY guild_id,season".to_owned()
+    } else { board(kind) };
     let seasons: Vec<i64> = crate::db::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT DISTINCT season FROM ({source}) ORDER BY season DESC"
     )))
@@ -246,7 +300,7 @@ async fn honor(
     } else {
         season
     };
-    let rows=crate::db::query(sqlx::AssertSqlSafe(format!("SELECT *,ROW_NUMBER() OVER(ORDER BY score DESC,id) AS ranking FROM ({source}) WHERE season=$1 ORDER BY score DESC,id"))).bind(selected).fetch_all(&mut *db).await?;
+    let rows=crate::db::query(sqlx::AssertSqlSafe(format!("SELECT *,ROW_NUMBER() OVER({BOARD_ORDER}) AS ranking FROM ({source}) WHERE season=$1 {BOARD_ORDER}"))).bind(selected).fetch_all(&mut *db).await?;
     let group = s.tables.services.rules["ServerGroup"]
         .as_str()
         .unwrap_or("Local");
@@ -272,7 +326,7 @@ async fn honor(
         if id == me {
             for typ in ["Server", "World"] {
                 my.push(
-                    json!({"ContentType":kind,"RankingType":typ,"Season":selected,"Rank":wire_rank}),
+                    json!({"ContentType":content,"RankingType":typ,"Season":selected,"Rank":wire_rank}),
                 );
             }
         }
@@ -280,41 +334,19 @@ async fn honor(
             continue;
         }
         let (name, level, picture) = if kind == 2 {
-            let user = crate::db::query("SELECT name,level FROM guilds WHERE guild_id=$1")
-                .bind(id)
-                .fetch_optional(&mut *db)
-                .await?;
-            match user {
-                Some(v) => (v.get::<String, _>("name"), v.get::<i64, _>("level"), 0),
-                None => continue,
-            }
+            // The picture of a guild is its logo (1 until the master picks one).
+            let guild = crate::db::query_as::<(String, i64, i64)>("SELECT g.name,g.level,COALESCE((SELECT json_extract(c.data,'$.Logo') FROM community_state c WHERE c.owner=g.guild_id AND c.kind='guild' AND c.idx=0),1) FROM guilds g WHERE g.guild_id=$1")
+                .bind(id).fetch_optional(&mut *db).await?;
+            match guild { Some(v) => v, None => continue }
         } else {
-            let u=crate::db::query("SELECT (CASE WHEN a.nick IS NULL OR a.nick = '' THEN a.nick ELSE COALESCE((SELECT char(57504) || CAST(t.tag_id AS TEXT) || char(57505) FROM account_name_tags t WHERE t.account_id = a.account_id), '') || a.nick END) AS nick,u.team_level,u.avatar_hero_index FROM accounts a JOIN user_info u USING(account_id) WHERE a.account_id=$1").bind(id).fetch_optional(&mut *db).await?;
-            match u {
-                Some(u) => (
-                    u.get::<String, _>("nick"),
-                    u.get::<i64, _>("team_level"),
-                    u.get::<i64, _>("avatar_hero_index"),
-                ),
-                None => continue,
-            }
+            match profile(db, id).await? { Some(v) => v, None => continue }
         };
-        let mut deck = vec![];
-        if matches!(kind, 3 | 4) {
-            // Honor keeps the registration in arena_snapshots; older runs inline.
-            let saved:Option<String>=crate::db::query_scalar::<Option<String>>("SELECT COALESCE(p.data,json_extract(r.data,'$.Register.AccountInfo')) FROM arena_runs r LEFT JOIN arena_snapshots p ON p.run=r.id WHERE r.account=$1 AND r.kind=$2 AND r.status='complete' AND r.season=$3 ORDER BY r.id DESC LIMIT 1").bind(id).bind(if kind==3{0}else{1}).bind(selected).fetch_optional(&mut *db).await?.flatten();
-            if let Some(saved) = saved {
-                let saved: Value = serde_json::from_str(&saved).map_err(|_| rule("Fail"))?;
-                for h in saved["HeroInfos"]
-                    .as_object()
-                    .into_iter()
-                    .flat_map(|v| v.values())
-                {
-                    deck.push(json!({"Index":h["HeroIndex"],"Level":h["Level"],"Star":h["Star"]}));
-                }
-            }
-        }
-        server.push(json!({"ContentType":kind,"RankingType":"Server","Season":selected,"Rank":wire_rank,"ServerGroup":group,"Id":id,"Name":name,"Level":level,"PictureIndex":picture,"CountryCode":"","Score":score,"MasterAvatarIndex":picture.to_string(),"Win":row.get::<i64,_>("wins"),"Lose":row.get::<i64,_>("losses"),"SuccessiveWin":0,"Deck":deck,"Index":row.get::<i64,_>("idx")}));
+        // The team that fought, as on the Arena's own board: an Honor
+        // registration holds every eligible Hero, not the four of the match.
+        let deck = if matches!(kind, 3 | 4) && !popup {
+            crate::api::community::arena::ranking_deck(db, s, id, selected, kind - 3).await?
+        } else { json!([]) };
+        server.push(json!({"ContentType":content,"RankingType":"Server","Season":selected,"Rank":wire_rank,"ServerGroup":group,"Id":id,"Name":name,"Level":level,"PictureIndex":picture,"CountryCode":"","Score":score,"MasterAvatarIndex":picture.to_string(),"Win":row.get::<i64,_>("wins"),"Lose":row.get::<i64,_>("losses"),"SuccessiveWin":0,"Deck":deck,"Index":row.get::<i64,_>("idx")}));
     }
     if popup {
         return Ok(
@@ -330,6 +362,6 @@ async fn honor(
         })
         .collect();
     Ok(
-        json!({"SeasonInfo":[{"ContentType":kind,"Season":seasons}],"ServerInfo":server,"WorldInfo":world,"MyInfo":my}),
+        json!({"SeasonInfo":[{"ContentType":content,"Season":seasons}],"ServerInfo":server,"WorldInfo":world,"MyInfo":my}),
     )
 }

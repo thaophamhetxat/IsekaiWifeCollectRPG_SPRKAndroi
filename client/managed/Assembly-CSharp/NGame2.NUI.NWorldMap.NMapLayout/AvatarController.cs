@@ -154,7 +154,13 @@ public class AvatarController
 		{
 			// SPRK: tapping Nhà or Lễ đường runs there and opens it on arrival.
 			int sprkPlace = node.DungeonIndex;
-			SceneAutoBehaviour<LobbyManagement>.instance.SetOnPlayerMoveEnd(SprkHomeNode.Is(node.NodeData) ? () => SprkHome.Open(sprkPlace) : null);
+			Action sprkOnArrival = SprkHomeNode.Is(node.NodeData) ? () => SprkHome.Open(sprkPlace) : null;
+			// So does the Records of Honor (standing there already, the tap itself opens it).
+			if (node.Function == NodeFunctionType.HonoraryChamber && _listener.GetDungeonIndex() != node.DungeonIndex)
+			{
+				sprkOnArrival = () => SceneAutoBehaviour<LobbyManagement>.instance.OpenHonoraryChamber();
+			}
+			SceneAutoBehaviour<LobbyManagement>.instance.SetOnPlayerMoveEnd(sprkOnArrival);
 		}
 		return BeginMoveTo(node.DungeonIndex, userInput);
 	}

@@ -70,6 +70,8 @@ fn world_boss_season(s: &AppState) -> (i64,i64,i64) {
     if now()>=end-offset {(number+1,end-offset,end+length-offset)}
     else {(number,start-offset,end-offset)}
 }
+/// The season of the global World Boss now.
+pub(crate) fn world_boss_season_index(s: &AppState) -> i64 { world_boss_season(s).0 }
 fn boss_season(s: &AppState, family: &str, id: i64) -> Result<(i64,i64,i64)> {
     Ok(if family=="world_boss" && source(s,family,id)?["IsGlobal"]==true {world_boss_season(s)} else {season(s)})
 }
