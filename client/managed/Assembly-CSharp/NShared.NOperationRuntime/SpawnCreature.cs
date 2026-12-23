@@ -47,6 +47,7 @@ public class SpawnCreature : BaseOperationRuntime
 			break;
 		}
 		}
+		num = SprkTowerSummonTier(num);
 		// SPRK: ARCDIM, Siegfried's soul weapon summon, never appears in PvP (SprkArcdimSummon).
 		if (SprkArcdimSummon.IsBlocked(base.OperationInfo.BattleInstance, valueInt))
 		{
@@ -122,6 +123,21 @@ public class SpawnCreature : BaseOperationRuntime
 	// scaled by the operation's ratio (per mille); every other stat is copied as is. The copy
 	// becomes the summon's base stats, so his own buffs apply on top of it. Summons with their own
 	// stat rows (all monster summons) are unchanged. Returns whether the stats were inherited.
+	/// <summary>
+	/// SPRK: a Challenge Tower boss of floors 81-150 (tier 5001FF14, its wave's too) has its HP
+	/// multiplied. Creatures it spawns with its tier or the wave's take the floor's summon tier
+	/// (5001FF13, written by build_tower_floors.py): the boss's row without that multiplier.
+	/// </summary>
+	private static int SprkTowerSummonTier(int tier)
+	{
+		if (tier < 50018114 || tier > 50025014 || tier % 100 != 14)
+		{
+			return tier;
+		}
+		int summon = tier - 1;
+		return (GameRoot.Instance.MonsterTierDataContainer.GetData(summon) != null) ? summon : tier;
+	}
+
 	private static bool SprkInheritSummonerStats(BattleCreatureCreateInfo createInfo, BattleCreature summoner, int statRatio)
 	{
 		if (createInfo?.StatData == null || summoner?.StatController == null || createInfo.StatData.GetStat(StatType.MaxHp) > 0)

@@ -498,7 +498,7 @@ pub(super) async fn sweep(
     let d = campaign::dungeon(s, r)?;
     let diff = campaign::difficulty(r)?;
     let count = int(r, "SweepCount")?;
-    if n(d, "SweepDungeonType") == 0 || !(1..=100).contains(&count) {
+    if n(d, "SweepDungeonType") == 0 || !(1..=150).contains(&count) {
         return Err(rule("DungeonNotFound"));
     }
     // Eclipse needs battle-service proof before it can establish a sweep record.

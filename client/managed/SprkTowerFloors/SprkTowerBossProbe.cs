@@ -73,7 +73,7 @@ public static class SprkTowerBossProbe
 		{
 			StringBuilder report = new StringBuilder();
 			AssetFileManager files = SingletonAuto<AssetFileManager>.instance;
-			for (int floor = 81; floor <= 100; floor++)
+			for (int floor = 81; floor <= 150; floor++)
 			{
 				MonsterHeroInfo boss = NGame2.NUI.UIHelper.GetMonsterInfoFromDungeon(5001, floor, DungeonDifficultyType.Easy, isScenario: false, showDuplicated: true)[0];
 				CreatureData creature = GameRoot.Instance.CreatureDataContainer.GetData(boss.HeroInfo.HeroIndex);
@@ -255,7 +255,118 @@ public static class SprkTowerBossProbe
 		{
 			return Health();
 		}
+		if (mode.StartsWith("tower-replay-reward:"))
+		{
+			return ReplayReward(int.Parse(mode.Substring("tower-replay-reward:".Length)));
+		}
+		if (mode == "tower-summon-tiers")
+		{
+			return SummonTiers();
+		}
+		if (mode.StartsWith("tower-fight:"))
+		{
+			string[] fight = mode.Split(':');
+			StringBuilder fights = new StringBuilder("PASS:");
+			for (int floor = int.Parse(fight[1]); floor <= int.Parse(fight[2]); floor++)
+			{
+				string line;
+				try
+				{
+					line = Fight(floor, int.Parse(fight[3]), fight.Length > 4 ? double.Parse(fight[4], System.Globalization.CultureInfo.InvariantCulture) : 0.0);
+				}
+				catch (Exception e)
+				{
+					line = "FAIL floor " + floor + " " + e;
+				}
+				fights.Append('\n').Append(line);
+			}
+			return fights.ToString();
+		}
+		if (mode.StartsWith("tower-sim:"))
+		{
+			string[] parts = mode.Split(':');
+			return Simulate(int.Parse(parts[1]), int.Parse(parts[2]));
+		}
 		throw new InvalidOperationException("unknown tower boss probe " + mode);
+	}
+
+	/// <summary>Lobby modes (automation "tower-lobby-probe"): "tower-open:&lt;floor&gt;" opens the
+	/// Challenge Tower window at a floor; "tower-party" opens its party screen; "tower-state"
+	/// reports the tower info, the selected floor's price and the reward row's icons.</summary>
+	public static string Lobby(string mode)
+	{
+		NGame2.NUI.NManager.TowerManagement towers = NGame2.NUI.NManager.TowerManagement.instance;
+		if (mode.StartsWith("tower-open:"))
+		{
+			towers.OpenTower(21, int.Parse(mode.Substring("tower-open:".Length)));
+			return "PASS: opening tower";
+		}
+		if (mode == "tower-boss-preview" || mode == "tower-boss-bbox")
+		{
+			// the page opened from the tower window by a tap on the boss card
+			_book = BossMonsterInfoBook.TowerBook;
+			return Run(mode) + " " + Renderers();
+		}
+		if (mode == "tower-party")
+		{
+			towers.OpenBattlePartySetting();
+			return "PASS: opening party";
+		}
+		if (mode == "tower-state")
+		{
+			TowerInfo info = NGame2.NUI.NHelper.NTower.SprkTowerReplay.Info();
+			TowerFloorData floor = towers.FloorData;
+			StringBuilder report = new StringBuilder();
+			report.Append("completed ").Append(info?.CompletedFloor).Append(" claimed ").Append(info?.SprkClaimedFloors == null ? "null" : string.Join(",", Array.ConvertAll(info.SprkClaimedFloors, (int v) => v.ToString())));
+			if (floor != null)
+			{
+				report.Append(" floor ").Append(floor.Floor).Append(" passed ").Append(NGame2.NUI.NHelper.NTower.SprkTowerReplay.IsPassed(floor, info))
+					.Append(" price ").Append(NGame2.NUI.NHelper.NTower.SprkTowerReplay.Cost(floor, floor.BattleStartCost + floor.BattleEndCost));
+			}
+			NGame2.NUI.NWindow.NTower.ChallengeTowerWindow window = UnityEngine.Object.FindObjectOfType<NGame2.NUI.NWindow.NTower.ChallengeTowerWindow>();
+			if (window != null)
+			{
+				report.Append(" windowGO=").Append(window.gameObject.name).Append(" parent=").Append(window.transform.parent?.name);
+				NGame2.NUI.NComponent2.ItemIconComponent first = window.ItemGrid.GetComponentInChildren<NGame2.NUI.NComponent2.ItemIconComponent>(true);
+				if (first != null)
+				{
+					report.Append(" icon:");
+					foreach (Transform t in first.GetComponentsInChildren<Transform>(true))
+					{
+						UILabel l = t.GetComponent<UILabel>();
+						report.Append(" ").Append(t.name).Append(t.gameObject.activeSelf ? "" : "(off)").Append('@').Append(t.localPosition.y.ToString("0"));
+						if (l != null) report.Append("'").Append(l.text).Append("'");
+					}
+				}
+				report.Append(" rewards:");
+				foreach (Transform child in window.ItemGrid.transform.GetComponentsInChildren<Transform>(false))
+				{
+					UILabel label = child.GetComponent<UILabel>();
+					if (label != null && !string.IsNullOrEmpty(label.text) && label.gameObject.activeInHierarchy)
+					{
+						report.Append(" [").Append(label.name).Append('=').Append(label.text).Append(']');
+					}
+				}
+			}
+			return "PASS: " + report;
+		}
+		throw new InvalidOperationException("unknown tower lobby probe " + mode);
+	}
+
+	private static string Renderers()
+	{
+		System.Reflection.FieldInfo field = typeof(BossMonsterInfoBook).GetField("_monsterPreview", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+		NGame2.NUI.NRender3D.HeroPreview preview = (NGame2.NUI.NRender3D.HeroPreview)field.GetValue(_book);
+		StringBuilder text = new StringBuilder("renderers:");
+		if (preview != null && preview.RenderFacade != null)
+		{
+			foreach (Renderer renderer in preview.RenderFacade.GetComponentsInChildren<Renderer>(true))
+			{
+				text.Append(' ').Append(renderer.GetType().Name).Append('/').Append(renderer.name).Append(renderer.enabled && renderer.gameObject.activeInHierarchy ? "" : "(off)")
+					.Append(renderer.bounds.size.ToString("0.0")).Append('@').Append(renderer.bounds.center.ToString("0.0")).Append(renderer.sharedMaterial != null && renderer.sharedMaterial.shader != null ? renderer.sharedMaterial.shader.name : "nomat");
+			}
+		}
+		return text.ToString();
 	}
 
 	private static GameObject _window;
@@ -298,6 +409,337 @@ public static class SprkTowerBossProbe
 			Define.PatchDownloaded = patch;
 		}
 		return "PASS: window shown";
+	}
+
+	/// <summary>Draws a floor's reward row of the open tower window as a passed floor (the replay
+	/// reward) and reports the icons: currency amounts, item counts and drop rates.</summary>
+	private static string ReplayReward(int floor)
+	{
+		NGame2.NUI.NWindow.NTower.ChallengeTowerWindow window = UnityEngine.Object.FindObjectOfType<NGame2.NUI.NWindow.NTower.ChallengeTowerWindow>();
+		if (window == null)
+		{
+			throw new InvalidOperationException("tower window not shown");
+		}
+		TowerFloorData data = GameRoot.Instance.TowerFloorDataContainer.GetData(21, floor);
+		List<Component> icons = new List<Component>();
+		foreach (Transform child in window.ItemGrid.transform)
+		{
+			UnityEngine.Object.Destroy(child.gameObject);
+		}
+		NGame2.NUI.NHelper.NTower.TowerHelper.SetupReward(data, floor, window.ItemGrid, icons, isShowEventDungeonPoint3: true);
+		StringBuilder report = new StringBuilder();
+		report.Append("floor ").Append(floor).Append(" reward ").Append(data.RepeatRewardIndex[0]).Append(" icons=").Append(icons.Count);
+		foreach (Component icon in icons)
+		{
+			report.Append(" [").Append(icon.GetType().Name);
+			foreach (UILabel label in icon.GetComponentsInChildren<UILabel>(false))
+			{
+				if (!string.IsNullOrEmpty(label.text))
+				{
+					report.Append(' ').Append(label.name).Append("='").Append(label.text).Append('\'');
+				}
+			}
+			report.Append(']');
+		}
+		return "PASS: " + report;
+	}
+
+	/// <summary>For every floor 81-150: the boss tier, the tier SpawnCreature gives what the
+	/// boss spawns (SprkTowerSummonTier), and the HP of the dragons' and other known spawns
+	/// under each, so a spawn never carries the boss's HP multiplier.</summary>
+	private static string SummonTiers()
+	{
+		System.Reflection.MethodInfo remap = typeof(NShared.NOperationRuntime.SpawnCreature).GetMethod("SprkTowerSummonTier", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+		Dictionary<int, int> spawns = new Dictionary<int, int> { { 94, 32007 }, { 146, 3412 }, { 147, 26004 }, { 148, 44031 } };
+		StringBuilder report = new StringBuilder();
+		int remapped = 0;
+		for (int floor = 81; floor <= 150; floor++)
+		{
+			MonsterHeroInfo boss = NGame2.NUI.UIHelper.GetMonsterInfoFromDungeon(5001, floor, DungeonDifficultyType.Easy, isScenario: false, showDuplicated: true)[0];
+			int summon = (int)remap.Invoke(null, new object[] { boss.Tier });
+			if (summon != boss.Tier - 1)
+			{
+				throw new InvalidOperationException("floor " + floor + " tier " + boss.Tier + " remapped to " + summon);
+			}
+			remapped++;
+			MonsterTierData bossRow = GameRoot.Instance.MonsterTierDataContainer.GetData(boss.Tier);
+			MonsterTierData summonRow = GameRoot.Instance.MonsterTierDataContainer.GetData(summon);
+			if (spawns.TryGetValue(floor, out int creature))
+			{
+				long withBoss = BattleCreatureCreateInfo.Create(creature, boss.HeroInfo.Star, boss.HeroInfo.Level, 0, boss.Tier, MonsterGradeType.Normal, 0).StatData.GetStat(StatType.MaxHp);
+				long withSummon = BattleCreatureCreateInfo.Create(creature, boss.HeroInfo.Star, boss.HeroInfo.Level, 0, summon, MonsterGradeType.Normal, 0).StatData.GetStat(StatType.MaxHp);
+				report.Append(" ").Append(floor).Append(":spawn ").Append(creature).Append(" hp ").Append(withBoss).Append("->").Append(withSummon)
+					.Append(" (boss row ").Append(bossRow.MaxHp).Append(", summon row ").Append(summonRow.MaxHp).Append(')');
+			}
+		}
+		int other = (int)remap.Invoke(null, new object[] { 50018014 });
+		return "PASS: remapped " + remapped + " floors; floor 80 tier stays " + other + report;
+	}
+
+	/// <summary>
+	/// Runs floor <paramref name="floor"/>'s real battle logic headless for <paramref name="seconds"/>
+	/// (NShared.BattleTest's loop). The test party carries the boss's tier so it lives and hurts the
+	/// boss (HP phases fire); it is healed every tick. Reports every enemy seen: index, tier, max HP,
+	/// so a spawned creature's tier and HP can be checked against the boss's.
+	/// </summary>
+	private static string Simulate(int floor, int seconds)
+	{
+		MonsterHeroInfo boss = NGame2.NUI.UIHelper.GetMonsterInfoFromDungeon(5001, floor, DungeonDifficultyType.Easy, isScenario: false, showDuplicated: true)[0];
+		GameRoot.Instance.BattleLogFactory.SetSerializer(JsonMarshaler.EncodeJsonString);
+		GameRoot.Instance.BattleLogFactory.SetDeserializer(JsonMarshaler.Parse);
+		BattleCreatureCreateInfo[] party = new BattleCreatureCreateInfo[4];
+		for (int hero = 0; hero < 4; hero++)
+		{
+			party[hero] = BattleCreatureCreateInfo.Create(hero + 1, 5, boss.HeroInfo.Level, 7 + hero, boss.Tier, MonsterGradeType.Normal, 5);
+			party[hero].IsAi = true;
+		}
+		List<IBattleLogRuntime> players = new List<IBattleLogRuntime>
+		{
+			new PlayerEnterBattleLog
+			{
+				PlayerCreateInfo = new BattlePlayerCreateInfo { Id = 900001L, TeamType = TeamType.Left },
+				CreatureCreateInfos = party
+			}
+		};
+		BattleInstanceBuilder builder = new BattleInstanceBuilder();
+		builder.SetCampaignDungeon(5001, floor, 0);
+		builder.SetEnterPlayerBattleLogList(players);
+		NShared.NCampaign.CampaignUpdater updater = builder.BuildUpdater<BattleInstance>(7, 1);
+		updater.StartBattle();
+		BattleInstance battle = updater.BattleInstance;
+		updater.StartBattle();
+		Dictionary<long, string> seen = new Dictionary<long, string>();
+		long bossMax = 0L;
+		long bossHp = 0L;
+		int ticks = 0;
+		while (battle.GlobalTimer.GetCurrentTimeMs() < seconds * 1000L && ticks++ < 2000000)
+		{
+			foreach (BattleCreature ally in battle.CreatureContainer.GetAllCreatures())
+			{
+				if (ally.TeamController.TeamType == TeamType.Left && !ally.StatController.IsDead())
+				{
+					ally.StatController.SetHp(ally.StatController.GetMaxHp());
+				}
+			}
+			updater.Update();
+			battle.UpdateTick(false);
+			SnapshotObjectPoolContainer.FlushPendingRelease();
+			foreach (BattleCreature enemy in battle.CreatureContainer.GetAllCreatures())
+			{
+				if (enemy.TeamController.TeamType != TeamType.Right)
+				{
+					continue;
+				}
+				if (!seen.ContainsKey(enemy.Uid))
+				{
+					seen[enemy.Uid] = enemy.CreatureIndex + "@" + (battle.GlobalTimer.GetCurrentTimeMs() / 1000) + "s tier " + enemy.CreateInfo.Tier + " maxHp " + enemy.StatController.GetMaxHp();
+				}
+				if (enemy.CreateInfo.Tier == boss.Tier)
+				{
+					bossMax = enemy.StatController.GetMaxHp();
+					bossHp = enemy.StatController.Hp;
+				}
+			}
+			if (battle.IsBattleEnded())
+			{
+				break;
+			}
+		}
+		StringBuilder report = new StringBuilder();
+		report.Append("floor ").Append(floor).Append(" t=").Append(battle.GlobalTimer.GetCurrentTimeMs() / 1000).Append("s ended=").Append(battle.IsBattleEnded())
+			.Append(" boss ").Append(boss.HeroInfo.HeroIndex).Append(" hp ").Append(bossHp).Append('/').Append(bossMax).Append(" enemies=").Append(seen.Count);
+		foreach (string line in seen.Values)
+		{
+			report.Append(" | ").Append(line);
+		}
+		return "PASS: " + report;
+	}
+
+	/// <summary>
+	/// Whether a floor can be won: its real battle logic headless with six party members that are
+	/// healed to full every tick, while the boss takes steady hits worth its maximum HP in
+	/// <paramref name="killSeconds"/> through the normal damage pipeline (locks, shields, veils and
+	/// regeneration count). Reports when the boss dies, the lowest HP it hangs at, party members
+	/// killed outright, the damage each takes as a share of its maximum HP per minute, and the
+	/// spawned creatures' maximum HP against the boss's.
+	/// </summary>
+	private static string Fight(int floor, int killSeconds, double rawArmour = 0.0)
+	{
+		MonsterHeroInfo boss = NGame2.NUI.UIHelper.GetMonsterInfoFromDungeon(5001, floor, DungeonDifficultyType.Easy, isScenario: false, showDuplicated: true)[0];
+		GameRoot.Instance.BattleLogFactory.SetSerializer(JsonMarshaler.EncodeJsonString);
+		GameRoot.Instance.BattleLogFactory.SetDeserializer(JsonMarshaler.Parse);
+		BattleCreatureCreateInfo[] party = new BattleCreatureCreateInfo[6];
+		for (int hero = 0; hero < party.Length; hero++)
+		{
+			party[hero] = BattleCreatureCreateInfo.Create(hero + 1, 5, boss.HeroInfo.Level, 7 + hero, boss.Tier, MonsterGradeType.Normal, 5);
+			party[hero].IsAi = true;
+		}
+		BattleInstanceBuilder builder = new BattleInstanceBuilder();
+		builder.SetCampaignDungeon(5001, floor, 0);
+		builder.SetEnterPlayerBattleLogList(new List<IBattleLogRuntime>
+		{
+			new PlayerEnterBattleLog
+			{
+				PlayerCreateInfo = new BattlePlayerCreateInfo { Id = 900001L, TeamType = TeamType.Left },
+				CreatureCreateInfos = party
+			}
+		});
+		NShared.NCampaign.CampaignUpdater updater = builder.BuildUpdater<BattleInstance>(7, 1);
+		updater.StartBattle();
+		BattleInstance battle = updater.BattleInstance;
+		updater.StartBattle();
+		System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+		Dictionary<long, long> before = new Dictionary<long, long>();
+		Dictionary<long, string> dead = new Dictionary<long, string>();
+		Dictionary<int, long> spawned = new Dictionary<int, long>();
+		double taken = 0.0;
+		long bossMax = 0L;
+		int lowest = 1000;
+		long lowestAt = 0L;
+		long nextHit = 0L;
+		long spawnedAt = -1L;
+		OperationInfo hit = new OperationInfo();
+		SkillData blow = GameRoot.Instance.SkillDataContainer.GetData(100); // Kasel's basic attack: HP-ratio triggers need a skill
+		int hitter = 0;
+		int hits = 0;
+		int blocked = 0;
+		double power = rawArmour > 0.0 ? rawArmour : 1.0;
+		double toughest = 0.0;
+		double toughSum = 0.0;
+		double healed = 0.0;
+		double worst = 0.0;
+		Dictionary<long, KeyValuePair<long, double>> second = new Dictionary<long, KeyValuePair<long, double>>();
+		long lastHp = -1L;
+		Dictionary<string, int> reasons = new Dictionary<string, int>();
+		string end = "timeout";
+		long time = 0L;
+		while (time < 300000L && clock.ElapsedMilliseconds < 25000L)
+		{
+			List<BattleCreature> allies = new List<BattleCreature>();
+			BattleCreature enemy = null;
+			foreach (BattleCreature creature in battle.CreatureContainer.GetAllCreatures())
+			{
+				if (creature.TeamController.TeamType == TeamType.Left)
+				{
+					if (creature.StatController.IsDead())
+					{
+						if (before.ContainsKey(creature.Uid) && !dead.ContainsKey(creature.Uid))
+						{
+							dead[creature.Uid] = creature.CreatureIndex + "@" + time / 1000;
+						}
+						continue;
+					}
+					long max = creature.StatController.GetMaxHp();
+					if (before.TryGetValue(creature.Uid, out long hp))
+					{
+						double lost = System.Math.Max(0.0, (double)(hp - creature.StatController.Hp) / max);
+						taken += lost;
+						if (!second.TryGetValue(creature.Uid, out KeyValuePair<long, double> window) || time - window.Key >= 1000L)
+						{
+							window = new KeyValuePair<long, double>(time, 0.0);
+						}
+						second[creature.Uid] = new KeyValuePair<long, double>(window.Key, window.Value + lost);
+						worst = System.Math.Max(worst, window.Value + lost);
+					}
+					creature.StatController.SetHp(max);
+					before[creature.Uid] = max;
+					allies.Add(creature);
+				}
+				else if (creature.CreateInfo.Tier == boss.Tier && creature.CreatureIndex == boss.HeroInfo.HeroIndex)
+				{
+					enemy = creature;
+				}
+				else if (!spawned.ContainsKey(creature.CreatureIndex))
+				{
+					spawned[creature.CreatureIndex] = creature.StatController.GetMaxHp();
+				}
+			}
+			if (enemy != null)
+			{
+				bossMax = enemy.StatController.GetMaxHp();
+				if (lastHp >= 0)
+				{
+					healed += System.Math.Max(0L, enemy.StatController.Hp - lastHp);
+				}
+				if (spawnedAt < 0)
+				{
+					spawnedAt = time;
+				}
+				int ratio = enemy.StatController.GetHpRatioM();
+				if (ratio < lowest)
+				{
+					lowest = ratio;
+					lowestAt = time;
+				}
+				if (enemy.StatController.IsDead())
+				{
+					end = "boss dead";
+					break;
+				}
+				while (allies.Count > 0 && nextHit <= time)
+				{
+					nextHit = System.Math.Max(nextHit, time - 1000L) + 100L;
+					DamageFlag flag = ((hitter & 1) == 0 ? DamageFlag.Physical : DamageFlag.Magical) | DamageFlag.NoCritical;
+					// Aim at a fixed HP share per hit: the raw amount follows the boss's armour.
+					double share = (rawArmour > 0.0 && bossMax < 60000000000L ? 10.0 : 1.0) * bossMax / (killSeconds * 10.0);
+					DamageResultType result = enemy.StatController.GiveDamage((long)(share * power), allies[hitter++ % allies.Count], hit, 0L, 0, blow, blow, 1, 1, null, ref flag, out long dealt);
+					hits++;
+					if (dealt > 0)
+					{
+						double mitigation = share * power / dealt;
+						toughest = System.Math.Max(toughest, mitigation);
+						if (rawArmour <= 0.0)
+						{
+							power = System.Math.Min(500.0, System.Math.Max(0.2, power * 0.5 + mitigation * 0.5));
+						}
+						toughSum += mitigation;
+					}
+					else
+					{
+						blocked++;
+						string reason = result.ToString();
+						reasons.TryGetValue(reason, out int count);
+						reasons[reason] = count + 1;
+					}
+				}
+			}
+			else if (spawnedAt >= 0)
+			{
+				end = "boss gone";
+				break;
+			}
+			if (allies.Count == 0 && before.Count > 0)
+			{
+				end = "party dead";
+				break;
+			}
+			if (battle.IsBattleEnded())
+			{
+				end = "battle ended";
+				break;
+			}
+			lastHp = enemy != null ? enemy.StatController.Hp : -1L;
+			updater.Update();
+			battle.UpdateTick(false);
+			SnapshotObjectPoolContainer.FlushPendingRelease();
+			time = battle.GlobalTimer.GetCurrentTimeMs();
+		}
+		StringBuilder report = new StringBuilder();
+		report.Append(floor).Append(' ').Append(boss.HeroInfo.HeroIndex).Append(" | ").Append(end).Append(" t=").Append((time / 1000.0).ToString("0.0"))
+			.Append(" | low ").Append(lowest).Append("@").Append(lowestAt / 1000).Append(" | hp ").Append(bossMax)
+			.Append(" | party %/min ").Append((taken * 100.0 / 6.0 / System.Math.Max(1.0, time / 60000.0)).ToString("0")).Append(" worst 1s ").Append((worst * 100.0).ToString("0")).Append("% | dead ").Append(string.Join(",", dead.Values)).Append(" | spawns");
+		foreach (KeyValuePair<int, long> spawn in spawned)
+		{
+			report.Append(' ').Append(spawn.Key).Append('=').Append((bossMax > 0 ? spawn.Value * 100.0 / bossMax : 0.0).ToString("0.###")).Append('%');
+		}
+		report.Append(" | armour x").Append((toughSum / System.Math.Max(1, hits - blocked)).ToString("0.0")).Append(" max x").Append(toughest.ToString("0.0"))
+			.Append(" | zero hits ").Append(blocked).Append('/').Append(hits);
+		foreach (KeyValuePair<string, int> reason in reasons)
+		{
+			report.Append(' ').Append(reason.Key).Append('=').Append(reason.Value);
+		}
+		report.Append(" | healed ").Append((healed * 100.0 / System.Math.Max(1L, bossMax)).ToString("0.0")).Append('%');
+		return report.Append(" | wall ").Append(clock.ElapsedMilliseconds).ToString();
 	}
 
 	private static string DumpWindow(GameObject target)
@@ -404,7 +846,7 @@ public static class SprkTowerBossProbe
 		{
 			ShowWindow();
 		}
-		for (int floor = 81; floor <= 100; floor++)
+		for (int floor = 81; floor <= 150; floor++)
 		{
 			MonsterHeroInfo boss = NGame2.NUI.UIHelper.GetMonsterInfoFromDungeon(5001, floor, DungeonDifficultyType.Easy, isScenario: false, showDuplicated: true)[0];
 			if (!BossMonsterInfoBook.OpenTower(boss))
@@ -467,11 +909,11 @@ public static class SprkTowerBossProbe
 		return "PASS:" + text;
 	}
 
-	// Every skill the tower page lists for floors 81-100, as the game's data gives it.
+	// Every skill the tower page lists for floors 81-150, as the game's data gives it.
 	private static string SkillData()
 	{
 		StringBuilder report = new StringBuilder();
-		for (int floor = 81; floor <= 100; floor++)
+		for (int floor = 81; floor <= 150; floor++)
 		{
 			MonsterHeroInfo boss = NGame2.NUI.UIHelper.GetMonsterInfoFromDungeon(5001, floor, DungeonDifficultyType.Easy, isScenario: false, showDuplicated: true)[0];
 			CreatureData creature = GameRoot.Instance.CreatureDataContainer.GetData(boss.HeroInfo.HeroIndex);
@@ -564,7 +1006,7 @@ public static class SprkTowerBossProbe
 		}
 	}
 
-	// Every floor 81-100: opens the page on its skill tab and checks each row as drawn.
+	// Every floor 81-150: opens the page on its skill tab and checks each row as drawn.
 	private static string SkillAll()
 	{
 		StringBuilder report = new StringBuilder();
@@ -573,7 +1015,7 @@ public static class SprkTowerBossProbe
 			ShowWindow();
 		}
 		int bad = 0;
-		for (int floor = 81; floor <= 100; floor++)
+		for (int floor = 81; floor <= 150; floor++)
 		{
 			MonsterHeroInfo boss = NGame2.NUI.UIHelper.GetMonsterInfoFromDungeon(5001, floor, DungeonDifficultyType.Easy, isScenario: false, showDuplicated: true)[0];
 			BossMonsterInfoBook.OpenTower(boss);

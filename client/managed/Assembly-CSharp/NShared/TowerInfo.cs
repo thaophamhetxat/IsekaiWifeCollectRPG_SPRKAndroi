@@ -16,4 +16,9 @@ public class TowerInfo : IAccountAttrKey<int>
 	public string ResetTime { get; set; }
 
 	public string ReceiveRewardTime { get; set; }
+
+	/// <summary>SPRK: floors whose monthly big reward was claimed this period (server
+	/// TowerInfo.SprkClaimedFloors). With CompletedFloor they mark a floor as passed, whose
+	/// battle is a replay at the replay price.</summary>
+	public int[] SprkClaimedFloors { get; set; }
 }

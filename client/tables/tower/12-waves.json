@@ -6,7 +6,7 @@
    "DungeonIndex": 81,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 101,
    "Tier": 50018114,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
@@ -14,7 +14,7 @@
     {
      "_Index": 3404,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 101,
      "_Tier": 50018114,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
@@ -28,7 +28,7 @@
    "DungeonIndex": 82,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 102,
    "Tier": 50018214,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
@@ -36,7 +36,7 @@
     {
      "_Index": 70300,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 102,
      "_Tier": 50018214,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
@@ -51,24 +51,21 @@
    "DungeonIndex": 83,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 103,
    "Tier": 50018314,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
    "BossList": [
     {
-     "_Index": 7705,
+     "_Index": 4201,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 103,
      "_Tier": 50018314,
      "_VisualInfo": "NormalBoss",
-     "_SkillOpen": 5,
-     "_ScaleR": 1600,
+     "_SkillOpen": 1,
+     "_ScaleR": 1500,
      "_Grade": "Raid",
-     "_IsBoss": true,
-     "_AddExtraSkill": [
-      770591
-     ]
+     "_IsBoss": true
     }
    ]
   },
@@ -77,7 +74,7 @@
    "DungeonIndex": 84,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 104,
    "Tier": 50018414,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
@@ -85,7 +82,7 @@
     {
      "_Index": 3406,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 104,
      "_Tier": 50018414,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
@@ -100,48 +97,21 @@
    "DungeonIndex": 85,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 105,
    "Tier": 50018514,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
    "BossList": [
     {
-     "_Index": 33035,
+     "_Index": 18101,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 105,
      "_Tier": 50018514,
      "_VisualInfo": "NormalBoss",
-     "_SkillOpen": 5,
-     "_ScaleR": 1600,
+     "_SkillOpen": 3,
+     "_ScaleR": 1300,
      "_Grade": "Raid",
-     "_IsBoss": true,
-     "_AddExtraSkill": [
-      3303560
-     ]
-    }
-   ],
-   "CreatureList": [
-    {
-     "_Index": 33036,
-     "_Star": 1,
-     "_Level": 100,
-     "_Tier": 50018511,
-     "_VisualInfo": "",
-     "_SkillOpen": 5,
-     "_ScaleR": 1000,
-     "_OffsetMz": -1300,
-     "_WaveSlotIndex": 1
-    },
-    {
-     "_Index": 33036,
-     "_Star": 1,
-     "_Level": 100,
-     "_Tier": 50018511,
-     "_VisualInfo": "",
-     "_SkillOpen": 5,
-     "_ScaleR": 1000,
-     "_OffsetMz": 1300,
-     "_WaveSlotIndex": 2
+     "_IsBoss": true
     }
    ]
   },
@@ -150,18 +120,19 @@
    "DungeonIndex": 86,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 106,
    "Tier": 50018614,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
    "BossList": [
     {
-     "_Index": 70010,
+     "_Index": 1301,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 106,
      "_Tier": 50018614,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
+     "_ScaleR": 1400,
      "_Grade": "Raid",
      "_IsBoss": true
     }
@@ -172,7 +143,7 @@
    "DungeonIndex": 87,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 107,
    "Tier": 50018714,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
@@ -180,13 +151,16 @@
     {
      "_Index": 70200,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 107,
      "_Tier": 50018714,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
      "_ScaleR": 1300,
      "_Grade": "Raid",
-     "_IsBoss": true
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      50010087
+     ]
     }
    ]
   },
@@ -195,20 +169,24 @@
    "DungeonIndex": 88,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 108,
    "Tier": 50018814,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
    "BossList": [
     {
-     "_Index": 7703,
+     "_Index": 910007,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 108,
      "_Tier": 50018814,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
+     "_ScaleR": 1200,
      "_Grade": "Raid",
-     "_IsBoss": true
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      50010088
+     ]
     }
    ]
   },
@@ -217,7 +195,7 @@
    "DungeonIndex": 89,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 109,
    "Tier": 50018914,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
@@ -225,7 +203,7 @@
     {
      "_Index": 70400,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 109,
      "_Tier": 50018914,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
@@ -240,23 +218,24 @@
    "DungeonIndex": 90,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 110,
    "Tier": 50019014,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
    "BossList": [
     {
-     "_Index": 71003,
+     "_Index": 910013,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 110,
      "_Tier": 50019014,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
-     "_ScaleR": 1500,
+     "_ScaleR": 1000,
      "_Grade": "Raid",
      "_IsBoss": true,
      "_AddExtraSkill": [
-      7100345
+      660866,
+      50010090
      ]
     }
    ]
@@ -266,7 +245,7 @@
    "DungeonIndex": 91,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 111,
    "Tier": 50019114,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
@@ -274,7 +253,7 @@
     {
      "_Index": 3410,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 111,
      "_Tier": 50019114,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
@@ -288,7 +267,7 @@
    "DungeonIndex": 92,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 112,
    "Tier": 50019214,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
@@ -296,7 +275,7 @@
     {
      "_Index": 3407,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 112,
      "_Tier": 50019214,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
@@ -310,7 +289,7 @@
    "DungeonIndex": 93,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 113,
    "Tier": 50019314,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
@@ -318,7 +297,7 @@
     {
      "_Index": 3409,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 113,
      "_Tier": 50019314,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
@@ -332,7 +311,7 @@
    "DungeonIndex": 94,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 114,
    "Tier": 50019414,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
@@ -340,7 +319,7 @@
     {
      "_Index": 70100,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 114,
      "_Tier": 50019414,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
@@ -355,24 +334,22 @@
    "DungeonIndex": 95,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 115,
    "Tier": 50019514,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
    "BossList": [
     {
-     "_Index": 35910,
+     "_Index": 910002,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 115,
      "_Tier": 50019514,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
-     "_ScaleR": 1300,
      "_Grade": "Raid",
      "_IsBoss": true,
      "_AddExtraSkill": [
-      3591044,
-      3591057
+      3595043
      ]
     }
    ]
@@ -382,24 +359,21 @@
    "DungeonIndex": 96,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 116,
    "Tier": 50019614,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
    "BossList": [
     {
-     "_Index": 71001,
+     "_Index": 2301,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 116,
      "_Tier": 50019614,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
      "_ScaleR": 1500,
      "_Grade": "Raid",
-     "_IsBoss": true,
-     "_AddExtraSkill": [
-      7100141
-     ]
+     "_IsBoss": true
     }
    ]
   },
@@ -408,7 +382,7 @@
    "DungeonIndex": 97,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 117,
    "Tier": 50019714,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
@@ -416,7 +390,7 @@
     {
      "_Index": 3405,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 117,
      "_Tier": 50019714,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
@@ -436,7 +410,7 @@
    "DungeonIndex": 98,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 118,
    "Tier": 50019814,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
@@ -444,7 +418,7 @@
     {
      "_Index": 3403,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 118,
      "_Tier": 50019814,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
@@ -458,24 +432,21 @@
    "DungeonIndex": 99,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 119,
    "Tier": 50019914,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
    "BossList": [
     {
-     "_Index": 910002,
+     "_Index": 8301,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 119,
      "_Tier": 50019914,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
+     "_ScaleR": 1300,
      "_Grade": "Raid",
-     "_IsBoss": true,
-     "_AddExtraSkill": [
-      3595043,
-      7208070
-     ]
+     "_IsBoss": true
     }
    ]
   },
@@ -484,21 +455,1192 @@
    "DungeonIndex": 100,
    "WaveIndex": 1,
    "Star": 1,
-   "Level": 100,
+   "Level": 120,
    "Tier": 50020014,
    "SkillOpen": 5,
    "AreaSizeMx": 24000,
    "BossList": [
     {
-     "_Index": 7798,
+     "_Index": 6606,
      "_Star": 1,
-     "_Level": 100,
+     "_Level": 120,
      "_Tier": 50020014,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_ScaleR": 1600,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      50010100
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 101,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 121,
+   "Tier": 50020114,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910022,
+     "_Star": 1,
+     "_Level": 121,
+     "_Tier": 50020114,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 102,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 122,
+   "Tier": 50020214,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 19002,
+     "_Star": 1,
+     "_Level": 122,
+     "_Tier": 50020214,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 103,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 123,
+   "Tier": 50020314,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 19003,
+     "_Star": 1,
+     "_Level": 123,
+     "_Tier": 50020314,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 104,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 124,
+   "Tier": 50020414,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 32016,
+     "_Star": 1,
+     "_Level": 124,
+     "_Tier": 50020414,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 105,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 125,
+   "Tier": 50020514,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 35920,
+     "_Star": 1,
+     "_Level": 125,
+     "_Tier": 50020514,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      3592041,
+      50010105
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 106,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 126,
+   "Tier": 50020614,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 20003,
+     "_Star": 1,
+     "_Level": 126,
+     "_Tier": 50020614,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_ScaleR": 1200,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 107,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 127,
+   "Tier": 50020714,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 34002,
+     "_Star": 1,
+     "_Level": 127,
+     "_Tier": 50020714,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_ScaleR": 1250,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 108,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 128,
+   "Tier": 50020814,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 21201,
+     "_Star": 1,
+     "_Level": 128,
+     "_Tier": 50020814,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 109,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 129,
+   "Tier": 50020914,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 17202,
+     "_Star": 1,
+     "_Level": 129,
+     "_Tier": 50020914,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 1,
+     "_ScaleR": 1500,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 110,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 130,
+   "Tier": 50021014,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910009,
+     "_Star": 1,
+     "_Level": 130,
+     "_Tier": 50021014,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_ScaleR": 1200,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      660257,
+      50010110
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 111,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 131,
+   "Tier": 50021114,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 40170,
+     "_Star": 1,
+     "_Level": 131,
+     "_Tier": 50021114,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 112,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 132,
+   "Tier": 50021214,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 40121,
+     "_Star": 1,
+     "_Level": 132,
+     "_Tier": 50021214,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 113,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 133,
+   "Tier": 50021314,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 40122,
+     "_Star": 1,
+     "_Level": 133,
+     "_Tier": 50021314,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 114,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 134,
+   "Tier": 50021414,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 40242,
+     "_Star": 1,
+     "_Level": 134,
+     "_Tier": 50021414,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 115,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 135,
+   "Tier": 50021514,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910011,
+     "_Star": 1,
+     "_Level": 135,
+     "_Tier": 50021514,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      3594045
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 116,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 136,
+   "Tier": 50021614,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 35012,
+     "_Star": 1,
+     "_Level": 136,
+     "_Tier": 50021614,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 1,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 117,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 137,
+   "Tier": 50021714,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 37009,
+     "_Star": 1,
+     "_Level": 137,
+     "_Tier": 50021714,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 1,
+     "_ScaleR": 1100,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 118,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 138,
+   "Tier": 50021814,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910017,
+     "_Star": 1,
+     "_Level": 138,
+     "_Tier": 50021814,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 119,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 139,
+   "Tier": 50021914,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910018,
+     "_Star": 1,
+     "_Level": 139,
+     "_Tier": 50021914,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 120,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 140,
+   "Tier": 50022014,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 6603,
+     "_Star": 1,
+     "_Level": 140,
+     "_Tier": 50022014,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      50010120
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 121,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 141,
+   "Tier": 50022114,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910019,
+     "_Star": 1,
+     "_Level": 141,
+     "_Tier": 50022114,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 122,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 142,
+   "Tier": 50022214,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910020,
+     "_Star": 1,
+     "_Level": 142,
+     "_Tier": 50022214,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_ScaleR": 1200,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 123,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 143,
+   "Tier": 50022314,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910021,
+     "_Star": 1,
+     "_Level": 143,
+     "_Tier": 50022314,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 124,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 144,
+   "Tier": 50022414,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 40098,
+     "_Star": 1,
+     "_Level": 144,
+     "_Tier": 50022414,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      50010124
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 125,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 145,
+   "Tier": 50022514,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910015,
+     "_Star": 1,
+     "_Level": 145,
+     "_Tier": 50022514,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      3593045,
+      50010125
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 126,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 146,
+   "Tier": 50022614,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 40215,
+     "_Star": 1,
+     "_Level": 146,
+     "_Tier": 50022614,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 1,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 127,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 147,
+   "Tier": 50022714,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 40221,
+     "_Star": 1,
+     "_Level": 147,
+     "_Tier": 50022714,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 1,
+     "_ScaleR": 1500,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 128,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 148,
+   "Tier": 50022814,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 40103,
+     "_Star": 1,
+     "_Level": 148,
+     "_Tier": 50022814,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 129,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 149,
+   "Tier": 50022914,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 33002,
+     "_Star": 1,
+     "_Level": 149,
+     "_Tier": 50022914,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_ScaleR": 2000,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 130,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 150,
+   "Tier": 50023014,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 6607,
+     "_Star": 1,
+     "_Level": 150,
+     "_Tier": 50023014,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_ScaleR": 1600,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      50010130
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 131,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 151,
+   "Tier": 50023114,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 32206,
+     "_Star": 1,
+     "_Level": 151,
+     "_Tier": 50023114,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_ScaleR": 1500,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 132,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 152,
+   "Tier": 50023214,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 5301,
+     "_Star": 1,
+     "_Level": 152,
+     "_Tier": 50023214,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 3,
+     "_ScaleR": 1500,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 133,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 153,
+   "Tier": 50023314,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 10401,
+     "_Star": 1,
+     "_Level": 153,
+     "_Tier": 50023314,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_ScaleR": 700,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 134,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 154,
+   "Tier": 50023414,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 9301,
+     "_Star": 1,
+     "_Level": 154,
+     "_Tier": 50023414,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 3,
+     "_ScaleR": 1000,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 135,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 155,
+   "Tier": 50023514,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910012,
+     "_Star": 1,
+     "_Level": 155,
+     "_Tier": 50023514,
      "_VisualInfo": "NormalBoss",
      "_SkillOpen": 5,
      "_ScaleR": 1300,
      "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      3591044,
+      3591057
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 136,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 156,
+   "Tier": 50023614,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 10301,
+     "_Star": 1,
+     "_Level": 156,
+     "_Tier": 50023614,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 3,
+     "_ScaleR": 1000,
+     "_Grade": "Raid",
      "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 137,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 157,
+   "Tier": 50023714,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 10501,
+     "_Star": 1,
+     "_Level": 157,
+     "_Tier": 50023714,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 1,
+     "_ScaleR": 1100,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 138,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 158,
+   "Tier": 50023814,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 32320,
+     "_Star": 1,
+     "_Level": 158,
+     "_Tier": 50023814,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 3,
+     "_ScaleR": 1000,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 139,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 159,
+   "Tier": 50023914,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910008,
+     "_Star": 1,
+     "_Level": 159,
+     "_Tier": 50023914,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 3,
+     "_ScaleR": 1000,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 140,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 160,
+   "Tier": 50024014,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910010,
+     "_Star": 1,
+     "_Level": 160,
+     "_Tier": 50024014,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_ScaleR": 1600,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      660591
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 141,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 161,
+   "Tier": 50024114,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 3421,
+     "_Star": 1,
+     "_Level": 161,
+     "_Tier": 50024114,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 142,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 162,
+   "Tier": 50024214,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 60008,
+     "_Star": 1,
+     "_Level": 162,
+     "_Tier": 50024214,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      50010142
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 143,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 163,
+   "Tier": 50024314,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910016,
+     "_Star": 1,
+     "_Level": 163,
+     "_Tier": 50024314,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 144,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 164,
+   "Tier": 50024414,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910005,
+     "_Star": 1,
+     "_Level": 164,
+     "_Tier": 50024414,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 145,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 165,
+   "Tier": 50024514,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 35900,
+     "_Star": 1,
+     "_Level": 165,
+     "_Tier": 50024514,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      3590046,
+      50010145
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 146,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 166,
+   "Tier": 50024614,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910003,
+     "_Star": 1,
+     "_Level": 166,
+     "_Tier": 50024614,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      50010146
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 147,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 167,
+   "Tier": 50024714,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910006,
+     "_Star": 1,
+     "_Level": 167,
+     "_Tier": 50024714,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 148,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 168,
+   "Tier": 50024814,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910004,
+     "_Star": 1,
+     "_Level": 168,
+     "_Tier": 50024814,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 149,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 169,
+   "Tier": 50024914,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 910014,
+     "_Star": 1,
+     "_Level": 169,
+     "_Tier": 50024914,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      5006161,
+      50010149
+     ]
+    }
+   ]
+  },
+  {
+   "ChapterIndex": 5001,
+   "DungeonIndex": 150,
+   "WaveIndex": 1,
+   "Star": 1,
+   "Level": 170,
+   "Tier": 50025014,
+   "SkillOpen": 5,
+   "AreaSizeMx": 24000,
+   "BossList": [
+    {
+     "_Index": 6604,
+     "_Star": 1,
+     "_Level": 170,
+     "_Tier": 50025014,
+     "_VisualInfo": "NormalBoss",
+     "_SkillOpen": 5,
+     "_Grade": "Raid",
+     "_IsBoss": true,
+     "_AddExtraSkill": [
+      660420,
+      50010150
+     ]
     }
    ]
   }

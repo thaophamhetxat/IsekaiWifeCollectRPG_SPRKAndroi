@@ -185,6 +185,11 @@ public class SweepPopup : BaseWindow, CountInputField2.IListener
 				itemIconComponent.SetUnderLabel(displayUnderLabel: true, $"{num}/{num2}", isLightBackground: false);
 				_compList.Add(itemIconComponent);
 			}
+			if (SprkTowerSweepCost(currentCount))
+			{
+				UIHelper.RepositionGrid(IconGrid);
+				return;
+			}
 			if (_reqStaminaCount != 0)
 			{
 				CurrencyIconComponent currencyIconComponent = UIHelper.AddGridItem(IconGrid, CurrencyIconComponent.PrefabAuto);
@@ -234,6 +239,51 @@ public class SweepPopup : BaseWindow, CountInputField2.IListener
 				break;
 			}
 		}
+	}
+
+	/// <summary>SPRK: a Challenge Tower sweep that reaches floor 81 costs Tower keys for floors
+	/// 1-80 and Rubies for 81-150, 100 for each floor already passed this period
+	/// (SprkTowerReplay.SweepCost). The native popup priced every stage like the first.</summary>
+	private bool SprkTowerSweepCost(long count)
+	{
+		if (_dungeonData.SweepDungeonType != SweepDungeonType.ChallengeTower || _topCleardungeonData == null)
+		{
+			return false;
+		}
+		TowerFloorData best = GameRoot.Instance.TowerFloorDataContainer.GetTowerDataByDungeon(_topCleardungeonData.ChapterIndex, _topCleardungeonData.DungeonIndex);
+		if (best == null || best.TowerIndex != NGame2.NUI.NHelper.NTower.SprkTowerReplay.Tower || best.Floor < NGame2.NUI.NHelper.NTower.SprkTowerReplay.FirstFloor)
+		{
+			return false;
+		}
+		NGame2.NUI.NHelper.NTower.SprkTowerReplay.SweepCost(NGame2.NUI.NHelper.NTower.SprkTowerReplay.Info(), best.Floor, count, out var keys, out var rubies);
+		if (keys > 0)
+		{
+			SprkAddCostIcon(StaminaType.ChallengeTowerKey, keys);
+		}
+		if (rubies > 0)
+		{
+			SprkAddCostIcon(StaminaType.Gem, rubies);
+		}
+		return true;
+	}
+
+	private void SprkAddCostIcon(StaminaType staminaType, long need)
+	{
+		CurrencyIconComponent icon = UIHelper.AddGridItem(IconGrid, CurrencyIconComponent.PrefabAuto);
+		// Rubies are not a stamina the stamina manager tracks (UIHelper.IsEnoughStamina).
+		long held;
+		if (staminaType == StaminaType.Gem)
+		{
+			held = GlobalAutoBehaviour<AccountManager>.instance.UserManager.TotalGem;
+		}
+		else
+		{
+			StaminaInfo staminaInfo = GlobalAutoBehaviour<AccountManager>.instance.UserManager.StaminaManager.GetStaminaInfo(staminaType);
+			held = staminaInfo?.CurValue ?? 0L;
+		}
+		icon.Open(SweepHelper.GetCurrencyTypeByStaminaType(staminaType), 0, null);
+		icon.SetUnderLabel($"{need}/{held}");
+		_compList.Add(icon);
 	}
 
 	private void SetTowerFloor(Transform towerFloorStatusRoot)

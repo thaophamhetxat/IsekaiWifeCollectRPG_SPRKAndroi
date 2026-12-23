@@ -2433,6 +2433,14 @@ fn assert_big(gain:[i64;9],gold:i64,gem:i64,one:i64,three:i64,ether:i64) {
     assert_eq!(gain[7..],[0,3],"{gain:?}");
 }
 
+/// A replay of a floor passed this month: sure gold, `runs` independent 5% rolls each of a
+/// blue EXP potion and a Breakthrough stone, and `rubies` paid at the entry.
+fn assert_replay(gain:[i64;9],gold:i64,rubies:i64,runs:i64) {
+    assert_eq!(gain[..5],[gold,-rubies,0,0,0],"{gain:?}");
+    assert!((0..=runs).contains(&gain[5]) && (0..=runs).contains(&gain[8]),"{gain:?}");
+    assert_eq!([gain[6],gain[7]],[0,0],"{gain:?}");
+}
+
 #[tokio::test]
 async fn tower_floors_above_80_pay_the_big_reward_once_per_monthly_period() {
     let (s,u)=setup().await;
@@ -2444,19 +2452,47 @@ async fn tower_floors_above_80_pay_the_big_reward_once_per_monthly_period() {
     assert_big(tower_clear(&s,&u,85,84,"floor 85").await,1_169_859,1000,0,1,0);
     assert_big(tower_clear(&s,&u,90,89,"floor 90").await,1_423_312,1000,0,1,50);
     assert_big(tower_clear(&s,&u,100,99,"floor 100").await,2_106_849,1000,0,1,50);
-    // A replay: rising gold and Artifact Pieces only.
-    assert_eq!(tower_clear(&s,&u,85,100,"replay 85").await,[2053,-1,0,0,0,0,0,10,0]);
-    assert_eq!(tower_clear(&s,&u,100,100,"replay 100").await,[3000,-1,0,0,0,0,0,12,0]);
-    // The paid reset lowers CompletedFloor inside the same month: repeat rewards only.
+    // A replay costs 100 Rubies and pays 100,000 gold rising 4% a floor plus two 5% rolls.
+    assert_replay(tower_clear(&s,&u,85,100,"replay 85").await,116_986,100,1);
+    assert_replay(tower_clear(&s,&u,100,100,"replay 100").await,210_685,100,1);
+    // The paid reset lowers CompletedFloor inside the same month, but a floor whose big
+    // reward was claimed stays passed: the replay price and reward.
     let reset=call(&s,&u,"campaign/reset_tower","TowerIndex=21").await;
     assert_eq!(reset["Result"],"Success","{reset}");
     assert_eq!(reset["TowerInfo"]["CompletedFloor"],0);
-    assert_eq!(tower_clear(&s,&u,81,80,"81 after paid reset").await,[1800,-1,0,0,0,0,0,10,0]);
-    assert_eq!(tower_clear(&s,&u,90,89,"90 after paid reset").await,[2368,-1,0,0,0,0,0,11,0]);
-    // A floor not yet cleared this month still pays after the reset.
+    assert_eq!(reset["TowerInfo"]["SprkClaimedFloors"],json!([81,82,85,90,100]));
+    assert_replay(tower_clear(&s,&u,81,80,"81 after paid reset").await,100_000,100,1);
+    assert_replay(tower_clear(&s,&u,90,89,"90 after paid reset").await,142_331,100,1);
+    // A floor not yet cleared this month still pays after the reset, for one Ruby.
     assert_big(tower_clear(&s,&u,83,82,"83 first time after reset").await,1_081_600,500,1,0,0);
     tower_new_month(&s,a).await;
     assert_big(tower_clear(&s,&u,90,89,"90 next month").await,1_423_312,1000,0,1,50);
+}
+
+#[tokio::test]
+async fn tower_floors_101_to_150_continue_the_reward_ladder_and_replays_are_never_boosted() {
+    use crate::api::inventory::item;
+    let (s,u)=setup().await;
+    let a=account(&u);
+    assert_big(tower_clear(&s,&u,101,100,"floor 101").await,2_191_123,500,1,0,0);
+    assert_big(tower_clear(&s,&u,110,109,"floor 110").await,3_118_651,1000,0,1,50);
+    assert_big(tower_clear(&s,&u,150,149,"floor 150").await,14_972_710,1000,0,1,50);
+    // A timed loot booster boosts ordinary repeats, never a tower replay.
+    crate::db::query("INSERT INTO items(account_id,item_index,count) VALUES($1,110005,1) ON CONFLICT(account_id,item_index) DO UPDATE SET count=1").bind(a).execute(&s.db).await.unwrap();
+    let body=Bytes::from(format!("SessionKey={}&ItemIndex=110005&ItemCount=1",u["UserInfo"]["SessionKey"].as_str().unwrap()));
+    assert_eq!(item::use_booster_item(State(s.clone()),body).await.unwrap().0["Result"],"Success");
+    for run in 0..20 {
+        assert_replay(tower_clear(&s,&u,150,150,&format!("replay 150 #{run}")).await,1_497_271,100,1);
+    }
+    // Without 100 Rubies a replay is refused before anything is charged; a new floor's
+    // one Ruby is still enough.
+    crate::db::query("UPDATE user_info SET gem=99,pay_gem=0 WHERE account_id=$1").bind(a).execute(&s.db).await.unwrap();
+    let entry="ChapterIndex=5001&DungeonIndex=150&DungeonDifficulty=0&HeroIndices=[1]&TowerIndex=21&TowerFloor=150";
+    let refused=call(&s,&u,"campaign/begin_campaign",entry).await;
+    assert_ne!(refused["Result"],"Success","{refused}");
+    assert_eq!(tower_holdings(&s,a).await[1],99);
+    let info=dungeons::tower(&mut s.db.acquire().await.unwrap(),&s,a,21).await.unwrap();
+    assert_eq!(info["SprkClaimedFloors"],json!([101,110,150]));
 }
 
 #[tokio::test]
@@ -2486,7 +2522,8 @@ async fn tower_month_start_sweep_takes_every_big_reward_and_later_sweeps_only_re
     let again=call(&s,&u,"sweep/sweep_dungeon","ChapterIndex=5001&DungeonIndex=100&DungeonDifficulty=0&SweepCount=3").await;
     assert_eq!(again["Result"],"Success","{again}");
     let repeat=tower_gain("sweep floor 100 again x3",before,tower_holdings(&s,a).await);
-    assert_eq!(repeat,[9000,-3,0,0,0,0,0,36,0]);
+    // Sweeping a passed floor is three replays: 100 Rubies each.
+    assert_replay(repeat,3*210_685,300,3);
 }
 
 #[tokio::test]

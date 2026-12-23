@@ -300,6 +300,756 @@
    ],
    "BattleCostType": "Gem",
    "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 101,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 101,
+   "RewardIndex": [
+    500501
+   ],
+   "RepeatRewardIndex": [
+    500601
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 102,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 102,
+   "RewardIndex": [
+    500502
+   ],
+   "RepeatRewardIndex": [
+    500602
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 103,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 103,
+   "RewardIndex": [
+    500503
+   ],
+   "RepeatRewardIndex": [
+    500603
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 104,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 104,
+   "RewardIndex": [
+    500504
+   ],
+   "RepeatRewardIndex": [
+    500604
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 105,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 105,
+   "RewardIndex": [
+    500505
+   ],
+   "RepeatRewardIndex": [
+    500605
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 106,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 106,
+   "RewardIndex": [
+    500506
+   ],
+   "RepeatRewardIndex": [
+    500606
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 107,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 107,
+   "RewardIndex": [
+    500507
+   ],
+   "RepeatRewardIndex": [
+    500607
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 108,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 108,
+   "RewardIndex": [
+    500508
+   ],
+   "RepeatRewardIndex": [
+    500608
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 109,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 109,
+   "RewardIndex": [
+    500509
+   ],
+   "RepeatRewardIndex": [
+    500609
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 110,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 110,
+   "RewardIndex": [
+    500510
+   ],
+   "RepeatRewardIndex": [
+    500610
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 111,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 111,
+   "RewardIndex": [
+    500511
+   ],
+   "RepeatRewardIndex": [
+    500611
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 112,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 112,
+   "RewardIndex": [
+    500512
+   ],
+   "RepeatRewardIndex": [
+    500612
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 113,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 113,
+   "RewardIndex": [
+    500513
+   ],
+   "RepeatRewardIndex": [
+    500613
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 114,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 114,
+   "RewardIndex": [
+    500514
+   ],
+   "RepeatRewardIndex": [
+    500614
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 115,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 115,
+   "RewardIndex": [
+    500515
+   ],
+   "RepeatRewardIndex": [
+    500615
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 116,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 116,
+   "RewardIndex": [
+    500516
+   ],
+   "RepeatRewardIndex": [
+    500616
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 117,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 117,
+   "RewardIndex": [
+    500517
+   ],
+   "RepeatRewardIndex": [
+    500617
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 118,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 118,
+   "RewardIndex": [
+    500518
+   ],
+   "RepeatRewardIndex": [
+    500618
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 119,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 119,
+   "RewardIndex": [
+    500519
+   ],
+   "RepeatRewardIndex": [
+    500619
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 120,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 120,
+   "RewardIndex": [
+    500520
+   ],
+   "RepeatRewardIndex": [
+    500620
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 121,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 121,
+   "RewardIndex": [
+    500521
+   ],
+   "RepeatRewardIndex": [
+    500621
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 122,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 122,
+   "RewardIndex": [
+    500522
+   ],
+   "RepeatRewardIndex": [
+    500622
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 123,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 123,
+   "RewardIndex": [
+    500523
+   ],
+   "RepeatRewardIndex": [
+    500623
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 124,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 124,
+   "RewardIndex": [
+    500524
+   ],
+   "RepeatRewardIndex": [
+    500624
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 125,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 125,
+   "RewardIndex": [
+    500525
+   ],
+   "RepeatRewardIndex": [
+    500625
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 126,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 126,
+   "RewardIndex": [
+    500526
+   ],
+   "RepeatRewardIndex": [
+    500626
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 127,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 127,
+   "RewardIndex": [
+    500527
+   ],
+   "RepeatRewardIndex": [
+    500627
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 128,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 128,
+   "RewardIndex": [
+    500528
+   ],
+   "RepeatRewardIndex": [
+    500628
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 129,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 129,
+   "RewardIndex": [
+    500529
+   ],
+   "RepeatRewardIndex": [
+    500629
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 130,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 130,
+   "RewardIndex": [
+    500530
+   ],
+   "RepeatRewardIndex": [
+    500630
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 131,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 131,
+   "RewardIndex": [
+    500531
+   ],
+   "RepeatRewardIndex": [
+    500631
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 132,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 132,
+   "RewardIndex": [
+    500532
+   ],
+   "RepeatRewardIndex": [
+    500632
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 133,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 133,
+   "RewardIndex": [
+    500533
+   ],
+   "RepeatRewardIndex": [
+    500633
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 134,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 134,
+   "RewardIndex": [
+    500534
+   ],
+   "RepeatRewardIndex": [
+    500634
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 135,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 135,
+   "RewardIndex": [
+    500535
+   ],
+   "RepeatRewardIndex": [
+    500635
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 136,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 136,
+   "RewardIndex": [
+    500536
+   ],
+   "RepeatRewardIndex": [
+    500636
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 137,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 137,
+   "RewardIndex": [
+    500537
+   ],
+   "RepeatRewardIndex": [
+    500637
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 138,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 138,
+   "RewardIndex": [
+    500538
+   ],
+   "RepeatRewardIndex": [
+    500638
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 139,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 139,
+   "RewardIndex": [
+    500539
+   ],
+   "RepeatRewardIndex": [
+    500639
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 140,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 140,
+   "RewardIndex": [
+    500540
+   ],
+   "RepeatRewardIndex": [
+    500640
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 141,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 141,
+   "RewardIndex": [
+    500541
+   ],
+   "RepeatRewardIndex": [
+    500641
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 142,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 142,
+   "RewardIndex": [
+    500542
+   ],
+   "RepeatRewardIndex": [
+    500642
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 143,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 143,
+   "RewardIndex": [
+    500543
+   ],
+   "RepeatRewardIndex": [
+    500643
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 144,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 144,
+   "RewardIndex": [
+    500544
+   ],
+   "RepeatRewardIndex": [
+    500644
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 145,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 145,
+   "RewardIndex": [
+    500545
+   ],
+   "RepeatRewardIndex": [
+    500645
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 146,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 146,
+   "RewardIndex": [
+    500546
+   ],
+   "RepeatRewardIndex": [
+    500646
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 147,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 147,
+   "RewardIndex": [
+    500547
+   ],
+   "RepeatRewardIndex": [
+    500647
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 148,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 148,
+   "RewardIndex": [
+    500548
+   ],
+   "RepeatRewardIndex": [
+    500648
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 149,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 149,
+   "RewardIndex": [
+    500549
+   ],
+   "RepeatRewardIndex": [
+    500649
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
+  },
+  {
+   "TowerIndex": 21,
+   "Floor": 150,
+   "OpenTime": "",
+   "ChapterIndex": 5001,
+   "DungeonIndex": 150,
+   "RewardIndex": [
+    500550
+   ],
+   "RepeatRewardIndex": [
+    500650
+   ],
+   "BattleCostType": "Gem",
+   "BattleStartCost": 1
   }
  ]
 }

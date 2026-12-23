@@ -442,6 +442,13 @@ public class TowerManagement : BaseManagement<TowerManagement>, BattlePartySetti
 			text = linkedDungeonData.LocalStorageKey;
 		}
 		DefaultBattlePartySettingDataProdiver dataProvider = new DefaultBattlePartySettingDataProdiver(text, staminaType, staminaValue, Battle.START_BATTLE, enterDungeonData, data);
+		// SPRK: floors 81-150 cost 100 Rubies once passed this period (SprkTowerReplay).
+		if (NGame2.NUI.NHelper.NTower.SprkTowerReplay.IsMonthlyFloor(FloorData))
+		{
+			TowerFloorData floor = FloorData;
+			long nativeCost = staminaValue;
+			dataProvider.SprkStaminaCount = () => NGame2.NUI.NHelper.NTower.SprkTowerReplay.Cost(floor, nativeCost);
+		}
 		AddTask(OpenBattlePartySettingAsync(dataProvider));
 	}
 

@@ -713,6 +713,21 @@ public sealed class SprkAutomation : MonoBehaviour
 				Write(reply);
 				return;
 			}
+			if (command.action == "tower-lobby-probe")
+			{
+				// The tower window in the real lobby of a logged-in test account (tower-boss profile).
+				string towerLobbyProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");
+				if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Login" || string.IsNullOrEmpty(towerLobbyProfile) || !towerLobbyProfile.StartsWith("tower-boss-"))
+				{
+					throw new InvalidOperationException("Tower lobby probe requires a logged-in tower-boss profile");
+				}
+				string towerLobbyResult = (string)Assembly.Load("SprkTowerFloors").GetType("SprkTowerBossProbe").GetMethod("Lobby")
+					.Invoke(null, new object[1] { command.text });
+				reply = Snapshot(command.id);
+				reply.materials.Add(towerLobbyResult);
+				Write(reply);
+				return;
+			}
 			if (command.action == "tower-boss-probe")
 			{
 				string towerBossProfile = Environment.GetEnvironmentVariable("SPRK_AUTOMATION_PROFILE");

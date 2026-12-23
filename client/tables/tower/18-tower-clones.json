@@ -28,6 +28,566 @@
     2,
     1
    ]
+  },
+  {
+   "CreatureIndex": 910003,
+   "PhysicalAttackBase": 70,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 70,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3000,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 35,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 50,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910004,
+   "PhysicalAttackBase": 70,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 70,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3000,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 35,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 35,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910005,
+   "PhysicalAttackBase": 65,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 65,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3000,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 50,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 35,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910006,
+   "PhysicalAttackBase": 70,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 70,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3000,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 35,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 35,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910007,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 2500,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 30,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 40,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910008,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3500,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 17,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 17,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910009,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 2800,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 30,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 30,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910010,
+   "PhysicalAttackBase": 110,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 110,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3000,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 40,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 40,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910011,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3500,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 17,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 17,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910012,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3500,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 17,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 17,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910013,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3000,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 30,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 30,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910014,
+   "PhysicalAttackBase": 70,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 70,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3000,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 35,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 35,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910015,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3500,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 17,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 17,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910016,
+   "PhysicalAttackBase": 70,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 70,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3000,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 35,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 35,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910017,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3500,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 17,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 17,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910018,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3500,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 17,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 17,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910019,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3500,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 17,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 17,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910020,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3500,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 17,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 17,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910021,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 3500,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 17,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 17,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
+  },
+  {
+   "CreatureIndex": 910022,
+   "PhysicalAttackBase": 100,
+   "PhysicalAttackFactor": [
+    2,
+    1
+   ],
+   "MagicalAttackBase": 100,
+   "MagicalAttackFactor": [
+    2,
+    1
+   ],
+   "MaxHpBase": 2500,
+   "MaxHpFactor": [
+    2,
+    2
+   ],
+   "PhysicalDefenseBase": 28,
+   "PhysicalDefenseFactor": [
+    2,
+    1
+   ],
+   "MagicalDefenseBase": 20,
+   "MagicalDefenseFactor": [
+    2,
+    1
+   ]
   }
  ]
 }

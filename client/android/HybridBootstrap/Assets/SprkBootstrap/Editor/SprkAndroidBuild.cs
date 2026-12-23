@@ -430,7 +430,9 @@ public static class SprkAndroidBuild
     //     15-18, the blue EXP potion 43093 (PotionItemTable).
     // 20: the heart potion 43094 (ItemTable, shop offer in SpecialShopRules) and the missing item
     //     descriptions (ITEM_DESC2) of the tower stones, the EXP potion and Siegfried's items.
-    const int TableUpdateVersion = 20;
+    // 22: Tower floors 101-150 and the bosses of floors 81-150 by monster book tab (SkillTable:
+    //     hidden tuning skills 50010081-50010150).
+    const int TableUpdateVersion = 22;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =

@@ -3,52 +3,62 @@
   "English": {
    "CREATURE_NAME_7703": "Kerberen",
    "CREATURE_NAME_7705": "Sithrael",
-   "CREATURE_NAME_7707": "Thorpe"
+   "CREATURE_NAME_7707": "Thorpe",
+   "CREATURE_NAME_7706": "Garrow"
   },
   "Vietnamese": {
    "CREATURE_NAME_7703": "Kerberen",
    "CREATURE_NAME_7705": "Sithrael",
-   "CREATURE_NAME_7707": "Thorpe"
+   "CREATURE_NAME_7707": "Thorpe",
+   "CREATURE_NAME_7706": "Garrow"
   },
   "Korean": {
    "CREATURE_NAME_7703": "Kerberen",
    "CREATURE_NAME_7705": "Sithrael",
-   "CREATURE_NAME_7707": "Thorpe"
+   "CREATURE_NAME_7707": "Thorpe",
+   "CREATURE_NAME_7706": "Garrow"
   },
   "Japanese": {
    "CREATURE_NAME_7703": "Kerberen",
    "CREATURE_NAME_7705": "Sithrael",
-   "CREATURE_NAME_7707": "Thorpe"
+   "CREATURE_NAME_7707": "Thorpe",
+   "CREATURE_NAME_7706": "Garrow"
   },
   "ChineseSimplified": {
    "CREATURE_NAME_7703": "Kerberen",
    "CREATURE_NAME_7705": "Sithrael",
-   "CREATURE_NAME_7707": "Thorpe"
+   "CREATURE_NAME_7707": "Thorpe",
+   "CREATURE_NAME_7706": "Garrow"
   },
   "ChineseTraditional": {
    "CREATURE_NAME_7703": "Kerberen",
    "CREATURE_NAME_7705": "Sithrael",
-   "CREATURE_NAME_7707": "Thorpe"
+   "CREATURE_NAME_7707": "Thorpe",
+   "CREATURE_NAME_7706": "Garrow"
   },
   "French": {
    "CREATURE_NAME_7703": "Kerberen",
    "CREATURE_NAME_7705": "Sithrael",
-   "CREATURE_NAME_7707": "Thorpe"
+   "CREATURE_NAME_7707": "Thorpe",
+   "CREATURE_NAME_7706": "Garrow"
   },
   "German": {
    "CREATURE_NAME_7703": "Kerberen",
    "CREATURE_NAME_7705": "Sithrael",
-   "CREATURE_NAME_7707": "Thorpe"
+   "CREATURE_NAME_7707": "Thorpe",
+   "CREATURE_NAME_7706": "Garrow"
   },
   "Russian": {
    "CREATURE_NAME_7703": "Kerberen",
    "CREATURE_NAME_7705": "Sithrael",
-   "CREATURE_NAME_7707": "Thorpe"
+   "CREATURE_NAME_7707": "Thorpe",
+   "CREATURE_NAME_7706": "Garrow"
   },
   "Thai": {
    "CREATURE_NAME_7703": "Kerberen",
    "CREATURE_NAME_7705": "Sithrael",
-   "CREATURE_NAME_7707": "Thorpe"
+   "CREATURE_NAME_7707": "Thorpe",
+   "CREATURE_NAME_7706": "Garrow"
   }
  }
 }

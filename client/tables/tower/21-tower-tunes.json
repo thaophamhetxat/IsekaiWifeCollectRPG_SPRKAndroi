@@ -1,0 +1,565 @@
+{
+ "table": "SkillTable",
+ "upsert": [
+  {
+   "Index": 50010087,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "SetSkill",
+   "OperationValue1": [
+    "7020020",
+    "2",
+    "Value",
+    "3",
+    "0"
+   ],
+   "OperationDurationMs1": 9999999,
+   "OperationType2": "SetSkill",
+   "OperationValue2": [
+    "7020020",
+    "3",
+    "Value",
+    "3",
+    "0"
+   ],
+   "OperationDurationMs2": 9999999
+  },
+  {
+   "Index": 50010088,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "SetSkill",
+   "OperationValue1": [
+    "660120",
+    "2",
+    "Value",
+    "0",
+    "3"
+   ],
+   "OperationDurationMs1": 9999999,
+   "OperationType2": "SetSkill",
+   "OperationValue2": [
+    "660151",
+    "2",
+    "Value",
+    "0",
+    "3"
+   ],
+   "OperationDurationMs2": 9999999,
+   "OperationType3": "SetSkill",
+   "OperationValue3": [
+    "660154",
+    "3",
+    "Value",
+    "0",
+    "3"
+   ],
+   "OperationDurationMs3": 9999999,
+   "OperationType4": "SetSkill",
+   "OperationValue4": [
+    "660160",
+    "1",
+    "Value",
+    "0",
+    "3"
+   ],
+   "OperationDurationMs4": 9999999
+  },
+  {
+   "Index": 50010090,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "SetSkill",
+   "OperationValue1": [
+    "660835",
+    "3",
+    "Disabled",
+    "True",
+    "0"
+   ],
+   "OperationDurationMs1": 9999999,
+   "OperationType2": "SetSkill",
+   "OperationValue2": [
+    "660822",
+    "1",
+    "Value",
+    "200",
+    "0"
+   ],
+   "OperationDurationMs2": 9999999,
+   "OperationType3": "SetSkill",
+   "OperationValue3": [
+    "660812",
+    "2",
+    "Value",
+    "2",
+    "0"
+   ],
+   "OperationDurationMs3": 9999999,
+   "OperationType4": "SetSkill",
+   "OperationValue4": [
+    "660850",
+    "2",
+    "Value",
+    "10",
+    "0"
+   ],
+   "OperationDurationMs4": 9999999,
+   "OperationType5": "SetSkill",
+   "OperationValue5": [
+    "660853",
+    "2",
+    "Value",
+    "10",
+    "0"
+   ],
+   "OperationDurationMs5": 9999999
+  },
+  {
+   "Index": 50010100,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "SetSkill",
+   "OperationValue1": [
+    "660640",
+    "3",
+    "Value",
+    "10",
+    "0"
+   ],
+   "OperationDurationMs1": 9999999,
+   "OperationType2": "SetSkill",
+   "OperationValue2": [
+    "660642",
+    "1",
+    "Value",
+    "200",
+    "0"
+   ],
+   "OperationDurationMs2": 9999999,
+   "OperationType3": "SetSkill",
+   "OperationValue3": [
+    "660610",
+    "1",
+    "Value",
+    "400",
+    "0"
+   ],
+   "OperationDurationMs3": 9999999,
+   "OperationType4": "ModToughness",
+   "OperationValue4": [
+    "-300"
+   ],
+   "OperationDurationMs4": 9999999
+  },
+  {
+   "Index": 50010105,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "SetSkill",
+   "OperationValue1": [
+    "3592020",
+    "1",
+    "Value",
+    "600",
+    "0"
+   ],
+   "OperationDurationMs1": 9999999
+  },
+  {
+   "Index": 50010110,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "SetSkill",
+   "OperationValue1": [
+    "660230",
+    "1",
+    "Type",
+    "GetMagicalDamageByMaxHpR",
+    "0"
+   ],
+   "OperationDurationMs1": 9999999,
+   "OperationType2": "SetSkill",
+   "OperationValue2": [
+    "660230",
+    "1",
+    "Value",
+    "10",
+    "0"
+   ],
+   "OperationDurationMs2": 9999999,
+   "OperationType3": "SetSkill",
+   "OperationValue3": [
+    "660230",
+    "1",
+    "Value",
+    "0",
+    "1"
+   ],
+   "OperationDurationMs3": 9999999,
+   "OperationType4": "SetSkill",
+   "OperationValue4": [
+    "660230",
+    "2",
+    "Type",
+    "GetMagicalDamageByMaxHpR",
+    "0"
+   ],
+   "OperationDurationMs4": 9999999,
+   "OperationType5": "SetSkill",
+   "OperationValue5": [
+    "660230",
+    "2",
+    "Value",
+    "10",
+    "0"
+   ],
+   "OperationDurationMs5": 9999999,
+   "OperationType6": "SetSkill",
+   "OperationValue6": [
+    "660230",
+    "2",
+    "Value",
+    "0",
+    "1"
+   ],
+   "OperationDurationMs6": 9999999,
+   "OperationType7": "SetSkill",
+   "OperationValue7": [
+    "660250",
+    "1",
+    "Value",
+    "20",
+    "0"
+   ],
+   "OperationDurationMs7": 9999999
+  },
+  {
+   "Index": 50010120,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "ModToughness",
+   "OperationValue1": [
+    "-250"
+   ],
+   "OperationDurationMs1": 9999999
+  },
+  {
+   "Index": 50010124,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "SetSkill",
+   "OperationValue1": [
+    "4009530",
+    "2",
+    "Disabled",
+    "True",
+    "0"
+   ],
+   "OperationDurationMs1": 9999999
+  },
+  {
+   "Index": 50010125,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "SetSkill",
+   "OperationValue1": [
+    "3593020",
+    "5",
+    "Value",
+    "250",
+    "0"
+   ],
+   "OperationDurationMs1": 9999999
+  },
+  {
+   "Index": 50010130,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "SetSkill",
+   "OperationValue1": [
+    "660742",
+    "1",
+    "Disabled",
+    "True",
+    "0"
+   ],
+   "OperationDurationMs1": 9999999,
+   "OperationType2": "SetSkill",
+   "OperationValue2": [
+    "660770",
+    "4",
+    "Disabled",
+    "True",
+    "0"
+   ],
+   "OperationDurationMs2": 9999999,
+   "OperationType3": "ModToughness",
+   "OperationValue3": [
+    "-400"
+   ],
+   "OperationDurationMs3": 9999999,
+   "OperationType4": "ModDefensePower",
+   "OperationValue4": [
+    "-650"
+   ],
+   "OperationDurationMs4": 9999999
+  },
+  {
+   "Index": 50010142,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "SetSkill",
+   "OperationValue1": [
+    "6000810",
+    "1",
+    "Value",
+    "3",
+    "0"
+   ],
+   "OperationDurationMs1": 9999999,
+   "OperationType2": "SetSkill",
+   "OperationValue2": [
+    "6000832",
+    "8",
+    "Disabled",
+    "True",
+    "0"
+   ],
+   "OperationDurationMs2": 9999999
+  },
+  {
+   "Index": 50010145,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "SetSkill",
+   "OperationValue1": [
+    "3590041",
+    "3",
+    "Disabled",
+    "True",
+    "0"
+   ],
+   "OperationDurationMs1": 9999999,
+   "OperationType2": "ClearSkillOperation",
+   "OperationValue2": [
+    "3590041",
+    "3"
+   ]
+  },
+  {
+   "Index": 50010146,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "ModMagicalBlockChance",
+   "OperationValue1": [
+    "-600"
+   ],
+   "OperationDurationMs1": 9999999,
+   "OperationType2": "ModToughness",
+   "OperationValue2": [
+    "-250"
+   ],
+   "OperationDurationMs2": 9999999
+  },
+  {
+   "Index": 50010149,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "SetSkill",
+   "OperationValue1": [
+    "6000200",
+    "2",
+    "Disabled",
+    "True",
+    "0"
+   ],
+   "OperationDurationMs1": 9999999,
+   "OperationType2": "SetSkill",
+   "OperationValue2": [
+    "6000201",
+    "6",
+    "Type",
+    "GetMagicalDamageByMaxHpR",
+    "0"
+   ],
+   "OperationDurationMs2": 9999999,
+   "OperationType3": "SetSkill",
+   "OperationValue3": [
+    "6000201",
+    "6",
+    "Value",
+    "80",
+    "0"
+   ],
+   "OperationDurationMs3": 9999999,
+   "OperationType4": "SetSkill",
+   "OperationValue4": [
+    "6000201",
+    "6",
+    "Value",
+    "0",
+    "1"
+   ],
+   "OperationDurationMs4": 9999999,
+   "OperationType5": "SetSkill",
+   "OperationValue5": [
+    "6000250",
+    "2",
+    "Value",
+    "1",
+    "0"
+   ],
+   "OperationDurationMs5": 9999999,
+   "OperationType6": "SetSkill",
+   "OperationValue6": [
+    "6000211",
+    "1",
+    "Value",
+    "1",
+    "0"
+   ],
+   "OperationDurationMs6": 9999999,
+   "OperationType7": "SetSkill",
+   "OperationValue7": [
+    "6000242",
+    "1",
+    "Disabled",
+    "True",
+    "0"
+   ],
+   "OperationDurationMs7": 9999999
+  },
+  {
+   "Index": 50010150,
+   "TriggerType": "OnStart",
+   "TriggerRatio": 1000,
+   "IgnoreStateType": [
+    "CC",
+    "RaidDown"
+   ],
+   "TargetCount": 1,
+   "IgnoreBlock": true,
+   "OperationType1": "SetSkill",
+   "OperationValue1": [
+    "660420",
+    "3",
+    "Value",
+    "0",
+    "3"
+   ],
+   "OperationDurationMs1": 9999999,
+   "OperationType2": "SetSkill",
+   "OperationValue2": [
+    "660430",
+    "2",
+    "Value",
+    "5",
+    "0"
+   ],
+   "OperationDurationMs2": 9999999,
+   "OperationType3": "SetSkill",
+   "OperationValue3": [
+    "660431",
+    "1",
+    "Value",
+    "40",
+    "0"
+   ],
+   "OperationDurationMs3": 9999999,
+   "OperationType4": "SetSkill",
+   "OperationValue4": [
+    "660431",
+    "2",
+    "Value",
+    "5",
+    "0"
+   ],
+   "OperationDurationMs4": 9999999
+  }
+ ]
+}

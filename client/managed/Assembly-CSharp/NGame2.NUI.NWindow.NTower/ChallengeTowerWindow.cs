@@ -238,6 +238,11 @@ public class ChallengeTowerWindow : BattleDungeonInfo, OrdealTowerFloorComponent
 	{
 		ClearDropItem();
 		TowerHelper.SetupReward(FloorData, GetCompletedFloor(), ItemGrid, _itemIconList, isShowEventDungeonPoint3: true);
+		// SPRK: a passed floor 81-150 shows its replay reward under a "Replay reward" caption.
+		if (SprkTowerReplay.IsMonthlyFloor(FloorData) || FloorData?.TowerIndex == SprkTowerReplay.Tower)
+		{
+			SprkTowerReplay.SetRewardTitle(this, FloorData);
+		}
 	}
 
 	private void UpdateRemainResetTimeLabel()

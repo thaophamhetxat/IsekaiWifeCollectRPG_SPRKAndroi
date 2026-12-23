@@ -516,3 +516,18 @@ không ghi ở đây; xem `git log`.
   hiện nhầm nội dung Giới thiệu, nay bỏ qua toggle ẩn.
 - PC (probe `tower-boss-*`): 24 lần mở/đóng nhiều tầng không sót trang/stack; quét 20 tầng không còn mã thô; chụp từng khung đổi tab sạch.
   APK `sprk-tower-infoframe4-20261222-2246.apk` (md5 22457f981bd61b9f4a4a8bfc5c0927d4). Sư Huynh nghiệm thu điện thoại đạt.
+
+## 2026-12-23 — Tháp 150: mở tầng 101–150, xếp lại boss 81–150 theo Danh mục quái vật
+
+- Mở tháp 101–150, Lv = tầng + 20; boss không có kỹ năng %HP tối đa nhân 10 HP (10 tầng giữ HP gốc: 90, 104, 110, 113, 122, 129, 131, 138, 149, 150).
+- Boss 81–150 không trùng. Mốc từ Raid Thử Thách: 90 Kallax, 100 Garrow, 110 Satria, 120 Kerberen, 130 Thorpe, 140 Sithrael, 150 Obrigard (Urkak ở 88).
+  Lẻ 5 từ Vương quốc Ma thuật: 95 ARCDIM Delta, 105 Ascalon, 115 Cross Zeta, 125 Cross Delta, 135 Siegfried, 145 Galgoria.
+  Tầng thường: Eclipse, Boss chương, Guild Raid, Thần phạt; 22 tầng (102–104, 106–109, 111–114, 116–119, 121–124, 126–128) phải dùng boss ngục/event
+  vì các tab trên chỉ đủ 48 boss. Bỏ Tersio, Solenis (quá to so với sân), ARCDIM Zeta (thừa).
+- Clone 9100xx gỡ khóa máu/hồi sinh/khiên lặp; kỹ năng ẩn OnStart 50010000+tầng (`TUNES` trong `build_tower_floors.py`) hạ hồi máu, khiên, đòn %HP.
+- Thưởng: quà lớn 101–150; đánh lại = vàng thang tầng + 5% lọ EXP + 5% Đá Siêu Việt quay độc lập, loot booster không nhân;
+  ruby tầng chưa qua 1, đã qua 100 (`SprkTowerReplay.cs`, `dungeons.rs`, `BattleRules.json`).
+- Thẻ BOSS dùng ảnh Danh mục quái vật, hết thẻ trống; trang Info thấy trọn model rất to (105, 141, 144, 146–148) nhờ nới camera (`ShowTowerFar`).
+- PC: probe `tower-fight` 70/70 boss chết dưới 300 giây (đội giả lập, máu hồi liên tục); xem đủ 70 thẻ và 70 trang Info.
+  `cargo test` 1032 đạt, 4 hỏng ở test lọ EXP/trang bị hero do `potion()` chọn lọ ngẫu nhiên (có từ trước, chạy lại đạt).
+- `TableUpdateVersion` 22. APK `sprk-tower150-boss-20261223-0843.apk` (md5 a11ffb9e8f3bd28f18e1b36fbfcbc2d4). Sư Huynh nghiệm thu đạt.

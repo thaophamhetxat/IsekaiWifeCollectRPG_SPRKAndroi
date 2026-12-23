@@ -232,7 +232,7 @@ public sealed class MonsterComponent : UIScrollItemBehaviour, IInspectorGuiDrawe
 	{
 		if (!_disableClick)
 		{
-			// SPRK: bosses of Tower of Challenge floors 81-100 open the monster-book page inside the tower window.
+			// SPRK: bosses of Tower of Challenge floors 81-150 open the monster-book page inside the tower window.
 			if (BossMonsterInfoBook.IsTowerBoss(Info) && BossMonsterInfoBook.OpenTower(Info))
 			{
 				return;

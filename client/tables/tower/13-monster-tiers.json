@@ -3,191 +3,1262 @@
  "upsert": [
   {
    "Index": 50018114,
-   "PhysicalAttack": 825792,
-   "MagicalAttack": 825792,
-   "PhysicalDefense": 82008,
-   "MagicalDefense": 82008,
-   "MaxHp": 24550712,
+   "PhysicalAttack": 788481,
+   "MagicalAttack": 788481,
+   "PhysicalDefense": 78326,
+   "MagicalDefense": 78326,
+   "MaxHp": 234420670,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018113,
+   "PhysicalAttack": 788481,
+   "MagicalAttack": 788481,
+   "PhysicalDefense": 78326,
+   "MagicalDefense": 78326,
+   "MaxHp": 23442067,
    "MaxMp": 1000
   },
   {
    "Index": 50018214,
-   "PhysicalAttack": 759622,
-   "MagicalAttack": 759622,
-   "PhysicalDefense": 73586,
-   "MagicalDefense": 73586,
-   "MaxHp": 18939132,
+   "PhysicalAttack": 692572,
+   "MagicalAttack": 692572,
+   "PhysicalDefense": 67089,
+   "MagicalDefense": 67089,
+   "MaxHp": 172672330,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018213,
+   "PhysicalAttack": 692572,
+   "MagicalAttack": 692572,
+   "PhysicalDefense": 67089,
+   "MagicalDefense": 67089,
+   "MaxHp": 17267233,
    "MaxMp": 1000
   },
   {
    "Index": 50018314,
-   "PhysicalAttack": 845376,
-   "MagicalAttack": 845376,
-   "PhysicalDefense": 51765,
-   "MagicalDefense": 51765,
-   "MaxHp": 6874197,
+   "PhysicalAttack": 735901,
+   "MagicalAttack": 735901,
+   "PhysicalDefense": 72118,
+   "MagicalDefense": 72118,
+   "MaxHp": 239373458,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018313,
+   "PhysicalAttack": 735901,
+   "MagicalAttack": 735901,
+   "PhysicalDefense": 72118,
+   "MagicalDefense": 72118,
+   "MaxHp": 23937346,
    "MaxMp": 1000
   },
   {
    "Index": 50018414,
-   "PhysicalAttack": 855168,
-   "MagicalAttack": 855168,
-   "PhysicalDefense": 104040,
-   "MagicalDefense": 104040,
-   "MaxHp": 28478876,
+   "PhysicalAttack": 710808,
+   "MagicalAttack": 710808,
+   "PhysicalDefense": 86477,
+   "MagicalDefense": 86477,
+   "MaxHp": 236726733,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018413,
+   "PhysicalAttack": 710808,
+   "MagicalAttack": 710808,
+   "PhysicalDefense": 86477,
+   "MagicalDefense": 86477,
+   "MaxHp": 23672673,
    "MaxMp": 1000
   },
   {
    "Index": 50018514,
-   "PhysicalAttack": 881280,
-   "MagicalAttack": 881280,
-   "PhysicalDefense": 123000,
-   "MagicalDefense": 123000,
-   "MaxHp": 22446378,
+   "PhysicalAttack": 699486,
+   "MagicalAttack": 699486,
+   "PhysicalDefense": 66392,
+   "MagicalDefense": 66392,
+   "MaxHp": 249419711,
    "MaxMp": 1000
   },
   {
-   "Index": 50018511,
-   "PhysicalAttack": 440640,
-   "MagicalAttack": 440640,
-   "PhysicalDefense": 123000,
-   "MagicalDefense": 123000,
-   "MaxHp": 2693565,
+   "Index": 50018513,
+   "PhysicalAttack": 699486,
+   "MagicalAttack": 699486,
+   "PhysicalDefense": 66392,
+   "MagicalDefense": 66392,
+   "MaxHp": 24941971,
    "MaxMp": 1000
   },
   {
    "Index": 50018614,
-   "PhysicalAttack": 712858,
-   "MagicalAttack": 712858,
-   "PhysicalDefense": 105060,
-   "MagicalDefense": 105060,
-   "MaxHp": 21604665,
+   "PhysicalAttack": 675318,
+   "MagicalAttack": 675318,
+   "PhysicalDefense": 63712,
+   "MagicalDefense": 63712,
+   "MaxHp": 245599218,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018613,
+   "PhysicalAttack": 675318,
+   "MagicalAttack": 675318,
+   "PhysicalDefense": 63712,
+   "MagicalDefense": 63712,
+   "MaxHp": 24559922,
    "MaxMp": 1000
   },
   {
    "Index": 50018714,
-   "PhysicalAttack": 900864,
-   "MagicalAttack": 900864,
-   "PhysicalDefense": 105570,
-   "MagicalDefense": 105570,
-   "MaxHp": 25294676,
+   "PhysicalAttack": 651875,
+   "MagicalAttack": 651875,
+   "PhysicalDefense": 76392,
+   "MagicalDefense": 76392,
+   "MaxHp": 183040856,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018713,
+   "PhysicalAttack": 651875,
+   "MagicalAttack": 651875,
+   "PhysicalDefense": 76392,
+   "MagicalDefense": 76392,
+   "MaxHp": 18304086,
    "MaxMp": 1000
   },
   {
    "Index": 50018814,
-   "PhysicalAttack": 910656,
-   "MagicalAttack": 910656,
-   "PhysicalDefense": 35360,
-   "MagicalDefense": 47147,
-   "MaxHp": 34371057,
+   "PhysicalAttack": 629202,
+   "MagicalAttack": 629202,
+   "PhysicalDefense": 48871,
+   "MagicalDefense": 36651,
+   "MaxHp": 237489068,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018813,
+   "PhysicalAttack": 629202,
+   "MagicalAttack": 629202,
+   "PhysicalDefense": 48871,
+   "MagicalDefense": 36651,
+   "MaxHp": 23748907,
    "MaxMp": 1000
   },
   {
    "Index": 50018914,
-   "PhysicalAttack": 800390,
-   "MagicalAttack": 800390,
-   "PhysicalDefense": 106590,
-   "MagicalDefense": 106590,
-   "MaxHp": 19640568,
+   "PhysicalAttack": 528055,
+   "MagicalAttack": 528055,
+   "PhysicalDefense": 70335,
+   "MagicalDefense": 70335,
+   "MaxHp": 129579364,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50018913,
+   "PhysicalAttack": 528055,
+   "MagicalAttack": 528055,
+   "PhysicalDefense": 70335,
+   "MagicalDefense": 70335,
+   "MaxHp": 12957936,
    "MaxMp": 1000
   },
   {
    "Index": 50019014,
-   "PhysicalAttack": 946560,
-   "MagicalAttack": 946560,
-   "PhysicalDefense": 85680,
-   "MagicalDefense": 119000,
-   "MaxHp": 32325139,
+   "PhysicalAttack": 596287,
+   "MagicalAttack": 596287,
+   "PhysicalDefense": 44982,
+   "MagicalDefense": 44982,
+   "MaxHp": 20363548,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019013,
+   "PhysicalAttack": 596287,
+   "MagicalAttack": 596287,
+   "PhysicalDefense": 44982,
+   "MagicalDefense": 44982,
+   "MaxHp": 20363548,
    "MaxMp": 1000
   },
   {
    "Index": 50019114,
-   "PhysicalAttack": 956352,
-   "MagicalAttack": 956352,
-   "PhysicalDefense": 86088,
-   "MagicalDefense": 86088,
-   "MaxHp": 31072041,
+   "PhysicalAttack": 575258,
+   "MagicalAttack": 575258,
+   "PhysicalDefense": 51789,
+   "MagicalDefense": 51789,
+   "MaxHp": 186902005,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019113,
+   "PhysicalAttack": 575258,
+   "MagicalAttack": 575258,
+   "PhysicalDefense": 51789,
+   "MagicalDefense": 51789,
+   "MaxHp": 18690200,
    "MaxMp": 1000
   },
   {
    "Index": 50019214,
-   "PhysicalAttack": 966144,
-   "MagicalAttack": 966144,
-   "PhysicalDefense": 86496,
-   "MagicalDefense": 86496,
-   "MaxHp": 35749340,
+   "PhysicalAttack": 554894,
+   "MagicalAttack": 554894,
+   "PhysicalDefense": 49681,
+   "MagicalDefense": 49681,
+   "MaxHp": 205325726,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019213,
+   "PhysicalAttack": 554894,
+   "MagicalAttack": 554894,
+   "PhysicalDefense": 49681,
+   "MagicalDefense": 49681,
+   "MaxHp": 20532573,
    "MaxMp": 1000
   },
   {
    "Index": 50019314,
-   "PhysicalAttack": 1109018,
-   "MagicalAttack": 1109018,
-   "PhysicalDefense": 86904,
-   "MagicalDefense": 86904,
-   "MaxHp": 29811596,
+   "PhysicalAttack": 608197,
+   "MagicalAttack": 608197,
+   "PhysicalDefense": 47658,
+   "MagicalDefense": 47658,
+   "MaxHp": 163490527,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019313,
+   "PhysicalAttack": 608197,
+   "MagicalAttack": 608197,
+   "PhysicalDefense": 47658,
+   "MagicalDefense": 47658,
+   "MaxHp": 16349053,
    "MaxMp": 1000
   },
   {
    "Index": 50019414,
-   "PhysicalAttack": 788582,
-   "MagicalAttack": 788582,
-   "PhysicalDefense": 109140,
-   "MagicalDefense": 109140,
-   "MaxHp": 30513045,
+   "PhysicalAttack": 412919,
+   "MagicalAttack": 412919,
+   "PhysicalDefense": 57148,
+   "MagicalDefense": 57148,
+   "MaxHp": 159780578,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019413,
+   "PhysicalAttack": 412919,
+   "MagicalAttack": 412919,
+   "PhysicalDefense": 57148,
+   "MagicalDefense": 57148,
+   "MaxHp": 15978058,
    "MaxMp": 1000
   },
   {
    "Index": 50019514,
-   "PhysicalAttack": 1011840,
-   "MagicalAttack": 1011840,
-   "PhysicalDefense": 129000,
-   "MagicalDefense": 129000,
-   "MaxHp": 33318843,
+   "PhysicalAttack": 505894,
+   "MagicalAttack": 505894,
+   "PhysicalDefense": 64500,
+   "MagicalDefense": 64500,
+   "MaxHp": 166593968,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019513,
+   "PhysicalAttack": 505894,
+   "MagicalAttack": 505894,
+   "PhysicalDefense": 64500,
+   "MagicalDefense": 64500,
+   "MaxHp": 16659397,
    "MaxMp": 1000
   },
   {
    "Index": 50019614,
-   "PhysicalAttack": 1075402,
-   "MagicalAttack": 1075402,
-   "PhysicalDefense": 137700,
-   "MagicalDefense": 169477,
-   "MaxHp": 23814183,
+   "PhysicalAttack": 487736,
+   "MagicalAttack": 487736,
+   "PhysicalDefense": 42077,
+   "MagicalDefense": 42077,
+   "MaxHp": 227387740,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019613,
+   "PhysicalAttack": 487736,
+   "MagicalAttack": 487736,
+   "PhysicalDefense": 42077,
+   "MagicalDefense": 42077,
+   "MaxHp": 22738774,
    "MaxMp": 1000
   },
   {
    "Index": 50019714,
-   "PhysicalAttack": 1031424,
-   "MagicalAttack": 1031424,
-   "PhysicalDefense": 88536,
-   "MagicalDefense": 88536,
-   "MaxHp": 55239282,
+   "PhysicalAttack": 470173,
+   "MagicalAttack": 470173,
+   "PhysicalDefense": 40365,
+   "MagicalDefense": 40365,
+   "MaxHp": 251813523,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019713,
+   "PhysicalAttack": 470173,
+   "MagicalAttack": 470173,
+   "PhysicalDefense": 40365,
+   "MagicalDefense": 40365,
+   "MaxHp": 25181352,
    "MaxMp": 1000
   },
   {
    "Index": 50019814,
-   "PhysicalAttack": 1041216,
-   "MagicalAttack": 1041216,
-   "PhysicalDefense": 105886,
-   "MagicalDefense": 105886,
-   "MaxHp": 45919026,
+   "PhysicalAttack": 453190,
+   "MagicalAttack": 453190,
+   "PhysicalDefense": 46087,
+   "MagicalDefense": 46087,
+   "MaxHp": 199873724,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019813,
+   "PhysicalAttack": 453190,
+   "MagicalAttack": 453190,
+   "PhysicalDefense": 46087,
+   "MagicalDefense": 46087,
+   "MaxHp": 19987372,
    "MaxMp": 1000
   },
   {
    "Index": 50019914,
-   "PhysicalAttack": 1051008,
-   "MagicalAttack": 1051008,
-   "PhysicalDefense": 131400,
-   "MagicalDefense": 131400,
-   "MaxHp": 36124640,
+   "PhysicalAttack": 436794,
+   "MagicalAttack": 436794,
+   "PhysicalDefense": 37134,
+   "MagicalDefense": 37134,
+   "MaxHp": 210197013,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50019913,
+   "PhysicalAttack": 436794,
+   "MagicalAttack": 436794,
+   "PhysicalDefense": 37134,
+   "MagicalDefense": 37134,
+   "MaxHp": 21019701,
    "MaxMp": 1000
   },
   {
    "Index": 50020014,
-   "PhysicalAttack": 1093440,
-   "MagicalAttack": 1093440,
-   "PhysicalDefense": 74800,
-   "MagicalDefense": 74800,
-   "MaxHp": 49101477,
+   "PhysicalAttack": 433923,
+   "MagicalAttack": 433923,
+   "PhysicalDefense": 14842,
+   "MagicalDefense": 14842,
+   "MaxHp": 233830979,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020013,
+   "PhysicalAttack": 433923,
+   "MagicalAttack": 433923,
+   "PhysicalDefense": 14842,
+   "MagicalDefense": 14842,
+   "MaxHp": 23383098,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020114,
+   "PhysicalAttack": 418038,
+   "MagicalAttack": 418038,
+   "PhysicalDefense": 30509,
+   "MagicalDefense": 42715,
+   "MaxHp": 226992862,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020113,
+   "PhysicalAttack": 418038,
+   "MagicalAttack": 418038,
+   "PhysicalDefense": 30509,
+   "MagicalDefense": 42715,
+   "MaxHp": 22699286,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020214,
+   "PhysicalAttack": 402698,
+   "MagicalAttack": 402698,
+   "PhysicalDefense": 32773,
+   "MagicalDefense": 32773,
+   "MaxHp": 220295114,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020213,
+   "PhysicalAttack": 402698,
+   "MagicalAttack": 402698,
+   "PhysicalDefense": 32773,
+   "MagicalDefense": 32773,
+   "MaxHp": 22029511,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020314,
+   "PhysicalAttack": 387895,
+   "MagicalAttack": 387895,
+   "PhysicalDefense": 31434,
+   "MagicalDefense": 31434,
+   "MaxHp": 213739857,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020313,
+   "PhysicalAttack": 387895,
+   "MagicalAttack": 387895,
+   "PhysicalDefense": 31434,
+   "MagicalDefense": 31434,
+   "MaxHp": 21373986,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020414,
+   "PhysicalAttack": 373607,
+   "MagicalAttack": 373607,
+   "PhysicalDefense": 44334,
+   "MagicalDefense": 44334,
+   "MaxHp": 14809075,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020413,
+   "PhysicalAttack": 373607,
+   "MagicalAttack": 373607,
+   "PhysicalDefense": 44334,
+   "MagicalDefense": 44334,
+   "MaxHp": 14809075,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020514,
+   "PhysicalAttack": 364957,
+   "MagicalAttack": 364957,
+   "PhysicalDefense": 42524,
+   "MagicalDefense": 42524,
+   "MaxHp": 150240864,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020513,
+   "PhysicalAttack": 364957,
+   "MagicalAttack": 364957,
+   "PhysicalDefense": 42524,
+   "MagicalDefense": 42524,
+   "MaxHp": 15024086,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020614,
+   "PhysicalAttack": 351427,
+   "MagicalAttack": 351427,
+   "PhysicalDefense": 27732,
+   "MagicalDefense": 27732,
+   "MaxHp": 203792267,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020613,
+   "PhysicalAttack": 351427,
+   "MagicalAttack": 351427,
+   "PhysicalDefense": 27732,
+   "MagicalDefense": 27732,
+   "MaxHp": 20379227,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020714,
+   "PhysicalAttack": 338363,
+   "MagicalAttack": 338363,
+   "PhysicalDefense": 26598,
+   "MagicalDefense": 26598,
+   "MaxHp": 197409369,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020713,
+   "PhysicalAttack": 338363,
+   "MagicalAttack": 338363,
+   "PhysicalDefense": 26598,
+   "MagicalDefense": 26598,
+   "MaxHp": 19740937,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020814,
+   "PhysicalAttack": 325773,
+   "MagicalAttack": 325773,
+   "PhysicalDefense": 25507,
+   "MagicalDefense": 25507,
+   "MaxHp": 191187498,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020813,
+   "PhysicalAttack": 325773,
+   "MagicalAttack": 325773,
+   "PhysicalDefense": 25507,
+   "MagicalDefense": 25507,
+   "MaxHp": 19118750,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020914,
+   "PhysicalAttack": 313617,
+   "MagicalAttack": 313617,
+   "PhysicalDefense": 24463,
+   "MagicalDefense": 24463,
+   "MaxHp": 185124969,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50020913,
+   "PhysicalAttack": 313617,
+   "MagicalAttack": 313617,
+   "PhysicalDefense": 24463,
+   "MagicalDefense": 24463,
+   "MaxHp": 18512497,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021014,
+   "PhysicalAttack": 305984,
+   "MagicalAttack": 305984,
+   "PhysicalDefense": 19550,
+   "MagicalDefense": 19550,
+   "MaxHp": 16823808,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021013,
+   "PhysicalAttack": 305984,
+   "MagicalAttack": 305984,
+   "PhysicalDefense": 19550,
+   "MagicalDefense": 19550,
+   "MaxHp": 16823808,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021114,
+   "PhysicalAttack": 294505,
+   "MagicalAttack": 294505,
+   "PhysicalDefense": 22497,
+   "MagicalDefense": 22497,
+   "MaxHp": 182261822,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021113,
+   "PhysicalAttack": 294505,
+   "MagicalAttack": 294505,
+   "PhysicalDefense": 22497,
+   "MagicalDefense": 22497,
+   "MaxHp": 18226182,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021214,
+   "PhysicalAttack": 2887210,
+   "MagicalAttack": 2887210,
+   "PhysicalDefense": 323297,
+   "MagicalDefense": 323297,
+   "MaxHp": 1282396392,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021213,
+   "PhysicalAttack": 2887210,
+   "MagicalAttack": 2887210,
+   "PhysicalDefense": 323297,
+   "MagicalDefense": 323297,
+   "MaxHp": 128239639,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021314,
+   "PhysicalAttack": 2885770,
+   "MagicalAttack": 2885770,
+   "PhysicalDefense": 321969,
+   "MagicalDefense": 321969,
+   "MaxHp": 128785823,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021313,
+   "PhysicalAttack": 2885770,
+   "MagicalAttack": 2885770,
+   "PhysicalDefense": 321969,
+   "MagicalDefense": 321969,
+   "MaxHp": 128785823,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021414,
+   "PhysicalAttack": 262484,
+   "MagicalAttack": 262484,
+   "PhysicalDefense": 19839,
+   "MagicalDefense": 19839,
+   "MaxHp": 164790377,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021413,
+   "PhysicalAttack": 262484,
+   "MagicalAttack": 262484,
+   "PhysicalDefense": 19839,
+   "MagicalDefense": 19839,
+   "MaxHp": 16479038,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021514,
+   "PhysicalAttack": 255815,
+   "MagicalAttack": 255815,
+   "PhysicalDefense": 27979,
+   "MagicalDefense": 27979,
+   "MaxHp": 117959268,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021513,
+   "PhysicalAttack": 255815,
+   "MagicalAttack": 255815,
+   "PhysicalDefense": 27979,
+   "MagicalDefense": 27979,
+   "MaxHp": 11795927,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021614,
+   "PhysicalAttack": 246118,
+   "MagicalAttack": 246118,
+   "PhysicalDefense": 26830,
+   "MagicalDefense": 26830,
+   "MaxHp": 113961466,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021613,
+   "PhysicalAttack": 246118,
+   "MagicalAttack": 246118,
+   "PhysicalDefense": 26830,
+   "MagicalDefense": 26830,
+   "MaxHp": 11396147,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021714,
+   "PhysicalAttack": 236773,
+   "MagicalAttack": 236773,
+   "PhysicalDefense": 25726,
+   "MagicalDefense": 25726,
+   "MaxHp": 110084073,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021713,
+   "PhysicalAttack": 236773,
+   "MagicalAttack": 236773,
+   "PhysicalDefense": 25726,
+   "MagicalDefense": 25726,
+   "MaxHp": 11008407,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021814,
+   "PhysicalAttack": 227771,
+   "MagicalAttack": 227771,
+   "PhysicalDefense": 24668,
+   "MagicalDefense": 24668,
+   "MaxHp": 106324544,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021813,
+   "PhysicalAttack": 227771,
+   "MagicalAttack": 227771,
+   "PhysicalDefense": 24668,
+   "MagicalDefense": 24668,
+   "MaxHp": 10632454,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021914,
+   "PhysicalAttack": 219100,
+   "MagicalAttack": 219100,
+   "PhysicalDefense": 23651,
+   "MagicalDefense": 23651,
+   "MaxHp": 102680060,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50021913,
+   "PhysicalAttack": 219100,
+   "MagicalAttack": 219100,
+   "PhysicalDefense": 23651,
+   "MagicalDefense": 23651,
+   "MaxHp": 10268006,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022014,
+   "PhysicalAttack": 213320,
+   "MagicalAttack": 213320,
+   "PhysicalDefense": 7710,
+   "MagicalDefense": 9638,
+   "MaxHp": 144606778,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022013,
+   "PhysicalAttack": 213320,
+   "MagicalAttack": 213320,
+   "PhysicalDefense": 7710,
+   "MagicalDefense": 9638,
+   "MaxHp": 14460678,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022114,
+   "PhysicalAttack": 205159,
+   "MagicalAttack": 205159,
+   "PhysicalDefense": 21744,
+   "MagicalDefense": 21744,
+   "MaxHp": 99680965,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022113,
+   "PhysicalAttack": 205159,
+   "MagicalAttack": 205159,
+   "PhysicalDefense": 21744,
+   "MagicalDefense": 21744,
+   "MaxHp": 9968096,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022214,
+   "PhysicalAttack": 197300,
+   "MagicalAttack": 197300,
+   "PhysicalDefense": 20849,
+   "MagicalDefense": 20849,
+   "MaxHp": 9618671,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022213,
+   "PhysicalAttack": 197300,
+   "MagicalAttack": 197300,
+   "PhysicalDefense": 20849,
+   "MagicalDefense": 20849,
+   "MaxHp": 9618671,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022314,
+   "PhysicalAttack": 189733,
+   "MagicalAttack": 189733,
+   "PhysicalDefense": 19989,
+   "MagicalDefense": 19989,
+   "MaxHp": 92804804,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022313,
+   "PhysicalAttack": 189733,
+   "MagicalAttack": 189733,
+   "PhysicalDefense": 19989,
+   "MagicalDefense": 19989,
+   "MaxHp": 9280480,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022414,
+   "PhysicalAttack": 2939587,
+   "MagicalAttack": 2939587,
+   "PhysicalDefense": 210108,
+   "MagicalDefense": 210108,
+   "MaxHp": 2019289788,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022413,
+   "PhysicalAttack": 2939587,
+   "MagicalAttack": 2939587,
+   "PhysicalDefense": 210108,
+   "MagicalDefense": 210108,
+   "MaxHp": 201928979,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022514,
+   "PhysicalAttack": 177471,
+   "MagicalAttack": 177471,
+   "PhysicalDefense": 18375,
+   "MagicalDefense": 18375,
+   "MaxHp": 88996251,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022513,
+   "PhysicalAttack": 177471,
+   "MagicalAttack": 177471,
+   "PhysicalDefense": 18375,
+   "MagicalDefense": 18375,
+   "MaxHp": 8899625,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022614,
+   "PhysicalAttack": 170626,
+   "MagicalAttack": 170626,
+   "PhysicalDefense": 11979,
+   "MagicalDefense": 11979,
+   "MaxHp": 120140370,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022613,
+   "PhysicalAttack": 170626,
+   "MagicalAttack": 170626,
+   "PhysicalDefense": 11979,
+   "MagicalDefense": 11979,
+   "MaxHp": 12014037,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022714,
+   "PhysicalAttack": 164036,
+   "MagicalAttack": 164036,
+   "PhysicalDefense": 11485,
+   "MagicalDefense": 11485,
+   "MaxHp": 115834176,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022713,
+   "PhysicalAttack": 164036,
+   "MagicalAttack": 164036,
+   "PhysicalDefense": 11485,
+   "MagicalDefense": 11485,
+   "MaxHp": 11583418,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022814,
+   "PhysicalAttack": 2471413,
+   "MagicalAttack": 2471413,
+   "PhysicalDefense": 304809,
+   "MagicalDefense": 304809,
+   "MaxHp": 1302509507,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022813,
+   "PhysicalAttack": 2471413,
+   "MagicalAttack": 2471413,
+   "PhysicalDefense": 304809,
+   "MagicalDefense": 304809,
+   "MaxHp": 130250951,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022914,
+   "PhysicalAttack": 151589,
+   "MagicalAttack": 151589,
+   "PhysicalDefense": 15523,
+   "MagicalDefense": 15523,
+   "MaxHp": 7689242,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50022913,
+   "PhysicalAttack": 151589,
+   "MagicalAttack": 151589,
+   "PhysicalDefense": 15523,
+   "MagicalDefense": 15523,
+   "MaxHp": 7689242,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023014,
+   "PhysicalAttack": 147335,
+   "MagicalAttack": 147335,
+   "PhysicalDefense": 21082,
+   "MagicalDefense": 21082,
+   "MaxHp": 95907169,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023013,
+   "PhysicalAttack": 147335,
+   "MagicalAttack": 147335,
+   "PhysicalDefense": 21082,
+   "MagicalDefense": 21082,
+   "MaxHp": 9590717,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023114,
+   "PhysicalAttack": 141609,
+   "MagicalAttack": 141609,
+   "PhysicalDefense": 14267,
+   "MagicalDefense": 14267,
+   "MaxHp": 7392542,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023113,
+   "PhysicalAttack": 141609,
+   "MagicalAttack": 141609,
+   "PhysicalDefense": 14267,
+   "MagicalDefense": 14267,
+   "MaxHp": 7392542,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023214,
+   "PhysicalAttack": 136100,
+   "MagicalAttack": 136100,
+   "PhysicalDefense": 9300,
+   "MagicalDefense": 9300,
+   "MaxHp": 99710188,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023213,
+   "PhysicalAttack": 136100,
+   "MagicalAttack": 136100,
+   "PhysicalDefense": 9300,
+   "MagicalDefense": 9300,
+   "MaxHp": 9971019,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023314,
+   "PhysicalAttack": 130799,
+   "MagicalAttack": 130799,
+   "PhysicalDefense": 8915,
+   "MagicalDefense": 8915,
+   "MaxHp": 96055607,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023313,
+   "PhysicalAttack": 130799,
+   "MagicalAttack": 130799,
+   "PhysicalDefense": 8915,
+   "MagicalDefense": 8915,
+   "MaxHp": 9605561,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023414,
+   "PhysicalAttack": 125700,
+   "MagicalAttack": 125700,
+   "PhysicalDefense": 8546,
+   "MagicalDefense": 8546,
+   "MaxHp": 92527754,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023413,
+   "PhysicalAttack": 125700,
+   "MagicalAttack": 125700,
+   "PhysicalDefense": 8546,
+   "MagicalDefense": 8546,
+   "MaxHp": 9252775,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023514,
+   "PhysicalAttack": 122080,
+   "MagicalAttack": 122080,
+   "PhysicalDefense": 12047,
+   "MagicalDefense": 12047,
+   "MaxHp": 65316096,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023513,
+   "PhysicalAttack": 122080,
+   "MagicalAttack": 122080,
+   "PhysicalDefense": 12047,
+   "MagicalDefense": 12047,
+   "MaxHp": 6531610,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023614,
+   "PhysicalAttack": 117303,
+   "MagicalAttack": 117303,
+   "PhysicalDefense": 7853,
+   "MagicalDefense": 7853,
+   "MaxHp": 88051523,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023613,
+   "PhysicalAttack": 117303,
+   "MagicalAttack": 117303,
+   "PhysicalDefense": 7853,
+   "MagicalDefense": 7853,
+   "MaxHp": 8805152,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023714,
+   "PhysicalAttack": 112709,
+   "MagicalAttack": 112709,
+   "PhysicalDefense": 7528,
+   "MagicalDefense": 7528,
+   "MaxHp": 84780274,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023713,
+   "PhysicalAttack": 112709,
+   "MagicalAttack": 112709,
+   "PhysicalDefense": 7528,
+   "MagicalDefense": 7528,
+   "MaxHp": 8478027,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023814,
+   "PhysicalAttack": 108290,
+   "MagicalAttack": 108290,
+   "PhysicalDefense": 10611,
+   "MagicalDefense": 10611,
+   "MaxHp": 5830352,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023813,
+   "PhysicalAttack": 108290,
+   "MagicalAttack": 108290,
+   "PhysicalDefense": 10611,
+   "MagicalDefense": 10611,
+   "MaxHp": 5830352,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023914,
+   "PhysicalAttack": 104041,
+   "MagicalAttack": 104041,
+   "PhysicalDefense": 10171,
+   "MagicalDefense": 10171,
+   "MaxHp": 56129772,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50023913,
+   "PhysicalAttack": 104041,
+   "MagicalAttack": 104041,
+   "PhysicalDefense": 10171,
+   "MagicalDefense": 10171,
+   "MaxHp": 5612977,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024014,
+   "PhysicalAttack": 91795,
+   "MagicalAttack": 91795,
+   "PhysicalDefense": 4144,
+   "MagicalDefense": 4144,
+   "MaxHp": 64957036,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024013,
+   "PhysicalAttack": 91795,
+   "MagicalAttack": 91795,
+   "PhysicalDefense": 4144,
+   "MagicalDefense": 4144,
+   "MaxHp": 6495704,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024114,
+   "PhysicalAttack": 96999,
+   "MagicalAttack": 96999,
+   "PhysicalDefense": 8826,
+   "MagicalDefense": 8826,
+   "MaxHp": 29767646,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024113,
+   "PhysicalAttack": 96999,
+   "MagicalAttack": 96999,
+   "PhysicalDefense": 8826,
+   "MagicalDefense": 8826,
+   "MaxHp": 2976765,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024214,
+   "PhysicalAttack": 133109,
+   "MagicalAttack": 133109,
+   "PhysicalDefense": 4351,
+   "MagicalDefense": 4351,
+   "MaxHp": 60155437,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024213,
+   "PhysicalAttack": 133109,
+   "MagicalAttack": 133109,
+   "PhysicalDefense": 4351,
+   "MagicalDefense": 4351,
+   "MaxHp": 6015544,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024314,
+   "PhysicalAttack": 127859,
+   "MagicalAttack": 127859,
+   "PhysicalDefense": 4170,
+   "MagicalDefense": 4170,
+   "MaxHp": 57884176,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024313,
+   "PhysicalAttack": 127859,
+   "MagicalAttack": 127859,
+   "PhysicalDefense": 4170,
+   "MagicalDefense": 4170,
+   "MaxHp": 5788418,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024414,
+   "PhysicalAttack": 132259,
+   "MagicalAttack": 132259,
+   "PhysicalDefense": 2798,
+   "MagicalDefense": 3997,
+   "MaxHp": 55695378,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024413,
+   "PhysicalAttack": 132259,
+   "MagicalAttack": 132259,
+   "PhysicalDefense": 2798,
+   "MagicalDefense": 3997,
+   "MaxHp": 5569538,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024514,
+   "PhysicalAttack": 83381,
+   "MagicalAttack": 83381,
+   "PhysicalDefense": 7887,
+   "MagicalDefense": 7887,
+   "MaxHp": 46974930,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024513,
+   "PhysicalAttack": 83381,
+   "MagicalAttack": 83381,
+   "PhysicalDefense": 7887,
+   "MagicalDefense": 7887,
+   "MaxHp": 4697493,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024614,
+   "PhysicalAttack": 114400,
+   "MagicalAttack": 114400,
+   "PhysicalDefense": 3672,
+   "MagicalDefense": 2570,
+   "MaxHp": 52716848,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024613,
+   "PhysicalAttack": 114400,
+   "MagicalAttack": 114400,
+   "PhysicalDefense": 3672,
+   "MagicalDefense": 2570,
+   "MaxHp": 5271685,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024714,
+   "PhysicalAttack": 109866,
+   "MagicalAttack": 109866,
+   "PhysicalDefense": 3519,
+   "MagicalDefense": 3519,
+   "MaxHp": 50706351,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024713,
+   "PhysicalAttack": 109866,
+   "MagicalAttack": 109866,
+   "PhysicalDefense": 3519,
+   "MagicalDefense": 3519,
+   "MaxHp": 5070635,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024814,
+   "PhysicalAttack": 105509,
+   "MagicalAttack": 105509,
+   "PhysicalDefense": 3373,
+   "MagicalDefense": 3373,
+   "MaxHp": 48769943,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024813,
+   "PhysicalAttack": 105509,
+   "MagicalAttack": 105509,
+   "PhysicalDefense": 3373,
+   "MagicalDefense": 3373,
+   "MaxHp": 4876994,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024914,
+   "PhysicalAttack": 101321,
+   "MagicalAttack": 101321,
+   "PhysicalDefense": 3232,
+   "MagicalDefense": 3232,
+   "MaxHp": 4690502,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50024913,
+   "PhysicalAttack": 101321,
+   "MagicalAttack": 101321,
+   "PhysicalDefense": 3232,
+   "MagicalDefense": 3232,
+   "MaxHp": 4690502,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50025014,
+   "PhysicalAttack": 69392,
+   "MagicalAttack": 69392,
+   "PhysicalDefense": 2582,
+   "MagicalDefense": 2522,
+   "MaxHp": 5799737,
+   "MaxMp": 1000
+  },
+  {
+   "Index": 50025013,
+   "PhysicalAttack": 69392,
+   "MagicalAttack": 69392,
+   "PhysicalDefense": 2582,
+   "MagicalDefense": 2522,
+   "MaxHp": 579974,
    "MaxMp": 1000
   }
  ]

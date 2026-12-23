@@ -92,7 +92,11 @@ public static class TowerHelper
 
 	public static void SetupReward(TowerFloorData floorData, int completedFloor, IGrid grid, List<Component> componentList, bool isShowEventDungeonPoint3 = false)
 	{
-		int[] array = ((floorData.Floor <= completedFloor && __Extension_Method_ICollection__.COUNT(floorData.RepeatRewardIndex) > 0) ? floorData.RepeatRewardIndex : floorData.RewardIndex);
+		// SPRK: a monthly floor (81-150) shows its replay reward once passed, which a claimed big
+		// reward also counts as after a paid reset (SprkTowerReplay).
+		bool sprkMonthly = SprkTowerReplay.IsMonthlyFloor(floorData);
+		bool repeat = floorData.Floor <= completedFloor || (sprkMonthly && SprkTowerReplay.IsPassed(floorData, SprkTowerReplay.Info()));
+		int[] array = ((repeat && __Extension_Method_ICollection__.COUNT(floorData.RepeatRewardIndex) > 0) ? floorData.RepeatRewardIndex : floorData.RewardIndex);
 		if (__Extension_Method_ICollection__.COUNT(array) == 0)
 		{
 			VespaDebug.LogError("reward not found : floor=" + floorData?.ToString() + " completedFloor=" + completedFloor);
@@ -167,6 +171,12 @@ public static class TowerHelper
 					Color? color2 = null;
 					int num4 = itemMin2;
 					itemIconComponent.SetItemCount(num4, color2);
+				}
+				// SPRK: a replay's items are chances (5%); show the rate on the icon.
+				if (sprkMonthly && rewardElementData.ItemRate > 0 && rewardElementData.ItemRate < 1000)
+				{
+					itemIconComponent.SetItemRatio(rewardElementData.ItemRate);
+					SprkTowerReplay.RaiseRatioLabel(itemIconComponent);
 				}
 				component = itemIconComponent;
 			}

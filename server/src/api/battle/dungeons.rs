@@ -510,6 +510,46 @@ fn period(r: &Value) -> String {
 /// monthly period. CompletedFloor alone cannot tell that: a paid tower reset lowers it
 /// within the same period, so the claim is kept under its own kind, which no reset
 /// touches. Returns false when this period's reward was already paid.
+fn monthly_floor(s: &AppState, tower: i64, floor: i64) -> bool {
+    s.tables.battle.rules["TowerMonthlyFloors"][tower.to_string()]
+        .as_array()
+        .is_some_and(|floors| floors.iter().any(|v| v.as_i64() == Some(floor)))
+}
+/// SPRK: floors of `tower` whose monthly big reward was paid in `period` (newest claims of
+/// the kind "tower_month", keyed tower * 1000 + floor). Sent to the client as
+/// TowerInfo.SprkClaimedFloors so it can show a replay's price.
+async fn claimed_floors(db: &mut DbConn, a: i64, tower: i64, period: &Value) -> Result<Vec<i64>> {
+    let rows: Vec<(i64, String)> = crate::db::query_as::<(i64, String)>(
+        "SELECT idx,data FROM battle_state WHERE account=$1 AND kind='tower_month' AND idx>=$2 AND idx<$3 ORDER BY idx")
+        .bind(a)
+        .bind(tower * 1000)
+        .bind(tower * 1000 + 1000)
+        .fetch_all(&mut *db)
+        .await?;
+    let mut floors: Vec<i64> = vec![];
+    for (idx, data) in rows {
+        if read_json::<Value>(&data)?["Period"] == *period {
+            floors.push(idx - tower * 1000);
+        }
+    }
+    Ok(floors)
+}
+/// SPRK: a battle on a monthly floor already passed this period (Floor <= CompletedFloor,
+/// or its big reward already claimed, which a paid reset does not undo) is a replay. It
+/// costs BattleRules TowerReplayCost and pays the floor's RepeatRewardIndex.
+async fn replay_cost(db: &mut DbConn, s: &AppState, a: i64, f: &Value) -> Result<Option<i64>> {
+    let (tower, floor) = (n(f, "TowerIndex"), n(f, "Floor"));
+    let Some(cost) = s.tables.battle.rules["TowerReplayCost"][tower.to_string()].as_i64() else {
+        return Ok(None);
+    };
+    if !monthly_floor(s, tower, floor) {
+        return Ok(None);
+    }
+    let info = self::tower(db, s, a, tower).await?;
+    let passed = floor <= n(&info, "CompletedFloor")
+        || get(db, a, "tower_month", tower * 1000 + floor).await?["Period"] == info["Period"];
+    Ok(passed.then_some(cost))
+}
 async fn claim_monthly_floor(
     db: &mut DbConn,
     s: &AppState,
@@ -518,10 +558,7 @@ async fn claim_monthly_floor(
     floor: i64,
     period: &Value,
 ) -> Result<bool> {
-    let listed = s.tables.battle.rules["TowerMonthlyFloors"][tower.to_string()]
-        .as_array()
-        .is_some_and(|floors| floors.iter().any(|v| v.as_i64() == Some(floor)));
-    if !listed {
+    if !monthly_floor(s, tower, floor) {
         return Ok(true);
     }
     let claim = tower * 1000 + floor;
@@ -540,6 +577,9 @@ pub(super) async fn tower(db: &mut DbConn, s: &AppState, a: i64, id: i64) -> Res
         put(db, a, "tower", id, &info).await?;
         put(db, a, "tower_heroes", id, &json!([])).await?;
         put(db, a, "tower_creature_stage", id, &Value::Null).await?;
+    }
+    if s.tables.battle.rules["TowerMonthlyFloors"][id.to_string()].is_array() {
+        info["SprkClaimedFloors"] = json!(claimed_floors(db, a, id, &info["Period"].clone()).await?);
     }
     Ok(info)
 }
@@ -1068,11 +1108,15 @@ pub(super) async fn enter(
         entry["TreasurePeriod"] = super::treasure::info(db, s, a).await?["Period"].clone();
     }
     if let Some(f) = floor(s, r) {
+        let amount = match replay_cost(db, s, a, f).await? {
+            Some(cost) => cost,
+            None => n(f,"BattleStartCost")+n(f,"BattleEndCost"),
+        };
         let cost = if entry["DeferredEntryCosts"]==true {
-            super::entry_costs::charge_currency(db,s,a,entry,"Currency",match n(f,"BattleCostType") {2=>3,3=>4,6=>7,_=>0},n(f,"BattleStartCost")+n(f,"BattleEndCost")).await?
-        } else {tower_cost(db,a,n(f,"BattleCostType"),n(f,"BattleStartCost")+n(f,"BattleEndCost")).await?};
+            super::entry_costs::charge_currency(db,s,a,entry,"Currency",match n(f,"BattleCostType") {2=>3,3=>4,6=>7,_=>0},amount).await?
+        } else {tower_cost(db,a,n(f,"BattleCostType"),amount).await?};
         if !cost.is_null() {
-            if entry["DeferredEntryCosts"]!=true {super::entry_costs::note(entry,"Currency",match n(f,"BattleCostType") {2=>3,3=>4,6=>7,_=>0}, n(f,"BattleStartCost")+n(f,"BattleEndCost"));}
+            if entry["DeferredEntryCosts"]!=true {super::entry_costs::note(entry,"Currency",match n(f,"BattleCostType") {2=>3,3=>4,6=>7,_=>0}, amount);}
             out["CurrencyResults2"] = json!([cost]);
         }
         entry["TowerPeriod"] = json!(period(row(
@@ -1217,6 +1261,9 @@ pub(super) async fn finish(
             && claim_monthly_floor(db, s, a, n(f, "TowerIndex"), n(f, "Floor"), &t["Period"]).await?;
         t["CompletedFloor"] = json!(n(&t, "CompletedFloor").max(n(f, "Floor")));
         t["CompletedTime"] = json!(time(now()));
+        if t.get("SprkClaimedFloors").is_some() {
+            t["SprkClaimedFloors"] = json!(claimed_floors(db, a, n(f, "TowerIndex"), &t["Period"]).await?);
+        }
         put(db, a, "tower", n(f, "TowerIndex"), &t).await?;
         for reward in f[if first {
             "RewardIndex"
@@ -1229,7 +1276,9 @@ pub(super) async fn finish(
         {
             let index = reward.as_i64().unwrap_or(0);
             if index > 0 {
-                let percent = if first {0} else {super::loot_booster::percent(db,s,a,r,entry).await?};
+                // SPRK: the replay reward of a monthly floor is never boosted.
+                let percent = if first || monthly_floor(s, n(f, "TowerIndex"), n(f, "Floor")) {0}
+                    else {super::loot_booster::percent(db,s,a,r,entry).await?};
                 item::reward_with_loot_bonus(db,s,a,index as i32,&mut extra,percent).await?;
             }
         }

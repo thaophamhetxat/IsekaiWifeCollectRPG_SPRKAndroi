@@ -28,6 +28,17 @@ public static class JM_NShared_TowerInfo
 		o.ResetCount = BaseJsonMarshaler.ParseValueInt(d, "ResetCount");
 		o.ResetTime = BaseJsonMarshaler.ParseValueString(d, "ResetTime");
 		o.ReceiveRewardTime = BaseJsonMarshaler.ParseValueString(d, "ReceiveRewardTime");
+		// SPRK: optional list of ints, absent from older servers.
+		o.SprkClaimedFloors = null;
+		if (d != null && d.Contains("SprkClaimedFloors") && d["SprkClaimedFloors"] is IList floors)
+		{
+			int[] values = new int[floors.Count];
+			for (int i = 0; i < floors.Count; i++)
+			{
+				values[i] = System.Convert.ToInt32(floors[i]);
+			}
+			o.SprkClaimedFloors = values;
+		}
 		return o;
 	}
 

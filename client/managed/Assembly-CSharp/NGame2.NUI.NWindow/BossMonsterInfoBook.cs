@@ -169,7 +169,7 @@ public class BossMonsterInfoBook : BaseWindow
 
 	private BossMonsterInfo? _bossMonsterInfo;
 
-	// SPRK: Tower of Challenge floors 81-100 open this book as a popup (see OpenTower).
+	// SPRK: Tower of Challenge floors 81-150 open this book as a popup (see OpenTower).
 	private bool _towerMode;
 
 	[NonSerialized]
@@ -177,7 +177,7 @@ public class BossMonsterInfoBook : BaseWindow
 
 	private const int TowerTierFirst = 50018100;
 
-	private const int TowerTierLast = 50020099;
+	private const int TowerTierLast = 50025099;
 
 	private List<RaidSkillComponent> _skillComponentList = new List<RaidSkillComponent>();
 
@@ -809,6 +809,8 @@ public class BossMonsterInfoBook : BaseWindow
 
 	private Color _towerCameraColor;
 
+	private float _towerCameraFar;
+
 	private GameObject _towerAlphaFill;
 
 	private void RestoreTowerCamera()
@@ -822,7 +824,12 @@ public class BossMonsterInfoBook : BaseWindow
 		{
 			_towerCamera.clearFlags = _towerCameraClear;
 			_towerCamera.backgroundColor = _towerCameraColor;
+			if (_towerCameraFar > 0f)
+			{
+				_towerCamera.farClipPlane = _towerCameraFar;
+			}
 		}
+		_towerCameraFar = 0f;
 		_towerCamera = null;
 	}
 
@@ -857,13 +864,18 @@ public class BossMonsterInfoBook : BaseWindow
 		renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 		renderer.receiveShadows = false;
 		quad.transform.SetParent(camera.transform, worldPositionStays: false);
+		PlaceTowerAlphaFill(camera, quad.transform);
+		return quad;
+	}
+
+	private static void PlaceTowerAlphaFill(Camera camera, Transform quad)
+	{
 		float distance = camera.farClipPlane * 0.9f;
-		quad.transform.localPosition = new Vector3(0f, 0f, distance);
-		quad.transform.localRotation = Quaternion.identity;
+		quad.localPosition = new Vector3(0f, 0f, distance);
+		quad.localRotation = Quaternion.identity;
 		// generous: the field of view and the aspect may still change
 		float height = 2f * distance * Mathf.Tan(Mathf.Min(camera.fieldOfView, 120f) * 0.5f * (Mathf.PI / 180f)) * 3f;
-		quad.transform.localScale = new Vector3(height * 3f, height, 1f);
-		return quad;
+		quad.localScale = new Vector3(height * 3f, height, 1f);
 	}
 
 	/// <summary>SPRK: how the last tower model was framed (for the automation probe).</summary>
@@ -1060,7 +1072,28 @@ public class BossMonsterInfoBook : BaseWindow
 		camera.ZoomOutRate = 1f;
 		_towerFitOffset = camera.ZoomOut_Offset;
 		_towerFitDistance = distance;
+		ShowTowerFar(preview, distance);
 		TowerFitReport = "distance=" + distance.ToString("0.00") + " default=" + defaultDistance.ToString("0.00") + " scale=" + (defaultDistance > 0f ? (defaultDistance / distance).ToString("0.00") : "-") + " box=" + box.width.ToString("0.00") + "x" + box.height.ToString("0.00");
+	}
+
+	// The largest bosses need the camera further away than the preview camera sees (Ascalon and the
+	// punishment dragons: about 60 m), which left the picture empty. The alpha fill has to stay behind the model too.
+	private void ShowTowerFar(HeroPreview preview, float distance)
+	{
+		Camera camera = preview.MainCamera;
+		if (camera == null || camera.farClipPlane >= distance * 1.8f)
+		{
+			return;
+		}
+		if (_towerCameraFar <= 0f)
+		{
+			_towerCameraFar = camera.farClipPlane;
+		}
+		camera.farClipPlane = distance * 2f;
+		if (_towerAlphaFill != null)
+		{
+			PlaceTowerAlphaFill(camera, _towerAlphaFill.transform);
+		}
 	}
 
 	private const float TowerFitMargin = 1.06f;
@@ -1088,6 +1121,7 @@ public class BossMonsterInfoBook : BaseWindow
 		camera.ZoomOutRate = 1f;
 		_towerFitOffset = camera.ZoomOut_Offset;
 		_towerFitDistance = distance;
+		ShowTowerFar(preview, distance);
 		TowerFitReport = "size=" + bounds.size.ToString("0.00") + " distance=" + distance.ToString("0.00") + " default=" + defaultDistance.ToString("0.00") + " scale=" + (defaultDistance / distance).ToString("0.00");
 	}
 

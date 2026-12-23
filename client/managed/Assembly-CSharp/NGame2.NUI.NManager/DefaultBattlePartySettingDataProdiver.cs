@@ -79,6 +79,10 @@ public class DefaultBattlePartySettingDataProdiver : BattlePartySetting.IDataPro
 
 	private readonly long _staminaCount;
 
+	/// <summary>SPRK: when set, the entry cost asked each time (a tower floor's price changes
+	/// once it is passed: SprkTowerReplay).</summary>
+	public Func<long> SprkStaminaCount;
+
 	private readonly Enum _startButtonTextKey;
 
 	private readonly EnterDungeonData _enterDungeon;
@@ -207,7 +211,7 @@ public class DefaultBattlePartySettingDataProdiver : BattlePartySetting.IDataPro
 
 	int BattlePartySetting.IDataProvider.GetStaminaConsumeCount()
 	{
-		return checked((int)_staminaCount);
+		return checked((int)((SprkStaminaCount != null) ? SprkStaminaCount() : _staminaCount));
 	}
 
 	bool BattlePartySetting.IDataProvider.EnableOnetimeBooster()
