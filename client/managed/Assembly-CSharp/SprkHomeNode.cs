@@ -7,7 +7,7 @@ using NShared;
 /// are added in code because the phone's tables live outside the APK. Each is a leaf
 /// linked to the game's own road nodes (Lễ đường over two more, so the avatar keeps
 /// to the road), so the avatar runs to it like to any other building; SprkHome draws
-/// its sign and opens it.
+/// its sign and the button at the bottom right that opens it.
 /// </summary>
 public static class SprkHomeNode
 {

@@ -171,7 +171,7 @@ public class DamageMeter : BaseWindowUpdater, IInspectorGuiDrawer
 						continue;
 					}
 				}
-				else if (((_battleDefine.DamageMeterFlag & DamageMeterFlag.ShowAllPlayer) == 0 && sprkOwner.Player.Id != _playerId) || ((_battleDefine.DamageMeterFlag & DamageMeterFlag.ShowAi) == 0 && sprkOwner.CreateInfo.IsAi))
+				else if (((_battleDefine.DamageMeterFlag & DamageMeterFlag.ShowAllPlayer) == 0 && sprkOwner.Player.Id != _playerId) || ((_battleDefine.DamageMeterFlag & DamageMeterFlag.ShowAi) == 0 && sprkOwner.CreateInfo.IsAi && !SprkIsTowerSupport(sprkOwner)))
 				{
 					continue;
 				}
@@ -240,6 +240,17 @@ public class DamageMeter : BaseWindowUpdater, IInspectorGuiDrawer
 		{
 			SortGrid();
 		}
+	}
+
+	// SPRK: the battle define of Tower of Challenge floors 81-150 only (client/tables/tower), where
+	// the team is four heroes and two AI-controlled support heroes.
+	private const string SprkSixHeroTower = "ChallengeTowerLong";
+
+	private bool SprkIsSixHeroTower => _battleType == BattleType.ChallengeTower && _battleDefine != null && _battleDefine.Code == SprkSixHeroTower;
+
+	private bool SprkIsTowerSupport(BattleFacade.CreatureCacheData creature)
+	{
+		return SprkIsSixHeroTower && creature.SprkSummonerUid == 0 && creature.HeroInfo != null && !creature.CreateInfo.IsDummy;
 	}
 
 	// SPRK: uids of summons whose row now shows a later summon of the same creature.

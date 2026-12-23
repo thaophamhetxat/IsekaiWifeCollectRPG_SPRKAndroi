@@ -544,3 +544,13 @@ không ghi ở đây; xem `git log`.
 - PC: probe `honor-*` (`SprkHonorStatuesProbe.cs`) xem đủ 83/84/85/103, bệ trống, người chơi top 1, 4 tab, đổi mùa, làm mới đúng 1 lần/10 phút.
   `cargo test`: 967 test API đạt; test chat websocket trượt 1 lần khi máy quá tải, chạy lại đạt.
   APK `sprk-honorstatues-20261223-1114.apk` (md5 cc83b940c56b38a2c165c4dcccd4eed1). Commit theo lệnh Sư Huynh.
+
+## 2026-12-23 — Vào Nhà/Lễ đường/Hồ sơ bằng nút góc phải, panel tháp 81+ đủ 6 hero
+
+- Nhà, Lễ đường, Hồ sơ vinh quang: bấm nhãn/toà nhà/tượng thì nhân vật chạy tới, hiện nút góc phải dưới như Quán trọ, bấm nút mới mở.
+  Bỏ đoạn tự mở khi tới nơi trong `AvatarController.OnTouchNode`, về đúng dòng gốc của game; không đổi cơ chế chung.
+  Đứng sẵn tại chỗ mà bấm nhãn thì vẫn mở thẳng như mọi toà nhà gốc.
+- Panel DPS/HPS/STAT: 2 hero phụ là hero AI nên bị `DamageMeter` lọc bỏ; nay hiện ở trận dùng `ChallengeTowerLong` (chỉ tầng 81-150).
+- PC: vào/ra/vào lại 3 nơi, đổi toà nhà không kẹt nút, Quán trọ và Lâu đài như cũ; tầng 81 đủ 6 dòng cả 3 tab, tầng 80 và ải 1-20 vẫn 4 dòng.
+  Trong các tầng 81-150 mới đánh thật tầng 81. Probe mới: `node-*` (`SprkNodeProbe.cs`), `tower-meter`.
+- Không đổi server và bảng. APK `sprk-nha-leduong-hoso-thap6hero-20261223-1215.apk` (md5 519cf5b9e72590e31b35e536b91d5b80). Commit theo lệnh Sư Huynh.

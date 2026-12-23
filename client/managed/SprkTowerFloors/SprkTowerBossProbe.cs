@@ -307,6 +307,10 @@ public static class SprkTowerBossProbe
 			_book = BossMonsterInfoBook.TowerBook;
 			return Run(mode) + " " + Renderers();
 		}
+		if (mode == "tower-meter")
+		{
+			return Meter();
+		}
 		if (mode == "tower-party")
 		{
 			towers.OpenBattlePartySetting();
@@ -351,6 +355,49 @@ public static class SprkTowerBossProbe
 			return "PASS: " + report;
 		}
 		throw new InvalidOperationException("unknown tower lobby probe " + mode);
+	}
+
+	/// <summary>The battle's DPS/HPS/STAT panel: every row as drawn (portrait's hero, labels,
+	/// gauges, screen rectangle) next to the battle's own numbers for that creature, and every
+	/// allied creature so a missing row shows.</summary>
+	private static string Meter()
+	{
+		NGame2.NUI.NWindow.NBattle.DamageMeter meter = UnityEngine.Object.FindObjectOfType<NGame2.NUI.NWindow.NBattle.DamageMeter>();
+		if (meter == null)
+		{
+			throw new InvalidOperationException("no damage meter");
+		}
+		UICamera uiCamera = UICamera.FindCameraForLayer(meter.gameObject.layer);
+		Camera camera = uiCamera != null ? uiCamera.GetComponent<Camera>() : Camera.main;
+		StringBuilder text = new StringBuilder();
+		text.Append("screen ").Append(Screen.width).Append('x').Append(Screen.height)
+			.Append(" cell ").Append(meter.HeroGrid.Grid.cellWidth).Append('x').Append(meter.HeroGrid.Grid.cellHeight)
+			.Append(' ').Append(meter.HeroGrid.Grid.arrangement).Append(' ').Append(meter.HeroGrid.Grid.pivot)
+			.Append(" grid ").Append(meter.HeroGrid.Grid.transform.localPosition).Append(" scale ").Append(meter.HeroGrid.Grid.transform.localScale.x)
+			.Append(" item ").Append(meter.HeroGrid.GridItemScale);
+		foreach (NGame2.NUI.NComponent2.NBattle.DamageMeterComponent row in meter.HeroGrid.GetComponentsInChildren<NGame2.NUI.NComponent2.NBattle.DamageMeterComponent>(false))
+		{
+			NGame2.NBattleField.BattleFacade.CreatureCacheData data = NVespa.SingletonAuto<NGame2.NBattleField.BattleFacade>.instance.GetCreatureCache(row.CreatureUid);
+			Vector3[] corners = row.ParentWidget.worldCorners;
+			Vector3 low = camera.WorldToScreenPoint(corners[0]);
+			Vector3 high = camera.WorldToScreenPoint(corners[2]);
+			text.Append("\nrow ").Append(row.name).Append(" hero ").Append(row.SprkHeroIndex).Append(" uid ").Append(row.CreatureUid)
+				.Append(" ai ").Append(data.CreateInfo?.IsAi).Append(" rect ").Append(low.x.ToString("0")).Append(',').Append(low.y.ToString("0")).Append("..").Append(high.x.ToString("0")).Append(',').Append(high.y.ToString("0"))
+				.Append(" total '").Append(row.DamageTotalLabel.text).Append("' per s '").Append(row.DpsPrefixLabel.text).Append(' ').Append(row.DpsAmountLabel.text)
+				.Append("' hp gauge ").Append(row.HpTotalGauge.fillAmount.ToString("0.000")).Append(" mp gauge ").Append(row.Mana_Gauge_Normal.fillAmount.ToString("0.000"))
+				.Append(" status ").Append(row.StatusGuageWidget.gameObject.activeSelf)
+				.Append(" | battle dmg ").Append(data.TotalDamage).Append(" heal ").Append(data.TotalHeal).Append(" hp ").Append(data.HpRatioM).Append(" mp ").Append(data.Mp).Append('/').Append(data.MaxMp).Append(" ms ").Append(row.CurrentTimeMs).Append(" dead ").Append(data.IsDead);
+		}
+		text.Append("\nallies");
+		for (int i = 0; i < NVespa.SingletonAuto<NGame2.NBattleField.BattleFacade>.instance.GetCreatureCount(); i++)
+		{
+			NGame2.NBattleField.BattleFacade.CreatureCacheData data = NVespa.SingletonAuto<NGame2.NBattleField.BattleFacade>.instance.GetCreatureCacheByIndex(i);
+			if (data != null && data.Uid != 0 && data.Player != null && data.Player.Id != 0L)
+			{
+				text.Append(' ').Append(data.HeroInfo?.HeroIndex).Append(data.CreateInfo.IsAi ? "(ai" : "(").Append(data.SprkSummonerUid != 0 ? " summon)" : ")");
+			}
+		}
+		return "PASS: " + text;
 	}
 
 	private static string Renderers()
