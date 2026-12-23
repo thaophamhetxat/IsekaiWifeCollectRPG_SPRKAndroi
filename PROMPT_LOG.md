@@ -554,3 +554,13 @@ không ghi ở đây; xem `git log`.
 - PC: vào/ra/vào lại 3 nơi, đổi toà nhà không kẹt nút, Quán trọ và Lâu đài như cũ; tầng 81 đủ 6 dòng cả 3 tab, tầng 80 và ải 1-20 vẫn 4 dòng.
   Trong các tầng 81-150 mới đánh thật tầng 81. Probe mới: `node-*` (`SprkNodeProbe.cs`), `tower-meter`.
 - Không đổi server và bảng. APK `sprk-nha-leduong-hoso-thap6hero-20261223-1215.apk` (md5 519cf5b9e72590e31b35e536b91d5b80). Commit theo lệnh Sư Huynh.
+
+## 2026-12-23 — SW Siegfried 103: ARCDIM có hoạt ảnh thật, buff mới, mô tả mới
+
+- Bật SW: hero làm động tác kỹ năng 2, ARCDIM hiện ở hero, chạy tới boss, đánh thường 5 lần, xoáy lưỡi kiếm, chém thêm 2 nhát rồi tan biến.
+  Model Zeta xanh mượn động tác và hiệu ứng của Delta, ghép đạt. Tổng 300% ATK hero sau buff: 5x30% + 8x12,5% + 2x25%; SW 16 giây giãn nhịp 4/3.
+- Buff hero: +50% ATK, +200 tốc độ đánh, +50% sát thương chí mạng (đột phá 2: 90%), đủ 3 icon, hết SW thì tắt. ARCDIM thừa kế 50% chỉ số sau buff, trừ hai tốc độ.
+- Số HP nội tại (đặc tính T5 Bóng tối) hiện màu đỏ tại hero; SW không trừ HP. Thêm tên kỹ năng, viết lại mô tả tiếng Việt.
+- Sửa thêm: qua wave ARCDIM bị trong suốt; ARCDIM đuổi không kịp boss chạy liên tục. Khi trễ nhịp thì bỏ bớt nhát chém, giữ đòn xoáy, nên tổng có thể dưới 300%.
+- PC: mỗi mức đột phá 58 trận mô phỏng và 1 trận 300 giây bật SW 6 lần, không crash. PvP bot với bảng thử nạp SW 2 giây (chỉ ở bản test): SW bật, có 3 buff, không triệu hồi ARCDIM.
+- Bảng Android v23. APK `sprk-arcdim-sw-20261223-1516.apk` (md5 7109094ebbacf89c5d3367dcd2ebc69f), Sư Huynh nghiệm thu điện thoại đạt. Commit theo lệnh Sư Huynh.

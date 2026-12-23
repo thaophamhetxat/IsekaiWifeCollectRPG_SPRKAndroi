@@ -139,9 +139,10 @@
       "ITEM_DESC_111103": "Nguyên liệu cần thiết cho việc giải phóng hoặc nâng cấp [FF8200]Hồn kiếm Serineu[-]. Có thể sử dụng thông qua Cain ở Điện thờ Thần vương.",
       "ITEM_STORY_111103": "Serineu, linh hồn của vương quốc đã mất, ngủ yên trong viên đá này. Nó chỉ thức dậy trước người vẫn cầm kiếm vì những kẻ không còn ai bảo vệ.",
       "SOULWEAPON_STORY_103": "Khi Serineu sụp đổ, linh hồn của vương quốc không tan biến mà nương náu trong thanh kiếm của vị vua cuối cùng. Lời nguyền bẻ cong lưỡi kiếm, nhưng không bẻ cong được ánh rạng đông bên trong nó.",
-      "SKILL_DESC_93010300": "Triệu hồi Serineu, linh hồn của vương quốc đã mất, trong [64ffff]12[-] giây, tăng [64ff64]40[-]% lực tấn công và [64ff64]200[-] tốc độ tấn công của bản thân.",
+      "SKILL_NAME_93010300": "Triệu hồi ARCDIM Cross Zeta",
+      "SKILL_DESC_93010300": "Trong [64ffff]12[-] giây, tăng [64ff64]50[-]% lực tấn công, [64ff64]200[-] tốc độ tấn công và [64ff64]50[-]% sát thương chí mạng của bản thân.\nTriệu hồi ARCDIM Cross Zeta thừa hưởng [64ff64]50[-]% chỉ số của Siegfried sau cường hóa: lao tới kẻ địch, đánh thường 5 lần, xoáy lưỡi kiếm, chém thêm 2 nhát rồi tan biến, gây tổng sát thương vật lý bằng [ffc800]300[-]% lực tấn công của Siegfried.\nKỹ năng không tiêu hao HP; HP bị trừ khi tấn công là nội tại đặc tính T5 [Bóng tối]. ARCDIM không xuất hiện trong PvP.",
       "SKILL_DESC_93010301": "Tăng thời gian hiệu lực thêm 4 giây. Giảm 3 giây điều kiện sử dụng.",
-      "SKILL_DESC_93010302": "Trong thời gian hiệu lực, tăng thêm [64ff64]40[-]% sát thương chí mạng của bản thân.",
+      "SKILL_DESC_93010302": "Trong thời gian hiệu lực, tăng thêm [64ff64]40[-]% sát thương chí mạng của bản thân (tổng cộng [64ff64]90[-]%).",
       "SKILL_DESC_93010310": "Nạp đầy trong [64ff64]20[-] giây."
     },
     "English": {
@@ -283,9 +284,10 @@
       "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
       "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
       "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
-      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_NAME_93010300": "Summon ARCDIM Cross Zeta",
+      "SKILL_DESC_93010300": "For [64ffff]12[-] sec, increases own ATK by [64ff64]50[-]%, ATK Spd by [64ff64]200[-] and Crit DMG by [64ff64]50[-]%.\nAlso summons the guardian ARCDIM Cross Zeta with [64ff64]50[-]% of Siegfried's stats, buffs included. ARCDIM charges the enemy, strikes 5 times, spins its blades, then slashes twice more before it dissolves, dealing [ffc800]300[-]% of Siegfried's ATK as P.DMG in total.\nThis skill costs no HP: the HP Siegfried loses when attacking comes from his T5 [Dark] perk. ARCDIM does not appear in PvP.",
       "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
-      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010302": "For the duration, increases own Crit DMG by a further [64ff64]40[-]% ([64ff64]90[-]% in total).",
       "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "Korean": {
@@ -427,9 +429,10 @@
       "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
       "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
       "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
-      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_NAME_93010300": "Summon ARCDIM Cross Zeta",
+      "SKILL_DESC_93010300": "For [64ffff]12[-] sec, increases own ATK by [64ff64]50[-]%, ATK Spd by [64ff64]200[-] and Crit DMG by [64ff64]50[-]%.\nAlso summons the guardian ARCDIM Cross Zeta with [64ff64]50[-]% of Siegfried's stats, buffs included. ARCDIM charges the enemy, strikes 5 times, spins its blades, then slashes twice more before it dissolves, dealing [ffc800]300[-]% of Siegfried's ATK as P.DMG in total.\nThis skill costs no HP: the HP Siegfried loses when attacking comes from his T5 [Dark] perk. ARCDIM does not appear in PvP.",
       "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
-      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010302": "For the duration, increases own Crit DMG by a further [64ff64]40[-]% ([64ff64]90[-]% in total).",
       "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "Japanese": {
@@ -571,9 +574,10 @@
       "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
       "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
       "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
-      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_NAME_93010300": "Summon ARCDIM Cross Zeta",
+      "SKILL_DESC_93010300": "For [64ffff]12[-] sec, increases own ATK by [64ff64]50[-]%, ATK Spd by [64ff64]200[-] and Crit DMG by [64ff64]50[-]%.\nAlso summons the guardian ARCDIM Cross Zeta with [64ff64]50[-]% of Siegfried's stats, buffs included. ARCDIM charges the enemy, strikes 5 times, spins its blades, then slashes twice more before it dissolves, dealing [ffc800]300[-]% of Siegfried's ATK as P.DMG in total.\nThis skill costs no HP: the HP Siegfried loses when attacking comes from his T5 [Dark] perk. ARCDIM does not appear in PvP.",
       "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
-      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010302": "For the duration, increases own Crit DMG by a further [64ff64]40[-]% ([64ff64]90[-]% in total).",
       "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "ChineseSimplified": {
@@ -715,9 +719,10 @@
       "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
       "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
       "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
-      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_NAME_93010300": "Summon ARCDIM Cross Zeta",
+      "SKILL_DESC_93010300": "For [64ffff]12[-] sec, increases own ATK by [64ff64]50[-]%, ATK Spd by [64ff64]200[-] and Crit DMG by [64ff64]50[-]%.\nAlso summons the guardian ARCDIM Cross Zeta with [64ff64]50[-]% of Siegfried's stats, buffs included. ARCDIM charges the enemy, strikes 5 times, spins its blades, then slashes twice more before it dissolves, dealing [ffc800]300[-]% of Siegfried's ATK as P.DMG in total.\nThis skill costs no HP: the HP Siegfried loses when attacking comes from his T5 [Dark] perk. ARCDIM does not appear in PvP.",
       "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
-      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010302": "For the duration, increases own Crit DMG by a further [64ff64]40[-]% ([64ff64]90[-]% in total).",
       "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "ChineseTraditional": {
@@ -859,9 +864,10 @@
       "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
       "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
       "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
-      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_NAME_93010300": "Summon ARCDIM Cross Zeta",
+      "SKILL_DESC_93010300": "For [64ffff]12[-] sec, increases own ATK by [64ff64]50[-]%, ATK Spd by [64ff64]200[-] and Crit DMG by [64ff64]50[-]%.\nAlso summons the guardian ARCDIM Cross Zeta with [64ff64]50[-]% of Siegfried's stats, buffs included. ARCDIM charges the enemy, strikes 5 times, spins its blades, then slashes twice more before it dissolves, dealing [ffc800]300[-]% of Siegfried's ATK as P.DMG in total.\nThis skill costs no HP: the HP Siegfried loses when attacking comes from his T5 [Dark] perk. ARCDIM does not appear in PvP.",
       "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
-      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010302": "For the duration, increases own Crit DMG by a further [64ff64]40[-]% ([64ff64]90[-]% in total).",
       "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "French": {
@@ -1003,9 +1009,10 @@
       "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
       "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
       "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
-      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_NAME_93010300": "Summon ARCDIM Cross Zeta",
+      "SKILL_DESC_93010300": "For [64ffff]12[-] sec, increases own ATK by [64ff64]50[-]%, ATK Spd by [64ff64]200[-] and Crit DMG by [64ff64]50[-]%.\nAlso summons the guardian ARCDIM Cross Zeta with [64ff64]50[-]% of Siegfried's stats, buffs included. ARCDIM charges the enemy, strikes 5 times, spins its blades, then slashes twice more before it dissolves, dealing [ffc800]300[-]% of Siegfried's ATK as P.DMG in total.\nThis skill costs no HP: the HP Siegfried loses when attacking comes from his T5 [Dark] perk. ARCDIM does not appear in PvP.",
       "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
-      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010302": "For the duration, increases own Crit DMG by a further [64ff64]40[-]% ([64ff64]90[-]% in total).",
       "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "German": {
@@ -1147,9 +1154,10 @@
       "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
       "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
       "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
-      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_NAME_93010300": "Summon ARCDIM Cross Zeta",
+      "SKILL_DESC_93010300": "For [64ffff]12[-] sec, increases own ATK by [64ff64]50[-]%, ATK Spd by [64ff64]200[-] and Crit DMG by [64ff64]50[-]%.\nAlso summons the guardian ARCDIM Cross Zeta with [64ff64]50[-]% of Siegfried's stats, buffs included. ARCDIM charges the enemy, strikes 5 times, spins its blades, then slashes twice more before it dissolves, dealing [ffc800]300[-]% of Siegfried's ATK as P.DMG in total.\nThis skill costs no HP: the HP Siegfried loses when attacking comes from his T5 [Dark] perk. ARCDIM does not appear in PvP.",
       "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
-      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010302": "For the duration, increases own Crit DMG by a further [64ff64]40[-]% ([64ff64]90[-]% in total).",
       "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "Russian": {
@@ -1291,9 +1299,10 @@
       "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
       "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
       "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
-      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_NAME_93010300": "Summon ARCDIM Cross Zeta",
+      "SKILL_DESC_93010300": "For [64ffff]12[-] sec, increases own ATK by [64ff64]50[-]%, ATK Spd by [64ff64]200[-] and Crit DMG by [64ff64]50[-]%.\nAlso summons the guardian ARCDIM Cross Zeta with [64ff64]50[-]% of Siegfried's stats, buffs included. ARCDIM charges the enemy, strikes 5 times, spins its blades, then slashes twice more before it dissolves, dealing [ffc800]300[-]% of Siegfried's ATK as P.DMG in total.\nThis skill costs no HP: the HP Siegfried loses when attacking comes from his T5 [Dark] perk. ARCDIM does not appear in PvP.",
       "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
-      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010302": "For the duration, increases own Crit DMG by a further [64ff64]40[-]% ([64ff64]90[-]% in total).",
       "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     },
     "Thai": {
@@ -1435,9 +1444,10 @@
       "ITEM_DESC_111103": "A material required for unleashing or advancing [FF8200]Soul Sword of Serineu[-]. Bring it to Cain at the Temple of the God King to use it.",
       "ITEM_STORY_111103": "Serineu, the soul of a fallen kingdom, sleeps within this stone. It wakes only for one who still raises a sword for those no one else protects.",
       "SOULWEAPON_STORY_103": "When Serineu fell, the soul of the kingdom did not fade: it took shelter in the sword of its last king. The curse bent the blade, but not the dawn within it.",
-      "SKILL_DESC_93010300": "Summons Serineu, the soul of a fallen kingdom, for [64ffff]12[-] sec, increasing own ATK by [64ff64]40[-]% and ATK Spd by [64ff64]200[-].",
+      "SKILL_NAME_93010300": "Summon ARCDIM Cross Zeta",
+      "SKILL_DESC_93010300": "For [64ffff]12[-] sec, increases own ATK by [64ff64]50[-]%, ATK Spd by [64ff64]200[-] and Crit DMG by [64ff64]50[-]%.\nAlso summons the guardian ARCDIM Cross Zeta with [64ff64]50[-]% of Siegfried's stats, buffs included. ARCDIM charges the enemy, strikes 5 times, spins its blades, then slashes twice more before it dissolves, dealing [ffc800]300[-]% of Siegfried's ATK as P.DMG in total.\nThis skill costs no HP: the HP Siegfried loses when attacking comes from his T5 [Dark] perk. ARCDIM does not appear in PvP.",
       "SKILL_DESC_93010301": "Increases the duration by 4 sec. Reduces Skill Activation Requirements by 3 sec.",
-      "SKILL_DESC_93010302": "For the duration, also increases own Crit DMG by [64ff64]40[-]%.",
+      "SKILL_DESC_93010302": "For the duration, increases own Crit DMG by a further [64ff64]40[-]% ([64ff64]90[-]% in total).",
       "SKILL_DESC_93010310": "Charges up over [64ff64]20[-] sec."
     }
   }

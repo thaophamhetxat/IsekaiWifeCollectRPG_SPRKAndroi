@@ -57,7 +57,7 @@ public class SpawnCreature : BaseOperationRuntime
 		{
 			int randomSeed = base.OperationInfo.Creature.NextRandom(100, "SpawnCreature " + base.OperationInfo.FiredSkillData);
 			BattleCreatureCreateInfo battleCreatureCreateInfo = BattleCreatureCreateInfo.Create(valueInt, star, level, randomSeed, num, grade, 0, valueInt3);
-			bool inherited = SprkInheritSummonerStats(battleCreatureCreateInfo, firedCreature, valueInt3);
+			bool inherited = SprkInheritSummonerStats(battleCreatureCreateInfo, firedCreature, valueInt3, SprkArcdimSummon.IsSummon(valueInt));
 			if (inherited && SprkRefreshLivingSummon(base.OperationInfo.BattleInstance, base.OperationInfo.Creature.Uid, valueInt, battleCreatureCreateInfo.StatData))
 			{
 				continue;
@@ -103,6 +103,8 @@ public class SpawnCreature : BaseOperationRuntime
 		StatType.MaxHp
 	};
 
+	private static readonly StatType[] SprkAllButSpeeds = System.Array.FindAll(StatData.StatTypes, (StatType e) => e != StatType.None && e != StatType.AttackSpeed && e != StatType.MoveSpeedMms);
+
 	// Live values (current HP/MP, unit counts, boss gauge) that are not stats of their own.
 	private static readonly StatType[] SprkNotCopiedStats = new StatType[9]
 	{
@@ -138,7 +140,7 @@ public class SpawnCreature : BaseOperationRuntime
 		return (GameRoot.Instance.MonsterTierDataContainer.GetData(summon) != null) ? summon : tier;
 	}
 
-	private static bool SprkInheritSummonerStats(BattleCreatureCreateInfo createInfo, BattleCreature summoner, int statRatio)
+	private static bool SprkInheritSummonerStats(BattleCreatureCreateInfo createInfo, BattleCreature summoner, int statRatio, bool scaleAll)
 	{
 		if (createInfo?.StatData == null || summoner?.StatController == null || createInfo.StatData.GetStat(StatType.MaxHp) > 0)
 		{
@@ -180,7 +182,9 @@ public class SpawnCreature : BaseOperationRuntime
 		}
 		if (statRatio > 0)
 		{
-			foreach (StatType statType2 in SprkScaledSummonStats)
+			// ARCDIM (scaleAll) inherits the ratio of every stat, all of which add to a zero base; only
+			// the speeds are absolute: his sequence fixes the attack speed and sets the run speed.
+			foreach (StatType statType2 in scaleAll ? SprkAllButSpeeds : SprkScaledSummonStats)
 			{
 				statData.ModifyStat(statType2, (long stat) => stat * statRatio / 1000);
 			}

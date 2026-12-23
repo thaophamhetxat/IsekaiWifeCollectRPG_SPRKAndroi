@@ -6,7 +6,7 @@
       "ReplaceNameKey": "",
       "CodeName": "Summon.Siegfried.ArcdimCross",
       "ModelCode": "Boss.PredatorMK-X.Magician",
-      "ModelPrefix": "",
+      "ModelPrefix": "SprkDelta",
       "Race": "Golem",
       "TagType": "Warrior",
       "AttrType": [
@@ -20,13 +20,15 @@
       "IgnoreCc": [
         "CC"
       ],
-      "TransformType": "StaticPosition",
       "GradeStoneItemCode": "NO_ITEM",
       "StarStoneItemCode": "NO_ITEM",
       "ExtraSkill": [
         2510300,
         2510302,
-        2510304
+        2510304,
+        2510305,
+        2510306,
+        2510307
       ],
       "ReplaceDescKey": "",
       "ReplaceTitleKey": "",

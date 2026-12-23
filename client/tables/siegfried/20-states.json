@@ -187,7 +187,7 @@
       "CanUpdateCooltime": true,
       "CanPassiveSkill": true,
       "CcMotionType": "None",
-      "IconPath": "None",
+      "IconPath": "Icon/Item/WEAPON_UNIQUE_SIEGFRIED_1",
       "StateFlag": "CanMove, CanPhysicalSkill, CanMagicalSkill, CanBaseAttack, CanBeTargetedByAlly, CanBeTargetedByEnemy, CanBePhysicalCc, CanBeMagicalCc, CanBePhysicalDamaged, CanBeMagicalDamaged, CanHitPhysicalAttack, CanHitMagicalAttack, CanPassiveSkill, CanUpdateCooltime"
     },
     {
@@ -210,7 +210,7 @@
       "CanUpdateCooltime": true,
       "CanPassiveSkill": true,
       "CcMotionType": "None",
-      "IconPath": "None",
+      "IconPath": "Icon/Status/SpeedUp",
       "StateFlag": "CanMove, CanPhysicalSkill, CanMagicalSkill, CanBaseAttack, CanBeTargetedByAlly, CanBeTargetedByEnemy, CanBePhysicalCc, CanBeMagicalCc, CanBePhysicalDamaged, CanBeMagicalDamaged, CanHitPhysicalAttack, CanHitMagicalAttack, CanPassiveSkill, CanUpdateCooltime"
     },
     {
@@ -233,7 +233,7 @@
       "CanUpdateCooltime": true,
       "CanPassiveSkill": true,
       "CcMotionType": "None",
-      "IconPath": "None",
+      "IconPath": "Icon/Status/AttackUp",
       "StateFlag": "CanMove, CanPhysicalSkill, CanMagicalSkill, CanBaseAttack, CanBeTargetedByAlly, CanBeTargetedByEnemy, CanBePhysicalCc, CanBeMagicalCc, CanBePhysicalDamaged, CanBeMagicalDamaged, CanHitPhysicalAttack, CanHitMagicalAttack, CanPassiveSkill, CanUpdateCooltime"
     },
     {

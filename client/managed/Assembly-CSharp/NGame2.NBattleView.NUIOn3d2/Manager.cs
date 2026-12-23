@@ -177,6 +177,15 @@ public class Manager : MonoBehaviour
 		}
 	}
 
+	// SPRK: HP a creature paid itself (HealFlag.SprkHpCost); the old display has no colour for it.
+	public void SprkOnHpCost(int creatureUid, long cost)
+	{
+		if (!DisableNewDamage)
+		{
+			SceneAutoBehaviour<NGame2.NBattleView.NDamageOn3d.Manager>.instance.SprkOnHpCost(creatureUid, cost);
+		}
+	}
+
 	public void OnDamageNormal(int creatureUid, long damage)
 	{
 		if (!DisableNewDamage)

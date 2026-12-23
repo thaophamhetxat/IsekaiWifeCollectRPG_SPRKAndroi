@@ -21,7 +21,7 @@
       ],
       "OperationType1": "ModPowerR",
       "OperationValue1": [
-        "400"
+        "500"
       ],
       "OperationDurationMs1": 12000,
       "OperationState1": "SiegfriedSoulWeapon1",
@@ -33,22 +33,19 @@
       "OperationState2": "SiegfriedSoulWeapon2",
       "OperationType3": "ModCriticalPower",
       "OperationValue3": [
-        "400"
+        "500"
       ],
       "OperationDurationMs3": 12000,
       "OperationState3": "SiegfriedSoulWeapon3",
-      "OperationFlags3": [
-        "Disabled"
-      ],
       "OperationType4": "SpawnCreature",
       "OperationValue4": [
         "25103",
         "1",
-        "1000",
+        "500",
         "0",
         "FixMyself",
-        "-1200",
-        "700"
+        "-300",
+        "400"
       ],
       "OperationState4": ""
     },
@@ -104,10 +101,13 @@
       "IgnoreBlock": true,
       "Index": 93010302,
       "TriggerType": "OnStart",
-      "OperationType1": "ModSkillEnabled",
+      "OperationType1": "ModSkill",
       "OperationValue1": [
         "93010300",
-        "3"
+        "3",
+        "Value",
+        "400",
+        "0"
       ],
       "OperationState1": ""
     },

@@ -18,5 +18,7 @@ public enum HealFlag
 	Supplemently = 0x400,
 	NoUiDisplay = 0x800,
 	NoTriggerOnZeroHeal = 0x1000,
-	DerivedHeal = 0x2000
+	DerivedHeal = 0x2000,
+	// SPRK: not a heal but HP the creature paid itself (SprkHpCostByMaxHp); only drawn, as "-N".
+	SprkHpCost = 0x4000
 }

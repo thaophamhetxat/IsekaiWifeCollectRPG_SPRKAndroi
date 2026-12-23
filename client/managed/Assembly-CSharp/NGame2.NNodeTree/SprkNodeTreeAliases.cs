@@ -65,7 +65,7 @@ public static class SprkNodeTreeAliases
 
 	// Siegfried's kit from the boss pack; also used by his Room of Ordeals bosses (Prompt 3B2 fix:
 	// creatures 9103/9104 load the packs Monster/Ordeal/DarkSiegfried and LightSiegfried).
-	private static readonly TreeAlias[] SiegfriedTrees = new TreeAlias[8]
+	private static readonly TreeAlias[] SiegfriedTrees = new TreeAlias[9]
 			{
 				// Auto attack: Attack1 + Attack1.Casting.
 				new TreeAlias { SourceTree = "BeginFireSkill_3591000", Tree = "BeginFireSkill_10300", SourceSkill = 3591000, Skill = 10300 },
@@ -79,22 +79,62 @@ public static class SprkNodeTreeAliases
 				new TreeAlias { SourceTree = "BeginOperation_3591031_3", Tree = "BeginOperation_10320_1", SourceSkill = 3591031, Skill = 10320, SourceOperation = 3, Operation = 1 },
 				// S3 Divine Storm of Blades: the boss sequence (11.2 s) played at 0.45 x length = 5.04 s.
 				new TreeAlias { SourceTree = "BeginFireSkill_3591020", Tree = "BeginFireSkill_10330", SourceSkill = 3591020, Skill = 10330, TimeScale = SiegfriedS3TimeScale },
-				new TreeAlias { SourceTree = "BeginOperation_3591020_1", Tree = "BeginOperation_10330_1", SourceSkill = 3591020, Skill = 10330, SourceOperation = 1, Operation = 1 }
+				new TreeAlias { SourceTree = "BeginOperation_3591020_1", Tree = "BeginOperation_10330_1", SourceSkill = 3591020, Skill = 10330, SourceOperation = 1, Operation = 1 },
+				// Soul weapon activation: the motion of S2.
+				new TreeAlias { SourceTree = "BeginFireSkill_3591031", Tree = "BeginFireSkill_93010300", SourceSkill = 3591031, Skill = 93010300 }
 			};
 
 	private static readonly string[] SiegfriedRemovedNodes = new string[2] { "Effect/CreatureScale", "Execute/WriteToExternal" };
 
-	// ARCDIM Cross Zeta, Siegfried's soul weapon summon (creature 25103, SprkArcdimSummon): the raid
-	// boss's Attack1 with its casting effect plays as the summon's one strike (skill 2510300). The
-	// boss's projectile tree (ReserverOperation_3594000_1) is not carried over: the strike is physical.
-	private static readonly TreeAlias[] ArcdimSummonTrees = new TreeAlias[1]
+	private const string ArcdimScaleOne = "\"Scale\":{\"ValuePath\":\"Vector3/Constant\",\"Body\":{\"Derived\":{\"x\":1.0,\"y\":1.0,\"z\":1.0}";
+
+	private const string ArcdimScaleSummon = "\"Scale\":{\"ValuePath\":\"Vector3/Constant\",\"Body\":{\"Derived\":{\"x\":0.5,\"y\":0.5,\"z\":0.5}";
+
+	// The hit spark is not parented to the summon, so it does not shrink with it.
+	private static readonly string[][] ArcdimHit = new string[1][] { new string[2] { ArcdimScaleOne, ArcdimScaleSummon } };
+
+	private static readonly string[][] ArcdimFullSlash = new string[1][]
 	{
-		new TreeAlias { SourceTree = "BeginFireSkill_3594000", Tree = "BeginFireSkill_2510300", SourceSkill = 3594000, Skill = 2510300 }
+		new string[2]
+		{
+			"{\"ValuePath\":\"Float/Variable\",\"Body\":{\"Name\":\"DurationTime\",\"ArgumentContainer\":null}}",
+			"{\"ValuePath\":\"Float/Constant\",\"Body\":{\"Derived\":2.05,\"ArgumentContainer\":null}}"
+		}
+	};
+
+	// The hit tree turned into the boss's death burst on the summon itself, without the hit sound.
+	private static readonly string[][] ArcdimDissolve = new string[4][]
+	{
+		new string[2] { ArcdimScaleOne, ArcdimScaleSummon },
+		new string[2] { "\"Name\":\"Target\"", "\"Name\":\"Myself\"" },
+		new string[2] { "Skill.Boss.PredatorMK-X.Warrior.Attack1.Hit", "Skill.Boss.PredatorMK-X.Magician.Dead" },
+		new string[2] { ",{\"NodeId\":105,\"LinkName\":\"ChainCallCalleeStart\"}", string.Empty }
+	};
+
+	// ARCDIM Cross Zeta, Siegfried's soul weapon summon (creature 25103, SprkArcdimSummon): the skill
+	// trees of ARCDIM X Delta, whose motions it borrows (SprkModelVariants "SprkDelta").
+	private static readonly TreeAlias[] ArcdimSummonTrees = new TreeAlias[10]
+	{
+		// Two slashes: the boss's Attack1 at twice its speed.
+		new TreeAlias { SourceTree = "BeginFireSkill_3593000", Tree = "BeginFireSkill_2510300", SourceSkill = 3593000, Skill = 2510300 },
+		new TreeAlias { SourceTree = "BeginOperation_3593000_1", Tree = "BeginOperation_2510300_1", SourceSkill = 3593000, Skill = 2510300, SourceOperation = 1, Operation = 1, Replace = ArcdimHit },
+		// One slash: the same motion, cut after its first hit by the spin.
+		new TreeAlias { SourceTree = "BeginFireSkill_3593000", Tree = "BeginFireSkill_2510305", SourceSkill = 3593000, Skill = 2510305, Replace = ArcdimFullSlash },
+		new TreeAlias { SourceTree = "BeginOperation_3593000_1", Tree = "BeginOperation_2510305_1", SourceSkill = 3593000, Skill = 2510305, SourceOperation = 1, Operation = 1, Replace = ArcdimHit },
+		// Blade spin: the boss's Skill1 at twice its speed.
+		new TreeAlias { SourceTree = "BeginFireSkill_3593010", Tree = "BeginFireSkill_2510306", SourceSkill = 3593010, Skill = 2510306 },
+		new TreeAlias { SourceTree = "BeginOperation_3593010_1", Tree = "BeginOperation_2510306_1", SourceSkill = 3593010, Skill = 2510306, SourceOperation = 1, Operation = 1 },
+		// Last two slashes.
+		new TreeAlias { SourceTree = "BeginFireSkill_3593000", Tree = "BeginFireSkill_2510307", SourceSkill = 3593000, Skill = 2510307 },
+		new TreeAlias { SourceTree = "BeginOperation_3593000_1", Tree = "BeginOperation_2510307_1", SourceSkill = 3593000, Skill = 2510307, SourceOperation = 1, Operation = 1, Replace = ArcdimHit },
+		// Dissolve, with the Die of the lifetime skills (operation 2).
+		new TreeAlias { SourceTree = "BeginOperation_3593000_1", Tree = "BeginOperation_2510302_2", SourceSkill = 3593000, Skill = 2510302, SourceOperation = 1, Operation = 2, Replace = ArcdimDissolve },
+		new TreeAlias { SourceTree = "BeginOperation_3593000_1", Tree = "BeginOperation_2510304_2", SourceSkill = 3593000, Skill = 2510304, SourceOperation = 1, Operation = 2, Replace = ArcdimDissolve }
 	};
 
 	private static readonly PackAlias[] Aliases = new PackAlias[4]
 	{
-		new PackAlias { Pack = "Summon/Siegfried/ArcdimCross", SourcePack = "Boss/PredatorMK-X_Magician", RemoveNodeTypes = new string[0], Trees = ArcdimSummonTrees },
+		new PackAlias { Pack = "Summon/Siegfried/ArcdimCross", SourcePack = "Boss/PredatorMK-X_Warrior", RemoveNodeTypes = new string[0], Trees = ArcdimSummonTrees },
 		new PackAlias { Pack = "Hero/Siegfried", SourcePack = "Raid/Tech/SiegFried", RemoveNodeTypes = SiegfriedRemovedNodes, Trees = SiegfriedTrees },
 		new PackAlias { Pack = "Monster/Ordeal/DarkSiegfried", SourcePack = "Raid/Tech/SiegFried", RemoveNodeTypes = SiegfriedRemovedNodes, Trees = SiegfriedTrees },
 		new PackAlias { Pack = "Monster/Ordeal/LightSiegfried", SourcePack = "Raid/Tech/SiegFried", RemoveNodeTypes = SiegfriedRemovedNodes, Trees = SiegfriedTrees }

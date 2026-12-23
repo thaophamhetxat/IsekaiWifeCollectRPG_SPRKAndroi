@@ -83,11 +83,11 @@
       "originalSha256": "fa422488861541ad0e9d86cfdb33e6bb34abf8745d53ac03d0a350023361e1db"
     },
     "TableJit/CreatureTable.jit": {
-      "sha256": "3256a43849fb042aa87c7ec35957e9ff0b895a4a55622bd489bb7a93cabb6dba",
+      "sha256": "b9d3b990ee385db60d98a454c46a62018f5251feceeeeb24bec34142104f45e2",
       "originalSha256": "a94d0223b4a3b5b6b8aecbd6e7c4baca260a82681c9106877c1f59606034bd4a"
     },
     "TableJit/CreatureVisualTable.jit": {
-      "sha256": "d845b4517368ac6648ad00ba9cd58669861f66dbfaaddc65412d1f8fb9929b81",
+      "sha256": "58dc64b7779fab805430d308f1b9ee6db4ea0f5c838d2a8a1b8ee039c4927846",
       "originalSha256": "b5a09f436aee91433c7e6c1672b22d1c83696fdd91afcd8259005ae2bcef31c0"
     },
     "TableJit/EmoticonTable.jit": {
@@ -219,7 +219,7 @@
       "originalSha256": "f9befbe469e7c167c8f30e75aeb7d8d6fcc0b49b21e4a72239cf164718f0e1b6"
     },
     "TableJit/SkillTable.jit": {
-      "sha256": "05b283ece23048ce82c3c1eba0e492ba645dfe4f83c0b79488a78cbc162ff1c9",
+      "sha256": "f4b68662836deeb82a46a8fd2b90a37ee44e963aa95dd2f0be3a473bb9bc5102",
       "originalSha256": "2743fc236f2aadf1f7df49a00868a7cf1209577fbc4dd44ded73e4c027e74c8e"
     },
     "TableJit/SoulWeaponNodeTreeTable.jit": {
@@ -239,7 +239,7 @@
       "originalSha256": "d3fc66b2ff01923ca4129a425aea92aaa773c421ccbb8f1a01ce4e77ad913133"
     },
     "TableJit/StateTable.jit": {
-      "sha256": "b064b2db367d4859ba50feb64dfe986fc4f768cd9ea054be58dfbd03bf682fea",
+      "sha256": "4e77cf7cfa06635cf9f044fb7d66766b8c0722898e3277d1e702ecc8351cad11",
       "originalSha256": "84b9439d6f4983b9104bb19574953fe67d472f58553eacb21a2e6f9ed3fa91ed"
     },
     "TableJit/TowerFloorTable.jit": {

@@ -220,6 +220,25 @@ public class GeometryBuilder : SceneAutoBehaviour<GeometryBuilder>
 		return GenerateGeometry(_generateCount, _generateSprites, gradianTop, gradianBottom, 0f, scale);
 	}
 
+	// SPRK: the damage atlases have no minus: the horizontal bar of their plus (rows 3/8 to 5/8).
+	public GeometryData SprkCreateMinus(Color gradianTop, Color gradianBottom, float scale)
+	{
+		UISpriteData plus = _isReady ? _cachedSprites[(int)ECachedSprite.Char_Plus] : null;
+		if (plus == null)
+		{
+			return null;
+		}
+		int top = plus.Height * 3 / 8;
+		int height = plus.Height / 4;
+		UISpriteData minus = new UISpriteData();
+		minus.atlasScale = 1f;
+		minus.SetRect(plus.X, plus.Y + top, plus.Width, height);
+		minus.SetPadding(plus.PaddingLeft, plus.PaddingBottom + plus.Height - top - height, plus.PaddingRight, plus.PaddingTop + top);
+		_generateCount = 1;
+		_generateSprites[0] = minus;
+		return GenerateGeometry(_generateCount, _generateSprites, gradianTop, gradianBottom, 0f, scale);
+	}
+
 	public GeometryData CreateNumber(long number, Color gradianTop, Color gradianBottom, float scale)
 	{
 		if (!_isReady)

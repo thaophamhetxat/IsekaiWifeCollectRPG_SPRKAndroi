@@ -37,7 +37,7 @@ costume, bot catalogue. Prompt SW: soul weapon (below).
 | Patches | `client/tables/siegfried/` (inn: `80-inn.json`, `81-inn-actions.json`) |
 | Unique gear (3B2) | UW item 1103 `WEAPON_UNIQUE_SIEGFRIED_1`, UT items 101103-104103 `TREASURE_UNIQUE_SIEGFRIED_1-4`; options 11103-15103; skills UW 90001030-35, UT 91010310-45; perks T3 60010310-41, T5 60010350/51; S2 sweep 10301, its Mana 10346; states `10320_4/5/6`, `60010351`, `60010351_2` |
 | Android | listed in `SprkAndroidBuild.cs` table update (version 2: Prompt 1, 3: Prompt 2, 4: Prompt 3A, 5: Prompt 3B1, 6: Prompt 3B2, which also ships `InventorySupport.json`, `StateTable`, `EquipItemTable`, `EquipOptionTable`, `WeaponUniqueSelectItemTable`, `SelectItemTable`; 7: 3B2 fixes; 8: star costumes, `CostumeTable` and `HeroShopSupport.json`; 9: soul weapon, adds `SoulWeaponSkillTable`, `SoulWeaponUpgradePriceTable`, `SoulWeaponNodeTreeTable`) |
-| Soul weapon (Prompt SW) | `SoulWeaponSkillTable` `WEAPON_UNIQUE_SIEGFRIED_1`: base 93010300, advancements 93010301/02, condition 93010310 (state `SoulWeapon103`, `MaxStack` 20); buff states `SiegfriedSoulWeapon1-3`; `CreatureTable`/server `Heroes.103` `SoulWeaponBasicSkillIndex` 93010300; soulstone 111103 `SOULSTONE_SIEGFRIED_1`; display creatures 901103 (`NPC.SiegfriedUnique`) / 911103 |
+| Soul weapon (Prompt SW) | `SoulWeaponSkillTable` `WEAPON_UNIQUE_SIEGFRIED_1`: base 93010300 (its present numbers: "ARCDIM summon"), advancements 93010301/02, condition 93010310 (state `SoulWeapon103`, `MaxStack` 20); buff states `SiegfriedSoulWeapon1-3`; `CreatureTable`/server `Heroes.103` `SoulWeaponBasicSkillIndex` 93010300; soulstone 111103 `SOULSTONE_SIEGFRIED_1`; display creatures 901103 (`NPC.SiegfriedUnique`) / 911103 |
 
 ## Kit (Prompt 2 balance)
 
@@ -492,7 +492,7 @@ weapon (`Unleash` -> Unleash window: soulstone 15/1, 10,000,000 gold, skill text
 scene (Priscilla's scene with Siegfried, then Cain), the Manage window (his sword, 20 sec / 6
 uses, phase text), Advance to phase 1 and 2 (2 + 4 soulstones, 20 + 30 million gold, both
 reinforce scenes), relogin keeps grade 2. In combat (`combat-simulation` `7004;1;0;103;soul` with a
-throwaway table whose charge is 2-3 sec): phase 0 fires once (uses 6 -> 5) with ATK +40% of base
+throwaway table whose charge is 2-3 sec): phase 0 fires once (uses 6 -> 5) with ATK +40% of base (the value before 2026-12-23)
 (68,332 -> 92,301) and ATK Spd; phase 2 adds Crit DMG, and the buffs were still on 10 sec later (16 sec by design; the fight ended first). Seen but not fixed: the
 Manage window's skill icon (`SoulWeaponSkillComponentSanctum/IconTexture`) is a flat grey disc.
 Measured 2026-12-19: it is not grayscale, its material is null like other icons and its texture is
@@ -542,39 +542,54 @@ closed gate). Fix the real cause in a later prompt if it happens again.
 
 ### ARCDIM summon (Prompt fix SW)
 
-Activating the Soul Sword of Serineu summons ARCDIM Cross Zeta, the guardian of Serineu, beside
-Siegfried. The soul weapon's numbers are unchanged (20 sec / 6 uses, +40% ATK and +200 ATK Spd
-for 12 sec; advancement 1: +4 sec and a 17 sec charge; advancement 2: +40% Crit DMG).
+Activating the Soul Sword of Serineu plays Siegfried's Skill 2 motion, buffs him and summons ARCDIM
+Cross Zeta, the guardian of Serineu, at his side. Reworked 2026-12-23 (Prompt ARCDIM SW animation);
+20 sec charge and 6 uses are unchanged.
+
+| Buff on Siegfried (12 sec; 16 with advancement 1) | State | Icon |
+| --- | --- | --- |
+| +50% ATK (was 40%) | `SiegfriedSoulWeapon1` | his unique weapon |
+| +200 ATK Spd | `SiegfriedSoulWeapon2` | `Icon/Status/SpeedUp` |
+| +50% Crit DMG, from the start; advancement 2 (93010302, `ModSkill`) adds 40% = 90% | `SiegfriedSoulWeapon3` | `Icon/Status/AttackUp` |
+
+The soul weapon costs no HP. The HP he loses while attacking is his T5 [Dark] perk
+(`SprkHpCostByMaxHp`, 0.02% max HP per new stack); it is now shown as a red "-N" over him
+(`HealFlag.SprkHpCost` on the Heal event, `NDamageOn3d.Manager.SprkOnHpCost`).
 
 | Part | Source |
 | --- | --- |
-| Creature | 25103 `Summon.Siegfried.ArcdimCross` (`84-arcdim-creature.json`): the ARCDIM X Zeta raid model `Boss.PredatorMK-X.Magician` (row 35940's model; the normal ARCDIM Zeta is 35960, `_N`). `TransformType StaticPosition` keeps the model in place between explicit warp events. `SpawnCreature` copies Siegfried's live stats at the summon (ratio 1000), including the soul weapon's +40% ATK once |
-| Summon | Operation 4 of 93010300: `SpawnCreature 25103` 1.2 m behind and 0.7 m beside him (`FixMyself`). One ARCDIM per Siegfried: while it lives, a new activation refreshes its stats instead of adding one |
-| Strike | ARCDIM schedules skill 2510300 for 0.5 sec after spawning or refreshing. The pending cast waits for active combat and a valid enemy. It prefers the nearest targetable boss, warps beside it, and plays Attack1 facing it. At the single physical hit it can close the gap again if the target moved or the skill retargeted. The raw hit uses 300% of Siegfried's ATK captured at activation. The casting effect uses `SprkNodeTreeAliases` pack `Summon/Siegfried/ArcdimCross` |
-| Lifetime | `SprkArcdimSummon.StartLifetime` (code, not a delayed operation: those are cancelled at wave end and summons cannot use skills between waves): 2510302 (12 sec) or, when Siegfried has the advancement passive 93010301, 2510304 (16 sec): Untargetable, then `Die` (flag `AliveOnWaveEnd`). A refresh cancels the pending Die first. It also dies with Siegfried |
+| Creature | 25103 `Summon.Siegfried.ArcdimCross` (`84-arcdim-creature.json`), model prefix `SprkDelta`: the blue ARCDIM X Zeta raid model (`Boss.PredatorMK-X.Magician`) playing ARCDIM X Delta's Run, Attack1 and Skill1 clips (`SprkModelVariants`; the skeletons match, no distortion seen in run, slash or spin) |
+| Summon | Operation 4 of 93010300: `SpawnCreature 25103` beside him. One ARCDIM per Siegfried: while it lives, a new activation refreshes it instead of adding one |
+| Inherited stats | the operation's ratio 500‰: every final stat of Siegfried at the summon, buffs of the same activation included, x 0.5; the two speeds are not halved (`SpawnCreature`) |
+| Sequence | `SprkArcdimSummon.Update`, one skill per step (`85-arcdim-skills.json`): runs to the target (1.0 sec), slashes 2510300 twice and 2510305 once = 5 x 30%, blade spin 2510306 = 8 x 12.5%, from 9.0 sec slashes 2510307 = 2 x 25%, dies at 11.2 and dissolves for 0.8 sec. Total 300% of Siegfried's ATK after the buff, captured at the summon; its own halved ATK is not used for the hits, its halved Crit and Crit DMG are. Advancement 1 plays the same sequence at 3/4 speed over 16 sec |
+| Behind schedule | after a wave change or a long chase slashes are left out, so that the spin and the last slashes are not cut off; such a summon deals less than 300%. After the opening run it sprints (8-12 m/s) to keep up with a moving boss |
+| Effects | `SprkNodeTreeAliases.ArcdimSummonTrees`: Delta's own trees (`Boss/PredatorMK-X_Warrior`) for the slashes and the spin, `Skill.Boss.PredatorMK-X.Magician.Dead` at half scale for the dissolve |
+| Lifetime | `SprkArcdimSummon.StartLifetime` (code, not a delayed operation: those are cancelled at wave end and summons cannot use skills between waves): 2510302 or, with the advancement passive 93010301, 2510304: Untargetable, then `Die` (flag `AliveOnWaveEnd`). A refresh cancels the pending Die first. It also dies with Siegfried |
 | PvP | `SprkArcdimSummon.IsBlocked`: no summon where `SprkWeddingRing.IsPvp` (Arena chapter and PvP battle types); the buffs still apply |
-| View | `CreatureVisualTable SprkArcdimSummon` (`86-arcdim-visual.json`): no HP bar; `CreatureScaleR` 400 (40% size). It vanishes at once on death and when the battle ends (`NBattleView.Creature.ChainUpdate`), without the boss's 3.2 sec death sequence |
-| Loading | `RootPreloader.AddCreature`: Siegfried with a soul weapon preloads creature 25103, so the first summon is drawn at once |
+| View | `CreatureVisualTable SprkArcdimSummon` (`86-arcdim-visual.json`): no HP bar; `CreatureScaleR` 400 (40% size). It is removed at once when the battle ends |
+| Loading | `RootPreloader.AddCreature`: Siegfried with a soul weapon preloads creature 25103 |
 | Damage lists | DPS meter and Battle Stats count ARCDIM's damage in Siegfried's row |
 
-Measured on PC before the strike scheduling change (2026-12-19, combat simulation with temporary fast charge/lifetime tables, removed
-after): the copied ATK was 119,517 (Siegfried 79,363 base, 87,772 with his buffs, +40% soul
-weapon); the strike on the Apocalypsion dragon dealt 521,474 (crit), against 521,429 expected from
-his own 900‰ normal attack on the same dragon (DEF factor 0.606, crit ×2.4), so 300% of the copied
-ATK. The dragon's area attacks hit all four heroes and never ARCDIM. Before the scheduling change,
-a summon at a wave change got its lifetime and died on time, but its cast was lost. With
-the chosen numbers a refresh cannot happen (the soul weapon recharges only after its 12/16 sec
-buff, and ARCDIM lives as long), so the refresh path is untested.
+`SPRK_DAMAGE_LOG` notes: `ARCDIM_SPAWN` (stats as summoner/summon), `ARCDIM_RUN`, `ARCDIM_STEP`
+(step, skill, ms since the summon), `HPCOST`.
 
-PC regression after the scheduling change, using the normal tables in the real client's combat
-simulation (chapter 5, dungeon 22, difficulty 1). ARCDIM first appeared in the 19 sec sample,
-registered one hit for 721,502 damage by 21 sec, then held that total until it expired in the
-35 sec sample. Siegfried was still alive. The built skill contains one damage tick at 3,000‰ ATK.
+The view keeps ARCDIM visible between waves: `BattleCache.IsBattleEnded` is also set at every wave
+end, so `Creature.SprkIsWholeBattleEnded` asks for the last wave (or the campaign's real end). Before
+2026-12-23 a wave change left it invisible while it went on dealing damage.
 
-PC regression after adding the warp (normal tables). In chapter 4, dungeon 20, ARCDIM moved from
-3.34 m to 1.26 m from boss 7101 and recorded one hit. In chapter 5, dungeon 22, the first target
-died before the hit. When the next wave opened, ARCDIM warped from 13.15 m to 1.66 m from boss
-18003 and landed its single hit there.
+Measured on PC 2026-12-23 (test client, scratch database):
+
+- Stage 6-22, advancement 0: steps at 1.0/3.1/5.2/6.2/9.1 sec, 15 hits, 300%. Siegfried's own 900‰ hit
+  dealt 180,088 where ARCDIM's 300‰ hit dealt 60,028 (same enemy, no crit).
+- Inherited (Siegfried/ARCDIM): max HP 2,244,911/1,122,455, ATK 98,293/49,146, P.DEF 3,664/1,832,
+  M.DEF 4,392/2,196, Crit 650/325, Crit DMG 500/250 (900/450 with advancement 2).
+- Tower floor 101 (simulation, 300 sec, a boss that keeps running, 6 activations): 75 hits with
+  advancement 0, 68 with 1, 82 with 2, out of 90. The chase costs one slash step in most
+  activations, and once the spin or part of a step.
+- 58 simulated campaign battles per advancement level (chapters 5-8) ended normally.
+- Arena rules (Practice, `BattleType` Arena): the three buffs and icons for 12 sec, no ARCDIM; Auto
+  fires the soul weapon by itself. League of Victory against a bot, with a throwaway 2 sec charge
+  table in the test copy: the soul weapon fired (uses 6 -> 5), the three buffs came on, no ARCDIM.
 
 ### Liberation crash, Manage screen sword, Ether result (Prompt fix SW)
 

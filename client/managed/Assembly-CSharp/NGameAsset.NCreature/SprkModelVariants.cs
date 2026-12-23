@@ -39,17 +39,27 @@ public static class SprkModelVariants
 		// Motion types taken from ClipCatalog.
 		public DefineCreature.EMotion[] ClipMotions;
 
+		// NamedAction names taken from ClipCatalog; null takes none.
+		public string[] ClipActions;
+
 		// EmotiMotion names taken from ClipCatalog; null takes every EmotiMotion.
 		public string[] ClipEmotions;
 	}
 
 	public const string SiegfriedNpcPrefix = "NpcForm";
 
+	// ModelPrefix of creature 25103 and of its visual (client/tables/siegfried/84, 86).
+	public const string ArcdimSummonPrefix = "SprkDelta";
+
+	private const string ArcdimZeta = "Creature.Boss.PredatorMK-X.Magician";
+
+	private const string ArcdimDelta = "Creature.Boss.PredatorMK-X.Warrior";
+
 	private const string SiegfriedRaid = "Creature.Monster.SiegFried.Corrupted";
 
 	private const string SiegfriedNpc = "Creature.NPC.Siegfried";
 
-	private static readonly Variant[] Variants = new Variant[3]
+	private static readonly Variant[] Variants = new Variant[4]
 	{
 		new Variant
 		{
@@ -86,6 +96,19 @@ public static class SprkModelVariants
 			WeaponName = "Weapon1",
 			ClipMotions = new DefineCreature.EMotion[0],
 			ClipEmotions = new string[1] { "Calm" }
+		},
+		// Siegfried's soul weapon summon: ARCDIM X Zeta, a caster without a run or a melee clip, with
+		// ARCDIM X Delta's run, slash and blade spin (both rigs share the same 85 bones and paths).
+		new Variant
+		{
+			Catalog = ArcdimZeta,
+			ModelCatalog = ArcdimZeta,
+			ClipCatalog = ArcdimDelta,
+			Prefix = ArcdimSummonPrefix,
+			WeaponName = null,
+			ClipMotions = new DefineCreature.EMotion[1] { DefineCreature.EMotion.Run },
+			ClipActions = new string[2] { "Attack1", "Skill1" },
+			ClipEmotions = new string[0]
 		}
 	};
 
@@ -189,6 +212,10 @@ public static class SprkModelVariants
 		if (key.MotionType == DefineCreature.EMotion.EmotiMotion)
 		{
 			return variant.ClipEmotions == null || Array.IndexOf(variant.ClipEmotions, key.Name) >= 0;
+		}
+		if (key.MotionType == DefineCreature.EMotion.NamedAction)
+		{
+			return variant.ClipActions != null && Array.IndexOf(variant.ClipActions, key.Name) >= 0;
 		}
 		return Array.IndexOf(variant.ClipMotions, key.MotionType) >= 0;
 	}

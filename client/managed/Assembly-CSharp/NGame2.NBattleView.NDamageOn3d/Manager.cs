@@ -198,6 +198,36 @@ public class Manager : SceneAutoBehaviour<Manager>
 		}
 	}
 
+	private static readonly Color SprkHpCostTop = new Color(1f, 0.35f, 0.3f);
+
+	private static readonly Color SprkHpCostBottom = new Color(0.85f, 0.05f, 0.05f);
+
+	/// <summary>SPRK: HP a creature paid itself, as a red "-N" above it (its heals are green there).</summary>
+	public void SprkOnHpCost(int creatureUid, long cost)
+	{
+		if (!optionShowAll || cost <= 0 || !TryGetAttachPosition(creatureUid, EAttachType.Height, out var oPosition))
+		{
+			return;
+		}
+		DamageFloatData damageFloatData = _damageFloatDic[EDamageFloatType.Heal];
+		GeometryBuilder.GeometryData number = SceneAutoBehaviour<GeometryBuilder>.instance.CreateNumber(cost, SprkHpCostTop, SprkHpCostBottom, damageFloatData.NumberScale);
+		if (number == null)
+		{
+			return;
+		}
+		// Above the heals of the same hit, which are drawn at the height itself.
+		oPosition += Vector3.up * 0.45f;
+		number.Position = oPosition;
+		_normalContainer.Add(RenderInstance.EShaderType.Heal, number, 1.5f);
+		GeometryBuilder.GeometryData minus = SceneAutoBehaviour<GeometryBuilder>.instance.SprkCreateMinus(SprkHpCostTop, SprkHpCostBottom, damageFloatData.NumberScale);
+		if (minus != null)
+		{
+			minus.Position = oPosition;
+			minus.LayoutOffset = new Vector2((0f - (number.LayoutWidth + minus.LayoutWidth)) * 0.5f, 0f);
+			_normalContainer.Add(RenderInstance.EShaderType.Heal, minus, 1.5f);
+		}
+	}
+
 	public void OnDamageNormal(int creatureUid, long damage)
 	{
 		if (optionShowAll && TryGetAttachPosition(creatureUid, EAttachType.Center, out var oPosition))

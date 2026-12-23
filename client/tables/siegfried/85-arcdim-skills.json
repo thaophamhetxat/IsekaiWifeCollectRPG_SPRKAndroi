@@ -12,15 +12,16 @@
       "IgnoreBlock": true,
       "RetargetOnFire": true,
       "DurationTimeMs": [
-        2800
+        2050
       ],
       "TickTimeValue": [
-        "1500"
+        "750",
+        "1250"
       ],
       "OperationType1": "GetPhysicalDamageR",
       "OperationTargetType1": "Target",
       "OperationValue1": [
-        "3000"
+        "300"
       ]
     },
     {
@@ -36,14 +37,21 @@
       "OperationDurationMs1": 12000,
       "OperationType2": "Die",
       "OperationDelayMs2": [
-        12000,
+        11200,
         0,
         0
       ],
       "OperationFlags2": [
         "DelayIgnoreAttackSpeed",
         "AliveOnWaveEnd"
-      ]
+      ],
+      "OperationType3": "OverrideStat",
+      "OperationValue3": [
+        "AttackSpeed",
+        "Custom",
+        "1000"
+      ],
+      "OperationDurationMs3": 12000
     },
     {
       "Index": 2510304,
@@ -58,13 +66,94 @@
       "OperationDurationMs1": 16000,
       "OperationType2": "Die",
       "OperationDelayMs2": [
-        16000,
+        14933,
         0,
         0
       ],
       "OperationFlags2": [
         "DelayIgnoreAttackSpeed",
         "AliveOnWaveEnd"
+      ],
+      "OperationType3": "OverrideStat",
+      "OperationValue3": [
+        "AttackSpeed",
+        "Custom",
+        "750"
+      ],
+      "OperationDurationMs3": 16000
+    },
+    {
+      "Index": 2510305,
+      "TriggerType": "None",
+      "TriggerRatio": 1000,
+      "TriggerDisabled": true,
+      "AttrType": "Physical",
+      "TargetType": "Enemy",
+      "TargetCount": 1,
+      "IgnoreBlock": true,
+      "RetargetOnFire": true,
+      "DurationTimeMs": [
+        1000
+      ],
+      "TickTimeValue": [
+        "750"
+      ],
+      "OperationType1": "GetPhysicalDamageR",
+      "OperationTargetType1": "Target",
+      "OperationValue1": [
+        "300"
+      ]
+    },
+    {
+      "Index": 2510306,
+      "TriggerType": "None",
+      "TriggerRatio": 1000,
+      "TriggerDisabled": true,
+      "AttrType": "Physical",
+      "TargetType": "Enemy",
+      "TargetCount": 1,
+      "IgnoreBlock": true,
+      "RetargetOnFire": true,
+      "DurationTimeMs": [
+        2900
+      ],
+      "TickTimeValue": [
+        "1400",
+        "1500",
+        "1600",
+        "1700",
+        "1800",
+        "1900",
+        "2000",
+        "2100"
+      ],
+      "OperationType1": "GetPhysicalDamageR",
+      "OperationTargetType1": "Target",
+      "OperationValue1": [
+        "125"
+      ]
+    },
+    {
+      "Index": 2510307,
+      "TriggerType": "None",
+      "TriggerRatio": 1000,
+      "TriggerDisabled": true,
+      "AttrType": "Physical",
+      "TargetType": "Enemy",
+      "TargetCount": 1,
+      "IgnoreBlock": true,
+      "RetargetOnFire": true,
+      "DurationTimeMs": [
+        2050
+      ],
+      "TickTimeValue": [
+        "750",
+        "1250"
+      ],
+      "OperationType1": "GetPhysicalDamageR",
+      "OperationTargetType1": "Target",
+      "OperationValue1": [
+        "250"
       ]
     }
   ]

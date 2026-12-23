@@ -44,7 +44,12 @@ public class BattleCreature : SnapshotObject
 
 	private readonly SnapshotObjectMember<DungeonSkillController> _DungeonSkillControllerHolder;
 
-	private readonly SnapshotObjectMember<long> _sprkArcdimStrikeAtMs;
+	private readonly SnapshotObjectMember<long> _sprkArcdimStartedAtMs;
+
+	// Next step of SprkArcdimSummon's sequence; -1 on every other creature.
+	private readonly SnapshotObjectMember<int> _sprkArcdimStep;
+
+	private readonly SnapshotObjectMember<bool> _sprkArcdimAdvanced;
 
 	private readonly SnapshotObjectMember<long> _sprkArcdimStrikeAttack;
 
@@ -130,7 +135,9 @@ public class BattleCreature : SnapshotObject
 		_creatureDataHolder = new SnapshotObjectMember<BattleCreatureData>(this);
 		_soulWeaponSkillControllerHolder = new SnapshotObjectMember<SoulWeaponSkillController>(this);
 		_DungeonSkillControllerHolder = new SnapshotObjectMember<DungeonSkillController>(this);
-		_sprkArcdimStrikeAtMs = new SnapshotObjectMember<long>(this, 0L);
+		_sprkArcdimStartedAtMs = new SnapshotObjectMember<long>(this, 0L);
+		_sprkArcdimStep = new SnapshotObjectMember<int>(this, -1);
+		_sprkArcdimAdvanced = new SnapshotObjectMember<bool>(this, value: false);
 		_sprkArcdimStrikeAttack = new SnapshotObjectMember<long>(this, 0L);
 		BattleMetaDataContainer = new BattleMetaDataContainer();
 		ManaHistoryTracker = new ManaHistoryTracker();
@@ -198,15 +205,23 @@ public class BattleCreature : SnapshotObject
 
 	internal long ArcdimStrikeAttack => _sprkArcdimStrikeAttack.Get();
 
-	internal void ScheduleArcdimStrike(long strikeAtMs, long physicalAttack)
+	internal long ArcdimStartedAtMs => _sprkArcdimStartedAtMs.Get();
+
+	internal int ArcdimStep => _sprkArcdimStep.Get();
+
+	internal bool ArcdimAdvanced => _sprkArcdimAdvanced.Get();
+
+	internal void StartArcdimSequence(long startedAtMs, long physicalAttack, bool advanced)
 	{
 		_sprkArcdimStrikeAttack.Set(physicalAttack);
-		RetryArcdimStrikeAt(strikeAtMs);
+		_sprkArcdimStartedAtMs.Set(startedAtMs);
+		_sprkArcdimAdvanced.Set(advanced);
+		SetArcdimStep(0);
 	}
 
-	internal void RetryArcdimStrikeAt(long strikeAtMs)
+	internal void SetArcdimStep(int step)
 	{
-		_sprkArcdimStrikeAtMs.Set(strikeAtMs);
+		_sprkArcdimStep.Set(step);
 	}
 
 	public override string ToString()
@@ -245,10 +260,9 @@ public class BattleCreature : SnapshotObject
 			return;
 		}
 		SkillController.Update(deltaTimeMs);
-		long strikeAtMs = _sprkArcdimStrikeAtMs.Get();
-		if (strikeAtMs != 0 && currentTimeMs >= strikeAtMs && SprkArcdimSummon.TryStrike(this))
+		if (_sprkArcdimStep.Get() >= 0)
 		{
-			_sprkArcdimStrikeAtMs.Set(0L);
+			SprkArcdimSummon.Update(this);
 		}
 		OperationController.Update(deltaTimeMs);
 		StateController.Update();

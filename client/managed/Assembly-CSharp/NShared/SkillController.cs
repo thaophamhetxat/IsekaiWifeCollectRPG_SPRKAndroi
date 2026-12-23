@@ -787,15 +787,7 @@ public class SkillController : SnapshotObject
 		BattleCreature manualTarget = option?.ManualTarget;
 		if (targetCreatures.Length != 0 && skillData.IsDurationalSkill())
 		{
-			if (skillData.Index == SprkArcdimSummon.StrikeSkill)
-			{
-				manualTarget = targetCreatures[0];
-				SprkArcdimSummon.ApproachStrikeTarget(Owner, manualTarget);
-			}
-			else
-			{
-				Owner.TransformController.ViewPosition(targetCreatures[0].TransformController.Position);
-			}
+			Owner.TransformController.ViewPosition(targetCreatures[0].TransformController.Position);
 		}
 		int num = forcedLevel;
 		if (num == 0)
@@ -1646,14 +1638,9 @@ public class SkillController : SnapshotObject
 				array = Owner.BattleInstance.CreatureContainer.FindSkillTargetCreature(Owner, skillData, checkOnly: false, null, manualTarget, usedTargetCreatures, firedTargetCreatures)?.ToArray();
 				UsingSkillInfo.FiredTargetCreatures = array;
 			}
-			if (skillData.Index == SprkArcdimSummon.StrikeSkill)
+			if (SprkArcdimSummon.IsStrike(skillData.Index) && !SprkArcdimSummon.CanHit(Owner, array, UsingSkillInfo.ManualTarget))
 			{
-				if (Owner.BattleInstance.IsBattleClosingOrDisabled() || array == null || array.Length == 0 || array[0].StatController.IsDead())
-				{
-					SprkArcdimSummon.RetryStrike(Owner);
-					return;
-				}
-				SprkArcdimSummon.ApproachStrikeTarget(Owner, array[0]);
+				return;
 			}
 			int skillLevel = UsingSkillInfo.SkillLevel;
 			ISkillTriggerInfo triggerInfo = UsingSkillInfo.TriggerInfo;
@@ -1675,9 +1662,9 @@ public class SkillController : SnapshotObject
 		{
 			return;
 		}
-		if (UsingSkillInfo.SkillData?.Index == SprkArcdimSummon.StrikeSkill && UsingSkillInfo.TickIndex == 0 && !Owner.StatController.IsDead())
+		if (isCancel && SprkArcdimSummon.IsStrike(UsingSkillInfo.SkillData?.Index ?? 0) && UsingSkillInfo.TickIndex == 0 && !Owner.StatController.IsDead())
 		{
-			SprkArcdimSummon.RetryStrike(Owner);
+			SprkArcdimSummon.OnStrikeCancelled(Owner);
 		}
 		if (UsingSkillInfo.StateModifiers != null)
 		{

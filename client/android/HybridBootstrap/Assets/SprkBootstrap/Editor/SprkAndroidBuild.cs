@@ -432,7 +432,9 @@ public static class SprkAndroidBuild
     //     descriptions (ITEM_DESC2) of the tower stones, the EXP potion and Siegfried's items.
     // 22: Tower floors 101-150 and the bosses of floors 81-150 by monster book tab (SkillTable:
     //     hidden tuning skills 50010081-50010150).
-    const int TableUpdateVersion = 22;
+    // 23: Siegfried's soul weapon rework (states, skills 93010300/02, ARCDIM creature 25103 with its
+    //     visual and strike skills 2510300-2510307, texts).
+    const int TableUpdateVersion = 23;
 
     // Patch-relative, from the tracked overrides (python client/scripts/build/build_tables.py).
     static readonly string[] TableUpdatePatchFiles =

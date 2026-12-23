@@ -832,7 +832,7 @@ public class BattleCreatureContainer
 			break;
 		case SkillTargetType.Enemy:
 			targetCreatureList.SortBySkillDistance(firedCreature, skillData.GetMinRangeMm(firedCreature), skillData.GetMaxRangeMm(firedCreature), near: true);
-			if (skillData.Index == SprkArcdimSummon.StrikeSkill)
+			if (SprkArcdimSummon.IsStrike(skillData.Index))
 			{
 				for (int i = 0; i < targetCreatureList.Count; i++)
 				{

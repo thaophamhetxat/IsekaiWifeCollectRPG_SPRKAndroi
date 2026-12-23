@@ -441,17 +441,33 @@ public class Creature : MonoBehaviour, HUD.IValue, BattleChattingEmoticonOn3D.IV
 		BaseLocalTimer.EventSet(ETimerEventFlag.SkillSoloPlaying, CreatureCache.IsInSoloSkill);
 	}
 
+	private float _sprkDissolveTime;
+
+	// BattleCache.IsBattleEnded is also set between waves: only the last one, or a lost battle, counts.
+	private static bool SprkIsWholeBattleEnded()
+	{
+		BattleFacade facade = SingletonAuto<BattleFacade>.instance;
+		BattleFacade.BattleCacheData battle = facade.GetBattleCache();
+		return battle.IsBattleEnded && (battle.WaveIndex >= battle.TotalWaveIndex || facade.GetCampaignCache().IsBattleEnd);
+	}
+
 	public void ChainUpdate()
 	{
-		// SPRK: Siegfried's ARCDIM summon vanishes at once when it expires or dies and when the battle
-		// ends (no raid-boss death sequence, nothing left standing on the result screen).
-		if (CreateInfo != null && CreateInfo.VisualInfo == SprkArcdimSummon.VisualCode && (IsDead || SingletonAuto<BattleFacade>.instance.GetBattleCache().IsBattleEnded))
+		// SPRK: Siegfried's ARCDIM summon dissolves when it expires or dies and when the battle ends
+		// (no raid-boss death sequence, nothing left standing on the result screen).
+		if (CreateInfo != null && CreateInfo.VisualInfo == SprkArcdimSummon.VisualCode && (IsDead || SprkIsWholeBattleEnded()))
 		{
-			RenderFacade.ExtraAlphaController.SetAlpha(ExtraAlphaController.EAlphaType.Dead, 0f);
+			_sprkDissolveTime += MainTimer.deltaTime;
+			RenderFacade.ExtraAlphaController.SetAlpha(ExtraAlphaController.EAlphaType.Dead, Mathf.Clamp01(1f - _sprkDissolveTime / SprkArcdimSummon.DissolveSeconds));
 		}
 		else if (IsDead)
 		{
 			UpdateDeadExtraAlpha();
+		}
+		else if (_sprkDissolveTime > 0f)
+		{
+			_sprkDissolveTime = 0f;
+			RenderFacade.ExtraAlphaController.SetAlpha(ExtraAlphaController.EAlphaType.Dead, 1f);
 		}
 		if (!IsDead && Action.IsDead)
 		{
@@ -580,12 +596,6 @@ public class Creature : MonoBehaviour, HUD.IValue, BattleChattingEmoticonOn3D.IV
 
 	public void OnMessageFast(CallbackMessage<NShared.SetPosition> message)
 	{
-		if (message.IsValidMessage() && message.Callback.CreatureUid == Uid && message.Callback.MethodType == NShared.SetPosition.SetPositionMethodType.Warp && CreateInfo?.VisualInfo == SprkArcdimSummon.VisualCode)
-		{
-			// Place ARCDIM before Attack1 starts, without requiring a run clip.
-			SetBattlePos(message.Callback.Position);
-			return;
-		}
 		if (message.IsValidMessage() && (message.Callback.MethodType == NShared.SetPosition.SetPositionMethodType.None || message.Callback.MethodType == NShared.SetPosition.SetPositionMethodType.Spawn) && NodeTreeController != null && NodeTreeController.Main == null)
 		{
 			NodeTreeController.SetExternalHandler(new NGame2.NBattleView.NCreature.NHandler.SetPosition(this, message.Callback));
@@ -762,6 +772,12 @@ public class Creature : MonoBehaviour, HUD.IValue, BattleChattingEmoticonOn3D.IV
 		if (message.Callback.CreatureUid != Uid)
 		{
 			return false;
+		}
+		// SPRK: HP Siegfried's T5 Dark perk paid, drawn in red over himself.
+		if ((message.Callback.HealFlag & HealFlag.SprkHpCost) != 0)
+		{
+			Manager.instance.SprkOnHpCost(message.Callback.CreatureUid, message.Callback.Amount);
+			return true;
 		}
 		if (SprkArenaPractice.DamageText() == ERenderDamageText.ShowAll && (message.Callback.HealFlag & HealFlag.NoUiDisplay) == 0)
 		{

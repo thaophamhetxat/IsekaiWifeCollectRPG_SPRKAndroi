@@ -32,7 +32,7 @@ public class GetPhysicalDamageR : GetDamage
 		DamageFlag valueFlag = base.OperationInfo.GetValueFlag<DamageFlag>(2);
 		damageFlag = DamageFlag.Physical;
 		BattleCreature attacker = base.OperationInfo.FiredCreature;
-		amount = base.OperationInfo.SkillIndex == SprkArcdimSummon.StrikeSkill
+		amount = SprkArcdimSummon.IsStrike(base.OperationInfo.SkillIndex)
 			? StatController.MultStat(attacker.ArcdimStrikeAttack, valueInt)
 			: attacker.StatController.GetAttackAmountByPower(valueInt, damageFlag);
 		amount += valueInt2;
